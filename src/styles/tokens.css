@@ -1,0 +1,158 @@
+/* src/styles/tokens.css */
+:root {
+  /* ═══════════════════════════════════════════════════════
+     PALETA PRINCIPAL — CDI Blue + Cyan
+     ═══════════════════════════════════════════════════════ */
+  --color-brand-50:  #eff6ff;
+  --color-brand-100: #dbeafe;
+  --color-brand-700: #1a56db;
+  --color-brand-800: #1e429f;
+  --color-brand-900: #233876;
+
+  --color-accent-400: #1c9fe8;
+  --color-accent-500: #0ea5e9;
+  --color-accent-600: #0284c7;
+  --color-accent-text: #38bdf8;
+
+  --color-dark-panel-from: #060d1f;
+  --color-dark-panel-to:   #0c1a3a;
+
+  /* ═══════════════════════════════════════════════════════
+     PERFILES DE USUARIO
+     ═══════════════════════════════════════════════════════ */
+  --color-admin:       #1e3a8a;
+  --color-coordinator: #0891b2;
+  --color-mentor:      #059669;
+  --color-participant: #d97706;
+
+  /* ═══════════════════════════════════════════════════════
+     ESTADOS SEMÁNTICOS
+     ═══════════════════════════════════════════════════════ */
+  --color-success:      #10b981;
+  --color-success-bg:   #f0fdf4;
+  --color-warning:      #f59e0b;
+  --color-warning-bg:   #fffbeb;
+  --color-danger:       #ef4444;
+  --color-danger-bg:    #fef2f2;
+  --color-info:         #06b6d4;
+  --color-info-bg:      #ecfeff;
+  --color-neutral:      #64748b;
+  --color-neutral-bg:   #f8fafc;
+
+  /* ═══════════════════════════════════════════════════════
+     TEXTO
+     ═══════════════════════════════════════════════════════ */
+  --text-primary:   #0f172a;
+  --text-secondary: #334155;
+  --text-muted:     #64748b;
+  --text-disabled:  #94a3b8;
+  --text-inverse:   #ffffff;
+  --text-accent:    #06b6d4;
+
+  /* ═══════════════════════════════════════════════════════
+     SUPERFICIES
+     ═══════════════════════════════════════════════════════ */
+  --surface-page:    #f0f4f8;
+  --surface-base:    #ffffff;
+  --surface-subtle:  #f8fafc;
+  --surface-raised:  #ffffff;
+  --surface-overlay: rgba(8, 13, 26, 0.65);
+  --surface-dark:    linear-gradient(135deg, #080d1a 0%, #0d1f3c 60%, #0a1628 100%);
+
+  /* Sidebar */
+  --sidebar-bg:          #ffffff;
+  --sidebar-width:       280px;
+  --sidebar-item-active-bg:    #eef2ff;
+  --sidebar-item-active-text:  #1e3a8a;
+  --sidebar-item-hover-bg:     #f8fafc;
+  --sidebar-item-text:         #64748b;
+  --sidebar-item-icon:         #94a3b8;
+  --sidebar-item-icon-active:  #1e3a8a;
+
+  /* ═══════════════════════════════════════════════════════
+     BORDES
+     ═══════════════════════════════════════════════════════ */
+  --border-default:  #e2e8f0;
+  --border-subtle:   #f1f5f9;
+  --border-strong:   #cbd5e1;
+  --border-accent:   #06b6d4;
+  --border-brand:    #1e3a8a;
+
+  /* ═══════════════════════════════════════════════════════
+     TIPOGRAFÍA
+     ═══════════════════════════════════════════════════════ */
+  --font-display: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-mono:    'JetBrains Mono', 'Fira Code', monospace;
+
+  --text-xs:    0.6875rem;
+  --text-sm:    0.8125rem;
+  --text-base:  0.9375rem;
+  --text-md:    1rem;
+  --text-lg:    1.125rem;
+  --text-xl:    1.25rem;
+  --text-2xl:   1.5rem;
+  --text-3xl:   1.875rem;
+  --text-4xl:   2.5rem;
+  --text-hero:  3.5rem;
+
+  --fw-regular:   400;
+  --fw-medium:    500;
+  --fw-semibold:  600;
+  --fw-bold:      700;
+  --fw-extrabold: 800;
+
+  --tracking-label:  0.08em;
+  --tracking-tight: -0.02em;
+
+  /* ═══════════════════════════════════════════════════════
+     ESPACIADO
+     ═══════════════════════════════════════════════════════ */
+  --space-1:  0.25rem;
+  --space-2:  0.5rem;
+  --space-3:  0.75rem;
+  --space-4:  1rem;
+  --space-5:  1.25rem;
+  --space-6:  1.5rem;
+  --space-8:  2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+
+  /* ═══════════════════════════════════════════════════════
+     RADIOS
+     ═══════════════════════════════════════════════════════ */
+  --radius-xs:   4px;
+  --radius-sm:   6px;
+  --radius-md:   10px;
+  --radius-lg:   14px;
+  --radius-xl:   20px;
+  --radius-full: 9999px;
+
+  /* ═══════════════════════════════════════════════════════
+     SOMBRAS
+     ═══════════════════════════════════════════════════════ */
+  --shadow-xs:       0 1px 2px rgba(15, 23, 42, 0.04);
+  --shadow-card:     0 1px 3px rgba(15, 23, 42, 0.06), 0 2px 8px rgba(15, 23, 42, 0.04);
+  --shadow-elevated: 0 4px 16px rgba(15, 23, 42, 0.08), 0 1px 4px rgba(15, 23, 42, 0.04);
+  --shadow-modal:    0 20px 60px rgba(15, 23, 42, 0.16), 0 4px 16px rgba(15, 23, 42, 0.08);
+  --shadow-sidebar:  2px 0 8px rgba(15, 23, 42, 0.04);
+
+  /* ═══════════════════════════════════════════════════════
+     MOTION
+     ═══════════════════════════════════════════════════════ */
+  --ease-spring:  cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-smooth:  cubic-bezier(0.4, 0, 0.2, 1);
+  --duration-fast:   150ms;
+  --duration-base:   220ms;
+  --duration-slow:   380ms;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --surface-page:    #0f172a;
+    --surface-base:    #1e293b;
+    --border-default:  #334155;
+    --text-primary:    #f1f5f9;
+    --text-secondary:  #cbd5e1;
+  }
+}
