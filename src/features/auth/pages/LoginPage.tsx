@@ -100,9 +100,6 @@ export function LoginPage() {
 
         {/* Decorative Navigation */}
         <div className="absolute top-12 right-12 flex items-center gap-8 text-[11px] font-bold text-white/60 uppercase tracking-[0.2em] z-20">
-          <a href="#" className="hover:text-white transition-colors">About</a>
-          <a href="#" className="hover:text-white transition-colors">Docs</a>
-          <a href="#" className="hover:text-white transition-colors">API</a>
           <button className="px-6 py-2 bg-white text-[var(--color-dark-panel-from)] rounded-full text-[10px] font-extrabold tracking-widest hover:bg-blue-100 transition-all shadow-xl">
             SIGN IN
           </button>
