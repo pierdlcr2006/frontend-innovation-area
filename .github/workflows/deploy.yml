@@ -1,0 +1,99 @@
+name: Deploy to AWS (ECR & ECS)
+
+on:
+  push:
+    branches:
+      - main
+      - dev
+
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  AWS_REGION: us-east-1
+
+jobs:
+  build-and-deploy:
+    name: Build & Deploy to AWS
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout del Código
+        uses: actions/checkout@v4
+
+      # -------------------------------------------------------------
+      # 1. EVALUAR ENTORNO
+      # -------------------------------------------------------------
+      - name: Determinar Entorno (Staging vs Produccion)
+        id: env-config
+        run: |
+          if [ "${{ github.ref }}" == "refs/heads/main" ]; then
+            echo "ENV_NAME=production" >> $GITHUB_ENV
+            echo "ECR_REPOSITORY=frontend-production" >> $GITHUB_ENV
+            echo "ECS_CLUSTER=cluster-main-area-innovation" >> $GITHUB_ENV
+            echo "ECS_SERVICE=frontend-production-service" >> $GITHUB_ENV
+            echo "ECS_TASK_DEFINITION_NAME=frontend-production-task" >> $GITHUB_ENV
+          else
+            echo "ENV_NAME=staging" >> $GITHUB_ENV
+            echo "ECR_REPOSITORY=frontend-staging" >> $GITHUB_ENV
+            echo "ECS_CLUSTER=cluster-main-area-innovation" >> $GITHUB_ENV
+            echo "ECS_SERVICE=frontend-staging-service" >> $GITHUB_ENV
+            echo "ECS_TASK_DEFINITION_NAME=frontend-staging-task" >> $GITHUB_ENV
+          fi
+
+      # -------------------------------------------------------------
+      # 2. SISTEMA DE CACHÉ Y LOGIN
+      # -------------------------------------------------------------
+      - name: Configurar Docker Buildx (Acelerador de Caché)
+        uses: docker/setup-buildx-action@v3
+
+      - name: Configurar Credenciales de AWS
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: 🔑 Login hacia Amazon ECR
+        id: login-ecr
+        uses: aws-actions/amazon-ecr-login@v2
+        
+      # -------------------------------------------------------------
+      # 3. CONSTRUCCIÓN AUTOMATIZADA CON CACHÉ
+      # -------------------------------------------------------------
+      - name: 🐳 Build and Push Docker Image
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          file: ./Dockerfile
+          push: true
+          build-args: |
+            BUILD_ENV=${{ env.ENV_NAME }}
+          tags: |
+            ${{ steps.login-ecr.outputs.registry }}/${{ env.ECR_REPOSITORY }}:${{ github.sha }}
+            ${{ steps.login-ecr.outputs.registry }}/${{ env.ECR_REPOSITORY }}:latest
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      # -------------------------------------------------------------
+      # 4. DESPLIEGUE EN ECS FARGATE
+      # -------------------------------------------------------------
+      - name: Descargar la Task Definition actual desde AWS
+        run: |
+          aws ecs describe-task-definition --task-definition ${{ env.ECS_TASK_DEFINITION_NAME }} --query taskDefinition > task-definition.json
+
+      - name: Inyectar la nueva Imagen Docker
+        id: task-def
+        uses: aws-actions/amazon-ecs-render-task-definition@v1
+        with:
+          task-definition: task-definition.json
+          container-name: frontend-${{ env.ENV_NAME }} 
+          image: ${{ steps.login-ecr.outputs.registry }}/${{ env.ECR_REPOSITORY }}:${{ github.sha }}
+
+      - name: Desplegar la actualización en Fargate
+        uses: aws-actions/amazon-ecs-deploy-task-definition@v2
+        with:
+          task-definition: ${{ steps.task-def.outputs.task-definition }}
+          service: ${{ env.ECS_SERVICE }}
+          cluster: ${{ env.ECS_CLUSTER }}
+          wait-for-service-stability: true
