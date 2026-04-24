@@ -1,110 +1,215 @@
 /* src/features/auth/pages/LoginPage.tsx */
+import { useRef, useState } from 'react';
 import { User, Lock } from 'lucide-react';
+import { useGSAP } from '@gsap/react';
+import { gsap } from '../../../lib/gsapConfig';
 import { Button } from '../../../components/ui/Button';
 import { Input } from '../../../components/ui/Input';
 import { FadeIn } from '../../../components/animations/FadeIn';
-import { ScrambleText } from '../../../components/animations/ScrambleText';
+import { TypingText } from '../../../components/animations/TypingText';
 import { TechBackground } from '../../../components/animations/TechBackground';
+import { OctagonLoader } from '../../../components/animations/OctagonLoader';
 
 export function LoginPage() {
+  const [isAuthenticating, setIsAuthenticating] = useState(false);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const leftPanelRef = useRef<HTMLDivElement>(null);
+  const rightPanelRef = useRef<HTMLDivElement>(null);
+  const loaderContainerRef = useRef<HTMLDivElement>(null);
+
+  const handleLogin = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (isAuthenticating) return;
+    setIsAuthenticating(true);
+  };
+
+  useGSAP(() => {
+    if (!isAuthenticating || !leftPanelRef.current || !loaderContainerRef.current) return;
+
+    const tl = gsap.timeline();
+    const isDesktop = window.innerWidth >= 1024;
+
+    // Transition: Desplazar formulario a la izquierda
+    tl.to(leftPanelRef.current, {
+      x: '-100%',
+      opacity: 0,
+      duration: 1.2,
+      ease: 'power3.inOut'
+    }, 0);
+
+    if (rightPanelRef.current) {
+      tl.to(rightPanelRef.current.children, {
+        opacity: 0, // Ocultar textos y background del panel derecho temporalmente
+        duration: 0.5,
+        ease: 'power2.out'
+      }, 0);
+    }
+
+    // El contenedor del loader entra desde la derecha
+    tl.fromTo(loaderContainerRef.current, {
+      left: isDesktop ? '50%' : '100%',
+      width: isDesktop ? '50%' : '100%'
+    }, {
+      left: '0%',
+      width: '100%',
+      duration: 1.2,
+      ease: 'power3.inOut'
+    }, 0);
+
+  }, { dependencies: [isAuthenticating], scope: containerRef });
+
   return (
-    <div className="min-h-screen grid grid-cols-1 lg:grid-cols-2 font-display bg-white">
-      {/* Left Side: Login Form */}
-      <div className="flex flex-col items-center justify-center p-8 lg:p-16">
-        <div className="w-full max-w-[400px]">
-          {/* Logo Principal */}
-          <FadeIn delay={0.1} y={-20}>
-            <div className="flex justify-center mb-12">
-              <img
-                src="/logo.png"
-                alt="CDI Logo"
-                className="w-full max-w-[280px] object-contain"
-              />
-            </div>
-          </FadeIn>
+    <div ref={containerRef} className="min-h-screen relative font-display bg-[#020b1a] overflow-hidden">
+      {/* Universal Tech Background Layer */}
+      {!isAuthenticating && (
+        <div className="absolute inset-0 z-0">
+          <TechBackground />
+          <div className="absolute inset-0 bg-gradient-to-br from-[#020b1a]/40 via-[#020b1a]/20 to-[#020b1a]/60 backdrop-brightness-75" />
+        </div>
+      )}
 
-          {/* Form */}
-          <form className="space-y-6" onSubmit={(e) => e.preventDefault()}>
-            <FadeIn delay={0.2}>
-              <Input
-                label="Usuario"
-                placeholder="Ingresa tu usuario"
-                icon={<User size={20} />}
-              />
-            </FadeIn>
+      {/* Main Responsive Grid */}
+      <div className="relative z-10 grid grid-cols-1 lg:grid-cols-2 min-h-screen">
+        
+        {/* Left Side: Login Form (Mobile: Glass Card | Desktop: Integrated) */}
+        <div ref={leftPanelRef} className="flex flex-col items-center justify-start lg:justify-center p-6 lg:p-16 lg:bg-white pt-[12vh] lg:pt-16 overflow-y-auto w-full h-full relative z-20">
+          {/* Atmospheric Glow behind card (Mobile Only) */}
+          <div className="lg:hidden absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[140%] aspect-square bg-blue-500/5 blur-[120px] rounded-full pointer-events-none" />
 
-            <FadeIn delay={0.3}>
-              <Input
-                label="Contraseña"
-                type="password"
-                placeholder="••••••••"
-                icon={<Lock size={20} />}
-              />
-            </FadeIn>
+          {/* Welcome Text removed from mobile view per user request */}
 
-            <FadeIn delay={0.4}>
-              <Button variant="navy" fullWidth className="h-[52px] shadow-xl shadow-blue-900/20">
-                LOGIN
-              </Button>
-            </FadeIn>
-
-            <FadeIn delay={0.5}>
-              <div className="flex items-center justify-between text-xs font-semibold text-[var(--text-muted)] px-2">
-                <label className="flex items-center gap-2 cursor-pointer hover:text-[var(--text-primary)] transition-colors">
-                  <input type="checkbox" className="w-4 h-4 rounded border-[var(--border-default)] accent-[var(--color-brand-800)]" />
-                  <span>Recordar</span>
-                </label>
-                <a href="#" className="hover:text-[var(--color-accent-600)] transition-colors">
-                  ¿Olvidaste tu contraseña?
-                </a>
+          {/* Login Card/Container */}
+          <div className="relative w-full max-w-[420px] bg-white/5 lg:bg-transparent backdrop-blur-3xl lg:backdrop-blur-none border border-white/10 lg:border-none p-8 lg:p-0 rounded-[var(--radius-xl)] lg:rounded-none shadow-[0_8px_32px_0_rgba(0,0,0,0.4)] lg:shadow-none mb-12 lg:mb-0">
+            {/* Logo Principal */}
+            <FadeIn delay={0.1} y={-20}>
+              <div className="flex justify-center mb-10">
+                <div className="relative group">
+                  <div className="absolute inset-0 bg-blue-500/10 blur-2xl rounded-full scale-150 opacity-0 group-hover:opacity-100 transition-opacity" />
+                  <img
+                    src="/logo.png"
+                    alt="CDI Logo"
+                    className="relative z-10 w-full max-w-[240px] lg:max-w-[280px] object-contain brightness-110"
+                  />
+                </div>
               </div>
             </FadeIn>
-          </form>
 
-          {/* Social Icons (Footer of form) */}
-          <FadeIn delay={0.6} y={10} className="mt-16 flex justify-center gap-6">
-            <div className="w-3 h-3 rounded-full bg-[var(--color-brand-100)]" />
-            <div className="w-3 h-3 rounded-full bg-[var(--color-brand-700)]" />
-            <div className="w-3 h-3 rounded-full bg-[var(--color-brand-100)]" />
-          </FadeIn>
+            {/* Form */}
+            <form className="space-y-6" onSubmit={handleLogin}>
+              <FadeIn delay={0.2}>
+                <Input
+                  label="USUARIO"
+                  placeholder="Ingresa tu usuario"
+                  icon={<User size={20} />}
+                  labelClassName="text-white/80 lg:text-[var(--color-brand-700)] text-[10px] font-bold tracking-[var(--tracking-label)]"
+                  iconClassName="text-[#22d3ee] lg:text-[var(--color-brand-700)]"
+                  className="h-[54px] bg-white/5 lg:bg-white text-white lg:text-[var(--color-brand-800)] placeholder:text-white/20 lg:placeholder:text-[var(--color-brand-700)]/40 border-white/10 lg:border-[var(--color-brand-700)]/20 rounded-[var(--radius-md)] focus:border-[#22d3ee]/50 transition-all"
+                />
+              </FadeIn>
+
+              <FadeIn delay={0.3}>
+                <Input
+                  label="CONTRASEÑA"
+                  type="password"
+                  placeholder="••••••••"
+                  icon={<Lock size={20} />}
+                  labelClassName="text-white/80 lg:text-[var(--color-brand-700)] text-[10px] font-bold tracking-[var(--tracking-label)]"
+                  iconClassName="text-[#22d3ee] lg:text-[var(--color-brand-700)]"
+                  className="h-[54px] bg-white/5 lg:bg-white text-white lg:text-[var(--color-brand-800)] placeholder:text-white/20 lg:placeholder:text-[var(--color-brand-700)]/40 border-white/10 lg:border-[var(--color-brand-700)]/20 rounded-[var(--radius-md)] focus:border-[#22d3ee]/50 transition-all"
+                />
+              </FadeIn>
+
+              <FadeIn delay={0.4}>
+                <Button 
+                  type="submit"
+                  fullWidth 
+                  className="h-[56px] rounded-full bg-[#1c9fe8] hover:bg-[#0ea5e9] text-white font-bold tracking-[0.15em] text-sm shadow-[0_8px_20px_rgba(28,159,232,0.3)] transition-all hover:scale-[1.02] active:scale-[0.98]"
+                >
+                  INICIAR SESIÓN
+                </Button>
+              </FadeIn>
+
+              <FadeIn delay={0.5}>
+                <div className="flex flex-col sm:flex-row items-center justify-between gap-4 text-[10px] font-bold text-white/70 lg:text-[var(--color-brand-700)]/70 px-1 uppercase tracking-wider">
+                  <label className="flex items-center gap-2 cursor-pointer hover:text-[#22d3ee] lg:hover:text-[var(--color-brand-700)] transition-colors">
+                    <input type="checkbox" className="w-4 h-4 rounded border-white/20 lg:border-[var(--color-brand-700)]/20 bg-white/5 lg:bg-transparent accent-[#22d3ee] lg:accent-[var(--color-brand-700)] cursor-pointer" />
+                    <span>Recordar</span>
+                  </label>
+                  <a href="#" className="hover:text-[#22d3ee] lg:hover:text-[var(--color-brand-700)] transition-colors text-right">
+                    ¿Olvidaste tu contraseña?
+                  </a>
+                </div>
+              </FadeIn>
+            </form>
+
+            {/* Pagination Dots (Footer of form) */}
+            <FadeIn delay={0.6} y={10} className="mt-12 flex justify-center gap-4">
+              <div className="w-2 h-2 rounded-full bg-white/10 lg:bg-[var(--color-brand-100)]" />
+              <div className="w-2 h-2 rounded-full bg-[#22d3ee] lg:bg-[var(--color-brand-700)] shadow-[0_0_10px_rgba(34,211,238,0.8)]" />
+              <div className="w-2 h-2 rounded-full bg-white/10 lg:bg-[var(--color-brand-100)]" />
+            </FadeIn>
+          </div>
+
+          {/* Slogan Anchor (Mobile Only) - Acts as a visual base */}
+          <div className="lg:hidden mt-auto pb-8">
+            <FadeIn delay={0.8} y={10}>
+              <p className="text-[10px] font-bold text-[#22d3ee]/30 uppercase tracking-[0.4em] text-center">
+                Centro de Desarrollo de Innovación
+              </p>
+            </FadeIn>
+          </div>
         </div>
-      </div>
 
-      {/* Right Side: Visual Section with Tech Background */}
-      <div className="hidden lg:flex flex-col justify-center relative overflow-hidden bg-[#020b1a] p-20">
-        <TechBackground />
+        {/* Right Side: Visual Section for Desktop */}
+        <div ref={rightPanelRef} className="hidden lg:flex flex-col justify-center relative overflow-hidden bg-[var(--color-dark-panel-from)] p-20 border-l border-white/5 w-full h-full">
+          <TechBackground />
 
-        {/* Glow Effect for Text Depth */}
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-blue-500/10 rounded-full blur-[160px] pointer-events-none" />
+          {/* Glow Effect for Text Depth */}
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-blue-500/10 rounded-full blur-[160px] pointer-events-none" />
 
-        {/* Content */}
-        <div className="relative z-10 max-w-lg">
-          <FadeIn delay={0.4} x={30}>
-            <h1 className="text-7xl font-bold text-white mb-6 tracking-tighter">
-              <ScrambleText text="Bienvenido." delay={0.6} duration={1.2} />
-            </h1>
-          </FadeIn>
-
-          <FadeIn delay={0.6} x={30}>
-            <p className="text-xl text-blue-100/80 leading-relaxed mb-10 font-medium">
-              <ScrambleText
-                text="Impulsando la innovación y el talento tecnológico del CDI a través de inteligencia y colaboración."
-                delay={1.2}
-                duration={2.5}
-                className="block"
+          {/* Content */}
+          <div className="relative z-10 w-full max-w-2xl">
+            <FadeIn delay={0.4} x={30}>
+              <TypingText 
+                chunks={[
+                  {
+                    text: "Bienvenido",
+                    tagName: "h1",
+                    className: "text-7xl font-bold text-white mb-4 tracking-tighter",
+                    duration: 0.8,
+                    delay: 0.6
+                  },
+                  {
+                    text: "Impulsando la innovación y el talento tecnológico del CDI a través de inteligencia y colaboración.",
+                    tagName: "p",
+                    className: "text-xl text-blue-100/80 leading-relaxed font-medium max-w-[560px]",
+                    duration: 2.2,
+                    delay: 0.2
+                  }
+                ]}
               />
-            </p>
-          </FadeIn>
+            </FadeIn>
+          </div>
 
-        </div>
-
-        {/* Decorative Navigation */}
-        <div className="absolute top-12 right-12 flex items-center gap-8 text-[11px] font-bold text-white/60 uppercase tracking-[0.2em] z-20">
-          <button className="px-6 py-2 bg-white text-[var(--color-dark-panel-from)] rounded-full text-[10px] font-extrabold tracking-widest hover:bg-blue-100 transition-all shadow-xl">
-            SIGN IN
-          </button>
+          {/* Decorative Navigation */}
+          <div className="absolute top-12 right-12 flex items-center gap-8 text-[11px] font-bold text-white/60 uppercase tracking-[0.2em] z-20">
+            <button className="px-8 py-2.5 bg-white text-[var(--color-dark-panel-from)] rounded-full text-[10px] font-black tracking-[0.25em] hover:bg-blue-50 transition-all shadow-2xl active:scale-95">
+              SIGN IN
+            </button>
+          </div>
         </div>
       </div>
+
+      {/* Octagon Loader Overlay */}
+      {isAuthenticating && (
+        <div 
+          ref={loaderContainerRef} 
+          className="absolute top-0 bottom-0 z-50 overflow-hidden bg-[var(--color-dark-panel-from)] shadow-[-20px_0_50px_rgba(0,0,0,0.5)]"
+          style={{ width: '0%', left: '100%' }} // Initial state before animation
+        >
+          <OctagonLoader onComplete={() => window.location.href = '/dashboard'} />
+        </div>
+      )}
     </div>
   );
 }
