@@ -59,22 +59,22 @@ export function LoginPage() {
   }, { dependencies: [isAuthenticating], scope: containerRef });
 
   return (
-    <div ref={containerRef} className="min-h-screen relative font-display bg-[#020b1a] overflow-hidden">
+    <div ref={containerRef} className="min-h-screen relative font-display bg-[#020b1a] overflow-hidden overflow-x-hidden">
       {/* Universal Tech Background Layer */}
       {!isAuthenticating && (
-        <div className="absolute inset-0 z-0">
+        <div className="absolute inset-0 z-0 overflow-hidden">
           <TechBackground />
           <div className="absolute inset-0 bg-gradient-to-br from-[#020b1a]/40 via-[#020b1a]/20 to-[#020b1a]/60 backdrop-brightness-75" />
         </div>
       )}
 
       {/* Main Responsive Grid */}
-      <div className="relative z-10 grid grid-cols-1 lg:grid-cols-2 min-h-screen">
+      <div className="relative z-10 grid grid-cols-1 lg:grid-cols-2 min-h-screen overflow-x-hidden">
         
         {/* Left Side: Login Form (Mobile: Glass Card | Desktop: Integrated) */}
-        <div ref={leftPanelRef} className="flex flex-col items-center justify-start lg:justify-center p-6 lg:p-16 lg:bg-white pt-[12vh] lg:pt-16 overflow-y-auto w-full h-full relative z-20">
+        <div ref={leftPanelRef} className="flex flex-col items-center justify-center p-6 lg:p-16 lg:bg-white pt-16 overflow-y-auto overflow-x-hidden w-full h-full relative z-20">
           {/* Atmospheric Glow behind card (Mobile Only) */}
-          <div className="lg:hidden absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[140%] aspect-square bg-blue-500/5 blur-[120px] rounded-full pointer-events-none" />
+          <div className="lg:hidden absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[140%] aspect-square bg-blue-500/5 blur-[120px] rounded-full pointer-events-none overflow-hidden" />
 
           {/* Welcome Text removed from mobile view per user request */}
 
