@@ -5,7 +5,7 @@ import { cn } from '../../lib/utils.ts';
 
 export interface ProgressBarProps extends HTMLAttributes<HTMLDivElement> {
   value: number; // 0 to 100
-  height?: 'sm' | 'md' | 'lg';
+  height?: 'xs' | 'sm' | 'md' | 'lg';
   showLabel?: boolean;
 }
 
@@ -35,6 +35,7 @@ export function ProgressBar({ value, height = 'md', showLabel = false, className
         className={cn(
           'w-full bg-[var(--progress-bg)] rounded-[var(--progress-radius)] overflow-hidden',
           {
+            'h-0.5': height === 'xs',
             'h-1': height === 'sm',
             'h-2': height === 'md',
             'h-3': height === 'lg',

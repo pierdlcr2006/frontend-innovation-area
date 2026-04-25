@@ -2,6 +2,9 @@
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { LoginPage } from './features/auth/pages/LoginPage.tsx';
 import { ParticipantDashboard } from './features/participant/pages/ParticipantDashboard.tsx';
+import { ProjectsPage } from './features/participant/pages/ProjectsPage.tsx';
+import { ProjectDetailPage } from './features/participant/pages/ProjectDetailPage.tsx';
+import { DeliverableDetailPage } from './features/participant/pages/DeliverableDetailPage.tsx';
 
 function App() {
   return (
@@ -10,6 +13,9 @@ function App() {
         <Routes>
           <Route path="/login" element={<LoginPage />} />
           <Route path="/dashboard" element={<ParticipantDashboard />} />
+          <Route path="/projects" element={<ProjectsPage />} />
+          <Route path="/projects/:id" element={<ProjectDetailPage />} />
+          <Route path="/projects/:projectId/deliverables/:deliverableId" element={<DeliverableDetailPage />} />
           <Route path="/" element={<Navigate to="/dashboard" replace />} />
         </Routes>
       </div>

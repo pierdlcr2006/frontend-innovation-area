@@ -4,7 +4,7 @@ import { cn } from '../../lib/utils';
 export interface AvatarProps extends HTMLAttributes<HTMLDivElement> {
   src?: string;
   fallback: string;
-  size?: 'sm' | 'md' | 'lg';
+  size?: 'xs' | 'sm' | 'md' | 'lg';
 }
 
 export const Avatar = forwardRef<HTMLDivElement, AvatarProps>(
@@ -15,6 +15,7 @@ export const Avatar = forwardRef<HTMLDivElement, AvatarProps>(
         className={cn(
           'relative flex shrink-0 overflow-hidden rounded-full bg-[var(--surface-subtle)] border-2 border-white',
           {
+            'h-[var(--avatar-size-xs)] w-[var(--avatar-size-xs)]': size === 'xs',
             'h-[var(--avatar-size-sm)] w-[var(--avatar-size-sm)]': size === 'sm',
             'h-[var(--avatar-size-md)] w-[var(--avatar-size-md)]': size === 'md',
             'h-[var(--avatar-size-lg)] w-[var(--avatar-size-lg)]': size === 'lg',
