@@ -2,13 +2,13 @@
 import { useRef, useState } from 'react';
 import { User, Lock } from 'lucide-react';
 import { useGSAP } from '@gsap/react';
-import { gsap } from '../../../lib/gsapConfig';
-import { Button } from '../../../components/ui/Button';
-import { Input } from '../../../components/ui/Input';
-import { FadeIn } from '../../../components/animations/FadeIn';
-import { TypingText } from '../../../components/animations/TypingText';
-import { TechBackground } from '../../../components/animations/TechBackground';
-import { OctagonLoader } from '../../../components/animations/OctagonLoader';
+import { gsap } from '../../../lib/gsapConfig.ts';
+import { Button } from '../../../components/ui/Button.tsx';
+import { Input } from '../../../components/ui/Input.tsx';
+import { FadeIn } from '../../../components/animations/FadeIn.tsx';
+import { TypingText } from '../../../components/animations/TypingText.tsx';
+import { TechBackground } from '../../../components/animations/TechBackground.tsx';
+import { OctagonLoader } from '../../../components/animations/OctagonLoader.tsx';
 
 export function LoginPage() {
   const [isAuthenticating, setIsAuthenticating] = useState(false);
@@ -59,14 +59,15 @@ export function LoginPage() {
   }, { dependencies: [isAuthenticating], scope: containerRef });
 
   return (
-    <div ref={containerRef} className="min-h-screen relative font-display bg-[#020b1a] overflow-hidden overflow-x-hidden">
+    <div ref={containerRef} className="min-h-screen relative font-display bg-[var(--color-dark-panel-from)] overflow-hidden overflow-x-hidden">
       {/* Universal Tech Background Layer */}
       {!isAuthenticating && (
         <div className="absolute inset-0 z-0 overflow-hidden">
           <TechBackground />
-          <div className="absolute inset-0 bg-gradient-to-br from-[#020b1a]/40 via-[#020b1a]/20 to-[#020b1a]/60 backdrop-brightness-75" />
+          <div className="absolute inset-0 bg-gradient-to-br from-[var(--color-dark-panel-from)]/40 via-[var(--color-dark-panel-from)]/20 to-[var(--color-dark-panel-from)]/60 backdrop-brightness-75" />
         </div>
       )}
+
 
       {/* Main Responsive Grid */}
       <div className="relative z-10 grid grid-cols-1 lg:grid-cols-2 min-h-screen overflow-x-hidden">
@@ -102,8 +103,9 @@ export function LoginPage() {
                   placeholder="Ingresa tu usuario"
                   icon={<User size={20} />}
                   labelClassName="text-white/80 lg:text-[var(--color-brand-700)] text-[10px] font-bold tracking-[var(--tracking-label)]"
-                  iconClassName="text-[#22d3ee] lg:text-[var(--color-brand-700)]"
-                  className="h-[54px] bg-white/5 lg:bg-white text-white lg:text-[var(--color-brand-800)] placeholder:text-white/20 lg:placeholder:text-[var(--color-brand-700)]/40 border-white/10 lg:border-[var(--color-brand-700)]/20 rounded-[var(--radius-md)] focus:border-[#22d3ee]/50 transition-all"
+                  iconClassName="text-[var(--color-accent-400)] lg:text-[var(--color-brand-700)]"
+                  className="h-[54px] bg-white/5 lg:bg-white text-white lg:text-[var(--color-brand-800)] placeholder:text-white/20 lg:placeholder:text-[var(--color-brand-700)]/40 border-white/10 lg:border-[var(--color-brand-700)]/20 rounded-[var(--radius-md)] focus:border-[var(--color-accent-400)]/50 transition-all"
+
                 />
               </FadeIn>
 
@@ -114,8 +116,8 @@ export function LoginPage() {
                   placeholder="••••••••"
                   icon={<Lock size={20} />}
                   labelClassName="text-white/80 lg:text-[var(--color-brand-700)] text-[10px] font-bold tracking-[var(--tracking-label)]"
-                  iconClassName="text-[#22d3ee] lg:text-[var(--color-brand-700)]"
-                  className="h-[54px] bg-white/5 lg:bg-white text-white lg:text-[var(--color-brand-800)] placeholder:text-white/20 lg:placeholder:text-[var(--color-brand-700)]/40 border-white/10 lg:border-[var(--color-brand-700)]/20 rounded-[var(--radius-md)] focus:border-[#22d3ee]/50 transition-all"
+                  iconClassName="text-[var(--color-accent-400)] lg:text-[var(--color-brand-700)]"
+                  className="h-[54px] bg-white/5 lg:bg-white text-white lg:text-[var(--color-brand-800)] placeholder:text-white/20 lg:placeholder:text-[var(--color-brand-700)]/40 border-white/10 lg:border-[var(--color-brand-700)]/20 rounded-[var(--radius-md)] focus:border-[var(--color-accent-400)]/50 transition-all"
                 />
               </FadeIn>
 
@@ -123,7 +125,7 @@ export function LoginPage() {
                 <Button 
                   type="submit"
                   fullWidth 
-                  className="h-[56px] rounded-full bg-[#1c9fe8] hover:bg-[#0ea5e9] text-white font-bold tracking-[0.15em] text-sm shadow-[0_8px_20px_rgba(28,159,232,0.3)] transition-all hover:scale-[1.02] active:scale-[0.98]"
+                  className="h-[56px] rounded-full bg-[var(--color-brand-500)] hover:bg-[var(--color-brand-600)] text-white font-bold tracking-[0.15em] text-sm shadow-[0_8px_20px_rgba(28,159,232,0.3)] transition-all hover:scale-[1.02] active:scale-[0.98]"
                 >
                   INICIAR SESIÓN
                 </Button>
@@ -131,13 +133,14 @@ export function LoginPage() {
 
               <FadeIn delay={0.5}>
                 <div className="flex flex-col sm:flex-row items-center justify-between gap-4 text-[10px] font-bold text-white/70 lg:text-[var(--color-brand-700)]/70 px-1 uppercase tracking-wider">
-                  <label className="flex items-center gap-2 cursor-pointer hover:text-[#22d3ee] lg:hover:text-[var(--color-brand-700)] transition-colors">
-                    <input type="checkbox" className="w-4 h-4 rounded border-white/20 lg:border-[var(--color-brand-700)]/20 bg-white/5 lg:bg-transparent accent-[#22d3ee] lg:accent-[var(--color-brand-700)] cursor-pointer" />
+                  <label className="flex items-center gap-2 cursor-pointer hover:text-[var(--color-accent-400)] lg:hover:text-[var(--color-brand-700)] transition-colors">
+                    <input type="checkbox" className="w-4 h-4 rounded border-white/20 lg:border-[var(--color-brand-700)]/20 bg-white/5 lg:bg-transparent accent-[var(--color-accent-400)] lg:accent-[var(--color-brand-700)] cursor-pointer" />
                     <span>Recordar</span>
                   </label>
-                  <a href="#" className="hover:text-[#22d3ee] lg:hover:text-[var(--color-brand-700)] transition-colors text-right">
+                  <a href="#" className="hover:text-[var(--color-accent-400)] lg:hover:text-[var(--color-brand-700)] transition-colors text-right">
                     ¿Olvidaste tu contraseña?
                   </a>
+
                 </div>
               </FadeIn>
             </form>
@@ -145,7 +148,7 @@ export function LoginPage() {
             {/* Pagination Dots (Footer of form) */}
             <FadeIn delay={0.6} y={10} className="mt-12 flex justify-center gap-4">
               <div className="w-2 h-2 rounded-full bg-white/10 lg:bg-[var(--color-brand-100)]" />
-              <div className="w-2 h-2 rounded-full bg-[#22d3ee] lg:bg-[var(--color-brand-700)] shadow-[0_0_10px_rgba(34,211,238,0.8)]" />
+              <div className="w-2 h-2 rounded-full bg-[var(--color-accent-400)] lg:bg-[var(--color-brand-700)] shadow-[0_0_10px_rgba(34,211,238,0.8)]" />
               <div className="w-2 h-2 rounded-full bg-white/10 lg:bg-[var(--color-brand-100)]" />
             </FadeIn>
           </div>
@@ -153,7 +156,8 @@ export function LoginPage() {
           {/* Slogan Anchor (Mobile Only) - Acts as a visual base */}
           <div className="lg:hidden mt-auto pb-8">
             <FadeIn delay={0.8} y={10}>
-              <p className="text-[10px] font-bold text-[#22d3ee]/30 uppercase tracking-[0.4em] text-center">
+              <p className="text-[10px] font-bold text-[var(--color-accent-400)]/30 uppercase tracking-[0.4em] text-center">
+
                 Centro de Desarrollo de Innovación
               </p>
             </FadeIn>

@@ -1,29 +1,55 @@
 @import "tailwindcss";
 @import "./styles/tokens.css";
 
-@theme {
-  --font-display: var(--font-display);
-  --font-mono: var(--font-mono);
-}
+/* 
+  Tailwind v4 automatically detects variables defined in :root 
+  as theme values. We don't need the @theme block if the variables 
+  already follow the standard naming in tokens.css.
+*/
 
 @layer base {
   body {
-    @apply bg-[var(--surface-page)] text-[var(--text-primary)] font-display antialiased;
+    background-color: var(--surface-page);
+    color: var(--text-primary);
+    font-family: var(--font-display);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
     margin: 0;
   }
 
-  h1,
-  h2,
-  h3,
-  h4,
-  h5,
-  h6 {
-    @apply font-bold tracking-tight;
+  h1, h2, h3, h4, h5, h6 {
+    font-weight: var(--fw-bold);
+    letter-spacing: var(--tracking-tight);
   }
 }
 
 @layer components {
+  /* Using standard CSS instead of @apply to avoid IDE warnings 
+     and follow design system principles more strictly */
   .btn-primary {
-    @apply bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)] h-[var(--btn-primary-height)] rounded-[var(--btn-primary-radius)] font-bold uppercase tracking-[var(--btn-primary-tracking)] text-[var(--btn-primary-size)] flex items-center justify-center transition-all duration-200 hover:scale-[1.02] active:scale-[0.98];
+    background-color: var(--color-brand-500);
+    color: var(--text-inverse);
+    height: var(--space-12);
+    border-radius: var(--radius-full);
+    font-weight: var(--fw-bold);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    font-size: var(--text-sm);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all var(--duration-base) var(--ease-smooth);
+    border: none;
+    cursor: pointer;
+  }
+
+  .btn-primary:hover {
+    background-color: var(--color-brand-600);
+    transform: translateY(-1px);
+    box-shadow: 0 8px 20px rgba(2, 11, 26, 0.2);
+  }
+
+  .btn-primary:active {
+    transform: translateY(0);
   }
 }

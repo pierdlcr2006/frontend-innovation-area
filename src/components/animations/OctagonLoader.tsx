@@ -34,7 +34,7 @@ const ICON_FAMILIES = [
   {
     parent: Lightbulb,
     children: [Brain, Zap, Rocket, Microscope],
-    color: '#22d3ee' // cyan-400 (Brand)
+    color: '#22d3ee' // Brand Cyan
   },
   {
     parent: Globe,

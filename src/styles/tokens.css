@@ -1,29 +1,36 @@
 /* src/styles/tokens.css */
 :root {
   /* ═══════════════════════════════════════════════════════
-     PALETA PRINCIPAL — CDI Blue + Cyan
+     PALETA PRINCIPAL — CDI Museum/Tech (Dark Primary)
      ═══════════════════════════════════════════════════════ */
-  --color-brand-50:  #eff6ff;
-  --color-brand-100: #dbeafe;
-  --color-brand-700: #1a56db;
-  --color-brand-800: #1e429f;
-  --color-brand-900: #233876;
+  --color-brand-50:  #f8fafc;
+  --color-brand-100: #f1f5f9;
+  --color-brand-200: #e2e8f0;
+  --color-brand-300: #cbd5e1;
+  --color-brand-400: #94a3b8;
+  --color-brand-500: #020b1a; /* Tech Deep Navy is now Primary */
+  --color-brand-600: #0f172a;
+  --color-brand-700: #1e293b;
+  --color-brand-800: #334155;
+  --color-brand-900: #475569;
 
-  --color-accent-400: #1c9fe8;
-  --color-accent-500: #0ea5e9;
-  --color-accent-600: #0284c7;
-  --color-accent-text: #38bdf8;
+  --color-accent-400: #22d3ee; /* Neon Cyan */
+  --color-accent-500: #06b6d4;
+  --color-accent-600: #0891b2;
+  --color-accent-text: #1c9fe8;
 
-  --color-dark-panel-from: #060d1f;
-  --color-dark-panel-to:   #0c1a3a;
+  /* Colores de fondo oscuros */
+  --color-dark-panel-from: #020b1a;
+  --color-dark-panel-to:   #051a3a;
+  --color-dark-glow:       rgba(34, 211, 238, 0.1);
 
   /* ═══════════════════════════════════════════════════════
      PERFILES DE USUARIO
      ═══════════════════════════════════════════════════════ */
-  --color-admin:       #1e3a8a;
-  --color-coordinator: #0891b2;
-  --color-mentor:      #059669;
-  --color-participant: #d97706;
+  --color-admin:       #020b1a;
+  --color-coordinator: #1e293b;
+  --color-mentor:      #0891b2;
+  --color-participant: #020b1a; /* All profiles now lean towards the dark tech theme */
 
   /* ═══════════════════════════════════════════════════════
      ESTADOS SEMÁNTICOS
@@ -34,40 +41,40 @@
   --color-warning-bg:   #fffbeb;
   --color-danger:       #ef4444;
   --color-danger-bg:    #fef2f2;
-  --color-info:         #06b6d4;
-  --color-info-bg:      #ecfeff;
+  --color-info:         #1c9fe8;
+  --color-info-bg:      #f0f9ff;
   --color-neutral:      #64748b;
   --color-neutral-bg:   #f8fafc;
 
   /* ═══════════════════════════════════════════════════════
      TEXTO
      ═══════════════════════════════════════════════════════ */
-  --text-primary:   #0f172a;
+  --text-primary:   #020b1a;
   --text-secondary: #334155;
   --text-muted:     #64748b;
   --text-disabled:  #94a3b8;
   --text-inverse:   #ffffff;
-  --text-accent:    #06b6d4;
+  --text-accent:    #1c9fe8;
 
   /* ═══════════════════════════════════════════════════════
      SUPERFICIES
      ═══════════════════════════════════════════════════════ */
-  --surface-page:    #f0f4f8;
+  --surface-page:    #f8fafc;
   --surface-base:    #ffffff;
-  --surface-subtle:  #f8fafc;
+  --surface-subtle:  #f1f5f9;
   --surface-raised:  #ffffff;
-  --surface-overlay: rgba(8, 13, 26, 0.65);
-  --surface-dark:    linear-gradient(135deg, #080d1a 0%, #0d1f3c 60%, #0a1628 100%);
+  --surface-overlay: rgba(2, 11, 26, 0.7);
+  --surface-dark:    linear-gradient(135deg, #020b1a 0%, #051a3a 100%);
 
   /* Sidebar */
   --sidebar-bg:          #ffffff;
-  --sidebar-width:       280px;
-  --sidebar-item-active-bg:    #eef2ff;
-  --sidebar-item-active-text:  #1e3a8a;
+  --sidebar-width:       260px;
+  --sidebar-item-active-bg:    rgba(2, 11, 26, 0.05);
+  --sidebar-item-active-text:  #020b1a;
   --sidebar-item-hover-bg:     #f8fafc;
   --sidebar-item-text:         #64748b;
   --sidebar-item-icon:         #94a3b8;
-  --sidebar-item-icon-active:  #1e3a8a;
+  --sidebar-item-icon-active:  #020b1a;
 
   /* ═══════════════════════════════════════════════════════
      BORDES
@@ -75,8 +82,8 @@
   --border-default:  #e2e8f0;
   --border-subtle:   #f1f5f9;
   --border-strong:   #cbd5e1;
-  --border-accent:   #06b6d4;
-  --border-brand:    #1e3a8a;
+  --border-accent:   #1c9fe8;
+  --border-brand:    #020b1a;
 
   /* ═══════════════════════════════════════════════════════
      TIPOGRAFÍA
@@ -123,19 +130,19 @@
      ═══════════════════════════════════════════════════════ */
   --radius-xs:   4px;
   --radius-sm:   6px;
-  --radius-md:   10px;
-  --radius-lg:   14px;
-  --radius-xl:   20px;
+  --radius-md:   12px;
+  --radius-lg:   16px;
+  --radius-xl:   24px;
   --radius-full: 9999px;
 
   /* ═══════════════════════════════════════════════════════
      SOMBRAS
      ═══════════════════════════════════════════════════════ */
-  --shadow-xs:       0 1px 2px rgba(15, 23, 42, 0.04);
-  --shadow-card:     0 1px 3px rgba(15, 23, 42, 0.06), 0 2px 8px rgba(15, 23, 42, 0.04);
-  --shadow-elevated: 0 4px 16px rgba(15, 23, 42, 0.08), 0 1px 4px rgba(15, 23, 42, 0.04);
-  --shadow-modal:    0 20px 60px rgba(15, 23, 42, 0.16), 0 4px 16px rgba(15, 23, 42, 0.08);
-  --shadow-sidebar:  2px 0 8px rgba(15, 23, 42, 0.04);
+  --shadow-xs:       0 1px 2px rgba(2, 11, 26, 0.04);
+  --shadow-card:     0 4px 20px rgba(2, 11, 26, 0.04), 0 1px 4px rgba(2, 11, 26, 0.02);
+  --shadow-elevated: 0 12px 40px rgba(2, 11, 26, 0.08), 0 2px 8px rgba(2, 11, 26, 0.04);
+  --shadow-modal:    0 32px 80px rgba(2, 11, 26, 0.2), 0 4px 16px rgba(2, 11, 26, 0.1);
+  --shadow-sidebar:  4px 0 24px rgba(2, 11, 26, 0.03);
 
   /* ═══════════════════════════════════════════════════════
      MOTION
@@ -143,16 +150,21 @@
   --ease-spring:  cubic-bezier(0.34, 1.56, 0.64, 1);
   --ease-smooth:  cubic-bezier(0.4, 0, 0.2, 1);
   --duration-fast:   150ms;
-  --duration-base:   220ms;
-  --duration-slow:   380ms;
+  --duration-base:   250ms;
+  --duration-slow:   450ms;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --surface-page:    #0f172a;
-    --surface-base:    #1e293b;
-    --border-default:  #334155;
-    --text-primary:    #f1f5f9;
+    --surface-page:    #01060f;
+    --surface-base:    #020b1a;
+    --surface-subtle:  #051126;
+    --border-default:  rgba(255, 255, 255, 0.08);
+    --border-subtle:   rgba(255, 255, 255, 0.04);
+    --text-primary:    #ffffff;
     --text-secondary:  #cbd5e1;
+    --text-muted:      #94a3b8;
+    --sidebar-bg:      #020b1a;
+    --shadow-card:     0 4px 20px rgba(0, 0, 0, 0.2);
   }
 }
