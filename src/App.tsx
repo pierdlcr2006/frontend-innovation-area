@@ -5,6 +5,7 @@ import { ParticipantDashboard } from './features/participant/pages/ParticipantDa
 import { ProjectsPage } from './features/participant/pages/ProjectsPage.tsx';
 import { ProjectDetailPage } from './features/participant/pages/ProjectDetailPage.tsx';
 import { DeliverableDetailPage } from './features/participant/pages/DeliverableDetailPage.tsx';
+import { ConvocatoriaDetailPage } from './features/participant/pages/ConvocatoriaDetailPage.tsx';
 
 function App() {
   return (
@@ -16,6 +17,7 @@ function App() {
           <Route path="/projects" element={<ProjectsPage />} />
           <Route path="/projects/:id" element={<ProjectDetailPage />} />
           <Route path="/projects/:projectId/deliverables/:deliverableId" element={<DeliverableDetailPage />} />
+          <Route path="/convocatorias/:id" element={<ConvocatoriaDetailPage />} />
           <Route path="/" element={<Navigate to="/dashboard" replace />} />
         </Routes>
       </div>
