@@ -1,6 +1,6 @@
 import { Mail, ShieldCheck, Target, Zap, LayoutDashboard, FileCheck, Calendar } from 'lucide-react';
 import { useMediaQuery } from 'react-responsive';
-import { AppShell } from '../../../components/layout/AppShell.tsx';
+
 import { Card } from '../../../components/ui/Card.tsx';
 import { Avatar } from '../../../components/ui/Avatar.tsx';
 import { Badge } from '../../../components/ui/Badge.tsx';
@@ -62,8 +62,7 @@ export function TeamMembersPage() {
   }, { scope: containerRef, dependencies: [isMobileView] });
 
   return (
-    <AppShell>
-      <div ref={containerRef} className="flex flex-col lg:flex-row h-[calc(100dvh-64px)] overflow-hidden bg-white">
+    <div ref={containerRef} className="flex flex-col lg:flex-row h-[calc(100dvh-64px)] overflow-hidden bg-white">
         
         {/* ─── COLUMNA IZQUIERDA: Integrantes (Roster) ─── */}
         <div className="flex-1 flex flex-col overflow-y-auto custom-scrollbar-minimal p-6 md:p-10 lg:p-16">
@@ -193,7 +192,6 @@ export function TeamMembersPage() {
           </div>
         </div>
       </div>
-    </AppShell>
   );
 }
 

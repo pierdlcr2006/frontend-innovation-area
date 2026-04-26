@@ -1,5 +1,5 @@
 import { Send, Plus, Smile, Circle, Search } from 'lucide-react';
-import { AppShell } from '../../../components/layout/AppShell.tsx';
+
 
 import { Avatar } from '../../../components/ui/Avatar.tsx';
 import { Input } from '../../../components/ui/Input.tsx';
@@ -32,9 +32,7 @@ export function TeamChatPage() {
   }, []);
 
   return (
-    <AppShell>
-      {/* Full-bleed container — no PageWrapper max-width, fills entire area */}
-      <div className="flex flex-col md:flex-row h-[calc(100dvh-64px)] overflow-hidden">
+    <div className="flex flex-col md:flex-row h-[calc(100dvh-64px)] overflow-hidden">
         
         {/* ─── LEFT PANEL: Chat area ─── */}
         <div className="flex-1 flex flex-col min-w-0 bg-white border-r border-slate-100">
@@ -101,7 +99,6 @@ export function TeamChatPage() {
         {/* ─── RIGHT PANEL: Integrantes del equipo ─── */}
         {!isMobile && <MembersSidebar selectedMemberId={selectedMemberId} onSelectMember={setSelectedMemberId} />}
       </div>
-    </AppShell>
   );
 }
 

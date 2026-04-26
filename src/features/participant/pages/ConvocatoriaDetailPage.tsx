@@ -9,7 +9,7 @@ import {
   Bookmark,
   ArrowLeft
 } from 'lucide-react';
-import { AppShell } from '../../../components/layout/AppShell.tsx';
+
 import { PageWrapper } from '../../../components/layout/PageWrapper.tsx';
 import { Card } from '../../../components/ui/Card.tsx';
 import { ConvocatoriaHero } from '../../../components/convocatoria/ConvocatoriaHero.tsx';
@@ -38,8 +38,7 @@ export function ConvocatoriaDetailPage() {
   }, { scope: containerRef, dependencies: [id] });
 
   return (
-    <AppShell>
-      <PageWrapper className="pb-20">
+    <PageWrapper className="pb-20">
         <div ref={containerRef}>
           {/* Back Nav */}
           <Link to="/dashboard" className="flex items-center gap-2 text-[var(--text-muted)] hover:text-[var(--color-brand-500)] transition-colors mb-6 group">
@@ -132,7 +131,6 @@ export function ConvocatoriaDetailPage() {
           </div>
         </div>
       </PageWrapper>
-    </AppShell>
   );
 }
 

@@ -9,7 +9,6 @@ import {
   ChevronRight, 
   FileText
 } from 'lucide-react';
-import { AppShell } from '../../../components/layout/AppShell.tsx';
 import { PageWrapper } from '../../../components/layout/PageWrapper.tsx';
 import { Card } from '../../../components/ui/Card.tsx';
 import { Avatar } from '../../../components/ui/Avatar.tsx';
@@ -88,8 +87,7 @@ export function ProjectsPage() {
   }, { dependencies: [viewMode] });
 
   return (
-    <AppShell>
-      <PageWrapper>
+    <PageWrapper>
         <div className="flex flex-col md:flex-row gap-6 md:gap-8 pb-10">
           
           {/* Main Content Area */}
@@ -120,7 +118,6 @@ export function ProjectsPage() {
           </aside>
         </div>
       </PageWrapper>
-    </AppShell>
   );
 }
 

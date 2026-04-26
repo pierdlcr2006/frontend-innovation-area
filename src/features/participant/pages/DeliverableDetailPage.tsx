@@ -1,7 +1,7 @@
 import { useRef } from 'react';
 import { ArrowLeft } from 'lucide-react';
 import { Link, useParams } from 'react-router-dom';
-import { AppShell } from '../../../components/layout/AppShell.tsx';
+
 import { PageWrapper } from '../../../components/layout/PageWrapper.tsx';
 import { DeliverableContent } from '../../../components/projects/DeliverableContent.tsx';
 import { DeliverableSidebar } from '../../../components/projects/DeliverableSidebar.tsx';
@@ -26,8 +26,7 @@ export function DeliverableDetailPage() {
   }, { scope: containerRef });
 
   return (
-    <AppShell>
-      <PageWrapper className="pb-20">
+    <PageWrapper className="pb-20">
         <div ref={containerRef}>
           {/* Header Navigation */}
           <div className="header-anim flex items-center gap-4 mb-8">
@@ -55,6 +54,5 @@ export function DeliverableDetailPage() {
           </div>
         </div>
       </PageWrapper>
-    </AppShell>
   );
 }

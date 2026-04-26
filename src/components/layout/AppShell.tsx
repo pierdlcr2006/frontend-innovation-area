@@ -1,19 +1,23 @@
 import { type ReactNode, Suspense, useState, useCallback } from 'react';
+import { Outlet } from 'react-router-dom';
 import { Sidebar } from './Sidebar.tsx';
 import { Topbar } from './Topbar.tsx';
 import { Skeleton } from '../ui/Skeleton.tsx';
 
 interface AppShellProps {
-  children: ReactNode;
+  children?: ReactNode;
 }
 
 /**
  * AppShell - Main layout container
- * Applied React Best Practices:
- * - type-only imports for ReactNode
- * - Suspense boundary for children to eliminate waterfalls (Rule 45)
- * - Semantic HTML5 tags (main)
- * - Mobile drawer sidebar with backdrop overlay
+ *
+ * Used as a Layout Route in React Router so that the Sidebar and Topbar
+ * are mounted ONCE and persist across all page navigations.
+ * Pages render inside <Outlet /> (or via {children} for backward compat).
+ *
+ * This fixes:
+ * - Sidebar state (isPinned, isHovered, dropdowns) resetting on navigate
+ * - Sidebar re-mounting and losing its expanded/collapsed mode
  */
 export function AppShell({ children }: AppShellProps) {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
@@ -27,9 +31,9 @@ export function AppShell({ children }: AppShellProps) {
   }, []);
 
   return (
-    <div className="flex min-h-screen bg-[var(--surface-page)] overflow-hidden">
-      {/* Desktop Sidebar - always visible on lg+ */}
-      <Sidebar className="hidden lg:flex w-[260px] shrink-0 border-r border-[var(--border-subtle)]" />
+    <div className="flex h-screen bg-[var(--surface-page)] overflow-hidden">
+      {/* Desktop Sidebar - always visible on lg+. Width is managed internally by Sidebar */}
+      <Sidebar className="hidden lg:flex shrink-0" />
       
       {/* Mobile Sidebar Drawer - overlay */}
       {isSidebarOpen && (
@@ -39,6 +43,7 @@ export function AppShell({ children }: AppShellProps) {
         />
       )}
       <Sidebar 
+        forceOpen
         className={`
           fixed inset-y-0 left-0 z-[70] w-[280px] 
           transform transition-transform duration-300 ease-out
@@ -52,7 +57,8 @@ export function AppShell({ children }: AppShellProps) {
         <Topbar onToggleSidebar={toggleSidebar} />
         <div className="flex-1 overflow-y-auto overflow-x-hidden relative">
           <Suspense fallback={<AppShellFallback />}>
-            {children}
+            {/* Outlet renders the matched child route. children is for backward compat. */}
+            {children ?? <Outlet />}
           </Suspense>
         </div>
       </main>

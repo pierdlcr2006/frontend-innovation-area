@@ -1,7 +1,7 @@
 import { useRef } from 'react';
 import { ArrowLeft } from 'lucide-react';
 import { Link, useParams } from 'react-router-dom';
-import { AppShell } from '../../../components/layout/AppShell.tsx';
+
 import { PageWrapper } from '../../../components/layout/PageWrapper.tsx';
 import { ProjectHero } from '../../../components/projects/ProjectHero.tsx';
 import { ProjectMilestoneTimeline } from '../../../components/projects/ProjectMilestoneTimeline.tsx';
@@ -42,8 +42,7 @@ export function ProjectDetailPage() {
   }, { scope: containerRef, dependencies: [id] });
 
   return (
-    <AppShell>
-      <PageWrapper className="pb-20">
+    <PageWrapper className="pb-20">
         <div ref={containerRef}>
           {/* Header Navigation */}
           <div className="flex items-center gap-4 mb-6">
@@ -76,6 +75,5 @@ export function ProjectDetailPage() {
           </div>
         </div>
       </PageWrapper>
-    </AppShell>
   );
 }

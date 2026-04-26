@@ -1,5 +1,5 @@
 import { Folder, FileText, MoreVertical, Upload, Plus, ChevronRight, FileSpreadsheet, Image } from 'lucide-react';
-import { AppShell } from '../../../components/layout/AppShell.tsx';
+
 import { PageWrapper } from '../../../components/layout/PageWrapper.tsx';
 import { Card } from '../../../components/ui/Card.tsx';
 import { Button } from '../../../components/ui/Button.tsx';
@@ -12,8 +12,7 @@ export function TeamFilesPage() {
   const filesToDisplay = currentFolder ? currentFolder.children || [] : MOCK_TEAM_FILES;
 
   return (
-    <AppShell>
-      <PageWrapper>
+    <PageWrapper>
         <div className="max-w-6xl mx-auto flex flex-col gap-8">
           {/* Header */}
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
@@ -105,7 +104,6 @@ export function TeamFilesPage() {
           </Card>
         </div>
       </PageWrapper>
-    </AppShell>
   );
 }
 

@@ -1,6 +1,7 @@
 /* src/App.tsx */
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { LoginPage } from './features/auth/pages/LoginPage.tsx';
+import { AppShell } from './components/layout/AppShell.tsx';
 import { ParticipantDashboard } from './features/participant/pages/ParticipantDashboard.tsx';
 import { ProjectsPage } from './features/participant/pages/ProjectsPage.tsx';
 import { ProjectDetailPage } from './features/participant/pages/ProjectDetailPage.tsx';
@@ -10,21 +11,33 @@ import { TeamMembersPage } from './features/participant/pages/TeamMembersPage.ts
 import { TeamChatPage } from './features/participant/pages/TeamChatPage.tsx';
 import { TeamFilesPage } from './features/participant/pages/TeamFilesPage.tsx';
 
+/**
+ * App — Root routing.
+ *
+ * AppShell is used as a **layout route** so it mounts ONCE.
+ * The Sidebar/Topbar persist across navigations — their state
+ * (isPinned, hover, open dropdowns) is never lost.
+ */
 function App() {
   return (
     <Router>
       <div className="antialiased text-[var(--text-primary)]">
         <Routes>
+          {/* Auth — no shell */}
           <Route path="/login" element={<LoginPage />} />
-          <Route path="/dashboard" element={<ParticipantDashboard />} />
-          <Route path="/projects" element={<ProjectsPage />} />
-          <Route path="/projects/:id" element={<ProjectDetailPage />} />
-          <Route path="/projects/:projectId/deliverables/:deliverableId" element={<DeliverableDetailPage />} />
-          <Route path="/convocatorias/:id" element={<ConvocatoriaDetailPage />} />
-          <Route path="/team/members" element={<TeamMembersPage />} />
-          <Route path="/team/chat" element={<TeamChatPage />} />
-          <Route path="/team/files" element={<TeamFilesPage />} />
-          <Route path="/" element={<Navigate to="/dashboard" replace />} />
+
+          {/* All authenticated pages share AppShell as layout */}
+          <Route element={<AppShell />}>
+            <Route path="/dashboard" element={<ParticipantDashboard />} />
+            <Route path="/projects" element={<ProjectsPage />} />
+            <Route path="/projects/:id" element={<ProjectDetailPage />} />
+            <Route path="/projects/:projectId/deliverables/:deliverableId" element={<DeliverableDetailPage />} />
+            <Route path="/convocatorias/:id" element={<ConvocatoriaDetailPage />} />
+            <Route path="/team/members" element={<TeamMembersPage />} />
+            <Route path="/team/chat" element={<TeamChatPage />} />
+            <Route path="/team/files" element={<TeamFilesPage />} />
+            <Route path="/" element={<Navigate to="/dashboard" replace />} />
+          </Route>
         </Routes>
       </div>
     </Router>

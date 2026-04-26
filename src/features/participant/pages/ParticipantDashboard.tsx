@@ -6,7 +6,6 @@ import {
   Stethoscope, Microscope, ArrowRight,
   ChevronLeft, ChevronRight, CloudSun
 } from 'lucide-react';
-import { AppShell } from '../../../components/layout/AppShell.tsx';
 import { PageWrapper } from '../../../components/layout/PageWrapper.tsx';
 import { Card } from '../../../components/ui/Card.tsx';
 import { Badge } from '../../../components/ui/Badge.tsx';
@@ -142,8 +141,7 @@ export function ParticipantDashboard() {
   };
 
   return (
-    <AppShell>
-      <PageWrapper>
+    <PageWrapper>
         <div className="flex flex-col gap-10 pb-10">
           
           {/* 1. SECCIÓN: PROYECTO ACTIVO */}
@@ -342,6 +340,5 @@ export function ParticipantDashboard() {
 
         </div>
       </PageWrapper>
-    </AppShell>
   );
 }
