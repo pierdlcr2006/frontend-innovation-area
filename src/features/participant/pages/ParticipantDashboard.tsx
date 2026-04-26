@@ -1,19 +1,20 @@
 import { useState, useRef } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { 
-  ArrowRightLeft, ExternalLink, 
+  ArrowRightLeft, 
   MessageSquare, LayoutGrid, CheckCircle2, 
   Megaphone, Leaf, 
   Stethoscope, Microscope, ArrowRight,
-  ChevronLeft, ChevronRight, CloudSun
+  CloudSun
 } from 'lucide-react';
 import { PageWrapper } from '../../../components/layout/PageWrapper.tsx';
 import { Card } from '../../../components/ui/Card.tsx';
 import { Badge } from '../../../components/ui/Badge.tsx';
 import { Avatar } from '../../../components/ui/Avatar.tsx';
 import { ProgressBar } from '../../../components/ui/ProgressBar.tsx';
-import { Button } from '../../../components/ui/Button.tsx';
 import { StaggerList } from '../../../components/animations/StaggerList.tsx';
-import { FadeIn } from '../../../components/animations/FadeIn.tsx';
+import { InfiniteCarousel } from '../../../components/ui/InfiniteCarousel.tsx';
+import { useGSAP } from '@gsap/react';
 import { gsap } from '../../../lib/gsapConfig.ts';
 
 const MOCK_PROJECTS = [
@@ -23,6 +24,7 @@ const MOCK_PROJECTS = [
     stage: 'Etapa 2',
     progress: 60,
     phase: 'Prototipado',
+    image: 'https://images.unsplash.com/photo-1473341304170-971dccb5ac1e?w=1600&auto=format&fit=crop',
     mentor: {
       name: 'Dr. José Ramírez',
       avatar: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=100&h=100&fit=crop',
@@ -35,6 +37,7 @@ const MOCK_PROJECTS = [
     stage: 'Etapa 3',
     progress: 85,
     phase: 'Pruebas Beta',
+    image: 'https://images.unsplash.com/photo-1518770660439-4636190af475?w=1600&auto=format&fit=crop',
     mentor: {
       name: 'Dra. Elena Solís',
       avatar: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=100&h=100&fit=crop',
@@ -44,7 +47,7 @@ const MOCK_PROJECTS = [
 ];
 
 export function ParticipantDashboard() {
-  const scrollContainerRef = useRef<HTMLDivElement>(null);
+  const navigate = useNavigate();
   const projectCardRef = useRef<HTMLDivElement>(null);
   const [activeProjectIdx, setActiveProjectIdx] = useState(0);
   const activeProject = MOCK_PROJECTS[activeProjectIdx];
@@ -106,113 +109,107 @@ export function ParticipantDashboard() {
     },
   ];
 
-  const scroll = (direction: 'left' | 'right') => {
-    if (!scrollContainerRef.current) return;
-    const container = scrollContainerRef.current;
-    const scrollAmount = 300;
-    const targetScroll = container.scrollLeft + (direction === 'left' ? -scrollAmount : scrollAmount);
+
+
+  const handleSwitchProject = () => {
+    if (!projectCardRef.current) return;
     
-    gsap.to(container, {
-      scrollLeft: targetScroll,
-      duration: 0.6,
-      ease: 'power2.out'
+    gsap.to(projectCardRef.current, {
+      opacity: 0,
+      y: 20,
+      scale: 0.95,
+      duration: 0.3,
+      ease: 'power2.in',
+      onComplete: () => setActiveProjectIdx((prev) => (prev + 1) % MOCK_PROJECTS.length)
     });
   };
 
-  const handleSwitchProject = () => {
-    const nextIdx = (activeProjectIdx + 1) % MOCK_PROJECTS.length;
+  useGSAP(() => {
+    if (!projectCardRef.current) return;
     
-    // Premium Switch Animation
-    const tl = gsap.timeline();
-    
-    tl.to(projectCardRef.current, {
-      opacity: 0,
-      y: 15,
-      scale: 0.98,
-      duration: 0.3,
-      ease: 'power2.in',
-      onComplete: () => setActiveProjectIdx(nextIdx)
-    });
-    
-    tl.fromTo(projectCardRef.current, 
-      { opacity: 0, y: -15, scale: 0.98 },
-      { opacity: 1, y: 0, scale: 1, duration: 0.5, ease: 'back.out(1.7)' }
+    gsap.fromTo(projectCardRef.current, 
+      { opacity: 0, y: -20, scale: 0.95 },
+      { opacity: 1, y: 0, scale: 1, duration: 0.6, ease: 'back.out(1.7)' }
     );
-  };
+  }, { dependencies: [activeProjectIdx], scope: projectCardRef });
 
   return (
     <PageWrapper>
         <div className="flex flex-col gap-10 pb-10">
           
           {/* 1. SECCIÓN: PROYECTO ACTIVO */}
-          <FadeIn>
-            <div className="flex flex-col gap-6" ref={projectCardRef}>
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div className="flex flex-col gap-1">
-                  <div className="flex items-center gap-2 text-[var(--text-muted)] font-bold text-[10px] tracking-widest uppercase">
-                    PROYECTO ACTIVO 
-                    <button 
-                      onClick={handleSwitchProject}
-                      className="p-1.5 rounded-lg hover:bg-slate-100 text-[var(--color-brand-500)] transition-all active:scale-90"
-                      title="Cambiar proyecto"
-                    >
-                      <ArrowRightLeft size={16} />
-                    </button>
-                  </div>
-                  <div className="flex items-center gap-4">
-                    <h1 className="text-3xl font-extrabold text-[var(--text-primary)] tracking-tight">{activeProject.title}</h1>
-                    <Badge className="bg-emerald-100 text-emerald-700 border-emerald-200">{activeProject.stage}</Badge>
-                  </div>
-                </div>
-                <Button className="rounded-xl border-[var(--border-default)] bg-white hover:bg-slate-50 text-[var(--color-brand-500)] font-bold py-6 px-6 shadow-sm flex items-center gap-2 group">
-                  Abrir proyecto <ExternalLink size={18} className="group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
-                </Button>
-              </div>
+          <div className="flex flex-col gap-4">
+            <div className="flex items-center gap-2 text-[var(--text-muted)] font-bold text-[10px] tracking-widest uppercase ml-1">
+              PROYECTO ACTIVO 
+              <button 
+                onClick={handleSwitchProject}
+                className="p-1.5 rounded-lg hover:bg-slate-100 text-[var(--color-brand-500)] transition-all active:scale-90"
+                title="Cambiar proyecto"
+              >
+                <ArrowRightLeft size={16} />
+              </button>
+            </div>
 
-              <Card className="p-6 sm:p-8 bg-white border-[var(--border-subtle)] shadow-xl shadow-slate-200/50">
-                <div className="flex flex-col gap-8">
-                  {/* Status & Progress */}
-                  <div className="flex flex-col gap-4">
-                    <div className="flex justify-between items-end">
-                      <span className="text-sm font-semibold text-[var(--text-secondary)]">
-                        {activeProject.phase} <span className="mx-1 text-[var(--text-muted)] opacity-50">·</span> {activeProject.progress}% completado
-                      </span>
-                      <span className="text-lg font-bold text-[var(--color-brand-500)]">{activeProject.progress}%</span>
+            <div ref={projectCardRef} style={{ opacity: 0 }}>
+                <Card 
+                  onClick={() => navigate(`/projects/${activeProject.id}`)}
+                  className="p-6 sm:p-8 relative overflow-hidden border-0 shadow-2xl shadow-slate-200/50 cursor-pointer group min-h-[300px] flex flex-col justify-between"
+                >
+                  {/* Fondo de imagen con overlay */}
+                  <div 
+                    className="absolute inset-0 bg-cover bg-center transition-transform duration-700 group-hover:scale-105"
+                    style={{ backgroundImage: `url(${activeProject.image})` }}
+                  />
+                  <div className="absolute inset-0 bg-black/60 group-hover:bg-black/50 transition-all duration-500" />
+                  
+                  <div className="relative z-10 flex flex-col gap-6">
+                    {/* Title & Stage Inside */}
+                    <div className="flex items-center gap-4 mb-2">
+                      <h1 className="text-3xl font-extrabold text-white tracking-tight">{activeProject.title}</h1>
+                      <Badge className="bg-white/20 text-white border-white/10 backdrop-blur-md font-bold">{activeProject.stage}</Badge>
                     </div>
-                    <ProgressBar 
-                      value={activeProject.progress} 
-                      height="sm" 
-                      className="[&>div>div]:bg-[var(--color-brand-500)] rounded-full bg-slate-100" 
-                    />
+
+                    {/* Status & Progress */}
+                    <div className="flex flex-col gap-4">
+                      <div className="flex justify-between items-end">
+                        <span className="text-[10px] font-black text-white/80 uppercase tracking-[0.2em]">
+                          Hitos completados
+                        </span>
+                        <span className="text-lg font-black text-white">{activeProject.progress}%</span>
+                      </div>
+                      <ProgressBar 
+                        value={activeProject.progress} 
+                        height="sm" 
+                        className="[&>div>div]:bg-white rounded-full bg-white/20" 
+                      />
+                    </div>
                   </div>
 
                   {/* Mentor Row */}
-                  <div className="flex flex-col sm:flex-row items-center justify-between gap-6 pt-6 border-t border-[var(--border-subtle)]">
+                  <div className="relative z-10 flex flex-col sm:flex-row items-center justify-between gap-6 pt-6 border-t border-white/10 mt-6">
                     <div className="flex items-center gap-4">
                       <Avatar 
                         src={activeProject.mentor.avatar} 
                         fallback={activeProject.mentor.name.substring(0, 2).toUpperCase()}
-                        className="w-12 h-12 ring-4 ring-slate-50"
+                        className="w-12 h-12 ring-4 ring-white/10"
                       />
                       <div className="flex flex-col">
-                        <span className="font-bold text-[var(--text-primary)]">{activeProject.mentor.name}</span>
+                        <span className="font-bold text-white">{activeProject.mentor.name}</span>
                         <div className="flex items-center gap-2">
-                          <span className={`w-2 h-2 rounded-full ${activeProject.mentor.online ? 'bg-emerald-500 animate-pulse' : 'bg-slate-300'}`} />
-                          <span className="text-xs text-[var(--text-muted)] font-medium">En línea <span className="mx-1">·</span> Mentor</span>
+                          <span className={`w-2 h-2 rounded-full ${activeProject.mentor.online ? 'bg-emerald-400 animate-pulse' : 'bg-slate-500'}`} />
+                          <span className="text-xs text-white/60 font-medium">En línea <span className="mx-1">·</span> Mentor</span>
                         </div>
                       </div>
                     </div>
                     
                     <div className="flex items-center gap-2">
-                      <Badge variant="neutral" className="bg-slate-100 text-slate-600">3 hitos pendientes</Badge>
+                      <Badge variant="neutral" className="bg-white/10 text-white border-white/10 backdrop-blur-md font-bold">3 hitos pendientes</Badge>
                     </div>
                   </div>
-                </div>
-              </Card>
+                </Card>
+              </div>
             </div>
-          </FadeIn>
-
-          {/* 2. SECCIÓN: PRÓXIMAS CONVOCATORIAS (CARRUSEL) */}
+          {/* 2. SECCIÓN: PRÓXIMAS CONVOCATORIAS (INFINITE CAROUSEL) */}
           <div className="flex flex-col gap-6">
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
               <div className="flex items-center gap-3">
@@ -221,82 +218,62 @@ export function ParticipantDashboard() {
                 </div>
                 <h2 className="text-sm sm:text-lg font-bold text-[var(--color-brand-500)] uppercase tracking-widest">Próximas Convocatorias</h2>
               </div>
-              
-              <div className="flex gap-2">
-                <button 
-                  onClick={() => scroll('left')}
-                  className="p-2 rounded-full bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 hover:text-[var(--color-brand-500)] transition-all shadow-sm"
-                >
-                  <ChevronLeft size={20} />
-                </button>
-                <button 
-                  onClick={() => scroll('right')}
-                  className="p-2 rounded-full bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 hover:text-[var(--color-brand-500)] transition-all shadow-sm"
-                >
-                  <ChevronRight size={20} />
-                </button>
-              </div>
             </div>
 
             <div className="relative">
-              <div 
-                ref={scrollContainerRef}
-                className="flex overflow-x-auto pb-6 scrollbar-hide gap-5 -mx-4 px-4 sm:mx-0 sm:px-0 scroll-smooth"
-              >
-                <StaggerList className="flex gap-5">
-                  {upcomingCalls.map((call) => (
-                    <div key={call.id} className="min-w-[180px] sm:min-w-[220px] group cursor-pointer">
-          <Card 
-          className="p-0 overflow-hidden border-0 relative h-[250px] sm:h-[300px] shadow-xl group-hover:shadow-2xl transition-all duration-500 group"
-        >
-          {/* Imagen de fondo */}
-          <div 
-            className="absolute inset-0 bg-cover bg-center transition-transform duration-700 group-hover:scale-105"
-            style={{
-              backgroundImage: `url(${call.image})`
-            }}
-          />
+              <InfiniteCarousel speed={50} gap={20}>
+                {upcomingCalls.map((call) => (
+                  <div key={call.id} className="w-[220px] sm:w-[280px] group cursor-pointer py-2">
+                    <Card 
+                      className="p-0 overflow-hidden border-0 relative h-[300px] sm:h-[350px] shadow-xl group-hover:shadow-2xl transition-all duration-500 group"
+                    >
+                      {/* Imagen de fondo */}
+                      <div 
+                        className="absolute inset-0 bg-cover bg-center transition-transform duration-700 group-hover:scale-105"
+                        style={{
+                          backgroundImage: `url(${call.image})`
+                        }}
+                      />
 
-          {/* Overlay oscuro */}
-          <div className="absolute inset-0 bg-black/50 group-hover:bg-black/40 transition-all duration-500"></div>
-          
-          {/* Icono pequeño arriba */}
-          <div className="absolute top-4 right-4 z-20">
-            <div className="bg-white/10 backdrop-blur-md rounded-full p-2 text-white/70 border border-white/10 group-hover:text-white transition-colors">
-              <call.icon size={16} />
-            </div>
-          </div>
+                      {/* Overlay oscuro */}
+                      <div className="absolute inset-0 bg-black/50 group-hover:bg-black/40 transition-all duration-500"></div>
+                      
+                      {/* Icono pequeño arriba */}
+                      <div className="absolute top-4 right-4 z-20">
+                        <div className="bg-white/10 backdrop-blur-md rounded-full p-2 text-white/70 border border-white/10 group-hover:text-white transition-colors">
+                          <call.icon size={16} />
+                        </div>
+                      </div>
 
-          {/* Contenido */}
-          <div className="absolute inset-0 z-20 p-6 flex flex-col justify-end">
-            <div className="flex flex-col gap-2">
-              <span className="text-[9px] font-extrabold text-[var(--color-accent-400)] tracking-[0.2em] uppercase">
-                {call.category}
-              </span>
+                      {/* Contenido */}
+                      <div className="absolute inset-0 z-20 p-6 flex flex-col justify-end">
+                        <div className="flex flex-col gap-2">
+                          <span className="text-[9px] font-extrabold text-[var(--color-accent-400)] tracking-[0.2em] uppercase">
+                            {call.category}
+                          </span>
 
-              <h3 className="text-xl font-extrabold text-white leading-tight tracking-tight">
-                {call.title}
-              </h3>
+                          <h3 className="text-xl font-extrabold text-white leading-tight tracking-tight">
+                            {call.title}
+                          </h3>
 
-              <div className="mt-3">
-                <Badge 
-                  className={`
-                    ${call.variant === 'danger' ? 'bg-[#ff004c]' : 
-                      call.variant === 'warning' ? 'bg-[#f59e0b]' : 
-                      call.variant === 'info' ? 'bg-[#00a6ff]' : 'bg-[#334155]'}
-                    text-white border-0 font-extrabold text-[8px] px-4 py-2 rounded-full uppercase tracking-widest
-                  `}
-                >
-                  {call.status}
-                </Badge>
-              </div>
-            </div>
-          </div>
-        </Card>
-                    </div>
-                  ))}
-                </StaggerList>
-              </div>
+                          <div className="mt-3">
+                            <Badge 
+                              className={`
+                                ${call.variant === 'danger' ? 'bg-[#ff004c]' : 
+                                  call.variant === 'warning' ? 'bg-[#f59e0b]' : 
+                                  call.variant === 'info' ? 'bg-[#00a6ff]' : 'bg-[#334155]'}
+                                text-white border-0 font-extrabold text-[8px] px-4 py-2 rounded-full uppercase tracking-widest
+                              `}
+                            >
+                              {call.status}
+                            </Badge>
+                          </div>
+                        </div>
+                      </div>
+                    </Card>
+                  </div>
+                ))}
+              </InfiniteCarousel>
             </div>
           </div>
 
