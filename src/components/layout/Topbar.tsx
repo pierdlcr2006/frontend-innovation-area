@@ -2,7 +2,6 @@ import { useState, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Bell, Menu, LogOut, User, Settings } from 'lucide-react';
 import { Avatar } from '../ui/Avatar.tsx';
-import { Badge } from '../ui/Badge.tsx';
 import { useGSAP } from '@gsap/react';
 import { gsap } from '../../lib/gsapConfig.ts';
 
@@ -62,11 +61,8 @@ export function Topbar({ onToggleSidebar }: TopbarProps) {
             className="flex items-center gap-3 cursor-pointer group"
             onClick={() => setIsMenuOpen(!isMenuOpen)}
           >
-            <Badge variant="role" className="hidden sm:flex bg-[var(--color-participant)] text-white">
-              Participante
-            </Badge>
             <div className="relative">
-              <Avatar fallback="JR" size="sm" className="ring-2 ring-transparent group-hover:ring-[var(--color-participant)]/30 transition-all" />
+              <Avatar fallback="JR" size="sm" className="ring-2 ring-transparent group-hover:ring-[var(--color-brand-600)]/30 transition-all" />
             </div>
           </div>
 

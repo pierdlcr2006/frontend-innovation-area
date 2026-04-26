@@ -7,14 +7,13 @@ import {
   Users,
   BookOpen,
   GraduationCap,
-  UserCircle,
+  Settings,
   ChevronDown,
-  ChevronRight,
   PanelLeft,
   PanelLeftClose,
 } from 'lucide-react';
 import { cn } from '../../lib/utils.ts';
-import { MOCK_CONVOCATORIAS, MOCK_MY_TEAM_PROJECTS } from '../../lib/mockData.ts';
+import { MOCK_CONVOCATORIAS } from '../../lib/mockData.ts';
 
 /*
  * Sidebar — CDI Platform
@@ -31,9 +30,10 @@ const W_EXPANDED  = 260;
 
 interface SidebarProps extends HTMLAttributes<HTMLDivElement> {
   forceOpen?: boolean;
+  onItemClick?: () => void;
 }
 
-export function Sidebar({ className, forceOpen = false, ...props }: SidebarProps) {
+export function Sidebar({ className, forceOpen = false, onItemClick, ...props }: SidebarProps) {
   const location = useLocation();
 
   const [isPinned,  setIsPinned]  = useState(false);
@@ -41,13 +41,8 @@ export function Sidebar({ className, forceOpen = false, ...props }: SidebarProps
 
   const [isPostulacionesOpen, setIsPostulacionesOpen] = useState(false);
   const [isEquipoOpen,        setIsEquipoOpen]        = useState(false);
-  const [selectedProjectId,   setSelectedProjectId]   = useState<string | null>(null);
 
   const isExpanded = forceOpen || isPinned || isHovered;
-
-  const handleProjectClick = (projectId: string) => {
-    setSelectedProjectId(prev => prev === projectId ? null : projectId);
-  };
 
   return (
     <aside
@@ -121,6 +116,7 @@ export function Sidebar({ className, forceOpen = false, ...props }: SidebarProps
           label="Inicio"
           active={location.pathname === '/dashboard' || location.pathname === '/'}
           isExpanded={isExpanded}
+          onClick={onItemClick}
         />
 
         {/* ── Mis Proyectos ── */}
@@ -130,6 +126,7 @@ export function Sidebar({ className, forceOpen = false, ...props }: SidebarProps
           label="Mis Proyectos"
           active={location.pathname.startsWith('/projects')}
           isExpanded={isExpanded}
+          onClick={onItemClick}
         />
 
         {/* ── Postulaciones dropdown ── */}
@@ -173,6 +170,7 @@ export function Sidebar({ className, forceOpen = false, ...props }: SidebarProps
                 <Link
                   key={conv.id}
                   to={`/convocatorias/${conv.id}`}
+                  onClick={onItemClick}
                   className={cn(
                     'flex items-center gap-3 p-2 rounded-lg transition-colors hover:bg-[var(--sidebar-item-hover-bg)]',
                     location.pathname === `/convocatorias/${conv.id}` && 'bg-[var(--color-brand-100)]'
@@ -224,59 +222,23 @@ export function Sidebar({ className, forceOpen = false, ...props }: SidebarProps
             />
           </button>
 
-          {/* Level 1: Projects list */}
-          <div style={{ maxHeight: (isExpanded && isEquipoOpen) ? 800 : 0, overflow: 'hidden', transition: 'max-height 300ms ease' }}>
-            <div className="pl-4 pt-1 pb-1 space-y-0.5">
-              {MOCK_MY_TEAM_PROJECTS.map((project) => {
-                const isProjectSelected = selectedProjectId === project.id;
-                return (
-                  <div key={project.id} className="flex flex-col">
-                    <button
-                      onClick={(e) => {
-                        e.preventDefault();
-                        handleProjectClick(project.id);
-                      }}
-                      className={cn(
-                        'flex items-center gap-3 p-2 rounded-lg transition-colors hover:bg-[var(--sidebar-item-hover-bg)] w-full text-left',
-                        isProjectSelected && 'bg-[var(--color-brand-100)]/50'
-                      )}
-                    >
-                      <img src={project.image} className="w-7 h-7 rounded-lg object-cover shadow-sm shrink-0" alt="" />
-                      <div className="flex flex-col min-w-0 flex-1">
-                        <span className={cn('text-[11px] font-bold truncate', isProjectSelected ? 'text-[var(--color-brand-700)]' : 'text-[var(--text-primary)]')}>
-                          {project.title}
-                        </span>
-                        <span className="text-[9px] text-[var(--text-muted)] truncate">{project.area}</span>
-                      </div>
-                      <ChevronRight
-                        size={12}
-                        className={cn('text-[var(--text-muted)] shrink-0 transition-transform duration-200', isProjectSelected && 'rotate-90 text-[var(--color-brand-600)]')}
-                      />
-                    </button>
-
-                    {/* Level 2: Team sub-options */}
-                    <div style={{ maxHeight: isProjectSelected ? 200 : 0, overflow: 'hidden', transition: 'max-height 250ms ease' }}>
-                      <div className="pl-6 pt-1 pb-2 space-y-0.5">
-                        <TeamSubItem to="/team/members" label="Miembros y roles"   active={location.pathname === '/team/members'} />
-                        <TeamSubItem to="/team/chat"    label="Comunicación"        active={location.pathname === '/team/chat'}    />
-                        <TeamSubItem to="/team/files"   label="Archivos del equipo" active={location.pathname === '/team/files'}   />
-                      </div>
-                    </div>
-                  </div>
-                );
-              })}
+          {/* Sub-options directly under Mi Equipo */}
+          <div style={{ maxHeight: (isExpanded && isEquipoOpen) ? 200 : 0, overflow: 'hidden', transition: 'max-height 300ms ease' }}>
+            <div className="pl-6 pt-1 pb-2 space-y-0.5">
+              <TeamSubItem to="/team/chat"    label="Comunicación"        active={location.pathname === '/team/chat'}    onClick={onItemClick} />
+              <TeamSubItem to="/team/files"   label="Archivos del equipo" active={location.pathname === '/team/files'}   onClick={onItemClick} />
             </div>
           </div>
         </div>
 
         {/* ── Simple nav items ── */}
-        <NavItem to="/bitacoras" icon={<BookOpen size={20} />}    label="Bitácoras" isExpanded={isExpanded} />
-        <NavItem to="/asesor"    icon={<GraduationCap size={20} />} label="Mi Asesor" isExpanded={isExpanded} />
-        <NavItem to="/perfil"    icon={<UserCircle size={20} />}   label="Mi Perfil" isExpanded={isExpanded} />
+        <NavItem to="/bitacoras" icon={<BookOpen size={20} />}    label="Bitácoras" isExpanded={isExpanded} onClick={onItemClick} />
+        <NavItem to="/asesor"    icon={<GraduationCap size={20} />} label="Mi Asesor" isExpanded={isExpanded} onClick={onItemClick} />
+        <NavItem to="/settings"  icon={<Settings size={20} />}     label="Configuración" isExpanded={isExpanded} onClick={onItemClick} />
       </nav>
 
-      {/* ══════════════ PIN BUTTON (base) ══════════════ */}
-      <div className="shrink-0 border-t border-[var(--border-subtle)] px-2 py-2 bg-[var(--sidebar-bg)]">
+      {/* ══════════════ PIN BUTTON (base) — Solo Desktop ══════════════ */}
+      <div className="shrink-0 border-t border-[var(--border-subtle)] px-2 py-2 bg-[var(--sidebar-bg)] hidden lg:block">
         <button
           onClick={(e) => {
             e.stopPropagation();
@@ -305,10 +267,11 @@ export function Sidebar({ className, forceOpen = false, ...props }: SidebarProps
 }
 
 /* ─── TeamSubItem ─── */
-function TeamSubItem({ to, label, active }: { to: string; label: string; active: boolean }) {
+function TeamSubItem({ to, label, active, onClick }: { to: string; label: string; active: boolean; onClick?: () => void }) {
   return (
     <Link
       to={to}
+      onClick={onClick}
       className={cn(
         'flex items-center gap-2 py-1.5 px-3 rounded-lg text-[11px] font-semibold transition-colors hover:bg-[var(--sidebar-item-hover-bg)]',
         active ? 'text-[var(--color-brand-700)] bg-[var(--color-brand-100)]/60' : 'text-[var(--text-muted)]'
@@ -327,16 +290,19 @@ function NavItem({
   label,
   active,
   isExpanded,
+  onClick
 }: {
   to: string;
   icon: React.ReactNode;
   label: string;
   active?: boolean;
   isExpanded: boolean;
+  onClick?: () => void;
 }) {
   return (
     <Link
       to={to}
+      onClick={onClick}
       title={!isExpanded ? label : undefined}
       className={cn(
         'flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors w-full mt-0.5',
@@ -361,3 +327,4 @@ function NavItem({
     </Link>
   );
 }
+

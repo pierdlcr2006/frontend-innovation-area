@@ -1,260 +1,249 @@
-import { Send, Plus, Smile, Circle, Search } from 'lucide-react';
-
-
+import { Send, Smile, Circle, ChevronLeft, Search } from 'lucide-react';
 import { Avatar } from '../../../components/ui/Avatar.tsx';
 import { Input } from '../../../components/ui/Input.tsx';
 import { Button } from '../../../components/ui/Button.tsx';
-import { Badge } from '../../../components/ui/Badge.tsx';
-import { MOCK_CHAT_MESSAGES, MOCK_TEAM_MEMBERS } from '../../../lib/mockData.ts';
+import { SearchInput } from '../../../components/ui/SearchInput.tsx';
+import { ChatAttachment } from '../../../components/ui/ChatAttachment.tsx';
+import { ProjectSelectionCard } from '../../../components/ui/ProjectSelectionCard.tsx';
+import { 
+  MOCK_MY_TEAM_PROJECTS, 
+  MOCK_PROJECT_CHATS, 
+  type ChatMessage 
+} from '../../../lib/mockData.ts';
 import { cn } from '../../../lib/utils.ts';
-import { useRef, useEffect, useState } from 'react';
+import { useRef, useEffect, useState, useMemo } from 'react';
 import { useMediaQuery } from 'react-responsive';
 
 /**
  * TeamChatPage — PAR-09
- * Tokens: --color-brand-900, --color-brand-700, --color-brand-400, --text-primary, --text-muted, --border-subtle
- * Animations: none (chat is real-time, no entry animation needed)
- * Responsive: 1 col mobile (members header), 2 cols md+ (sidebar + chat)
+ * Refactored to support project-based general chats only.
+ * Right sidebar: White theme, project cards with image background.
  */
-
-/** Currently selected member for private chat, null = group chat */
-const ACTIVE_MEMBER_ID: string | null = null;
 
 export function TeamChatPage() {
   const scrollRef = useRef<HTMLDivElement>(null);
   const isMobile = useMediaQuery({ maxWidth: 767 });
-  const [selectedMemberId, setSelectedMemberId] = useState<string | null>(ACTIVE_MEMBER_ID);
+  const [selectedProjectId, setSelectedProjectId] = useState<string>(MOCK_MY_TEAM_PROJECTS[0].id);
+  const [showProjectList, setShowProjectList] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [messageInput, setMessageInput] = useState('');
+  
+  // Local state for project messages to allow "sending" new messages
+  const [projectMessages, setProjectMessages] = useState<Record<string, ChatMessage[]>>(MOCK_PROJECT_CHATS);
+
+  // Filter projects based on search query
+  const filteredProjects = useMemo(() => {
+    return MOCK_MY_TEAM_PROJECTS.filter(p => 
+      p.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      p.area.toLowerCase().includes(searchQuery.toLowerCase())
+    );
+  }, [searchQuery]);
+
+  const activeProject = MOCK_MY_TEAM_PROJECTS.find(p => p.id === selectedProjectId) || MOCK_MY_TEAM_PROJECTS[0];
+  const currentMessages = projectMessages[selectedProjectId] || [];
 
   useEffect(() => {
     if (scrollRef.current) {
       scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
     }
-  }, []);
+  }, [selectedProjectId, projectMessages]);
+
+  const handleSendMessage = () => {
+    if (!messageInput.trim()) return;
+
+    const newMessage: ChatMessage = {
+      id: `m-${Date.now()}`,
+      senderId: 'u1',
+      senderName: 'Jair Román Mauricio',
+      senderAvatar: 'https://i.pravatar.cc/150?u=jair',
+      content: messageInput,
+      timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+    };
+
+    setProjectMessages(prev => ({
+      ...prev,
+      [selectedProjectId]: [...(prev[selectedProjectId] || []), newMessage]
+    }));
+    
+    setMessageInput('');
+  };
 
   return (
-    <div className="flex flex-col md:flex-row h-[calc(100dvh-64px)] overflow-hidden">
+    <div className="flex flex-col md:flex-row h-[calc(100dvh-64px)] overflow-hidden bg-white">
         
         {/* ─── LEFT PANEL: Chat area ─── */}
-        <div className="flex-1 flex flex-col min-w-0 bg-white border-r border-slate-100">
+        <div className={cn(
+          "flex-1 flex flex-col min-w-0 bg-white border-r border-slate-100 transition-all",
+          isMobile && showProjectList ? "hidden" : "flex"
+        )}>
           
           {/* Chat Header */}
-          <ChatHeader isMobile={isMobile} selectedMemberId={selectedMemberId} />
+          <ChatHeader 
+            isMobile={isMobile} 
+            project={activeProject} 
+            onShowProjects={() => setShowProjectList(true)}
+          />
 
           {/* Messages Area */}
           <div 
             ref={scrollRef}
-            className="flex-1 overflow-y-auto p-4 md:p-6 lg:p-8 flex flex-col gap-4 md:gap-5 custom-scrollbar-minimal bg-slate-50/30"
+            className="flex-1 overflow-y-auto p-4 md:p-6 lg:p-8 flex flex-col gap-4 md:gap-5 custom-scrollbar-minimal bg-slate-50/40"
           >
-            {MOCK_CHAT_MESSAGES.filter(msg => {
-              if (selectedMemberId === null) return true; // General chat shows all for now
-              // Private chat: show messages from/to selected member and me (u1)
-              return (msg.senderId === selectedMemberId && msg.senderId !== 'u1') || (msg.senderId === 'u1' && selectedMemberId !== null);
-            }).map((msg) => {
-              const isMe = msg.senderId === 'u1';
-              return (
-                <div key={msg.id} className={cn("flex items-end gap-3", isMe && "flex-row-reverse")}>
-                  {!isMe && <Avatar src={msg.senderAvatar} fallback={msg.senderName.substring(0, 2)} className="w-8 h-8 shrink-0" />}
-                  <div className={cn(
-                    "flex flex-col gap-1 max-w-[80%] md:max-w-[65%] lg:max-w-[55%]",
-                    isMe ? "items-end" : "items-start"
-                  )}>
-                    {!isMe && <span className="text-[10px] font-bold text-[var(--text-muted)] uppercase ml-2">{msg.senderName}</span>}
+            {currentMessages.length > 0 ? (
+              currentMessages.map((msg) => {
+                const isMe = msg.senderId === 'u1';
+                return (
+                  <div key={msg.id} className={cn("flex items-end gap-3", isMe && "flex-row-reverse")}>
+                    {!isMe && <Avatar src={msg.senderAvatar} fallback={msg.senderName.substring(0, 2)} className="w-8 h-8 shrink-0" />}
                     <div className={cn(
-                      "px-4 py-3 rounded-[18px] text-sm font-medium shadow-sm",
-                      isMe 
-                        ? "bg-[var(--color-brand-700)] text-white rounded-br-sm" 
-                        : "bg-white text-[var(--text-primary)] rounded-bl-sm border border-slate-100"
+                      "flex flex-col gap-1 max-w-[80%] md:max-w-[65%] lg:max-w-[55%]",
+                      isMe ? "items-end" : "items-start"
                     )}>
-                      {msg.content}
+                      {!isMe && <span className="text-[10px] font-bold text-[var(--text-muted)] uppercase ml-2">{msg.senderName}</span>}
+                      <div className={cn(
+                        "px-4 py-3 rounded-[18px] text-sm font-medium shadow-sm",
+                        isMe 
+                          ? "bg-[var(--color-brand-700)] text-white rounded-br-sm" 
+                          : "bg-white text-[var(--text-primary)] rounded-bl-sm border border-slate-100"
+                      )}>
+                        {msg.content}
+                      </div>
+                      <span className="text-[9px] font-bold text-slate-400 mt-0.5 px-1">{msg.timestamp}</span>
                     </div>
-                    <span className="text-[9px] font-bold text-slate-400 mt-0.5 px-1">{msg.timestamp}</span>
                   </div>
-                </div>
-              );
-            })}
+                );
+              })
+            ) : (
+              <div className="flex-1 flex flex-col items-center justify-center text-slate-400 gap-3">
+                 <Circle size={40} className="text-slate-100" fill="currentColor" />
+                 <p className="text-sm font-semibold">No hay mensajes en este proyecto todavía.</p>
+              </div>
+            )}
           </div>
 
           {/* Input Area */}
           <div className="p-3 md:p-5 border-t border-slate-100 bg-white">
             <div className="flex items-center gap-2 md:gap-3">
-              <Button variant="ghost" size="sm" className="w-10 h-10 p-0 rounded-full bg-slate-50 border border-slate-200 shadow-sm shrink-0 hover:bg-slate-100">
-                <Plus size={20} className="text-slate-400" />
-              </Button>
+              <ChatAttachment onSelect={(type) => console.log('Selected attachment type:', type)} />
+              
               <div className="relative flex-1">
                 <Input 
-                  placeholder="Escribe un mensaje..." 
-                  className="pr-12 h-11 md:h-12 rounded-2xl bg-slate-50 border-slate-200 shadow-sm focus:bg-white"
+                  value={messageInput}
+                  onChange={(e) => setMessageInput(e.target.value)}
+                  onKeyDown={(e) => e.key === 'Enter' && handleSendMessage()}
+                  placeholder="Escribe un mensaje al equipo..." 
+                  className="pr-12 h-11 md:h-12 rounded-2xl bg-slate-50 border-slate-200 shadow-sm focus:bg-white transition-all"
                 />
                 <div className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 cursor-pointer hover:text-[var(--color-brand-600)] transition-colors">
                   <Smile size={20} />
                 </div>
               </div>
-              <Button size="sm" className="w-11 h-11 md:w-12 md:h-12 p-0 rounded-2xl shadow-lg bg-[var(--color-brand-700)] hover:bg-[var(--color-brand-800)] shrink-0">
-                <Send size={18} className="text-white" />
+              
+              <Button 
+                onClick={handleSendMessage}
+                disabled={!messageInput.trim()}
+                size="sm" 
+                className={cn(
+                  "w-11 h-11 md:w-12 md:h-12 p-0 rounded-2xl shadow-lg transition-all transform active:scale-95 shrink-0",
+                  messageInput.trim() 
+                    ? "bg-[var(--color-brand-700)] hover:bg-[var(--color-brand-800)] text-white" 
+                    : "bg-slate-100 text-slate-300"
+                )}
+              >
+                <Send size={18} />
               </Button>
             </div>
           </div>
         </div>
 
-        {/* ─── RIGHT PANEL: Integrantes del equipo ─── */}
-        {!isMobile && <MembersSidebar selectedMemberId={selectedMemberId} onSelectMember={setSelectedMemberId} />}
-      </div>
-  );
-}
-
-/* ════════════════════════════════════════════════════════════
-   SUB-COMPONENTS (kept < 150 lines each per AGENTS.md rule)
-   ════════════════════════════════════════════════════════════ */
-
-/** Members sidebar — hidden on mobile, visible on md+ */
-function MembersSidebar({ selectedMemberId, onSelectMember }: { selectedMemberId: string | null; onSelectMember: (id: string | null) => void }) {
-  return (
-    <div className="w-[280px] lg:w-[320px] shrink-0 bg-[var(--color-brand-500)] flex flex-col border-l border-white/5 overflow-hidden">
-      {/* Sidebar Header */}
-      <div className="p-5 lg:p-6 border-b border-white/10">
-        <div className="flex items-center gap-3 mb-4">
-          <div className="w-9 h-9 bg-white/10 rounded-xl flex items-center justify-center border border-white/20">
-            <Send size={16} className="text-[var(--color-brand-400)]" />
-          </div>
-          <div>
-            <h2 className="text-sm lg:text-base font-bold text-white">Comunicación</h2>
-            <p className="text-[10px] text-white/40 font-medium">Equipo · EcoTech 2024</p>
-          </div>
-        </div>
-        
-        {/* Search */}
-        <div className="relative">
-          <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-white/30" />
-          <input 
-            type="text"
-            placeholder="Buscar integrante..."
-            className="w-full h-9 bg-white/5 border border-white/10 rounded-xl text-xs text-white placeholder:text-white/30 pl-9 pr-3 outline-none focus:border-white/20 focus:bg-white/10 transition-all"
-          />
-        </div>
-      </div>
-
-      {/* Group Chat Option */}
-      <button
-        onClick={() => onSelectMember(null)}
-        className={cn(
-          "mx-3 mt-3 p-3 rounded-xl flex items-center gap-3 transition-all text-left",
-          selectedMemberId === null 
-            ? "bg-white/10 border border-white/20" 
-            : "hover:bg-white/5 border border-transparent"
-        )}
-      >
-        <div className="w-10 h-10 rounded-xl bg-[var(--color-brand-700)] flex items-center justify-center text-white">
-          <Send size={16} />
-        </div>
-        <div className="flex-1 min-w-0">
-          <span className="text-sm font-bold text-white block truncate">Chat General</span>
-          <span className="text-[10px] text-white/40 font-medium">{MOCK_TEAM_MEMBERS.length} integrantes</span>
-        </div>
-        <Badge className="bg-[var(--color-brand-500)] text-white border-0 text-[9px] px-2 py-0.5 font-bold">3</Badge>
-      </button>
-
-      {/* Divider */}
-      <div className="px-5 py-3">
-        <span className="text-[9px] font-bold text-white/30 uppercase tracking-[0.2em]">Integrantes</span>
-      </div>
-
-      {/* Members List */}
-      <div className="flex-1 overflow-y-auto px-3 pb-4 custom-scrollbar-minimal flex flex-col gap-1">
-        {MOCK_TEAM_MEMBERS.map((member) => {
-          const isOnline = member.id === 'u1' || member.id === 'u2';
-          const isSelected = selectedMemberId === member.id;
-          
-          return (
-            <button
-              key={member.id}
-              onClick={() => onSelectMember(member.id)}
-              className={cn(
-                "w-full p-3 rounded-xl flex items-center gap-3 transition-all text-left group",
-                isSelected 
-                  ? "bg-white/10 border border-white/20" 
-                  : "hover:bg-white/5 border border-transparent"
+        {/* ─── RIGHT PANEL: Project List ─── */}
+        <div className={cn(
+          "w-full md:w-[280px] lg:w-[320px] shrink-0 bg-white flex flex-col border-l border-slate-100 transition-all",
+          isMobile && !showProjectList ? "hidden" : "flex"
+        )}>
+          {/* Header Sidebar */}
+          <div className="p-5 lg:p-6 border-b border-slate-100 flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              {isMobile && (
+                <Button variant="ghost" size="sm" onClick={() => setShowProjectList(false)} className="p-0 h-8 w-8 rounded-full mr-1">
+                  <ChevronLeft size={20} />
+                </Button>
               )}
-            >
-              <div className="relative shrink-0">
-                <Avatar src={member.avatar} fallback={member.name.substring(0, 2)} className="w-9 h-9 lg:w-10 lg:h-10" />
-                <Circle 
-                  size={10} 
-                  fill={isOnline ? '#10b981' : '#6b7280'} 
-                  className={cn("absolute -bottom-0.5 -right-0.5 border-2 border-[var(--color-brand-500)] rounded-full", isOnline ? "text-emerald-500" : "text-gray-500")} 
+              <h2 className="text-sm lg:text-base font-bold text-[var(--text-primary)]">Chats de los proyectos</h2>
+            </div>
+          </div>
+
+          {/* Search Area */}
+          <div className="px-5 py-4">
+            <SearchInput 
+              placeholder="Buscar chat de proyecto..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              onClear={() => setSearchQuery('')}
+            />
+          </div>
+
+          {/* Project Cards List */}
+          <div className="flex-1 overflow-y-auto px-4 pb-4 custom-scrollbar-minimal flex flex-col gap-3 p-1">
+            {filteredProjects.length > 0 ? (
+              filteredProjects.map((project) => (
+                <ProjectSelectionCard 
+                  key={project.id}
+                  project={project}
+                  isActive={selectedProjectId === project.id}
+                  onClick={() => {
+                    setSelectedProjectId(project.id);
+                    if (isMobile) setShowProjectList(false);
+                  }}
                 />
-              </div>
-              <div className="flex-1 min-w-0">
-                <span className="text-xs lg:text-sm font-bold text-white block truncate group-hover:text-[var(--color-brand-400)] transition-colors">
-                  {member.name}
-                </span>
-                <span className="text-[10px] text-white/40 font-medium truncate block">{member.role}</span>
-              </div>
-            </button>
-          );
-        })}
-      </div>
-
-      {/* Footer / Project Info */}
-      <div className="p-4 lg:p-5 border-t border-white/10 bg-white/5">
-        <div className="flex items-center gap-3">
-          <div className="w-8 h-8 rounded-lg bg-emerald-500/20 flex items-center justify-center">
-            <Circle size={8} fill="#10b981" className="text-emerald-500" />
-          </div>
-          <div className="flex-1 min-w-0">
-            <span className="text-[10px] font-bold text-white/60 block">Proyecto Activo</span>
-            <span className="text-xs font-bold text-white truncate block">EcoTech 2024</span>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-/** Chat header — compact avatars on mobile, full title on tablet/desktop */
-function ChatHeader({ isMobile, selectedMemberId }: { isMobile: boolean; selectedMemberId: string | null }) {
-  const selectedMember = MOCK_TEAM_MEMBERS.find(m => m.id === selectedMemberId);
-  const title = selectedMember ? selectedMember.name : "Chat General";
-  const subtitle = selectedMember 
-    ? (selectedMember.id === 'u2' ? "En línea · Chat privado" : "Visto hace 5m · Chat privado")
-    : `${MOCK_TEAM_MEMBERS.length} integrantes · EcoTech 2024`;
-
-  return (
-    <div className="px-4 md:px-6 lg:px-8 py-3 md:py-4 border-b border-slate-100 bg-white flex items-center justify-between shrink-0">
-      <div className="flex items-center gap-3 md:gap-4">
-        {/* Mobile: show compact member avatars or single avatar */}
-        {isMobile && !selectedMember && (
-          <div className="flex -space-x-2 mr-1">
-            {MOCK_TEAM_MEMBERS.slice(0, 3).map((m) => (
-              <Avatar key={m.id} src={m.avatar} fallback={m.name[0]} className="w-8 h-8 ring-2 ring-white" />
-            ))}
-            {MOCK_TEAM_MEMBERS.length > 3 && (
-              <div className="w-8 h-8 rounded-full bg-slate-100 border-2 border-white flex items-center justify-center text-[10px] font-bold text-slate-500">
-                +{MOCK_TEAM_MEMBERS.length - 3}
+              ))
+            ) : (
+              <div className="flex flex-col items-center justify-center py-12 text-center">
+                <p className="text-xs font-bold text-slate-400 uppercase tracking-widest">No se encontraron chats</p>
               </div>
             )}
           </div>
-        )}
-        {isMobile && selectedMember && (
-          <Avatar src={selectedMember.avatar} fallback={selectedMember.name[0]} className="w-9 h-9 border-2 border-white shadow-sm" />
-        )}
-        <div>
-          <h1 className="text-sm md:text-lg font-bold text-[var(--text-primary)] tracking-tight">{title}</h1>
+
+          {/* Simple Info Footer */}
+          <div className="p-5 border-t border-slate-100 bg-slate-50/50">
+            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-2">Resumen de chats</p>
+            <div className="flex items-center justify-between text-xs font-semibold text-slate-600">
+              <span>Mensajes hoy</span>
+              <span className="text-[var(--color-brand-600)]">24</span>
+            </div>
+          </div>
+        </div>
+      </div>
+  );
+}
+
+/** Chat header component */
+function ChatHeader({ isMobile, project, onShowProjects }: { isMobile: boolean; project: any; onShowProjects: () => void }) {
+  return (
+    <div className="px-4 md:px-6 lg:px-8 py-3 md:py-4 border-b border-slate-100 bg-white flex items-center justify-between shrink-0">
+      <div className="flex items-center gap-3 md:gap-4">
+        <div className="w-10 h-10 md:w-12 md:h-12 rounded-2xl bg-slate-50 flex items-center justify-center border border-slate-100 shrink-0 overflow-hidden shadow-sm">
+           <img src={project.image} className="w-full h-full object-cover" alt="" />
+        </div>
+        <div className="min-w-0">
+          <h1 className="text-sm md:text-lg font-bold text-[var(--text-primary)] tracking-tight truncate">
+            Chat General: {project.title}
+          </h1>
           <div className="flex items-center gap-2">
-            <Circle size={7} fill={selectedMember && selectedMember.id !== 'u2' ? "#94a3b8" : "#10b981"} className={selectedMember && selectedMember.id !== 'u2' ? "text-slate-400" : "text-emerald-500"} />
-            <span className="text-[10px] md:text-xs text-[var(--text-muted)] font-medium">
-              {subtitle}
+            <Circle size={7} fill="#10b981" className="text-emerald-500" />
+            <span className="text-[10px] md:text-xs text-[var(--text-muted)] font-medium truncate">
+              4 integrantes activos · {project.area}
             </span>
           </div>
         </div>
       </div>
       
-      <div className="flex items-center gap-2">
-        {!selectedMember && (
-          <Badge variant="neutral" className="hidden sm:flex bg-slate-50 text-slate-500 border-slate-200 text-[10px]">
-            {MOCK_CHAT_MESSAGES.length} mensajes
-          </Badge>
-        )}
-      </div>
+      {isMobile && (
+        <Button variant="ghost" size="sm" onClick={onShowProjects} className="bg-slate-50 border border-slate-200">
+          <Search size={16} className="mr-1" />
+          Chats
+        </Button>
+      )}
     </div>
   );
 }

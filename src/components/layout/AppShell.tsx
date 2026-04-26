@@ -31,7 +31,7 @@ export function AppShell({ children }: AppShellProps) {
   }, []);
 
   return (
-    <div className="flex h-screen bg-[var(--surface-page)] overflow-hidden">
+    <div className="flex h-screen h-[100dvh] bg-[var(--surface-page)] overflow-hidden">
       {/* Desktop Sidebar - always visible on lg+. Width is managed internally by Sidebar */}
       <Sidebar className="hidden lg:flex shrink-0" />
       
@@ -44,6 +44,7 @@ export function AppShell({ children }: AppShellProps) {
       )}
       <Sidebar 
         forceOpen
+        onItemClick={closeSidebar}
         className={`
           fixed inset-y-0 left-0 z-[70] w-[280px] 
           transform transition-transform duration-300 ease-out

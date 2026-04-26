@@ -279,32 +279,72 @@ export interface ChatMessage {
   timestamp: string;
 }
 
-export const MOCK_CHAT_MESSAGES: ChatMessage[] = [
-  {
-    id: 'm1',
-    senderId: 'u2',
-    senderName: 'Ana García',
-    senderAvatar: 'https://i.pravatar.cc/150?u=ana',
-    content: 'Hola equipo, ¿cómo van con los avances del prototipo?',
-    timestamp: '10:30 AM'
-  },
-  {
-    id: 'm2',
-    senderId: 'u3',
-    senderName: 'Carlos Mendoza',
-    senderAvatar: 'https://i.pravatar.cc/150?u=carlos',
-    content: 'Ya terminé las vistas principales en Figma. Se las comparto ahora mismo.',
-    timestamp: '10:32 AM'
-  },
-  {
-    id: 'm3',
-    senderId: 'u1',
-    senderName: 'Jair Román Mauricio',
-    senderAvatar: 'https://i.pravatar.cc/150?u=jair',
-    content: 'Excelente Carlos. Ana, ¿podemos empezar con la integración mañana?',
-    timestamp: '10:35 AM'
-  }
-];
+export const MOCK_PROJECT_CHATS: Record<string, ChatMessage[]> = {
+  'tp1': [
+    {
+      id: 'm1',
+      senderId: 'u2',
+      senderName: 'Ana García',
+      senderAvatar: 'https://i.pravatar.cc/150?u=ana',
+      content: 'Hola equipo de Energía Renovable, ¿cómo van con los avances del prototipo?',
+      timestamp: '10:30 AM'
+    },
+    {
+      id: 'm2',
+      senderId: 'u3',
+      senderName: 'Carlos Mendoza',
+      senderAvatar: 'https://i.pravatar.cc/150?u=carlos',
+      content: 'Ya terminé las vistas principales en Figma. Se las comparto ahora mismo.',
+      timestamp: '10:32 AM'
+    },
+    {
+      id: 'm3',
+      senderId: 'u1',
+      senderName: 'Jair Román Mauricio',
+      senderAvatar: 'https://i.pravatar.cc/150?u=jair',
+      content: 'Excelente Carlos. Ana, ¿podemos empezar con la integración mañana?',
+      timestamp: '10:35 AM'
+    }
+  ],
+  'tp2': [
+    {
+      id: 'm1',
+      senderId: 'u4',
+      senderName: 'Sofía López',
+      senderAvatar: 'https://i.pravatar.cc/150?u=sofia',
+      content: 'Hola equipo de Salud Digital, ¿ya revisaron el informe de telemedicina?',
+      timestamp: '09:15 AM'
+    },
+    {
+      id: 'm2',
+      senderId: 'u1',
+      senderName: 'Jair Román Mauricio',
+      senderAvatar: 'https://i.pravatar.cc/150?u=jair',
+      content: 'Hola Sofía, lo estoy revisando justo ahora. Muy completo.',
+      timestamp: '09:20 AM'
+    }
+  ],
+  'tp3': [
+    {
+      id: 'm1',
+      senderId: 'u2',
+      senderName: 'Ana García',
+      senderAvatar: 'https://i.pravatar.cc/150?u=ana',
+      content: '¿Cuándo llegan los kits de robótica?',
+      timestamp: '11:00 AM'
+    },
+    {
+      id: 'm2',
+      senderId: 'u3',
+      senderName: 'Carlos Mendoza',
+      senderAvatar: 'https://i.pravatar.cc/150?u=carlos',
+      content: 'Deberían llegar el próximo lunes según el proveedor.',
+      timestamp: '11:05 AM'
+    }
+  ]
+};
+
+export const MOCK_CHAT_MESSAGES: ChatMessage[] = MOCK_PROJECT_CHATS['tp1'];
 
 export interface TeamFile {
   id: string;
@@ -312,34 +352,75 @@ export interface TeamFile {
   type: 'folder' | 'pdf' | 'doc' | 'xls' | 'img';
   size?: string;
   updatedAt: string;
+  color?: string;
   children?: TeamFile[];
 }
 
-export const MOCK_TEAM_FILES: TeamFile[] = [
-  {
-    id: 'f1',
-    name: 'Documentación General',
-    type: 'folder',
-    updatedAt: 'Hace 2 días',
-    children: [
-      { id: 'f1-1', name: 'Plan_de_Proyecto.pdf', type: 'pdf', size: '2.4 MB', updatedAt: 'Hace 5 horas' },
-      { id: 'f1-2', name: 'Requerimientos.doc', type: 'doc', size: '1.2 MB', updatedAt: 'Ayer' }
-    ]
-  },
-  {
-    id: 'f2',
-    name: 'Diseños UI/UX',
-    type: 'folder',
-    updatedAt: 'Ayer',
-    children: [
-      { id: 'f2-1', name: 'Mockups_v1.img', type: 'img', size: '5.8 MB', updatedAt: 'Hace 1 hora' }
-    ]
-  },
-  {
-    id: 'f3',
-    name: 'Presupuesto_Anual.xls',
-    type: 'xls',
-    size: '850 KB',
-    updatedAt: 'Hace 3 días'
-  }
-];
+export const MOCK_PROJECT_FILES: Record<string, TeamFile[]> = {
+  'tp1': [
+    {
+      id: 'f1',
+      name: 'Documentación General',
+      type: 'folder',
+      updatedAt: 'Hace 2 días',
+      children: [
+        { id: 'f1-1', name: 'Plan_de_Proyecto.pdf', type: 'pdf', size: '2.4 MB', updatedAt: 'Hace 5 horas' },
+        { id: 'f1-2', name: 'Requerimientos.doc', type: 'doc', size: '1.2 MB', updatedAt: 'Ayer' }
+      ]
+    },
+    {
+      id: 'f2',
+      name: 'Diseños UI/UX',
+      type: 'folder',
+      updatedAt: 'Ayer',
+      children: [
+        { id: 'f2-1', name: 'Mockups_v1.img', type: 'img', size: '5.8 MB', updatedAt: 'Hace 1 hora' }
+      ]
+    },
+    {
+      id: 'f3',
+      name: 'Presupuesto_Anual.xls',
+      type: 'xls',
+      size: '850 KB',
+      updatedAt: 'Hace 3 días'
+    }
+  ],
+  'tp2': [
+    {
+      id: 'f4',
+      name: 'Informes Médicos',
+      type: 'folder',
+      updatedAt: 'Hoy',
+      children: [
+        { id: 'f4-1', name: 'Reporte_Pacientes.pdf', type: 'pdf', size: '1.5 MB', updatedAt: 'Hace 2 horas' }
+      ]
+    },
+    {
+      id: 'f5',
+      name: 'Protocolos_Seguridad.doc',
+      type: 'doc',
+      size: '450 KB',
+      updatedAt: 'Hace 1 semana'
+    }
+  ],
+  'tp3': [
+    {
+      id: 'f6',
+      name: 'Manuales de Kits',
+      type: 'folder',
+      updatedAt: 'Ayer',
+      children: [
+        { id: 'f6-1', name: 'Guía_Armado.pdf', type: 'pdf', size: '10.2 MB', updatedAt: 'Hace 3 horas' }
+      ]
+    },
+    {
+      id: 'f7',
+      name: 'Inventario_Sensores.xls',
+      type: 'xls',
+      size: '120 KB',
+      updatedAt: 'Hoy'
+    }
+  ]
+};
+
+export const MOCK_TEAM_FILES: TeamFile[] = MOCK_PROJECT_FILES['tp1'];
