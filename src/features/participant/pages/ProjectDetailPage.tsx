@@ -4,8 +4,10 @@ import { Link, useParams } from 'react-router-dom';
 
 import { PageWrapper } from '../../../components/layout/PageWrapper.tsx';
 import { ProjectHero } from '../../../components/projects/ProjectHero.tsx';
-import { ProjectMilestoneTimeline } from '../../../components/projects/ProjectMilestoneTimeline.tsx';
 import { ProjectDeliverablesList } from '../../../components/projects/ProjectDeliverablesList.tsx';
+import { TodoCard } from '../../../components/projects/TodoCard.tsx';
+import { MentorMessagesCard } from '../../../components/projects/MentorMessagesCard.tsx';
+import { TeamMembersCard } from '../../../components/projects/TeamMembersCard.tsx';
 import { MOCK_PROJECTS_DETAIL } from '../../../lib/mockData.ts';
 import { gsap } from '../../../lib/gsapConfig.ts';
 import { useGSAP } from '@gsap/react';
@@ -20,19 +22,13 @@ export function ProjectDetailPage() {
     const tl = gsap.timeline();
     
     tl.from('.hero-anim', { opacity: 0, y: -30, duration: 0.8, ease: 'power3.out' })
-      .from('.timeline-panel', { 
+      .from('.sidebar-anim', { 
         opacity: 0, 
-        y: 20, 
+        x: 30, 
+        stagger: 0.2,
         duration: 0.6, 
         ease: 'power2.out' 
       }, '-=0.4')
-      .from('.milestone-item', { 
-        opacity: 0, 
-        scale: 0.8,
-        stagger: 0.1, 
-        duration: 0.5, 
-        ease: 'back.out(1.7)' 
-      }, '-=0.3')
       .from('.list-anim', { 
         opacity: 0, 
         y: 30, 
@@ -54,26 +50,39 @@ export function ProjectDetailPage() {
             </h1>
           </div>
 
-          <div className="flex flex-col gap-10">
-            <div className="hero-anim">
-              <ProjectHero 
-                title={project.title}
-                subtitle={project.subtitle}
-                image={project.image}
-                progress={project.progress}
-              >
-                {/* Fixed: Timeline is now INSIDE the Hero Banner at the bottom */}
-                <div className="timeline-panel px-4 md:px-0">
-                  <ProjectMilestoneTimeline milestones={project.milestones} />
-                </div>
-              </ProjectHero>
+          <div className="flex flex-col lg:flex-row gap-8">
+            {/* Left Column: Hero and Deliverables */}
+            <div className="flex-1 min-w-0 flex flex-col gap-6">
+              <div className="hero-anim">
+                <ProjectHero 
+                  title={project.title}
+                  subtitle={project.subtitle}
+                  image={project.image}
+                  progress={project.progress}
+                  compact
+                />
+              </div>
+
+              <div className="list-anim">
+                <ProjectDeliverablesList deliverables={project.deliverables} />
+              </div>
             </div>
 
-            <div className="list-anim">
-              <ProjectDeliverablesList deliverables={project.deliverables} />
-            </div>
+            {/* Right Column: Sidebar elements */}
+            <aside className="w-full lg:w-80 shrink-0 flex flex-col gap-6">
+              <div className="sidebar-anim">
+                <TeamMembersCard members={project.team} />
+              </div>
+              <div className="sidebar-anim">
+                <TodoCard deliverables={project.deliverables} />
+              </div>
+              <div className="sidebar-anim">
+                <MentorMessagesCard />
+              </div>
+            </aside>
           </div>
         </div>
       </PageWrapper>
   );
 }
+

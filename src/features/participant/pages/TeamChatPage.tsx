@@ -69,7 +69,7 @@ export function TeamChatPage() {
   };
 
   return (
-    <div className="flex flex-col md:flex-row h-[calc(100dvh-64px)] overflow-hidden bg-white">
+    <div className="flex flex-col md:flex-row h-full overflow-hidden bg-white">
         
         {/* ─── LEFT PANEL: Chat area ─── */}
         <div className={cn(
@@ -122,7 +122,7 @@ export function TeamChatPage() {
           </div>
 
           {/* Input Area */}
-          <div className="p-3 md:p-5 border-t border-slate-100 bg-white">
+          <div className="p-3 md:p-5 border-t border-slate-100 bg-white shrink-0">
             <div className="flex items-center gap-2 md:gap-3">
               <ChatAttachment onSelect={(type) => console.log('Selected attachment type:', type)} />
               
@@ -205,7 +205,7 @@ export function TeamChatPage() {
           </div>
 
           {/* Simple Info Footer */}
-          <div className="p-5 border-t border-slate-100 bg-slate-50/50">
+          <div className="p-5 lg:p-6 border-t border-slate-100 bg-slate-50/50 shrink-0">
             <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-2">Resumen de chats</p>
             <div className="flex items-center justify-between text-xs font-semibold text-slate-600">
               <span>Mensajes hoy</span>

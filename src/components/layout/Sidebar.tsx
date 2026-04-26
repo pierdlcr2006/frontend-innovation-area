@@ -54,7 +54,7 @@ export function Sidebar({ className, forceOpen = false, onItemClick, ...props }:
         transition: 'width 280ms cubic-bezier(0.4,0,0.2,1), min-width 280ms cubic-bezier(0.4,0,0.2,1)',
       }}
       className={cn(
-        'bg-[var(--sidebar-bg)] flex flex-col z-40 overflow-hidden',
+        'bg-[var(--sidebar-bg)] flex flex-col z-40 overflow-hidden h-full',
         'border-r border-[var(--border-subtle)]',
         className
       )}
@@ -165,22 +165,18 @@ export function Sidebar({ className, forceOpen = false, onItemClick, ...props }:
           </button>
 
           <div style={{ maxHeight: (isExpanded && isPostulacionesOpen) ? 500 : 0, overflow: 'hidden', transition: 'max-height 300ms ease' }}>
-            <div className="pl-4 pt-1 pb-1 space-y-0.5">
+            <div className="ml-5.5 pl-4 pt-1 pb-1 space-y-0.5 relative border-l border-slate-200">
               {MOCK_CONVOCATORIAS.map((conv) => (
                 <Link
                   key={conv.id}
                   to={`/convocatorias/${conv.id}`}
                   onClick={onItemClick}
                   className={cn(
-                    'flex items-center gap-3 p-2 rounded-lg transition-colors hover:bg-[var(--sidebar-item-hover-bg)]',
-                    location.pathname === `/convocatorias/${conv.id}` && 'bg-[var(--color-brand-100)]'
+                    'flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors hover:bg-[var(--sidebar-item-hover-bg)]',
+                    location.pathname === `/convocatorias/${conv.id}` && 'bg-[var(--color-brand-100)] text-[var(--color-brand-700)]'
                   )}
                 >
-                  <img src={conv.image} className="w-7 h-7 rounded-md object-cover shadow-sm shrink-0" alt="" />
-                  <div className="flex flex-col min-w-0">
-                    <span className="text-[11px] font-bold text-[var(--text-primary)] truncate">{conv.title}</span>
-                    <span className="text-[9px] text-[var(--text-muted)] truncate">{conv.area}</span>
-                  </div>
+                  <span className="truncate">{conv.title}</span>
                 </Link>
               ))}
             </div>
@@ -224,7 +220,7 @@ export function Sidebar({ className, forceOpen = false, onItemClick, ...props }:
 
           {/* Sub-options directly under Mi Equipo */}
           <div style={{ maxHeight: (isExpanded && isEquipoOpen) ? 200 : 0, overflow: 'hidden', transition: 'max-height 300ms ease' }}>
-            <div className="pl-6 pt-1 pb-2 space-y-0.5">
+            <div className="ml-5.5 pl-4 pt-1 pb-2 space-y-0.5 relative border-l border-slate-200">
               <TeamSubItem to="/team/chat"    label="Comunicación"        active={location.pathname === '/team/chat'}    onClick={onItemClick} />
               <TeamSubItem to="/team/files"   label="Archivos del equipo" active={location.pathname === '/team/files'}   onClick={onItemClick} />
             </div>
@@ -238,7 +234,7 @@ export function Sidebar({ className, forceOpen = false, onItemClick, ...props }:
       </nav>
 
       {/* ══════════════ PIN BUTTON (base) — Solo Desktop ══════════════ */}
-      <div className="shrink-0 border-t border-[var(--border-subtle)] px-2 py-2 bg-[var(--sidebar-bg)] hidden lg:block">
+      <div className="shrink-0 border-t border-[var(--border-subtle)] px-2 py-3 bg-[var(--sidebar-bg)] hidden lg:block">
         <button
           onClick={(e) => {
             e.stopPropagation();
@@ -273,12 +269,11 @@ function TeamSubItem({ to, label, active, onClick }: { to: string; label: string
       to={to}
       onClick={onClick}
       className={cn(
-        'flex items-center gap-2 py-1.5 px-3 rounded-lg text-[11px] font-semibold transition-colors hover:bg-[var(--sidebar-item-hover-bg)]',
-        active ? 'text-[var(--color-brand-700)] bg-[var(--color-brand-100)]/60' : 'text-[var(--text-muted)]'
+        'flex items-center gap-3 py-2.5 px-3 rounded-xl text-sm font-medium transition-colors hover:bg-[var(--sidebar-item-hover-bg)] w-full',
+        active ? 'text-[var(--color-brand-700)] bg-[var(--color-brand-100)]' : 'text-[var(--sidebar-item-text)]'
       )}
     >
-      <div className={cn('w-1.5 h-1.5 rounded-full shrink-0', active ? 'bg-[var(--color-brand-700)]' : 'bg-slate-300')} />
-      {label}
+      <span className="truncate">{label}</span>
     </Link>
   );
 }
@@ -327,4 +322,3 @@ function NavItem({
     </Link>
   );
 }
-

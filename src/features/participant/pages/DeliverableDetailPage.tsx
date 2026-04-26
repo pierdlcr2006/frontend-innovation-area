@@ -5,17 +5,37 @@ import { Link, useParams } from 'react-router-dom';
 import { PageWrapper } from '../../../components/layout/PageWrapper.tsx';
 import { DeliverableContent } from '../../../components/projects/DeliverableContent.tsx';
 import { DeliverableSidebar } from '../../../components/projects/DeliverableSidebar.tsx';
+import { RocketUploadModal } from '../../../components/projects/RocketUploadModal.tsx';
 import { MOCK_PROJECTS_DETAIL } from '../../../lib/mockData.ts';
 import { gsap } from '../../../lib/gsapConfig.ts';
 import { useGSAP } from '@gsap/react';
+import { useState } from 'react';
 
 export function DeliverableDetailPage() {
   const { projectId, deliverableId } = useParams<{ projectId: string; deliverableId: string }>();
   
   const project = MOCK_PROJECTS_DETAIL[projectId || '1'] || MOCK_PROJECTS_DETAIL['1'];
-  const deliverable = project.deliverables.find(d => d.id === deliverableId) || project.deliverables[0];
+  const initialDeliverable = project.deliverables.find(d => d.id === deliverableId) || project.deliverables[0];
+  
+  const [deliverable, setDeliverable] = useState(initialDeliverable);
+  const [isModalOpen, setIsModalOpen] = useState(false);
   
   const containerRef = useRef<HTMLDivElement>(null);
+
+  const handleUploadSuccess = (fileName: string) => {
+    setDeliverable({
+      ...deliverable,
+      status: 'delivered',
+      submission: {
+        date: new Date().toLocaleDateString('es-ES', { day: 'numeric', month: 'short' }) + ' · ' + new Date().toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' }),
+        fileName: fileName,
+        fileUrl: '#',
+        feedback: deliverable.submission?.feedback
+      }
+    });
+  };
+
+  const currentSubmission = deliverable.submission;
 
   useGSAP(() => {
     const tl = gsap.timeline();
@@ -32,13 +52,21 @@ export function DeliverableDetailPage() {
           <div className="header-anim flex items-center gap-4 mb-8">
             <Link 
               to={`/projects/${projectId}`} 
-              className="p-2 rounded-full hover:bg-slate-100 transition-colors flex items-center gap-2 group"
+              className="p-2 rounded-full hover:bg-slate-100 transition-colors"
             >
-              <ArrowLeft size={20} className="text-[var(--text-muted)] group-hover:text-[var(--color-brand-500)]" />
-              <span className="text-[10px] font-bold text-[var(--text-muted)] uppercase tracking-[0.2em] group-hover:text-[var(--color-brand-500)] transition-colors">
-                ENTREGABLES
-              </span>
+              <ArrowLeft size={20} className="text-[var(--text-muted)]" />
             </Link>
+            <div className="flex items-center text-sm font-bold text-[var(--text-muted)] uppercase tracking-widest">
+              <Link to="/projects" className="hover:text-[var(--color-brand-500)] transition-colors">
+                Mis Proyectos
+              </Link>
+              <span className="mx-2 text-slate-300">/</span>
+              <Link to={`/projects/${projectId}`} className="hover:text-[var(--color-brand-500)] transition-colors">
+                {project.title}
+              </Link>
+              <span className="mx-2 text-slate-300">/</span>
+              <span className="text-[var(--text-primary)]">Entregables</span>
+            </div>
           </div>
 
           <div className="flex flex-col md:grid md:grid-cols-12 gap-6 md:gap-8">
@@ -49,10 +77,21 @@ export function DeliverableDetailPage() {
 
             {/* Right Sidebar Column */}
             <div className="sidebar-anim md:col-span-5 lg:col-span-4 flex flex-col gap-6">
-              <DeliverableSidebar deliverable={deliverable} />
+              <DeliverableSidebar 
+                deliverable={deliverable} 
+                onOpenUpload={() => setIsModalOpen(true)}
+              />
             </div>
           </div>
         </div>
+
+        {/* Global Rocket Modal - Placed at page level for perfect centering */}
+        <RocketUploadModal 
+          isOpen={isModalOpen}
+          onClose={() => setIsModalOpen(false)}
+          onUploadSuccess={handleUploadSuccess}
+          currentFileName={currentSubmission?.fileName}
+        />
       </PageWrapper>
   );
 }

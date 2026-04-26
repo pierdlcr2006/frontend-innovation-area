@@ -1,0 +1,45 @@
+import { ClipboardCheck } from 'lucide-react';
+import { Card } from '../ui/Card';
+import type { DeliverableDetail } from '../../lib/mockData';
+
+interface TodoCardProps {
+  deliverables: DeliverableDetail[];
+}
+
+export function TodoCard({ deliverables }: TodoCardProps) {
+  const pendingTasks = deliverables.filter(d => d.status === 'pending');
+
+  return (
+    <Card className="p-6 bg-white border-[var(--border-subtle)] shadow-sm">
+      <div className="flex items-center justify-between mb-6">
+        <div className="flex items-center gap-2">
+          <ClipboardCheck size={20} className="text-blue-500" />
+          <h3 className="font-bold text-[var(--text-primary)]">Por hacer</h3>
+        </div>
+        <span className="w-5 h-5 bg-orange-500 text-white text-[10px] font-bold flex items-center justify-center rounded-full">
+          {pendingTasks.length}
+        </span>
+      </div>
+      
+      <div className="flex flex-col gap-5">
+        {pendingTasks.length > 0 ? (
+          pendingTasks.map(task => (
+            <div key={task.id} className="flex gap-3 group cursor-pointer">
+              <div className="w-1.5 h-1.5 rounded-full mt-2 shrink-0 bg-orange-500" />
+              <div>
+                <p className="text-sm font-bold text-[var(--text-primary)] leading-tight group-hover:text-blue-600 transition-colors">
+                  {task.title}
+                </p>
+                <p className="text-[10px] text-[var(--text-muted)] font-medium mt-1">
+                  {task.info}
+                </p>
+              </div>
+            </div>
+          ))
+        ) : (
+          <p className="text-xs text-[var(--text-muted)] text-center py-4">No hay tareas pendientes</p>
+        )}
+      </div>
+    </Card>
+  );
+}

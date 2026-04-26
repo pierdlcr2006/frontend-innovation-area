@@ -1,5 +1,6 @@
 import { useRef } from 'react';
 import { ProgressBar } from '../ui/ProgressBar.tsx';
+import { cn } from '../../lib/utils.ts';
 
 interface ProjectHeroProps {
   title: string;
@@ -7,15 +8,19 @@ interface ProjectHeroProps {
   image: string;
   progress: number;
   children?: React.ReactNode;
+  compact?: boolean;
 }
 
-export function ProjectHero({ title, subtitle, image, progress, children }: ProjectHeroProps) {
+export function ProjectHero({ title, subtitle, image, progress, children, compact = false }: ProjectHeroProps) {
   const heroRef = useRef<HTMLDivElement>(null);
 
   return (
     <section 
       ref={heroRef}
-      className="relative min-h-[350px] sm:min-h-[450px] md:min-h-[500px] lg:h-[550px] rounded-[24px] sm:rounded-[32px] overflow-hidden mb-8 shadow-2xl flex flex-col items-center p-4 sm:p-6 md:p-12 text-white"
+      className={cn(
+        "relative rounded-[24px] sm:rounded-[32px] overflow-hidden shadow-2xl flex flex-col items-center text-white",
+        compact ? "min-h-[250px] p-8 md:p-10 mb-0" : "min-h-[350px] sm:min-h-[450px] md:min-h-[500px] lg:h-[550px] p-4 sm:p-6 md:p-12 mb-8"
+      )}
     >
       <img 
         src={image} 
@@ -24,21 +29,33 @@ export function ProjectHero({ title, subtitle, image, progress, children }: Proj
       />
       <div className="absolute inset-0 bg-gradient-to-b from-black/20 via-black/60 to-black/90" />
       
-      <div className="relative z-10 w-full max-w-4xl flex flex-col items-center text-center mt-8 md:mt-12">
-        <h2 className="text-2xl sm:text-4xl md:text-6xl font-bold mb-4 tracking-tight drop-shadow-lg leading-tight">
+      <div className={cn(
+        "relative z-10 w-full flex flex-col items-center text-center",
+        compact ? "mt-4" : "max-w-4xl mt-8 md:mt-12"
+      )}>
+        <h2 className={cn(
+          "font-bold mb-2 tracking-tight drop-shadow-lg leading-tight",
+          compact ? "text-2xl sm:text-3xl md:text-4xl" : "text-2xl sm:text-4xl md:text-6xl mb-4"
+        )}>
           {title}
         </h2>
-        <p className="text-base md:text-xl text-white/90 font-medium mb-8 drop-shadow-md px-4 leading-relaxed">
+        <p className={cn(
+          "text-white/90 font-medium drop-shadow-md px-4 leading-relaxed",
+          compact ? "text-sm sm:text-base mb-6" : "text-base md:text-xl mb-8"
+        )}>
           {subtitle}
         </p>
         
-        <div className="w-full max-w-md flex flex-col items-center gap-3 mb-12">
+        <div className={cn(
+          "w-full flex flex-col items-center gap-2",
+          compact ? "max-w-xs mb-4" : "max-w-md mb-12 gap-3"
+        )}>
           <ProgressBar 
             value={progress} 
-            height="md" 
+            height="sm" 
             className="[&>div]:bg-white/20 [&>div>div]:bg-white" 
           />
-          <span className="text-2xl font-bold">{progress}%</span>
+          <span className={cn("font-bold", compact ? "text-lg" : "text-2xl")}>{progress}%</span>
         </div>
       </div>
 

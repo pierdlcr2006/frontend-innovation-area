@@ -32,6 +32,7 @@ export interface ProjectData {
   progress: number;
   milestones: Milestone[];
   deliverables: DeliverableDetail[];
+  team: TeamMember[];
 }
 
 export interface Convocatoria {
@@ -173,6 +174,11 @@ export const MOCK_PROJECTS_DETAIL: Record<string, ProjectData> = {
           avatar: 'https://i.pravatar.cc/150?u=mentor1'
         }
       },
+    ],
+    team: [
+      { id: 'u1', name: 'Jair Román Mauricio', role: 'Líder de Proyecto', email: 'jair.roman@tecsup.edu.pe', avatar: 'https://i.pravatar.cc/150?u=jair', isLeader: true },
+      { id: 'u2', name: 'Ana García', role: 'Desarrolladora Fullstack', email: 'ana.garcia@tecsup.edu.pe', avatar: 'https://i.pravatar.cc/150?u=ana' },
+      { id: 'u3', name: 'Carlos Mendoza', role: 'Especialista en UI/UX', email: 'carlos.mendoza@tecsup.edu.pe', avatar: 'https://i.pravatar.cc/150?u=carlos' }
     ]
   },
   '2': {
@@ -198,6 +204,10 @@ export const MOCK_PROJECTS_DETAIL: Record<string, ProjectData> = {
         steps: ['Paso 1'],
         advisor: { name: 'Dr. José Ramírez', role: 'Asesor', avatar: '' }
       },
+    ],
+    team: [
+      { id: 'u1', name: 'Jair Román Mauricio', role: 'Líder de Proyecto', email: 'jair.roman@tecsup.edu.pe', avatar: 'https://i.pravatar.cc/150?u=jair', isLeader: true },
+      { id: 'u4', name: 'Sofía López', role: 'Investigadora de Campo', email: 'sofia.lopez@tecsup.edu.pe', avatar: 'https://i.pravatar.cc/150?u=sofia' }
     ]
   }
 };
