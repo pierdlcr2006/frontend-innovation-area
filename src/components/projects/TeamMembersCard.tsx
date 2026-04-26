@@ -1,29 +1,33 @@
-/* src/components/projects/TeamMembersCard.tsx */
-import { Users } from 'lucide-react';
+import { Users, Settings } from 'lucide-react';
 import { Card } from '../ui/Card';
 import { Avatar } from '../ui/Avatar';
+import { ManageTeamModal } from './ManageTeamModal';
 import type { TeamMember } from '../../lib/mockData';
+import { useState } from 'react';
 
 interface TeamMembersCardProps {
   members: TeamMember[];
 }
 
 export function TeamMembersCard({ members }: TeamMembersCardProps) {
+  const [isManageModalOpen, setIsManageModalOpen] = useState(false);
+
   return (
-    <Card className="p-6 bg-white border-[var(--border-subtle)] shadow-sm">
+    <Card className="p-6 bg-white border-[var(--border-subtle)] shadow-sm relative overflow-hidden">
       <div className="flex items-center justify-between mb-6">
         <div className="flex items-center gap-2 min-w-0 flex-1">
           <Users size={20} className="text-[var(--color-brand-500)] shrink-0" />
           <h3 className="font-bold text-[var(--text-primary)] truncate">Equipo del Proyecto</h3>
         </div>
-        <div className="flex flex-col items-center justify-center bg-slate-50 px-3 py-2 rounded-2xl border border-slate-100 min-w-[80px] shrink-0 ml-2">
-          <span className="text-sm font-black text-[var(--color-brand-600)] leading-none mb-1">
-            {members.length}
-          </span>
-          <span className="text-[8px] font-bold text-[var(--text-muted)] uppercase tracking-[0.1em] leading-none">
-            Integrantes
-          </span>
-        </div>
+        
+        {/* Manage Button — Replaces the member count */}
+        <button 
+          onClick={() => setIsManageModalOpen(true)}
+          className="w-10 h-10 rounded-2xl bg-[#020b1a] text-white flex items-center justify-center hover:bg-[#0a1a3a] hover:scale-110 transition-all shadow-lg active:scale-95 group shrink-0 ml-2"
+          title="Gestionar equipo"
+        >
+          <Settings size={20} className="group-hover:rotate-90 transition-transform duration-500" />
+        </button>
       </div>
       
       <div className="flex flex-col gap-4">
@@ -46,6 +50,12 @@ export function TeamMembersCard({ members }: TeamMembersCardProps) {
           </div>
         ))}
       </div>
+
+      <ManageTeamModal 
+        isOpen={isManageModalOpen}
+        onClose={() => setIsManageModalOpen(false)}
+        members={members}
+      />
     </Card>
   );
 }
