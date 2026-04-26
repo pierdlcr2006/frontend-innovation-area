@@ -10,13 +10,13 @@ interface ConvocatoriaHeroProps {
 
 export function ConvocatoriaHero({ title, area, institution, status, image }: ConvocatoriaHeroProps) {
   return (
-    <section className="relative h-[250px] md:h-[300px] rounded-[32px] overflow-hidden mb-8 shadow-xl flex flex-col justify-end p-8 md:p-12 text-white">
+    <section className="relative h-[200px] sm:h-[250px] md:h-[300px] rounded-[24px] sm:rounded-[32px] overflow-hidden mb-6 sm:mb-8 shadow-xl flex flex-col justify-end p-5 sm:p-8 md:p-12 text-white">
       <img src={image} alt={title} className="absolute inset-0 w-full h-full object-cover" />
       <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent" />
       
       <div className="relative z-10 flex flex-col md:flex-row items-end justify-between gap-6">
         <div className="flex-1">
-          <h2 className="text-3xl md:text-5xl font-bold mb-4 tracking-tight leading-tight">
+          <h2 className="text-2xl sm:text-3xl md:text-5xl font-bold mb-3 sm:mb-4 tracking-tight leading-tight">
             {title}
           </h2>
           <div className="flex flex-wrap items-center gap-4 text-sm font-medium text-white/80">

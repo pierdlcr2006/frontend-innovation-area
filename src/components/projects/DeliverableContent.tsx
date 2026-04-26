@@ -10,8 +10,8 @@ export function DeliverableContent({ deliverable }: DeliverableContentProps) {
   return (
     <div className="flex flex-col gap-6">
       {/* Main Title Card */}
-      <Card className="p-10 border-t-4 border-t-[var(--color-brand-500)] shadow-sm">
-        <h2 className="text-4xl font-bold text-[var(--text-primary)] mb-8 tracking-tight">
+      <Card className="p-5 sm:p-8 md:p-10 border-t-4 border-t-[var(--color-brand-500)] shadow-sm">
+        <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-[var(--text-primary)] mb-6 sm:mb-8 tracking-tight">
           {deliverable.title}
         </h2>
         
@@ -29,20 +29,20 @@ export function DeliverableContent({ deliverable }: DeliverableContentProps) {
       </Card>
 
       {/* Description Section */}
-      <Card className="p-8 border-[var(--border-subtle)] shadow-sm">
+      <Card className="p-5 sm:p-8 border-[var(--border-subtle)] shadow-sm">
         <div className="flex items-center gap-3 text-[var(--color-brand-500)] mb-6">
           <div className="p-2 bg-blue-50 rounded-lg">
             <FileText size={20} />
           </div>
           <h3 className="font-bold text-lg">Descripción</h3>
         </div>
-        <p className="text-[var(--text-secondary)] leading-relaxed pl-12">
+        <p className="text-[var(--text-secondary)] leading-relaxed pl-0 sm:pl-12">
           {deliverable.description}
         </p>
       </Card>
 
       {/* Steps Section */}
-      <Card className="p-8 border-[var(--border-subtle)] shadow-sm">
+      <Card className="p-5 sm:p-8 border-[var(--border-subtle)] shadow-sm">
         <div className="flex items-center gap-3 text-[var(--color-brand-500)] mb-6">
           <div className="p-2 bg-blue-50 rounded-lg">
             <ListChecks size={20} />
@@ -50,7 +50,7 @@ export function DeliverableContent({ deliverable }: DeliverableContentProps) {
           <h3 className="font-bold text-lg">Pasos a seguir</h3>
         </div>
         
-        <ol className="flex flex-col gap-4 pl-12 list-decimal list-outside text-[var(--text-secondary)]">
+        <ol className="flex flex-col gap-4 pl-6 sm:pl-12 list-decimal list-outside text-[var(--text-secondary)]">
           {deliverable.steps.map((step, i) => (
             <li key={i} className="pl-2 font-medium">
               <span className="text-[var(--text-primary)]">{step}</span>

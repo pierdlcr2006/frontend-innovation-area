@@ -15,7 +15,7 @@ export function ProjectHero({ title, subtitle, image, progress, children }: Proj
   return (
     <section 
       ref={heroRef}
-      className="relative min-h-[500px] md:h-[550px] rounded-[32px] overflow-hidden mb-8 shadow-2xl flex flex-col items-center p-6 md:p-12 text-white"
+      className="relative min-h-[350px] sm:min-h-[450px] md:min-h-[500px] lg:h-[550px] rounded-[24px] sm:rounded-[32px] overflow-hidden mb-8 shadow-2xl flex flex-col items-center p-4 sm:p-6 md:p-12 text-white"
     >
       <img 
         src={image} 
@@ -25,7 +25,7 @@ export function ProjectHero({ title, subtitle, image, progress, children }: Proj
       <div className="absolute inset-0 bg-gradient-to-b from-black/20 via-black/60 to-black/90" />
       
       <div className="relative z-10 w-full max-w-4xl flex flex-col items-center text-center mt-8 md:mt-12">
-        <h2 className="text-4xl md:text-6xl font-bold mb-4 tracking-tight drop-shadow-lg leading-tight">
+        <h2 className="text-2xl sm:text-4xl md:text-6xl font-bold mb-4 tracking-tight drop-shadow-lg leading-tight">
           {title}
         </h2>
         <p className="text-base md:text-xl text-white/90 font-medium mb-8 drop-shadow-md px-4 leading-relaxed">

@@ -97,7 +97,7 @@ export function PostulacionWizard() {
 
   return (
     <ModalContent className="max-h-[90vh] p-0 overflow-hidden lg:max-w-5xl flex flex-col">
-      <div className="flex-1 min-h-0 overflow-y-auto p-10 custom-scrollbar-minimal">
+      <div className="flex-1 min-h-0 overflow-y-auto p-5 sm:p-8 md:p-10 custom-scrollbar-minimal">
         <div ref={containerRef} className="step-container">
           {step === 1 ? (
             <StepRequirements onContinue={nextStep} />
@@ -114,7 +114,7 @@ function StepRequirements({ onContinue }: { onContinue: () => void }) {
   return (
     <div className="flex flex-col gap-10">
       <ModalHeader className="mb-4">
-        <ModalTitle className="text-4xl font-bold text-center tracking-tight">Proceso de Postulación</ModalTitle>
+        <ModalTitle className="text-2xl sm:text-3xl md:text-4xl font-bold text-center tracking-tight">Proceso de Postulación</ModalTitle>
       </ModalHeader>
 
       <div className="space-y-10">
@@ -126,15 +126,15 @@ function StepRequirements({ onContinue }: { onContinue: () => void }) {
           </h3>
           <Card className="p-8 bg-slate-50/50 border-slate-100 rounded-[24px]">
             <ul className="flex flex-col gap-5">
-              <li className="flex items-center gap-4 text-[var(--text-secondary)] font-medium text-lg">
+              <li className="flex items-center gap-4 text-[var(--text-secondary)] font-medium text-sm sm:text-base md:text-lg">
                 <div className="w-2.5 h-2.5 rounded-full bg-amber-500 shrink-0" />
                 Estudiantes de 6to ciclo en adelante.
               </li>
-              <li className="flex items-center gap-4 text-[var(--text-secondary)] font-medium text-lg">
+              <li className="flex items-center gap-4 text-[var(--text-secondary)] font-medium text-sm sm:text-base md:text-lg">
                 <div className="w-2.5 h-2.5 rounded-full bg-amber-500 shrink-0" />
                 Conocimientos en sistemas de energía o electrónica básica.
               </li>
-              <li className="flex items-center gap-4 text-[var(--text-secondary)] font-medium text-lg">
+              <li className="flex items-center gap-4 text-[var(--text-secondary)] font-medium text-sm sm:text-base md:text-lg">
                 <div className="w-2.5 h-2.5 rounded-full bg-amber-500 shrink-0" />
                 Disponibilidad de 10 horas semanales.
               </li>
@@ -181,7 +181,7 @@ function StepRequirements({ onContinue }: { onContinue: () => void }) {
       <div className="flex justify-center mt-10">
         <Button 
           size="lg" 
-          className="px-16 py-8 text-xl rounded-[24px] group shadow-2xl"
+          className="px-8 sm:px-16 py-6 sm:py-8 text-base sm:text-xl rounded-[24px] group shadow-2xl w-full sm:w-auto"
           onClick={onContinue}
         >
           Continuar con la postulación
@@ -201,7 +201,7 @@ function StepForm({ onBack, onSubmit }: { onBack: () => void, onSubmit: (e: Reac
   return (
     <div className="flex flex-col gap-10">
       <ModalHeader className="mb-2">
-        <ModalTitle className="text-3xl font-bold flex items-center gap-4">
+        <ModalTitle className="text-xl sm:text-2xl md:text-3xl font-bold flex items-center gap-3 sm:gap-4">
           <div className="p-3 bg-blue-50 text-[var(--color-brand-500)] rounded-2xl">
             <FolderOpen size={28} />
           </div>
@@ -284,11 +284,11 @@ function StepForm({ onBack, onSubmit }: { onBack: () => void, onSubmit: (e: Reac
           </div>
         </section>
 
-        <div className="flex items-center justify-between pt-12 border-t border-slate-100">
-          <Button type="button" variant="ghost" onClick={onBack} className="rounded-[18px] px-10 h-[56px] font-bold">
+        <div className="flex flex-col-reverse sm:flex-row items-center justify-between pt-8 sm:pt-12 border-t border-slate-100 gap-4">
+          <Button type="button" variant="ghost" onClick={onBack} className="rounded-[18px] px-8 sm:px-10 h-[48px] sm:h-[56px] font-bold w-full sm:w-auto">
             Regresar
           </Button>
-          <Button type="submit" size="lg" className="px-16 rounded-[22px] shadow-2xl h-[64px] font-bold">
+          <Button type="submit" size="lg" className="px-10 sm:px-16 rounded-[22px] shadow-2xl h-[56px] sm:h-[64px] font-bold w-full sm:w-auto">
             Enviar postulación
           </Button>
         </div>

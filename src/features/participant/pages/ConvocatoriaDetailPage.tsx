@@ -58,13 +58,13 @@ export function ConvocatoriaDetailPage() {
           </div>
 
           {/* Tabs Section */}
-          <div className="flex items-center border-b border-slate-200 mb-10 overflow-x-auto no-scrollbar">
+          <div className="flex items-center border-b border-slate-200 mb-6 sm:mb-10 overflow-x-auto no-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0">
             {TABS.map((tab) => (
               <button
                 key={tab}
                 onClick={() => setActiveTab(tab)}
                 className={cn(
-                  "conv-tab px-8 py-4 text-sm font-bold transition-all border-b-2 relative",
+                  "conv-tab px-4 sm:px-8 py-3 sm:py-4 text-xs sm:text-sm font-bold transition-all border-b-2 relative whitespace-nowrap",
                   activeTab === tab 
                     ? "text-[var(--color-brand-700)] border-[var(--color-brand-700)]" 
                     : "text-slate-400 border-transparent hover:text-slate-600"
@@ -75,9 +75,9 @@ export function ConvocatoriaDetailPage() {
             ))}
           </div>
 
-          <div className="flex flex-col lg:grid lg:grid-cols-12 gap-10">
+          <div className="flex flex-col md:grid md:grid-cols-12 gap-6 md:gap-8 lg:gap-10">
             {/* Main Content */}
-            <div className="conv-content lg:col-span-8 flex flex-col gap-10">
+            <div className="conv-content md:col-span-7 lg:col-span-8 flex flex-col gap-8 lg:gap-10">
               <section>
                 <h3 className="text-xl font-bold text-[var(--text-primary)] mb-6">Descripción de la Convocatoria</h3>
                 <p className="text-[var(--text-secondary)] leading-relaxed text-lg">
@@ -101,7 +101,7 @@ export function ConvocatoriaDetailPage() {
             </div>
 
             {/* Sidebar Details */}
-            <div className="conv-sidebar lg:col-span-4 flex flex-col gap-6">
+            <div className="conv-sidebar md:col-span-5 lg:col-span-4 flex flex-col gap-6">
               <Card className="p-8 border-[var(--border-subtle)] shadow-sm bg-slate-50/50">
                 <h4 className="text-sm font-bold text-[var(--text-primary)] mb-8 tracking-tight">Detalles de la convocatoria</h4>
                 

@@ -216,12 +216,12 @@ export function ParticipantDashboard() {
 
           {/* 2. SECCIÓN: PRÓXIMAS CONVOCATORIAS (CARRUSEL) */}
           <div className="flex flex-col gap-6">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
               <div className="flex items-center gap-3">
-                <div className="p-2 bg-[var(--color-brand-500)] text-white rounded-lg shadow-lg">
+                <div className="p-2 bg-[var(--color-brand-500)] text-white rounded-lg shadow-lg shrink-0">
                   <LayoutGrid size={20} />
                 </div>
-                <h2 className="text-lg font-bold text-[var(--color-brand-500)] uppercase tracking-widest">Próximas Convocatorias</h2>
+                <h2 className="text-sm sm:text-lg font-bold text-[var(--color-brand-500)] uppercase tracking-widest">Próximas Convocatorias</h2>
               </div>
               
               <div className="flex gap-2">
@@ -247,9 +247,9 @@ export function ParticipantDashboard() {
               >
                 <StaggerList className="flex gap-5">
                   {upcomingCalls.map((call) => (
-                    <div key={call.id} className="min-w-[220px] group cursor-pointer">
+                    <div key={call.id} className="min-w-[180px] sm:min-w-[220px] group cursor-pointer">
           <Card 
-          className="p-0 overflow-hidden border-0 relative h-[300px] shadow-xl group-hover:shadow-2xl transition-all duration-500 group"
+          className="p-0 overflow-hidden border-0 relative h-[250px] sm:h-[300px] shadow-xl group-hover:shadow-2xl transition-all duration-500 group"
         >
           {/* Imagen de fondo */}
           <div 
@@ -304,12 +304,12 @@ export function ParticipantDashboard() {
 
           {/* 3. SECCIÓN: BITÁCORA */}
           <div className="flex flex-col gap-6">
-            <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-4">
+            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between border-b border-[var(--border-subtle)] pb-4 gap-4">
               <div className="flex items-center gap-3">
-                <div className="p-2 bg-slate-100 text-[var(--color-brand-500)] rounded-lg">
+                <div className="p-2 bg-slate-100 text-[var(--color-brand-500)] rounded-lg shrink-0">
                   <MessageSquare size={20} />
                 </div>
-                <h2 className="text-lg font-bold text-[var(--text-primary)]">Bitácora — Últimas actualizaciones</h2>
+                <h2 className="text-sm sm:text-lg font-bold text-[var(--text-primary)]">Bitácora — Últimas actualizaciones</h2>
               </div>
               <button className="flex items-center gap-2 text-sm font-bold text-[var(--color-brand-500)] hover:gap-3 transition-all">
                 Ver todo <ArrowRight size={18} />

@@ -20,10 +20,10 @@ export function ProjectDeliverablesList({ deliverables }: ProjectDeliverablesLis
 
   return (
     <Card className="p-0 border-[var(--border-subtle)] shadow-sm overflow-hidden">
-      <div className="p-6 border-b border-[var(--border-subtle)] flex items-center justify-between">
+      <div className="p-4 sm:p-6 border-b border-[var(--border-subtle)] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
         <div className="flex items-center gap-3 text-[var(--color-brand-500)]">
           <FolderOpen size={22} />
-          <h3 className="font-bold text-lg">Entregables del proyecto</h3>
+          <h3 className="font-bold text-base sm:text-lg">Entregables del proyecto</h3>
         </div>
         <span className="text-[10px] font-bold text-[var(--text-muted)] tracking-wider">
           {completedCount} / {deliverables.length} COMPLETADOS
@@ -35,9 +35,9 @@ export function ProjectDeliverablesList({ deliverables }: ProjectDeliverablesLis
           <Link 
             key={item.id} 
             to={`/projects/${projectId}/deliverables/${item.id}`}
-            className="p-6 flex items-center justify-between group hover:bg-slate-50 transition-all cursor-pointer"
+            className="p-4 sm:p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 group hover:bg-slate-50 transition-all cursor-pointer"
           >
-            <div className="flex items-center gap-6">
+            <div className="flex items-center gap-3 sm:gap-6">
               <div className={cn(
                 "w-1 h-12 rounded-full",
                 item.status === 'delivered' ? "bg-emerald-500" : "bg-slate-200"

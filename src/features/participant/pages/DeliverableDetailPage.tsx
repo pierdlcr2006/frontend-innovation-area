@@ -42,14 +42,14 @@ export function DeliverableDetailPage() {
             </Link>
           </div>
 
-          <div className="flex flex-col lg:grid lg:grid-cols-12 gap-8">
+          <div className="flex flex-col md:grid md:grid-cols-12 gap-6 md:gap-8">
             {/* Left Content Column */}
-            <div className="content-anim lg:col-span-8">
+            <div className="content-anim md:col-span-7 lg:col-span-8">
               <DeliverableContent deliverable={deliverable} />
             </div>
 
             {/* Right Sidebar Column */}
-            <div className="sidebar-anim lg:col-span-4 flex flex-col gap-6">
+            <div className="sidebar-anim md:col-span-5 lg:col-span-4 flex flex-col gap-6">
               <DeliverableSidebar deliverable={deliverable} />
             </div>
           </div>

@@ -90,11 +90,11 @@ export function ProjectsPage() {
   return (
     <AppShell>
       <PageWrapper>
-        <div className="flex flex-col lg:flex-row gap-8 pb-10">
+        <div className="flex flex-col md:flex-row gap-6 md:gap-8 pb-10">
           
           {/* Main Content Area */}
           <div className="flex-1 min-w-0">
-            <div className="flex items-center justify-between mb-8">
+            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-8 gap-4">
               <h1 className="text-sm font-bold text-[var(--text-muted)] tracking-widest uppercase">
                 MIS PROYECTOS <span className="mx-1">·</span> {MOCK_PROJECTS.length}
               </h1>
@@ -114,7 +114,7 @@ export function ProjectsPage() {
           </div>
 
           {/* Right Sidebar */}
-          <aside className="w-full lg:w-80 shrink-0 flex flex-col gap-6">
+          <aside className="w-full md:w-72 lg:w-80 shrink-0 flex flex-col gap-6">
             <TodoCard />
             <MentorMessagesCard />
           </aside>
@@ -191,8 +191,8 @@ function ProjectList({ projects }: { projects: typeof MOCK_PROJECTS }) {
     <div className="flex flex-col gap-4">
       {projects.map((project) => (
         <Link key={project.id} to={`/projects/${project.id}`}>
-          <Card className="p-4 flex flex-col md:flex-row items-center gap-6 group hover:border-[var(--color-brand-500)]/30 transition-all">
-            <div className="w-full md:w-24 h-24 rounded-xl overflow-hidden shrink-0 shadow-md">
+          <Card className="p-4 flex flex-col sm:flex-row items-start sm:items-center gap-4 sm:gap-6 group hover:border-[var(--color-brand-500)]/30 transition-all">
+            <div className="w-full sm:w-24 h-32 sm:h-24 rounded-xl overflow-hidden shrink-0 shadow-md">
               <img src={project.image} alt={project.title} className="w-full h-full object-cover" />
             </div>
             
@@ -212,7 +212,7 @@ function ProjectList({ projects }: { projects: typeof MOCK_PROJECTS }) {
               <span className="text-[10px] text-[var(--text-muted)] font-medium">{project.deadline}</span>
             </div>
             
-            <div className="w-full md:w-32 flex flex-col gap-2">
+            <div className="w-full sm:w-32 flex flex-col gap-2">
               <div className="flex justify-between items-center px-1">
                 <span className="text-[10px] font-bold text-[var(--text-muted)]">{project.progress}%</span>
               </div>
@@ -254,8 +254,8 @@ function ProjectDeliverables({ items }: { items: typeof DELIVERABLES }) {
           <h2 className="text-[10px] font-bold tracking-[0.2em] text-[var(--text-muted)] uppercase px-2">{title}</h2>
           {entries.map((item) => (
             <Card key={item.id} className="p-4 border-l-4 border-l-amber-500 hover:shadow-lg transition-all group">
-              <div className="flex items-center gap-4">
-                <div className="p-3 bg-amber-50 text-amber-600 rounded-xl">
+              <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
+                <div className="p-3 bg-amber-50 text-amber-600 rounded-xl shrink-0">
                   {item.type === 'doc' ? <FileText size={24} /> : <Calendar size={24} />}
                 </div>
                 <div className="flex-1">

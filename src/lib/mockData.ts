@@ -201,3 +201,145 @@ export const MOCK_PROJECTS_DETAIL: Record<string, ProjectData> = {
     ]
   }
 };
+
+export interface MyTeamProject {
+  id: string;
+  title: string;
+  area: string;
+  image: string;
+}
+
+export const MOCK_MY_TEAM_PROJECTS: MyTeamProject[] = [
+  {
+    id: 'tp1',
+    title: 'Energía Renovable 2024',
+    area: 'Sostenibilidad',
+    image: 'https://images.unsplash.com/photo-1473341304170-971dccb5ac1e?w=800&auto=format&fit=crop'
+  },
+  {
+    id: 'tp2',
+    title: 'Salud Digital Perú',
+    area: 'Salud & Tech',
+    image: 'https://images.unsplash.com/photo-1576091160550-2173dba999ef?w=800&auto=format&fit=crop'
+  },
+  {
+    id: 'tp3',
+    title: 'Robótica Educativa',
+    area: 'Educación',
+    image: 'https://images.unsplash.com/photo-1561557944-6e7860d1a7eb?w=800&auto=format&fit=crop'
+  }
+];
+export interface TeamMember {
+  id: string;
+  name: string;
+  role: string;
+  email: string;
+  avatar: string;
+  isLeader?: boolean;
+}
+
+export const MOCK_TEAM_MEMBERS: TeamMember[] = [
+  {
+    id: 'u1',
+    name: 'Jair Román Mauricio',
+    role: 'Líder de Proyecto',
+    email: 'jair.roman@tecsup.edu.pe',
+    avatar: 'https://i.pravatar.cc/150?u=jair',
+    isLeader: true
+  },
+  {
+    id: 'u2',
+    name: 'Ana García',
+    role: 'Desarrolladora Fullstack',
+    email: 'ana.garcia@tecsup.edu.pe',
+    avatar: 'https://i.pravatar.cc/150?u=ana'
+  },
+  {
+    id: 'u3',
+    name: 'Carlos Mendoza',
+    role: 'Especialista en UI/UX',
+    email: 'carlos.mendoza@tecsup.edu.pe',
+    avatar: 'https://i.pravatar.cc/150?u=carlos'
+  },
+  {
+    id: 'u4',
+    name: 'Sofía López',
+    role: 'Investigadora de Campo',
+    email: 'sofia.lopez@tecsup.edu.pe',
+    avatar: 'https://i.pravatar.cc/150?u=sofia'
+  }
+];
+
+export interface ChatMessage {
+  id: string;
+  senderId: string;
+  senderName: string;
+  senderAvatar: string;
+  content: string;
+  timestamp: string;
+}
+
+export const MOCK_CHAT_MESSAGES: ChatMessage[] = [
+  {
+    id: 'm1',
+    senderId: 'u2',
+    senderName: 'Ana García',
+    senderAvatar: 'https://i.pravatar.cc/150?u=ana',
+    content: 'Hola equipo, ¿cómo van con los avances del prototipo?',
+    timestamp: '10:30 AM'
+  },
+  {
+    id: 'm2',
+    senderId: 'u3',
+    senderName: 'Carlos Mendoza',
+    senderAvatar: 'https://i.pravatar.cc/150?u=carlos',
+    content: 'Ya terminé las vistas principales en Figma. Se las comparto ahora mismo.',
+    timestamp: '10:32 AM'
+  },
+  {
+    id: 'm3',
+    senderId: 'u1',
+    senderName: 'Jair Román Mauricio',
+    senderAvatar: 'https://i.pravatar.cc/150?u=jair',
+    content: 'Excelente Carlos. Ana, ¿podemos empezar con la integración mañana?',
+    timestamp: '10:35 AM'
+  }
+];
+
+export interface TeamFile {
+  id: string;
+  name: string;
+  type: 'folder' | 'pdf' | 'doc' | 'xls' | 'img';
+  size?: string;
+  updatedAt: string;
+  children?: TeamFile[];
+}
+
+export const MOCK_TEAM_FILES: TeamFile[] = [
+  {
+    id: 'f1',
+    name: 'Documentación General',
+    type: 'folder',
+    updatedAt: 'Hace 2 días',
+    children: [
+      { id: 'f1-1', name: 'Plan_de_Proyecto.pdf', type: 'pdf', size: '2.4 MB', updatedAt: 'Hace 5 horas' },
+      { id: 'f1-2', name: 'Requerimientos.doc', type: 'doc', size: '1.2 MB', updatedAt: 'Ayer' }
+    ]
+  },
+  {
+    id: 'f2',
+    name: 'Diseños UI/UX',
+    type: 'folder',
+    updatedAt: 'Ayer',
+    children: [
+      { id: 'f2-1', name: 'Mockups_v1.img', type: 'img', size: '5.8 MB', updatedAt: 'Hace 1 hora' }
+    ]
+  },
+  {
+    id: 'f3',
+    name: 'Presupuesto_Anual.xls',
+    type: 'xls',
+    size: '850 KB',
+    updatedAt: 'Hace 3 días'
+  }
+];

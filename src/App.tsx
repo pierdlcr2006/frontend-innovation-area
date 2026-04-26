@@ -6,6 +6,9 @@ import { ProjectsPage } from './features/participant/pages/ProjectsPage.tsx';
 import { ProjectDetailPage } from './features/participant/pages/ProjectDetailPage.tsx';
 import { DeliverableDetailPage } from './features/participant/pages/DeliverableDetailPage.tsx';
 import { ConvocatoriaDetailPage } from './features/participant/pages/ConvocatoriaDetailPage.tsx';
+import { TeamMembersPage } from './features/participant/pages/TeamMembersPage.tsx';
+import { TeamChatPage } from './features/participant/pages/TeamChatPage.tsx';
+import { TeamFilesPage } from './features/participant/pages/TeamFilesPage.tsx';
 
 function App() {
   return (
@@ -18,6 +21,9 @@ function App() {
           <Route path="/projects/:id" element={<ProjectDetailPage />} />
           <Route path="/projects/:projectId/deliverables/:deliverableId" element={<DeliverableDetailPage />} />
           <Route path="/convocatorias/:id" element={<ConvocatoriaDetailPage />} />
+          <Route path="/team/members" element={<TeamMembersPage />} />
+          <Route path="/team/chat" element={<TeamChatPage />} />
+          <Route path="/team/files" element={<TeamFilesPage />} />
           <Route path="/" element={<Navigate to="/dashboard" replace />} />
         </Routes>
       </div>

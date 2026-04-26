@@ -14,11 +14,11 @@ interface ProjectMilestoneTimelineProps {
 
 export function ProjectMilestoneTimeline({ milestones }: ProjectMilestoneTimelineProps) {
   return (
-    <div className="bg-black/40 backdrop-blur-xl rounded-[24px] border border-white/10 p-6 md:p-8">
+    <div className="bg-black/40 backdrop-blur-xl rounded-[20px] sm:rounded-[24px] border border-white/10 p-4 sm:p-6 md:p-8">
       <h3 className="text-[10px] font-bold tracking-[0.3em] text-white/40 uppercase text-center mb-8">
         CRONOGRAMA DE HITOS
       </h3>
-      <div className="flex items-center justify-between relative px-2 md:px-4">
+      <div className="flex items-center justify-between relative px-1 sm:px-2 md:px-4 overflow-x-auto no-scrollbar gap-2 sm:gap-0">
         {/* Connection Line */}
         <div className="absolute top-4 left-10 right-10 h-[1px] bg-white/10 -z-10" />
         

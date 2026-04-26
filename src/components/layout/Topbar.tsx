@@ -6,7 +6,11 @@ import { Badge } from '../ui/Badge.tsx';
 import { useGSAP } from '@gsap/react';
 import { gsap } from '../../lib/gsapConfig.ts';
 
-export function Topbar() {
+interface TopbarProps {
+  onToggleSidebar?: () => void;
+}
+
+export function Topbar({ onToggleSidebar }: TopbarProps) {
   const navigate = useNavigate();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -30,7 +34,11 @@ export function Topbar() {
       
       {/* Mobile Menu & Breadcrumbs */}
       <div className="flex items-center gap-4">
-        <button className="lg:hidden text-[var(--text-secondary)] hover:text-[var(--text-primary)]">
+        <button 
+          className="lg:hidden text-[var(--text-secondary)] hover:text-[var(--text-primary)] p-2 -ml-2 rounded-xl hover:bg-slate-100 transition-colors active:scale-95"
+          onClick={onToggleSidebar}
+          aria-label="Abrir menú de navegación"
+        >
           <Menu size={24} />
         </button>
         
