@@ -12,7 +12,7 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
   ({ className, variant = 'primary', size = 'md', fullWidth = false, ...props }, ref) => {
     const variants = {
       primary:
-        'bg-[var(--color-button-bg)] text-[var(--text-inverse)] hover:brightness-125 active:scale-95 shadow-lg',
+        'text-[var(--btn-primary-text)] hover:brightness-125 active:scale-95 shadow-lg',
 
       navy:
         'bg-[var(--color-brand-500)] text-[var(--text-inverse)] hover:brightness-125 active:scale-95',
@@ -24,7 +24,7 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         'bg-transparent text-[var(--text-secondary)] hover:bg-[var(--surface-subtle)]',
 
       danger:
-        'bg-[var(--color-danger)] text-white hover:brightness-110 active:scale-95',
+        'bg-[var(--btn-danger-bg)] text-[var(--btn-danger-text)] hover:bg-[var(--btn-danger-hover)] active:scale-95',
     };
 
     const sizes = {
@@ -43,6 +43,7 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
           fullWidth && 'w-full',
           className
         )}
+        style={variant === 'primary' ? { background: 'var(--btn-primary-bg)' } : undefined}
         {...props}
       />
     );

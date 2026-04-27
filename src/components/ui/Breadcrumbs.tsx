@@ -6,6 +6,7 @@ interface BreadcrumbItem {
   label: string;
   href?: string;
   active?: boolean;
+  onClick?: (e: React.MouseEvent) => void;
 }
 
 interface BreadcrumbsProps {
@@ -15,25 +16,28 @@ interface BreadcrumbsProps {
 
 export function Breadcrumbs({ items, className }: BreadcrumbsProps) {
   return (
-    <nav className={cn("flex items-center gap-2", className)} aria-label="Breadcrumb">
+    <nav className={cn("flex items-center gap-3", className)} aria-label="Breadcrumb">
       {items.map((item, index) => (
         <div key={index} className="flex items-center gap-2">
           {index > 0 && (
-            <ChevronRight size={14} className="text-slate-300" />
+            <ChevronRight size={14} className="text-[var(--text-muted)] opacity-50" />
           )}
           
           {item.active ? (
-            <span 
-              className="text-sm font-bold uppercase tracking-widest text-[var(--text-primary)] border-b-2 border-[var(--color-brand-500)] pb-0.5"
-              style={{ color: 'var(--text-primary)' }}
+            <div 
+              className="relative flex flex-col items-start cursor-default"
+              onClick={item.onClick}
             >
-              {item.label}
-            </span>
+              <span className="text-[11px] font-black uppercase tracking-[0.2em] text-[var(--text-primary)]">
+                {item.label}
+              </span>
+              <div className="absolute -bottom-1 left-0 w-full h-[3px] bg-[var(--text-primary)] rounded-full" />
+            </div>
           ) : (
             <Link
               to={item.href || '#'}
-              className="text-sm font-bold uppercase tracking-widest text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors"
-              style={{ color: 'var(--text-primary)' }}
+              onClick={item.onClick}
+              className="text-[11px] font-bold uppercase tracking-[0.2em] text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-all"
             >
               {item.label}
             </Link>
