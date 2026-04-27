@@ -72,8 +72,8 @@
   --sidebar-item-active-bg:    rgba(2, 11, 26, 0.05);
   --sidebar-item-active-text:  #020b1a;
   --sidebar-item-hover-bg:     #f8fafc;
-  --sidebar-item-text:         #64748b;
-  --sidebar-item-icon:         #94a3b8;
+  --sidebar-item-text:         #020b1a;
+  --sidebar-item-icon:         #020b1a;
   --sidebar-item-icon-active:  #020b1a;
 
   /* ═══════════════════════════════════════════════════════

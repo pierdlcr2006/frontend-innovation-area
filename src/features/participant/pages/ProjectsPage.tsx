@@ -75,6 +75,8 @@ const DELIVERABLES = [
   { id: 'd2', title: 'Presentación Demo final', project: 'EcoTech 2024', date: '25 Abr', daysLeft: '21 días', type: 'upload', status: 'upcoming' }
 ];
 
+import { Breadcrumbs } from '../../../components/ui/Breadcrumbs.tsx';
+
 export function ProjectsPage() {
   const { viewMode, setViewMode } = useProjectsStore();
   const containerRef = useRef<HTMLDivElement>(null);
@@ -93,9 +95,7 @@ export function ProjectsPage() {
           {/* Main Content Area */}
           <div className="flex-1 min-w-0">
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-8 gap-4">
-              <h1 className="text-sm font-bold text-[var(--text-muted)] tracking-widest uppercase">
-                MIS PROYECTOS <span className="mx-1">·</span> {MOCK_PROJECTS.length}
-              </h1>
+              <Breadcrumbs items={[{ label: 'Mis Proyectos', active: true }]} />
               
               <div className="flex items-center bg-white rounded-xl border border-[var(--border-subtle)] p-1 shadow-sm">
                 <ViewButton active={viewMode === 'grid'} onClick={() => setViewMode('grid')} icon={<LayoutGrid size={18} />} />

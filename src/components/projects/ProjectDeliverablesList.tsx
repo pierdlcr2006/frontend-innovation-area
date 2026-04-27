@@ -23,9 +23,9 @@ export function ProjectDeliverablesList({ deliverables }: ProjectDeliverablesLis
       <div className="p-4 sm:p-6 border-b border-[var(--border-subtle)] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
         <div className="flex items-center gap-3 text-[var(--color-brand-500)]">
           <FolderOpen size={22} />
-          <h3 className="font-bold text-base sm:text-lg">Entregables del proyecto</h3>
+          <h3 className="font-bold text-base sm:text-lg text-[var(--text-primary)]">Entregables del proyecto</h3>
         </div>
-        <span className="text-[10px] font-bold text-[var(--text-muted)] tracking-wider">
+        <span className="text-[10px] font-bold text-[var(--text-primary)] tracking-wider">
           {completedCount} / {deliverables.length} COMPLETADOS
         </span>
       </div>

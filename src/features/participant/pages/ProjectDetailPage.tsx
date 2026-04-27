@@ -1,6 +1,5 @@
 import { useRef } from 'react';
-import { ArrowLeft } from 'lucide-react';
-import { Link, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 
 import { PageWrapper } from '../../../components/layout/PageWrapper.tsx';
 import { ProjectHero } from '../../../components/projects/ProjectHero.tsx';
@@ -11,6 +10,8 @@ import { TeamMembersCard } from '../../../components/projects/TeamMembersCard.ts
 import { MOCK_PROJECTS_DETAIL } from '../../../lib/mockData.ts';
 import { gsap } from '../../../lib/gsapConfig.ts';
 import { useGSAP } from '@gsap/react';
+
+import { Breadcrumbs } from '../../../components/ui/Breadcrumbs.tsx';
 
 export function ProjectDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -40,14 +41,11 @@ export function ProjectDetailPage() {
   return (
     <PageWrapper className="pb-20">
         <div ref={containerRef}>
-          {/* Header Navigation */}
           <div className="flex items-center gap-4 mb-6">
-            <Link to="/projects" className="p-2 rounded-full hover:bg-slate-100 transition-colors">
-              <ArrowLeft size={20} className="text-[var(--text-muted)]" />
-            </Link>
-            <h1 className="text-sm font-bold text-[var(--text-muted)] uppercase tracking-widest">
-              Mis Proyectos <span className="mx-2 text-slate-300">/</span> {project.title}
-            </h1>
+            <Breadcrumbs items={[
+              { label: 'Mis Proyectos', href: '/projects' },
+              { label: project.title, active: true }
+            ]} />
           </div>
 
           <div className="flex flex-col lg:flex-row gap-8">

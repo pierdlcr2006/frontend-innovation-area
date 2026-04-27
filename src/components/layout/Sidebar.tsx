@@ -276,7 +276,7 @@ function TeamSubItem({ to, label, active, onClick }: { to: string; label: string
       onClick={onClick}
       className={cn(
         'flex items-center gap-3 py-2.5 px-3 rounded-xl text-sm font-medium transition-colors hover:bg-[var(--sidebar-item-hover-bg)] w-full',
-        active ? 'text-[var(--color-brand-700)] bg-[var(--color-brand-100)]' : 'text-[var(--sidebar-item-text)]'
+        active ? 'text-[var(--sidebar-item-active-text)] bg-[var(--color-brand-100)]' : 'text-[var(--sidebar-item-text)]'
       )}
     >
       <span className="truncate">{label}</span>
@@ -309,7 +309,7 @@ function NavItem({
         'flex items-center rounded-xl text-sm font-medium transition-all w-full mt-0.5 h-10',
         isExpanded ? 'px-3 gap-3' : 'justify-center',
         active
-          ? 'bg-[var(--color-brand-100)] text-[var(--color-brand-700)]'
+          ? 'bg-[var(--color-brand-100)] text-[var(--sidebar-item-active-text)]'
           : 'text-[var(--sidebar-item-text)] hover:bg-[var(--sidebar-item-hover-bg)] hover:text-[var(--text-primary)]'
       )}
     >

@@ -20,6 +20,13 @@ import { Avatar } from '../ui/Avatar';
 import { Button } from '../ui/Button';
 import { Input } from '../ui/Input';
 import { cn } from '../../lib/utils';
+import { 
+  Select, 
+  SelectContent, 
+  SelectItem, 
+  SelectTrigger, 
+  SelectValue 
+} from '../ui/Select';
 import type { TeamMember } from '../../lib/mockData';
 
 interface ManageTeamModalProps {
@@ -43,11 +50,15 @@ export function ManageTeamModal({ isOpen, onClose, members }: ManageTeamModalPro
   
   // Local state to manage roles dynamically
   const [currentMembers, setCurrentMembers] = useState<TeamMember[]>(members);
+  const [invitations, setInvitations] = useState<string[]>(['maria.gonzalez@univ.edu.pe']);
 
   // Sync with props when modal opens
   useEffect(() => {
     if (isOpen) {
       setCurrentMembers(members);
+      // We don't reset invitations here as per "al cambiar de interfaz y volver debe de salir la invitacion"
+      // If the user wants it to reset ONLY on modal close, we can do it in a cleanup or on open.
+      // But let's keep it persistent while the session lasts for now.
     }
   }, [isOpen, members]);
 
@@ -58,9 +69,14 @@ export function ManageTeamModal({ isOpen, onClose, members }: ManageTeamModalPro
     setTimeout(() => {
       setIsInviting(false);
       setShowSuccess(true);
+      setInvitations(prev => [...prev, inviteEmail]);
       setInviteEmail('');
       setTimeout(() => setShowSuccess(false), 3000);
     }, 1500);
+  };
+
+  const handleCancelInvite = (email: string) => {
+    setInvitations(prev => prev.filter(inv => inv !== email));
   };
 
   const handleRoleChange = (memberId: string, newRoleId: string) => {
@@ -94,53 +110,51 @@ export function ManageTeamModal({ isOpen, onClose, members }: ManageTeamModalPro
 
   return (
     <Modal open={isOpen} onOpenChange={onClose}>
-      <ModalContent className="max-w-3xl overflow-hidden p-0 border-none bg-white shadow-2xl">
-        <div className="flex h-full flex-col md:flex-row">
-          
-          {/* Sidebar Tabs */}
-          <div className="w-full md:w-64 bg-white border-b md:border-b-0 md:border-r border-black p-6 shrink-0">
-            <div className="flex items-center gap-3 mb-8">
-              <div className="w-10 h-10 rounded-2xl bg-slate-50 flex items-center justify-center text-[var(--color-brand-600)] border border-slate-100 shadow-sm">
-                <Users size={20} />
-              </div>
-              <div className="flex flex-col">
-                <h2 className="text-sm font-black text-[var(--text-primary)] leading-tight uppercase tracking-tight">Gestión</h2>
-                <span className="text-[10px] font-bold text-[var(--text-muted)] tracking-wider uppercase">Equipo CDI</span>
-              </div>
+      <ModalContent className="max-w-3xl h-[85vh] overflow-hidden p-0 border-none bg-white shadow-2xl flex flex-col md:flex-row">
+        {/* Sidebar Tabs */}
+        <div className="w-full md:w-64 bg-white border-b md:border-b-0 md:border-r border-black p-6 shrink-0 flex flex-col">
+          <div className="flex items-center gap-3 mb-8">
+            <div className="w-10 h-10 rounded-2xl bg-slate-50 flex items-center justify-center text-[var(--color-brand-600)] border border-slate-100 shadow-sm">
+              <Users size={20} />
             </div>
-
-            <div className="flex flex-col gap-2">
-              <TabButton 
-                active={activeTab === 'members'} 
-                onClick={() => setActiveTab('members')}
-                icon={<Shield size={18} />}
-                label="Integrantes y Roles"
-              />
-              <TabButton 
-                active={activeTab === 'invite'} 
-                onClick={() => setActiveTab('invite')}
-                icon={<UserPlus size={18} />}
-                label="Invitar Compañeros"
-              />
-              <TabButton 
-                active={activeTab === 'participation'} 
-                onClick={() => setActiveTab('participation')}
-                icon={<BarChart3 size={18} />}
-                label="Participación"
-              />
-            </div>
-
-            <div className="mt-auto pt-8 hidden md:block">
-              <div className="p-4 rounded-2xl bg-slate-50 border border-slate-100">
-                <p className="text-[10px] font-bold text-slate-600 leading-relaxed">
-                  El líder del proyecto tiene permisos para gestionar hitos y bitácoras.
-                </p>
-              </div>
+            <div className="flex flex-col">
+              <h2 className="text-sm font-black text-[var(--text-primary)] leading-tight uppercase tracking-tight">Gestión</h2>
+              <span className="text-[10px] font-bold text-[var(--text-muted)] tracking-wider uppercase">Equipo CDI</span>
             </div>
           </div>
 
-          {/* Content Area */}
-          <div className="flex-1 flex flex-col min-h-[500px] bg-slate-50/30">
+          <div className="flex flex-col gap-2">
+            <TabButton 
+              active={activeTab === 'members'} 
+              onClick={() => setActiveTab('members')}
+              icon={<Shield size={18} />}
+              label="Integrantes y Roles"
+            />
+            <TabButton 
+              active={activeTab === 'invite'} 
+              onClick={() => setActiveTab('invite')}
+              icon={<UserPlus size={18} />}
+              label="Invitar Compañeros"
+            />
+            <TabButton 
+              active={activeTab === 'participation'} 
+              onClick={() => setActiveTab('participation')}
+              icon={<BarChart3 size={18} />}
+              label="Participación"
+            />
+          </div>
+
+          <div className="mt-auto pt-8 hidden md:block">
+            <div className="p-4 rounded-2xl bg-slate-50 border border-slate-100">
+              <p className="text-[10px] font-bold text-slate-600 leading-relaxed">
+                El líder del proyecto tiene permisos para gestionar hitos y bitácoras.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {/* Content Area */}
+        <div className="flex-1 flex flex-col h-full bg-slate-50/30 overflow-hidden">
             <ModalHeader className="px-8 pt-8 pb-4">
               <ModalTitle className="text-xl font-black tracking-tight text-[var(--text-primary)] uppercase">
                 {activeTab === 'members' && 'Roles del Equipo'}
@@ -170,7 +184,7 @@ export function ManageTeamModal({ isOpen, onClose, members }: ManageTeamModalPro
               {activeTab === 'invite' && (
                 <div className="flex flex-col gap-8 mt-6">
                   <div className="flex flex-col gap-3">
-                    <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">CORREO INSTITUCIONAL</label>
+                    <label className="text-[10px] font-black text-[#020b1a] uppercase tracking-widest ml-1">CORREO INSTITUCIONAL</label>
                     <div className="flex gap-2">
                       <div className="relative flex-1">
                         <Mail className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
@@ -184,7 +198,7 @@ export function ManageTeamModal({ isOpen, onClose, members }: ManageTeamModalPro
                       <Button 
                         onClick={handleInvite}
                         disabled={isInviting || !inviteEmail}
-                        className="h-14 px-8 rounded-2xl bg-[var(--color-brand-700)] hover:bg-[var(--color-brand-800)] text-white font-bold shadow-lg shadow-blue-100 transition-all active:scale-95"
+                        className="h-14 px-8 rounded-2xl bg-[#020b1a] hover:bg-[#051126] text-white font-black shadow-lg shadow-blue-100 transition-all active:scale-95 uppercase tracking-wider"
                       >
                         {isInviting ? 'Enviando...' : 'Invitar'}
                       </Button>
@@ -199,19 +213,34 @@ export function ManageTeamModal({ isOpen, onClose, members }: ManageTeamModalPro
                   )}
 
                   <div className="flex flex-col gap-4">
-                    <h4 className="text-xs font-black text-slate-400 uppercase tracking-widest ml-1">PENDIENTES</h4>
-                    <div className="flex items-center justify-between p-5 rounded-2xl bg-slate-50 border border-slate-100 group hover:bg-white transition-colors">
-                      <div className="flex items-center gap-4">
-                        <div className="w-10 h-10 rounded-full bg-slate-200 flex items-center justify-center text-slate-400">
-                          <Users size={18} />
+                    <h4 className="text-xs font-black text-[#020b1a] uppercase tracking-widest ml-1">PENDIENTES</h4>
+                    
+                    {invitations.length > 0 ? (
+                      invitations.map((email) => (
+                        <div key={email} className="flex items-center justify-between p-5 rounded-2xl bg-slate-50 border border-slate-100 group hover:bg-white transition-colors animate-in fade-in slide-in-from-left-2">
+                          <div className="flex items-center gap-4">
+                            <div className="w-10 h-10 rounded-full bg-slate-200 flex items-center justify-center text-slate-400">
+                              <Users size={18} />
+                            </div>
+                            <div className="flex flex-col">
+                              <span className="text-sm font-bold text-slate-600">{email}</span>
+                              <span className="text-[10px] font-bold text-amber-500 uppercase tracking-wider">Esperando respuesta</span>
+                            </div>
+                          </div>
+                          <Button 
+                            onClick={() => handleCancelInvite(email)}
+                            className="bg-[#020b1a] text-rose-500 hover:bg-[#051126] rounded-xl px-4 py-2 text-[10px] font-black uppercase tracking-wider transition-all shadow-md active:scale-95"
+                          >
+                            Cancelar
+                          </Button>
                         </div>
-                        <div className="flex flex-col">
-                          <span className="text-sm font-bold text-slate-600">maria.gonzalez@univ.edu.pe</span>
-                          <span className="text-[10px] font-bold text-amber-500 uppercase tracking-wider">Esperando respuesta</span>
-                        </div>
+                      ))
+                    ) : (
+                      <div className="flex flex-col items-center justify-center py-8 px-4 rounded-3xl bg-slate-50 border border-dashed border-slate-200">
+                         <Mail className="text-slate-300 mb-2" size={24} />
+                         <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">No hay invitaciones pendientes</p>
                       </div>
-                      <Button variant="ghost" className="text-slate-400 hover:text-red-500 transition-colors">Cancelar</Button>
-                    </div>
+                    )}
                   </div>
                 </div>
               )}
@@ -255,7 +284,6 @@ export function ManageTeamModal({ isOpen, onClose, members }: ManageTeamModalPro
               )}
             </div>
           </div>
-        </div>
       </ModalContent>
     </Modal>
   );
@@ -291,7 +319,7 @@ function MemberRoleRow({ member, onRoleChange }: { member: TeamMember, onRoleCha
                           INTERNAL_ROLES.find(r => r.label === member.role)?.id || 'member';
 
   return (
-    <div className="flex items-center justify-between p-4 md:p-5 rounded-3xl bg-white border border-slate-100 hover:border-[var(--color-brand-200)] hover:shadow-md hover:shadow-blue-50/50 transition-all group">
+    <div className="flex items-center justify-between p-4 md:p-5 rounded-3xl bg-white border border-slate-100 hover:border-[var(--border-subtle)] hover:shadow-md transition-all group">
       <div className="flex items-center gap-4">
         <div className="relative">
           <Avatar src={member.avatar} fallback={member.name[0]} size="md" />
@@ -311,20 +339,29 @@ function MemberRoleRow({ member, onRoleChange }: { member: TeamMember, onRoleCha
 
       <div className="flex items-center gap-3">
         <div className="relative flex flex-col items-end">
-           <select 
-             value={currentRoleValue}
-             onChange={(e) => {
+           <Select 
+             value={currentRoleValue} 
+             onValueChange={(value) => {
                setIsChanging(true);
-               onRoleChange(e.target.value);
+               onRoleChange(value);
                setTimeout(() => setIsChanging(false), 800);
              }}
-             className="appearance-none bg-slate-50 border border-slate-200 rounded-xl px-4 py-2 pr-10 text-xs font-bold text-slate-700 focus:ring-2 focus:ring-[var(--color-brand-500)] outline-none cursor-pointer hover:bg-slate-100 transition-colors"
            >
-             {INTERNAL_ROLES.map(role => (
-               <option key={role.id} value={role.id}>{role.label}</option>
-             ))}
-           </select>
-           <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400" size={14} />
+             <SelectTrigger variant="pill" className="w-[180px]">
+               <SelectValue placeholder="Seleccionar rol" />
+             </SelectTrigger>
+             <SelectContent>
+               {INTERNAL_ROLES.map(role => (
+                 <SelectItem key={role.id} value={role.id}>
+                   <div className="flex items-center gap-2">
+                     {role.icon}
+                     <span>{role.label}</span>
+                   </div>
+                 </SelectItem>
+               ))}
+             </SelectContent>
+           </Select>
+           
            {isChanging && (
              <div className="absolute -bottom-5 right-1 flex items-center gap-1 animate-in fade-in slide-in-from-top-1">
                <CheckCircle2 size={10} className="text-emerald-500" />
@@ -337,21 +374,3 @@ function MemberRoleRow({ member, onRoleChange }: { member: TeamMember, onRoleCha
   );
 }
 
-function ChevronDown({ className, size }: { className?: string, size?: number }) {
-  return (
-    <svg 
-      xmlns="http://www.w3.org/2000/svg" 
-      width={size || 24} 
-      height={size || 24} 
-      viewBox="0 0 24 24" 
-      fill="none" 
-      stroke="currentColor" 
-      strokeWidth="3" 
-      strokeLinecap="round" 
-      strokeLinejoin="round" 
-      className={className}
-    >
-      <path d="m6 9 6 6 6-6"/>
-    </svg>
-  );
-}

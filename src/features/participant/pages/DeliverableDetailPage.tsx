@@ -1,7 +1,5 @@
-import { useRef } from 'react';
-import { ArrowLeft } from 'lucide-react';
-import { Link, useParams } from 'react-router-dom';
-
+import { useRef, useState } from 'react';
+import { useParams } from 'react-router-dom';
 import { PageWrapper } from '../../../components/layout/PageWrapper.tsx';
 import { DeliverableContent } from '../../../components/projects/DeliverableContent.tsx';
 import { DeliverableSidebar } from '../../../components/projects/DeliverableSidebar.tsx';
@@ -9,7 +7,7 @@ import { RocketUploadModal } from '../../../components/projects/RocketUploadModa
 import { MOCK_PROJECTS_DETAIL } from '../../../lib/mockData.ts';
 import { gsap } from '../../../lib/gsapConfig.ts';
 import { useGSAP } from '@gsap/react';
-import { useState } from 'react';
+import { Breadcrumbs } from '../../../components/ui/Breadcrumbs.tsx';
 
 export function DeliverableDetailPage() {
   const { projectId, deliverableId } = useParams<{ projectId: string; deliverableId: string }>();
@@ -50,23 +48,11 @@ export function DeliverableDetailPage() {
         <div ref={containerRef}>
           {/* Header Navigation */}
           <div className="header-anim flex items-center gap-4 mb-8">
-            <Link 
-              to={`/projects/${projectId}`} 
-              className="p-2 rounded-full hover:bg-slate-100 transition-colors"
-            >
-              <ArrowLeft size={20} className="text-[var(--text-muted)]" />
-            </Link>
-            <div className="flex items-center text-sm font-bold text-[var(--text-muted)] uppercase tracking-widest">
-              <Link to="/projects" className="hover:text-[var(--color-brand-500)] transition-colors">
-                Mis Proyectos
-              </Link>
-              <span className="mx-2 text-slate-300">/</span>
-              <Link to={`/projects/${projectId}`} className="hover:text-[var(--color-brand-500)] transition-colors">
-                {project.title}
-              </Link>
-              <span className="mx-2 text-slate-300">/</span>
-              <span className="text-[var(--text-primary)]">Entregables</span>
-            </div>
+            <Breadcrumbs items={[
+              { label: 'Mis Proyectos', href: '/projects' },
+              { label: project.title, href: `/projects/${projectId}` },
+              { label: deliverable.title, active: true }
+            ]} />
           </div>
 
           <div className="flex flex-col md:grid md:grid-cols-12 gap-6 md:gap-8">
