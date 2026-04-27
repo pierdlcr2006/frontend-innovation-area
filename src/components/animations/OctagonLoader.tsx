@@ -152,7 +152,7 @@ export function OctagonLoader({ onComplete }: { onComplete?: () => void }) {
 
           gsap.to(newNode, {
             opacity: 1, scale: 1,
-            duration: 0.6,
+            duration: 0.1,
             ease: 'back.out(1.7)',
             onUpdate: () => setNodes([...localNodes]),
             onComplete: () => {
