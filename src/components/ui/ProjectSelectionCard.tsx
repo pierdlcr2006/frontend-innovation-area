@@ -23,8 +23,8 @@ export function ProjectSelectionCard({ project, isActive, onClick, className }: 
       className={cn(
         "relative w-full h-24 rounded-[20px] transition-all transform active:scale-[0.98] shrink-0 border-2 overflow-hidden",
         isActive 
-          ? "border-[var(--color-brand-600)] shadow-lg shadow-brand-500/20" 
-          : "border-transparent hover:shadow-md hover:border-slate-200 bg-slate-50",
+          ? "border-transparent shadow-xl shadow-slate-200/50 scale-[1.02]" 
+          : "border-transparent hover:shadow-md hover:border-slate-100 bg-slate-50",
         className
       )}
     >

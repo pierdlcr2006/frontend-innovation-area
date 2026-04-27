@@ -1,17 +1,14 @@
-import { Send, Smile, Circle, ChevronLeft, Search } from 'lucide-react';
-import { Avatar } from '../../../components/ui/Avatar.tsx';
-import { Input } from '../../../components/ui/Input.tsx';
+import { Circle, ChevronLeft, Search } from 'lucide-react';
 import { Button } from '../../../components/ui/Button.tsx';
 import { SearchInput } from '../../../components/ui/SearchInput.tsx';
-import { ChatAttachment } from '../../../components/ui/ChatAttachment.tsx';
 import { ProjectSelectionCard } from '../../../components/ui/ProjectSelectionCard.tsx';
+import { Chat, type ChatMessage } from '../../../components/ui/Chat.tsx';
 import { 
   MOCK_MY_TEAM_PROJECTS, 
-  MOCK_PROJECT_CHATS, 
-  type ChatMessage 
+  MOCK_PROJECT_CHATS
 } from '../../../lib/mockData.ts';
 import { cn } from '../../../lib/utils.ts';
-import { useRef, useEffect, useState, useMemo } from 'react';
+import { useState, useMemo } from 'react';
 import { useMediaQuery } from 'react-responsive';
 
 /**
@@ -21,12 +18,10 @@ import { useMediaQuery } from 'react-responsive';
  */
 
 export function TeamChatPage() {
-  const scrollRef = useRef<HTMLDivElement>(null);
   const isMobile = useMediaQuery({ maxWidth: 767 });
   const [selectedProjectId, setSelectedProjectId] = useState<string>(MOCK_MY_TEAM_PROJECTS[0].id);
   const [showProjectList, setShowProjectList] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
-  const [messageInput, setMessageInput] = useState('');
   
   // Local state for project messages to allow "sending" new messages
   const [projectMessages, setProjectMessages] = useState<Record<string, ChatMessage[]>>(MOCK_PROJECT_CHATS);
@@ -42,21 +37,13 @@ export function TeamChatPage() {
   const activeProject = MOCK_MY_TEAM_PROJECTS.find(p => p.id === selectedProjectId) || MOCK_MY_TEAM_PROJECTS[0];
   const currentMessages = projectMessages[selectedProjectId] || [];
 
-  useEffect(() => {
-    if (scrollRef.current) {
-      scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
-    }
-  }, [selectedProjectId, projectMessages]);
-
-  const handleSendMessage = () => {
-    if (!messageInput.trim()) return;
-
+  const handleSendMessage = (content: string) => {
     const newMessage: ChatMessage = {
       id: `m-${Date.now()}`,
       senderId: 'u1',
       senderName: 'Jair Román Mauricio',
       senderAvatar: 'https://i.pravatar.cc/150?u=jair',
-      content: messageInput,
+      content: content,
       timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
     };
 
@@ -64,8 +51,6 @@ export function TeamChatPage() {
       ...prev,
       [selectedProjectId]: [...(prev[selectedProjectId] || []), newMessage]
     }));
-    
-    setMessageInput('');
   };
 
   return (
@@ -76,84 +61,19 @@ export function TeamChatPage() {
           "flex-1 flex flex-col min-w-0 bg-white border-r border-slate-100 transition-all",
           isMobile && showProjectList ? "hidden" : "flex"
         )}>
-          
-          {/* Chat Header */}
-          <ChatHeader 
-            isMobile={isMobile} 
-            project={activeProject} 
-            onShowProjects={() => setShowProjectList(true)}
+          <Chat 
+            messages={currentMessages}
+            onSendMessage={handleSendMessage}
+            currentUserId="u1"
+            placeholder="Escribe un mensaje al equipo..."
+            header={
+              <ChatHeader 
+                isMobile={isMobile} 
+                project={activeProject} 
+                onShowProjects={() => setShowProjectList(true)}
+              />
+            }
           />
-
-          {/* Messages Area */}
-          <div 
-            ref={scrollRef}
-            className="flex-1 overflow-y-auto p-4 md:p-6 lg:p-8 flex flex-col gap-4 md:gap-5 custom-scrollbar-minimal bg-slate-50/40"
-          >
-            {currentMessages.length > 0 ? (
-              currentMessages.map((msg) => {
-                const isMe = msg.senderId === 'u1';
-                return (
-                  <div key={msg.id} className={cn("flex items-end gap-3", isMe && "flex-row-reverse")}>
-                    {!isMe && <Avatar src={msg.senderAvatar} fallback={msg.senderName.substring(0, 2)} className="w-8 h-8 shrink-0" />}
-                    <div className={cn(
-                      "flex flex-col gap-1 max-w-[80%] md:max-w-[65%] lg:max-w-[55%]",
-                      isMe ? "items-end" : "items-start"
-                    )}>
-                      {!isMe && <span className="text-[10px] font-bold text-[var(--text-muted)] uppercase ml-2">{msg.senderName}</span>}
-                      <div className={cn(
-                        "px-4 py-3 rounded-[18px] text-sm font-medium shadow-sm",
-                        isMe 
-                          ? "bg-[var(--color-brand-700)] text-white rounded-br-sm" 
-                          : "bg-white text-[var(--text-primary)] rounded-bl-sm border border-slate-100"
-                      )}>
-                        {msg.content}
-                      </div>
-                      <span className="text-[9px] font-bold text-slate-400 mt-0.5 px-1">{msg.timestamp}</span>
-                    </div>
-                  </div>
-                );
-              })
-            ) : (
-              <div className="flex-1 flex flex-col items-center justify-center text-slate-400 gap-3">
-                 <Circle size={40} className="text-slate-100" fill="currentColor" />
-                 <p className="text-sm font-semibold">No hay mensajes en este proyecto todavía.</p>
-              </div>
-            )}
-          </div>
-
-          {/* Input Area */}
-          <div className="p-3 md:p-5 border-t border-slate-100 bg-white shrink-0">
-            <div className="flex items-center gap-2 md:gap-3">
-              <ChatAttachment onSelect={(type) => console.log('Selected attachment type:', type)} />
-              
-              <div className="relative flex-1">
-                <Input 
-                  value={messageInput}
-                  onChange={(e) => setMessageInput(e.target.value)}
-                  onKeyDown={(e) => e.key === 'Enter' && handleSendMessage()}
-                  placeholder="Escribe un mensaje al equipo..." 
-                  className="pr-12 h-11 md:h-12 rounded-2xl bg-slate-50 border-slate-200 shadow-sm focus:bg-white transition-all"
-                />
-                <div className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 cursor-pointer hover:text-[var(--color-brand-600)] transition-colors">
-                  <Smile size={20} />
-                </div>
-              </div>
-              
-              <Button 
-                onClick={handleSendMessage}
-                disabled={!messageInput.trim()}
-                size="sm" 
-                className={cn(
-                  "w-11 h-11 md:w-12 md:h-12 p-0 rounded-2xl shadow-lg transition-all transform active:scale-95 shrink-0",
-                  messageInput.trim() 
-                    ? "bg-[var(--color-brand-700)] hover:bg-[var(--color-brand-800)] text-white" 
-                    : "bg-slate-100 text-slate-300"
-                )}
-              >
-                <Send size={18} />
-              </Button>
-            </div>
-          </div>
         </div>
 
         {/* ─── RIGHT PANEL: Project List ─── */}
@@ -202,15 +122,6 @@ export function TeamChatPage() {
                 <p className="text-xs font-bold text-slate-400 uppercase tracking-widest">No se encontraron chats</p>
               </div>
             )}
-          </div>
-
-          {/* Simple Info Footer */}
-          <div className="p-5 lg:p-6 border-t border-slate-100 bg-slate-50/50 shrink-0">
-            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-2">Resumen de chats</p>
-            <div className="flex items-center justify-between text-xs font-semibold text-slate-600">
-              <span>Mensajes hoy</span>
-              <span className="text-[var(--color-brand-600)]">24</span>
-            </div>
           </div>
         </div>
       </div>

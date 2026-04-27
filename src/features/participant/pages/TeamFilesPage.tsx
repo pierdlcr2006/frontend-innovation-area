@@ -12,7 +12,9 @@ import {
   FolderPlus,
   Pencil,
   Trash2,
-  Palette
+  Palette,
+  FolderOpen,
+  Search
 } from 'lucide-react';
 
 import { Button } from '../../../components/ui/Button.tsx';
@@ -32,7 +34,7 @@ import { gsap } from '../../../lib/gsapConfig.ts';
 
 export function TeamFilesPage() {
   const isMobile = useMediaQuery({ maxWidth: 767 });
-  const [selectedProjectId, setSelectedProjectId] = useState<string>(MOCK_MY_TEAM_PROJECTS[0].id);
+  const [selectedProjectId, setSelectedProjectId] = useState<string | null>(null);
   const [showRightSidebar] = useState(false);
   const [currentFolder, setCurrentFolder] = useState<TeamFile | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
@@ -55,7 +57,7 @@ export function TeamFilesPage() {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const uploadMenuRef = useRef<HTMLDivElement>(null);
 
-  const activeProject = MOCK_MY_TEAM_PROJECTS.find(p => p.id === selectedProjectId) || MOCK_MY_TEAM_PROJECTS[0];
+  const activeProject = MOCK_MY_TEAM_PROJECTS.find(p => p.id === selectedProjectId);
 
   // Reset states when project changes
   useEffect(() => {
@@ -88,7 +90,7 @@ export function TeamFilesPage() {
 
   // Files logic
   const filesToDisplay = useMemo(() => {
-    const projectFiles = MOCK_PROJECT_FILES[selectedProjectId] || [];
+    const projectFiles = selectedProjectId ? (MOCK_PROJECT_FILES[selectedProjectId] || []) : [];
     const parentKey = currentFolder ? currentFolder.id : 'root';
     const storageKey = `${selectedProjectId}-${parentKey}`;
     
@@ -165,7 +167,6 @@ export function TeamFilesPage() {
              <div className="flex flex-col">
                <h1 className="text-lg font-bold text-[var(--text-primary)]">Explorador de Archivos</h1>
                <div className="flex items-center gap-1.5 text-[10px] font-black text-slate-400 uppercase tracking-widest mt-0.5">
-                  <button onClick={() => setCurrentFolder(null)} className="hover:text-[var(--color-brand-600)]">Drive</button>
                   {currentFolder && (
                     <>
                       <ChevronRight size={10} />
@@ -213,7 +214,20 @@ export function TeamFilesPage() {
         </header>
 
         <div className="flex-1 overflow-y-auto p-6 custom-scrollbar-minimal">
-          {filesToDisplay.length > 0 ? (
+          {!selectedProjectId ? (
+            <div className="h-full flex flex-col items-center justify-center text-center gap-6 max-w-sm mx-auto">
+               <div className="w-24 h-24 rounded-[32px] bg-white shadow-2xl shadow-slate-200 flex items-center justify-center text-[var(--color-brand-600)] border border-slate-50 relative overflow-hidden group">
+                  <div className="absolute inset-0 bg-gradient-to-br from-[var(--color-brand-50)] to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
+                  <FolderOpen size={44} strokeWidth={1.5} className="relative" />
+               </div>
+               <div className="space-y-2">
+                 <h3 className="text-xl font-black text-[#020B1A] tracking-tight">Comienza seleccionando un proyecto</h3>
+                 <p className="text-sm font-medium text-slate-400 leading-relaxed">
+                   Para ver y gestionar los archivos de tu equipo, primero elige uno de los proyectos activos en el panel lateral.
+                 </p>
+               </div>
+            </div>
+          ) : filesToDisplay.length > 0 ? (
             <div className={cn("gap-4", viewMode === 'grid' ? "grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5" : "flex flex-col")}>
               {filesToDisplay.map((file) => (
                 <FileCard 
@@ -239,7 +253,36 @@ export function TeamFilesPage() {
 
       {/* ─── RIGHT SIDEBAR ─── */}
       <aside className={cn("w-[280px] lg:w-[320px] bg-white border-l border-slate-100 flex flex-col transition-all", isMobile && !showRightSidebar ? "hidden" : "flex")}>
-        <div className="p-6 border-b border-slate-100">
+        {/* ─── Search and Navigation (Now Top) ─── */}
+        <div className="p-6 border-b border-slate-100 flex-1 overflow-y-auto custom-scrollbar-minimal">
+          {activeProject ? (
+            <ContextSidebar 
+              title="Archivos" 
+              subtitle={`EQUIPO · ${activeProject.title}`} 
+              icon={Folder} 
+              searchPlaceholder="buscar" 
+              searchValue={searchQuery} 
+              onSearchChange={setSearchQuery}
+            >
+              <ContextSidebarSection title="Navegación">
+                <ContextSidebarItem icon={<LayoutGrid size={18} />} label="Todos los archivos" active={activeCategory === 'all'} onClick={() => { setActiveCategory('all'); setCurrentFolder(null); }} badge={selectedProjectId ? (MOCK_PROJECT_FILES[selectedProjectId]?.length || 0) : 0} />
+                <ContextSidebarItem icon={<Folder size={18} />} label="Carpeta compartida" active={activeCategory === 'shared'} onClick={() => { setActiveCategory('shared'); setCurrentFolder(null); }} badge={selectedProjectId ? ((MOCK_PROJECT_FILES[selectedProjectId] || []).filter(f => f.type === 'folder').length) : 0} />
+              </ContextSidebarSection>
+            </ContextSidebar>
+          ) : (
+            <div className="h-full flex flex-col items-center justify-center text-center px-4">
+               <div className="w-12 h-12 rounded-2xl bg-slate-50 flex items-center justify-center text-slate-300 mb-4">
+                  <Search size={24} />
+               </div>
+               <p className="text-xs font-bold text-slate-400 uppercase tracking-widest leading-relaxed">
+                  Selecciona un proyecto para ver navegación
+               </p>
+            </div>
+          )}
+        </div>
+
+        {/* ─── Project Selection (Now Bottom) ─── */}
+        <div className="p-6 border-t border-slate-100 bg-slate-50/20">
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">Archivos de Proyectos</h2>
           </div>
@@ -248,14 +291,6 @@ export function TeamFilesPage() {
                <ProjectSelectionCard key={project.id} project={project} isActive={selectedProjectId === project.id} onClick={() => setSelectedProjectId(project.id)} className="h-20" />
              ))}
           </div>
-        </div>
-        <div className="flex-1 overflow-y-auto p-6 custom-scrollbar-minimal">
-          <ContextSidebar title="Archivos" subtitle={`EQUIPO · ${activeProject.title}`} icon={Folder} searchPlaceholder="buscar" searchValue={searchQuery} onSearchChange={setSearchQuery}>
-            <ContextSidebarSection title="Navegación">
-              <ContextSidebarItem icon={<LayoutGrid size={18} />} label="Todos los archivos" active={activeCategory === 'all'} onClick={() => { setActiveCategory('all'); setCurrentFolder(null); }} badge={MOCK_PROJECT_FILES[selectedProjectId]?.length || 0} />
-              <ContextSidebarItem icon={<Folder size={18} />} label="Carpeta compartida" active={activeCategory === 'shared'} onClick={() => { setActiveCategory('shared'); setCurrentFolder(null); }} badge={(MOCK_PROJECT_FILES[selectedProjectId] || []).filter(f => f.type === 'folder').length} />
-            </ContextSidebarSection>
-          </ContextSidebar>
         </div>
       </aside>
 
@@ -365,7 +400,6 @@ function FileCard({ file, viewMode, isMenuOpen, onMenuToggle, onClick, onRename,
   onDelete: (id: string) => void;
 }) {
   const actionsMenuRef = useRef<HTMLDivElement>(null);
-  const navyBorder = "border-[#020b1a]";
 
   useGSAP(() => {
     if (isMenuOpen) {
@@ -413,7 +447,7 @@ function FileCard({ file, viewMode, isMenuOpen, onMenuToggle, onClick, onRename,
 
   if (viewMode === 'list') {
     return (
-      <div onClick={onClick} className={cn("flex items-center gap-4 p-3 bg-white border rounded-xl hover:shadow-md transition-all cursor-pointer group relative", navyBorder, isMenuOpen && "z-[60]")}>
+      <div onClick={onClick} className={cn("flex items-center gap-4 p-3 bg-white border border-slate-100 rounded-xl shadow-sm hover:shadow-md transition-all cursor-pointer group relative", isMenuOpen && "z-[60]")}>
         <div className={cn(
           "w-10 h-10 rounded-lg flex items-center justify-center shrink-0", 
           "bg-slate-50"
@@ -430,7 +464,7 @@ function FileCard({ file, viewMode, isMenuOpen, onMenuToggle, onClick, onRename,
   }
 
   return (
-    <div onClick={onClick} className={cn("bg-white border rounded-[20px] p-4 flex flex-col gap-3 hover:shadow-xl hover:shadow-slate-200/50 hover:-translate-y-1 transition-all cursor-pointer group relative", navyBorder, isMenuOpen && "z-[60]")}>
+    <div onClick={onClick} className={cn("bg-white border border-slate-100 rounded-[20px] p-4 flex flex-col gap-3 shadow-sm hover:shadow-xl hover:shadow-slate-200/50 hover:-translate-y-1 transition-all cursor-pointer group relative", isMenuOpen && "z-[60]")}>
       <div className="flex items-start justify-between">
         <div className={cn(
           "w-12 h-12 rounded-2xl flex items-center justify-center shadow-sm", 
