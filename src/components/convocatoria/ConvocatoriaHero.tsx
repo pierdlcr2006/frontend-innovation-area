@@ -30,14 +30,6 @@ export function ConvocatoriaHero({ title, area, institution, status, image }: Co
           </div>
         </div>
         
-        {/* Percentage Circle (Decorative as per image) */}
-        <div className="hidden md:flex relative w-24 h-24 items-center justify-center">
-          <svg className="w-full h-full -rotate-90">
-            <circle cx="48" cy="48" r="40" stroke="currentColor" strokeWidth="4" fill="transparent" className="text-white/10" />
-            <circle cx="48" cy="48" r="40" stroke="currentColor" strokeWidth="4" fill="transparent" strokeDasharray="251.2" strokeDashoffset="251.2" className="text-white/40" />
-          </svg>
-          <span className="absolute text-xl font-bold">0%</span>
-        </div>
       </div>
     </section>
   );
