@@ -111,8 +111,8 @@ function StepForm({ onSubmit }: { onSubmit: (e: React.FormEvent) => void }) {
   return (
     <div className="flex flex-col gap-10">
       <ModalHeader className="mb-2">
-        <ModalTitle className="text-xl sm:text-2xl md:text-3xl font-bold flex items-center gap-3 sm:gap-4">
-          <div className="p-3 bg-blue-50 text-[var(--color-brand-500)] rounded-2xl">
+        <ModalTitle className="text-xl sm:text-2xl md:text-3xl font-black flex items-center gap-3 sm:gap-4 text-[#020B1A]">
+          <div className="p-3 bg-slate-50 text-[#020B1A] rounded-2xl border border-slate-100">
             <FolderOpen size={28} />
           </div>
           Formulario de Postulación
@@ -122,9 +122,9 @@ function StepForm({ onSubmit }: { onSubmit: (e: React.FormEvent) => void }) {
       <form onSubmit={onSubmit} className="flex flex-col gap-14">
         {/* Proposal Details */}
         <section className="space-y-8">
-          <div className="flex items-center gap-4 text-[#020b1a]">
+          <div className="flex items-center gap-4 text-[#020B1A]">
             <div className="p-2 bg-slate-50 border border-slate-100 rounded-lg"><FileText size={20} /></div>
-            <h3 className="font-bold text-xl tracking-tight">Detalles de la propuesta</h3>
+            <h3 className="font-black text-xl tracking-tight uppercase">Detalles de la propuesta</h3>
           </div>
           <div className="grid gap-8">
             <Input label="Título del proyecto" placeholder="Ej. Sistema de monitoreo IoT..." className="rounded-[20px] focus:border-[#020b1a] focus:ring-[#020b1a]/20" />
@@ -136,12 +136,12 @@ function StepForm({ onSubmit }: { onSubmit: (e: React.FormEvent) => void }) {
         {/* Team Members */}
         <section className="space-y-8">
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-4 text-[#020b1a]">
+            <div className="flex items-center gap-4 text-[#020B1A]">
               <div className="p-2 bg-slate-50 border border-slate-100 rounded-lg"><Users size={20} /></div>
-              <h3 className="font-bold text-xl tracking-tight">Equipo de trabajo</h3>
+              <h3 className="font-black text-xl tracking-tight uppercase">Equipo de trabajo</h3>
             </div>
-            <Button type="button" variant="ghost" size="sm" onClick={addMember} className="text-[#020b1a] hover:bg-slate-50 font-bold">
-              <UserPlus size={18} className="mr-2" />
+            <Button type="button" onClick={addMember} className="bg-[#020B1A] hover:bg-[#051125] text-white font-black rounded-xl px-5 h-11 flex items-center gap-2 transition-all active:scale-95 shadow-lg shadow-blue-100">
+              <UserPlus size={18} />
               Añadir miembro
             </Button>
           </div>
@@ -176,9 +176,9 @@ function StepForm({ onSubmit }: { onSubmit: (e: React.FormEvent) => void }) {
 
         {/* File Uploads */}
         <section className="space-y-8">
-          <div className="flex items-center gap-4 text-[#020b1a]">
+          <div className="flex items-center gap-4 text-[#020B1A]">
             <div className="p-2 bg-slate-50 border border-slate-100 rounded-lg"><FolderOpen size={20} /></div>
-            <h3 className="font-bold text-xl tracking-tight">Archivos adjuntos</h3>
+            <h3 className="font-black text-xl tracking-tight uppercase">Archivos adjuntos</h3>
           </div>
           <div className="grid gap-8">
             <FileUpload 

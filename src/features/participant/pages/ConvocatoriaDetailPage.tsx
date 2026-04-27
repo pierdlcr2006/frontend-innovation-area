@@ -1,12 +1,11 @@
 import { useState, useRef } from 'react';
-import { useParams, Link } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import { 
   CheckCircle2, 
   Calendar, 
   Users, 
   LayoutGrid, 
   Send, 
-  ArrowLeft,
   Circle,
   Clock,
   FileText,
@@ -23,6 +22,7 @@ import { cn } from '../../../lib/utils.ts';
 import { Modal, ModalTrigger } from '../../../components/ui/Modal.tsx';
 import { gsap } from '../../../lib/gsapConfig.ts';
 import { useGSAP } from '@gsap/react';
+import { Breadcrumbs } from '../../../components/ui/Breadcrumbs.tsx';
 
 const TABS = ['General', 'Requisitos', 'Fechas', 'Consultas'];
 
@@ -44,11 +44,13 @@ export function ConvocatoriaDetailPage() {
   return (
     <PageWrapper className="pb-20">
         <div ref={containerRef}>
-          {/* Back Nav */}
-          <Link to="/dashboard" className="flex items-center gap-2 text-[var(--text-muted)] hover:text-[var(--color-brand-500)] transition-colors mb-6 group">
-            <ArrowLeft size={18} />
-            <span className="text-xs font-bold uppercase tracking-widest">Regresar</span>
-          </Link>
+          {/* Breadcrumbs Navigation */}
+          <div className="mb-6">
+            <Breadcrumbs items={[
+              { label: 'INICIO', href: '/dashboard' },
+              { label: convocatoria.title, active: true }
+            ]} />
+          </div>
 
           <div className="conv-hero">
             <ConvocatoriaHero 
@@ -82,24 +84,35 @@ export function ConvocatoriaDetailPage() {
             {/* Main Content */}
             <div className="conv-content md:col-span-7 lg:col-span-8 flex flex-col gap-8 lg:gap-14">
               <section>
-                <h3 className="text-xl font-bold text-[var(--text-primary)] mb-6">Descripción de la Convocatoria</h3>
-                <p className="text-[var(--text-secondary)] leading-relaxed text-lg">
-                  {convocatoria.description}
-                </p>
+                <h3 className="text-xl font-bold text-[var(--text-primary)] mb-6 flex items-center gap-3">
+                  <div className="w-1.5 h-6 bg-[var(--color-brand-500)] rounded-full" />
+                  Descripción de la Convocatoria
+                </h3>
+                <Card className="p-8 bg-slate-50/50 border-slate-100 rounded-[24px]">
+                  <div className="flex items-start gap-4">
+                    <div className="w-2.5 h-2.5 rounded-full bg-amber-500 shrink-0 mt-2" />
+                    <p className="text-[var(--text-secondary)] leading-relaxed text-lg">
+                      {convocatoria.description}
+                    </p>
+                  </div>
+                </Card>
               </section>
 
               <section>
-                <h3 className="text-xl font-bold text-[var(--text-primary)] mb-6">Objetivos Principales</h3>
-                <div className="flex flex-col gap-4">
-                  {convocatoria.objectives.map((obj, i) => (
-                    <div key={i} className="flex items-start gap-4">
-                      <div className="mt-1 p-1 bg-blue-50 text-[var(--color-brand-500)] rounded-full shrink-0">
-                        <CheckCircle2 size={18} />
+                <h3 className="text-xl font-bold text-[var(--text-primary)] mb-6 flex items-center gap-3">
+                  <div className="w-1.5 h-6 bg-[var(--color-brand-500)] rounded-full" />
+                  Objetivos Principales
+                </h3>
+                <Card className="p-8 bg-slate-50/50 border-slate-100 rounded-[24px]">
+                  <div className="flex flex-col gap-6">
+                    {convocatoria.objectives.map((obj, i) => (
+                      <div key={i} className="flex items-start gap-4">
+                        <div className="w-2.5 h-2.5 rounded-full bg-amber-500 shrink-0 mt-2" />
+                        <span className="text-[var(--text-secondary)] font-medium leading-relaxed text-lg">{obj}</span>
                       </div>
-                      <span className="text-[var(--text-secondary)] font-medium leading-snug">{obj}</span>
-                    </div>
-                  ))}
-                </div>
+                    ))}
+                  </div>
+                </Card>
               </section>
 
               <section>
@@ -126,37 +139,39 @@ export function ConvocatoriaDetailPage() {
               </section>
 
               <section>
-                <h3 className="text-xl font-bold text-[var(--text-primary)] mb-10 flex items-center gap-3">
+                <h3 className="text-xl font-bold text-[var(--text-primary)] mb-6 flex items-center gap-3">
                   <div className="w-1.5 h-6 bg-[var(--color-brand-500)] rounded-full" />
                   Cronograma de la Convocatoria
                 </h3>
-                <div className="flex flex-col gap-0 pl-4 border-l-2 border-slate-100 ml-3">
-                  <TimelineItem 
-                    title="Apertura de Convocatoria" 
-                    desc="Inicia la recepción de propuestas." 
-                    badge="Ya inició" 
-                    status="completed" 
-                  />
-                  <TimelineItem 
-                    title="Cierre de Postulaciones" 
-                    desc="Fecha límite para enviar el formulario y adjuntos." 
-                    badge="Cierre 20 Abr" 
-                    status="current" 
-                  />
-                  <TimelineItem 
-                    title="Proceso de Evaluación" 
-                    desc="Los mentores revisarán y validarán las propuestas enviadas." 
-                    badge="Próximamente" 
-                    status="upcoming" 
-                  />
-                  <TimelineItem 
-                    title="Publicación de Resultados" 
-                    desc="Anuncio de los equipos seleccionados para participar en el proyecto." 
-                    badge="Próximamente" 
-                    status="upcoming" 
-                    isLast
-                  />
-                </div>
+                <Card className="p-10 bg-slate-50/50 border-slate-100 rounded-[24px]">
+                  <div className="flex flex-col gap-0 pl-4 border-l-2 border-slate-100 ml-3">
+                    <TimelineItem 
+                      title="Apertura de Convocatoria" 
+                      desc="Inicia la recepción de propuestas." 
+                      badge="Ya inició" 
+                      status="completed" 
+                    />
+                    <TimelineItem 
+                      title="Cierre de Postulaciones" 
+                      desc="Fecha límite para enviar el formulario y adjuntos." 
+                      badge="Cierre 20 Abr" 
+                      status="current" 
+                    />
+                    <TimelineItem 
+                      title="Proceso de Evaluación" 
+                      desc="Los mentores revisarán y validarán las propuestas enviadas." 
+                      badge="Próximamente" 
+                      status="upcoming" 
+                    />
+                    <TimelineItem 
+                      title="Publicación de Resultados" 
+                      desc="Anuncio de los equipos seleccionados para participar en el proyecto." 
+                      badge="Próximamente" 
+                      status="upcoming" 
+                      isLast
+                    />
+                  </div>
+                </Card>
               </section>
             </div>
 

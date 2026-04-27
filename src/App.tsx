@@ -36,8 +36,10 @@ function App() {
             <Route path="/team/members" element={<TeamMembersPage />} />
             <Route path="/team/chat" element={<TeamChatPage />} />
             <Route path="/team/files" element={<TeamFilesPage />} />
-            <Route path="/" element={<Navigate to="/dashboard" replace />} />
           </Route>
+
+          {/* Root redirect */}
+          <Route path="/" element={<Navigate to="/login" replace />} />
         </Routes>
       </div>
     </Router>
