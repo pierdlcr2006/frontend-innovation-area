@@ -13,7 +13,7 @@ const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
       <div className="w-full space-y-1.5">
         {label && (
           <label className={cn(
-            "text-[var(--text-xs)] font-black text-[#020B1A] uppercase tracking-[var(--tracking-label)] ml-1",
+            "text-[var(--text-xs)] font-black text-[var(--text-primary)] uppercase tracking-[var(--tracking-label)] ml-1",
             labelClassName
           )}>
             {label}
@@ -22,9 +22,9 @@ const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
         <textarea
           ref={ref}
           className={cn(
-            "flex min-h-[120px] w-full rounded-[24px] border border-[#020B1A] bg-white px-5 py-4 text-sm outline-none transition-all duration-200 resize-none",
-            "focus:border-[#020B1A] focus:ring-2 focus:ring-[#020B1A]/10 text-[#020B1A]",
-            "placeholder:text-[#020B1A]",
+            "flex min-h-[120px] w-full rounded-[24px] border border-[var(--text-primary)] bg-white px-5 py-4 text-sm outline-none transition-all duration-200 resize-none",
+            "focus:border-[var(--text-primary)] focus:ring-2 focus:ring-[var(--text-primary)]/10 text-[var(--text-primary)]",
+            "placeholder:text-[var(--text-primary)]",
             error && "border-red-500 focus:border-red-500 focus:ring-red-500/10",
             className
           )}

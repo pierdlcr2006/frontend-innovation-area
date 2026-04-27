@@ -16,7 +16,7 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
       <div className="w-full space-y-1.5">
         {label && (
           <label className={cn(
-            "text-[var(--text-xs)] font-black text-[#020B1A] uppercase tracking-[var(--tracking-label)] ml-1",
+            "text-[var(--text-xs)] font-black text-[var(--text-primary)] uppercase tracking-[var(--tracking-label)] ml-1",
             labelClassName
           )}>
             {label}
@@ -25,7 +25,7 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
         <div className="relative">
           {icon && (
             <div className={cn(
-              "absolute left-4 top-1/2 -translate-y-1/2 text-[#020B1A]",
+              "absolute left-4 top-1/2 -translate-y-1/2 text-[var(--text-primary)]",
               iconClassName
             )}>
               {icon}
@@ -34,9 +34,9 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
           <input
             ref={ref}
             className={cn(
-              "w-full h-[50px] bg-white border border-[#020B1A] rounded-full px-4 outline-none transition-all duration-200",
-              "focus:border-[#020B1A] focus:ring-2 focus:ring-[#020B1A]/10 text-[#020B1A]",
-              "placeholder:text-[#020B1A]",
+              "w-full h-[50px] bg-white border border-[var(--text-primary)] rounded-full px-4 outline-none transition-all duration-200",
+              "focus:border-[var(--text-primary)] focus:ring-2 focus:ring-[var(--text-primary)]/10 text-[var(--text-primary)]",
+              "placeholder:text-[var(--text-primary)]",
               icon && "pl-12",
               error && "border-red-500 focus:border-red-500 focus:ring-red-500/10",
               className

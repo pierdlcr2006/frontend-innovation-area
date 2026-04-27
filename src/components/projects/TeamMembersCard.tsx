@@ -23,7 +23,7 @@ export function TeamMembersCard({ members }: TeamMembersCardProps) {
         {/* Manage Button — Replaces the member count */}
         <button 
           onClick={() => setIsManageModalOpen(true)}
-          className="w-10 h-10 rounded-2xl bg-[#020b1a] text-white flex items-center justify-center hover:bg-[#051126] hover:scale-110 transition-all shadow-lg active:scale-95 group shrink-0 ml-2"
+          className="w-10 h-10 rounded-2xl bg-[var(--text-primary)] text-white flex items-center justify-center hover:bg-[#051126] hover:scale-110 transition-all shadow-lg active:scale-95 group shrink-0 ml-2"
           title="Gestionar equipo"
         >
           <Settings size={20} className="group-hover:rotate-90 transition-transform duration-500" />

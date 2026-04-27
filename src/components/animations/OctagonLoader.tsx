@@ -213,7 +213,7 @@ export function OctagonLoader({ onComplete }: { onComplete?: () => void }) {
   }, { scope: containerRef });
 
   return (
-    <div ref={containerRef} className="absolute inset-0 z-[100] overflow-hidden bg-[#020b1a] flex items-center justify-center">
+    <div ref={containerRef} className="absolute inset-0 z-[100] overflow-hidden bg-[var(--text-primary)] flex items-center justify-center">
       <canvas ref={canvasRef} className="absolute inset-0 w-full h-full" />
       
       <div className="absolute inset-0 pointer-events-none">

@@ -116,7 +116,7 @@ export function TechBackground() {
     function animate() {
       if (document.hidden) return; // Pause drawing if tab is hidden
       ctx!.clearRect(0, 0, width, height);
-      ctx!.fillStyle = '#020b1a';
+      ctx!.fillStyle = 'var(--text-primary)';
       ctx!.fillRect(0, 0, width, height);
       hexes.forEach(drawHex);
     }
@@ -205,7 +205,7 @@ export function TechBackground() {
   }, { scope: containerRef });
 
   return (
-    <div ref={containerRef} className="absolute inset-0 overflow-hidden bg-[#020b1a]">
+    <div ref={containerRef} className="absolute inset-0 overflow-hidden bg-[var(--text-primary)]">
       <canvas 
         ref={canvasRef} 
         className="absolute inset-0 w-full h-full pointer-events-none"

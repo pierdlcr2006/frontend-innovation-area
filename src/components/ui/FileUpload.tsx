@@ -23,7 +23,7 @@ export function FileUpload({ label, description, accept, required, type = 'pdf',
 
   return (
     <div className={cn("space-y-3", className)}>
-      <label className="text-sm font-black text-[#020B1A] uppercase tracking-wider ml-1">
+      <label className="text-sm font-black text-[var(--text-primary)] uppercase tracking-wider ml-1">
         {label} {required && <span className="text-red-500">*</span>}
       </label>
       

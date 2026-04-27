@@ -27,7 +27,7 @@ export function TodoCard({ deliverables }: TodoCardProps) {
             <div key={task.id} className="flex gap-3 group cursor-pointer">
               <div className="w-1.5 h-1.5 rounded-full mt-2 shrink-0 bg-orange-500" />
               <div>
-                <p className="text-sm font-bold text-[var(--text-primary)] leading-tight group-hover:text-blue-600 transition-colors">
+                <p className="text-sm font-bold text-[var(--text-primary)] leading-tight group-hover:text-[var(--text-hover)]">
                   {task.title}
                 </p>
                 <p className="text-[10px] text-[var(--text-muted)] font-medium mt-1">

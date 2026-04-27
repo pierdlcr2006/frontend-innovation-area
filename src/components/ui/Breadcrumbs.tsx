@@ -25,7 +25,7 @@ export function Breadcrumbs({ items, className }: BreadcrumbsProps) {
           {item.active ? (
             <span 
               className="text-sm font-bold uppercase tracking-widest text-[var(--text-primary)] border-b-2 border-[var(--color-brand-500)] pb-0.5"
-              style={{ color: '#020B1A' }}
+              style={{ color: 'var(--text-primary)' }}
             >
               {item.label}
             </span>
@@ -33,7 +33,7 @@ export function Breadcrumbs({ items, className }: BreadcrumbsProps) {
             <Link
               to={item.href || '#'}
               className="text-sm font-bold uppercase tracking-widest text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors"
-              style={{ color: '#020B1A' }}
+              style={{ color: 'var(--text-primary)' }}
             >
               {item.label}
             </Link>

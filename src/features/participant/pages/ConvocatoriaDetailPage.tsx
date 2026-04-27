@@ -189,7 +189,7 @@ export function ConvocatoriaDetailPage() {
                 <div className="flex flex-col gap-4">
                   <Modal>
                     <ModalTrigger asChild>
-                      <button className="w-full py-4 px-6 bg-[#020b1a] text-white rounded-2xl font-bold flex items-center justify-center gap-3 hover:bg-[#051125] transition-all shadow-lg active:scale-95 group">
+                      <button className="w-full py-4 px-6 bg-[var(--text-primary)] text-white rounded-2xl font-bold flex items-center justify-center gap-3 hover:bg-[#051125] transition-all shadow-lg active:scale-95 group">
                         Postular al proyecto
                         <Send size={18} className="group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" />
                       </button>
@@ -218,7 +218,7 @@ function PostulationStatusCard({ status }: { status: keyof typeof PROJECT_STATUS
       <div className="relative flex flex-col gap-6">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
-             <div className="w-10 h-10 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-center text-[#020b1a]">
+             <div className="w-10 h-10 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-center text-[var(--text-primary)]">
                 <Clock size={20} />
              </div>
              <h4 className="text-xs font-black text-[var(--text-primary)] uppercase tracking-tight">Estado Real</h4>

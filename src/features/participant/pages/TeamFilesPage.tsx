@@ -188,7 +188,7 @@ export function TeamFilesPage() {
               <Button 
                 size="sm" 
                 onClick={() => setIsUploadMenuOpen(!isUploadMenuOpen)}
-                className="rounded-xl shadow-lg bg-[#020b1a] hover:bg-[#0c1a2e] text-white flex items-center gap-2 px-4 h-10 border-none transition-all active:scale-95"
+                className="rounded-xl shadow-lg bg-[var(--text-primary)] hover:bg-[#0c1a2e] text-white flex items-center gap-2 px-4 h-10 border-none transition-all active:scale-95"
               >
                 <Plus size={18} className="text-white" />
                 <span className="font-bold text-white">Subir</span>
@@ -221,7 +221,7 @@ export function TeamFilesPage() {
                   <FolderOpen size={44} strokeWidth={1.5} className="relative" />
                </div>
                <div className="space-y-2">
-                 <h3 className="text-xl font-black text-[#020B1A] tracking-tight">Comienza seleccionando un proyecto</h3>
+                 <h3 className="text-xl font-black text-[var(--text-primary)] tracking-tight">Comienza seleccionando un proyecto</h3>
                  <p className="text-sm font-medium text-slate-400 leading-relaxed">
                    Para ver y gestionar los archivos de tu equipo, primero elige uno de los proyectos activos en el panel lateral.
                  </p>
@@ -342,7 +342,7 @@ export function TeamFilesPage() {
 
             <div className="pt-4 flex gap-3">
               <Button type="button" variant="ghost" onClick={() => setIsCreateModalOpen(false)} className="flex-1 h-14 rounded-2xl font-bold">Cancelar</Button>
-              <Button type="submit" disabled={!newFolderName.trim()} className="flex-1 h-14 rounded-2xl bg-[#020b1a] hover:bg-[#0c1a2e] text-white font-bold shadow-xl shadow-slate-200 border-none">Crear Carpeta</Button>
+              <Button type="submit" disabled={!newFolderName.trim()} className="flex-1 h-14 rounded-2xl bg-[var(--text-primary)] hover:bg-[#0c1a2e] text-white font-bold shadow-xl shadow-slate-200 border-none">Crear Carpeta</Button>
             </div>
           </form>
         </ModalContent>
@@ -380,7 +380,7 @@ export function TeamFilesPage() {
 
             <div className="pt-4 flex gap-3">
               <Button type="button" variant="ghost" onClick={() => setIsEditModalOpen(false)} className="flex-1 h-14 rounded-2xl font-bold">Cancelar</Button>
-              <Button type="submit" disabled={!newFolderName.trim()} className="flex-1 h-14 rounded-2xl bg-[#020b1a] hover:bg-[#0c1a2e] text-white font-bold shadow-xl shadow-slate-200 border-none">Guardar Cambios</Button>
+              <Button type="submit" disabled={!newFolderName.trim()} className="flex-1 h-14 rounded-2xl bg-[var(--text-primary)] hover:bg-[#0c1a2e] text-white font-bold shadow-xl shadow-slate-200 border-none">Guardar Cambios</Button>
             </div>
           </form>
         </ModalContent>

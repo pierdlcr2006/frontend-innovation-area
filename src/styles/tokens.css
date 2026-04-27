@@ -8,7 +8,7 @@
   --color-brand-200: #e2e8f0;
   --color-brand-300: #cbd5e1;
   --color-brand-400: #94a3b8;
-  --color-brand-500: #020b1a; /* Tech Deep Navy is now Primary */
+  --color-brand-500: #1e273f; /* Tech Deep Navy is now Primary */
   --color-brand-600: #0f172a;
   --color-brand-700: #1e293b;
   --color-brand-800: #334155;
@@ -20,17 +20,17 @@
   --color-accent-text: #1c9fe8;
 
   /* Colores de fondo oscuros */
-  --color-dark-panel-from: #020b1a;
+  --color-dark-panel-from: #1e273f;
   --color-dark-panel-to:   #051a3a;
   --color-dark-glow:       rgba(34, 211, 238, 0.1);
 
   /* ═══════════════════════════════════════════════════════
      PERFILES DE USUARIO
      ═══════════════════════════════════════════════════════ */
-  --color-admin:       #020b1a;
+  --color-admin:       #1e273f;
   --color-coordinator: #1e293b;
   --color-mentor:      #0891b2;
-  --color-participant: #020b1a; /* All profiles now lean towards the dark tech theme */
+  --color-participant: #1e273f; /* All profiles now lean towards the dark tech theme */
 
   /* ═══════════════════════════════════════════════════════
      ESTADOS SEMÁNTICOS
@@ -49,13 +49,18 @@
   /* ═══════════════════════════════════════════════════════
      TEXTO
      ═══════════════════════════════════════════════════════ */
-  --text-primary:   #020b1a;
+  --text-primary:   #1e273f;
   --text-secondary: #334155;
   --text-muted:     #64748b;
   --text-disabled:  #94a3b8;
   --text-inverse:   #ffffff;
   --text-accent:    #1c9fe8;
+  --text-hover:     rgb(50, 68, 116);
 
+  /*═══════════════════════════════════════════════════════
+    BOTONES 
+  /* ═══════════════════════════════════════════════════════ */
+  --color-button-bg:linear-gradient(135deg,#1e273f,#0f172a);
   /* ═══════════════════════════════════════════════════════
      SUPERFICIES
      ═══════════════════════════════════════════════════════ */
@@ -64,17 +69,17 @@
   --surface-subtle:  #f1f5f9;
   --surface-raised:  #ffffff;
   --surface-overlay: rgba(2, 11, 26, 0.7);
-  --surface-dark:    linear-gradient(135deg, #020b1a 0%, #051a3a 100%);
+  --surface-dark:    linear-gradient(135deg, #1e273f 0%, #051a3a 100%);
 
   /* Sidebar */
   --sidebar-bg:          #ffffff;
   --sidebar-width:       260px;
   --sidebar-item-active-bg:    rgba(2, 11, 26, 0.05);
-  --sidebar-item-active-text:  #020b1a;
+  --sidebar-item-active-text:  #0f172a;
   --sidebar-item-hover-bg:     #f8fafc;
-  --sidebar-item-text:         #020b1a;
-  --sidebar-item-icon:         #020b1a;
-  --sidebar-item-icon-active:  #020b1a;
+  --sidebar-item-text:         #0f172a;
+  --sidebar-item-icon:         #0f172a;
+  --sidebar-item-icon-active:  #0f172a;
 
   /* ═══════════════════════════════════════════════════════
      BORDES
@@ -83,7 +88,7 @@
   --border-subtle:   #f1f5f9;
   --border-strong:   #cbd5e1;
   --border-accent:   #1c9fe8;
-  --border-brand:    #020b1a;
+  --border-brand:    #1e273f;
 
   /* ═══════════════════════════════════════════════════════
      TIPOGRAFÍA
@@ -165,14 +170,14 @@
 @media (prefers-color-scheme: dark) {
   :root {
     --surface-page:    #01060f;
-    --surface-base:    #020b1a;
+    --surface-base:    #1e273f;
     --surface-subtle:  #051126;
     --border-default:  rgba(255, 255, 255, 0.08);
     --border-subtle:   rgba(255, 255, 255, 0.04);
     --text-primary:    #ffffff;
     --text-secondary:  #cbd5e1;
     --text-muted:      #94a3b8;
-    --sidebar-bg:      #020b1a;
+    --sidebar-bg:      #1e273f;
     --shadow-card:     0 4px 20px rgba(0, 0, 0, 0.2);
   }
 }

@@ -67,7 +67,7 @@ export function Chat({
                   "flex flex-col gap-1 max-w-[80%] md:max-w-[65%] lg:max-w-[55%]",
                   isMe ? "items-end" : "items-start"
                 )}>
-                  {!isMe && <span className="text-[10px] font-black text-[#020B1A] uppercase ml-2 tracking-wider">{msg.senderName}</span>}
+                  {!isMe && <span className="text-[10px] font-black text-[var(--text-primary)] uppercase ml-2 tracking-wider">{msg.senderName}</span>}
                   <div className={cn(
                     "px-4 py-3 rounded-[18px] text-sm font-medium shadow-sm",
                     isMe 

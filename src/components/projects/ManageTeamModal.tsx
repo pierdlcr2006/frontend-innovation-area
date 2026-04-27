@@ -184,7 +184,7 @@ export function ManageTeamModal({ isOpen, onClose, members }: ManageTeamModalPro
               {activeTab === 'invite' && (
                 <div className="flex flex-col gap-8 mt-6">
                   <div className="flex flex-col gap-3">
-                    <label className="text-[10px] font-black text-[#020b1a] uppercase tracking-widest ml-1">CORREO INSTITUCIONAL</label>
+                    <label className="text-[10px] font-black text-[var(--text-primary)] uppercase tracking-widest ml-1">CORREO INSTITUCIONAL</label>
                     <div className="flex gap-2">
                       <div className="relative flex-1">
                         <Mail className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
@@ -198,7 +198,7 @@ export function ManageTeamModal({ isOpen, onClose, members }: ManageTeamModalPro
                       <Button 
                         onClick={handleInvite}
                         disabled={isInviting || !inviteEmail}
-                        className="h-14 px-8 rounded-2xl bg-[#020b1a] hover:bg-[#051126] text-white font-black shadow-lg shadow-blue-100 transition-all active:scale-95 uppercase tracking-wider"
+                        className="h-14 px-8 rounded-2xl bg-[var(--text-primary)] hover:bg-[#051126] text-white font-black shadow-lg shadow-blue-100 transition-all active:scale-95 uppercase tracking-wider"
                       >
                         {isInviting ? 'Enviando...' : 'Invitar'}
                       </Button>
@@ -213,7 +213,7 @@ export function ManageTeamModal({ isOpen, onClose, members }: ManageTeamModalPro
                   )}
 
                   <div className="flex flex-col gap-4">
-                    <h4 className="text-xs font-black text-[#020b1a] uppercase tracking-widest ml-1">PENDIENTES</h4>
+                    <h4 className="text-xs font-black text-[var(--text-primary)] uppercase tracking-widest ml-1">PENDIENTES</h4>
                     
                     {invitations.length > 0 ? (
                       invitations.map((email) => (
@@ -229,7 +229,7 @@ export function ManageTeamModal({ isOpen, onClose, members }: ManageTeamModalPro
                           </div>
                           <Button 
                             onClick={() => handleCancelInvite(email)}
-                            className="bg-[#020b1a] text-rose-500 hover:bg-[#051126] rounded-xl px-4 py-2 text-[10px] font-black uppercase tracking-wider transition-all shadow-md active:scale-95"
+                            className="bg-[var(--text-primary)] text-rose-500 hover:bg-[#051126] rounded-xl px-4 py-2 text-[10px] font-black uppercase tracking-wider transition-all shadow-md active:scale-95"
                           >
                             Cancelar
                           </Button>
@@ -296,13 +296,13 @@ function TabButton({ active, onClick, icon, label }: { active: boolean, onClick:
       className={cn(
         "flex items-center gap-4 px-4 py-3.5 rounded-2xl transition-all group relative",
         active 
-          ? "bg-[#020b1a] text-white shadow-xl" 
+          ? "bg-[var(--text-primary)] text-white shadow-xl" 
           : "text-slate-500 hover:bg-slate-50 hover:text-[var(--text-primary)]"
       )}
     >
       <span className={cn(
         "transition-transform group-hover:scale-110",
-        active ? "text-white" : "text-slate-400 group-hover:text-[#020b1a]"
+        active ? "text-white" : "text-slate-400 group-hover:text-[var(--text-primary)]"
       )}>
         {icon}
       </span>

@@ -102,8 +102,8 @@ export function LoginPage() {
                   label="USUARIO"
                   placeholder="Ingresa tu usuario"
                   icon={<User size={20} />}
-                  labelClassName="text-[#020B1A] text-[10px] font-bold tracking-[var(--tracking-label)]"
-                  className="h-[56px] lg:bg-white text-[#020B1A] placeholder:text-[#020B1A]/40 border-[#020B1A]/20 rounded-[var(--radius-md)] focus:border-[#020B1A] transition-all"
+                  labelClassName="text-[var(--text-primary)] text-[10px] font-bold tracking-[var(--tracking-label)]"
+                  className="h-[56px] lg:bg-white text-[var(--text-primary)] placeholder:text-[var(--text-primary)]/40 border-[var(--text-primary)]/20 rounded-[var(--radius-md)] focus:border-[var(--text-primary)] transition-all"
                 />
               </FadeIn>
 
@@ -113,8 +113,8 @@ export function LoginPage() {
                   type="password"
                   placeholder="••••••••"
                   icon={<Lock size={20} />}
-                  labelClassName="text-[#020B1A] text-[10px] font-bold tracking-[var(--tracking-label)]"
-                  className="h-[56px] lg:bg-white text-[#020B1A] placeholder:text-[#020B1A]/40 border-[#020B1A]/20 rounded-[var(--radius-md)] focus:border-[#020B1A] transition-all"
+                  labelClassName="text-[var(--text-primary)] text-[10px] font-bold tracking-[var(--tracking-label)]"
+                  className="h-[56px] lg:bg-white text-[var(--text-primary)] placeholder:text-[var(--text-primary)]/40 border-[var(--text-primary)]/20 rounded-[var(--radius-md)] focus:border-[var(--text-primary)] transition-all"
                 />
               </FadeIn>
 
@@ -122,7 +122,7 @@ export function LoginPage() {
                 <Button 
                   type="submit"
                   fullWidth 
-                  className="h-[56px] rounded-full bg-[#020B1A] hover:bg-[#051125] text-white font-bold tracking-[0.15em] text-sm shadow-[0_8px_20px_rgba(2,11,26,0.3)] transition-all hover:scale-[1.02] active:scale-[0.98]"
+                  className="h-[56px] rounded-full bg-[var(--text-primary)] hover:bg-[#051125] text-white font-bold tracking-[0.15em] text-sm shadow-[0_8px_20px_rgba(2,11,26,0.3)] transition-all hover:scale-[1.02] active:scale-[0.98]"
                 >
                   INICIAR SESIÓN
                 </Button>
@@ -130,7 +130,7 @@ export function LoginPage() {
                 <Button 
                   type="button"
                   fullWidth 
-                  className="h-[56px] rounded-full bg-[#020B1A] hover:bg-[#051125] text-white font-bold tracking-[0.15em] text-sm shadow-[0_8px_20px_rgba(2,11,26,0.3)] transition-all hover:scale-[1.02] active:scale-[0.98] flex items-center justify-center gap-3"
+                  className="h-[56px] rounded-full bg-[var(--text-primary)] hover:bg-[#051125] text-white font-bold tracking-[0.15em] text-sm shadow-[0_8px_20px_rgba(2,11,26,0.3)] transition-all hover:scale-[1.02] active:scale-[0.98] flex items-center justify-center gap-3"
                 >
                   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                     <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
@@ -143,8 +143,8 @@ export function LoginPage() {
               </FadeIn>
 
               <FadeIn delay={0.5}>
-                <div className="flex flex-col sm:flex-row items-center justify-end gap-4 text-[10px] font-bold text-[#020B1A]/70 px-1 uppercase tracking-wider">
-                  <a href="#" className="hover:text-[#020B1A] transition-colors text-right">
+                <div className="flex flex-col sm:flex-row items-center justify-end gap-4 text-[10px] font-bold text-[var(--text-primary)]/70 px-1 uppercase tracking-wider">
+                  <a href="#" className="hover:text-[var(--text-primary)] transition-colors text-right">
                     ¿Olvidaste tu contraseña?
                   </a>
                 </div>
