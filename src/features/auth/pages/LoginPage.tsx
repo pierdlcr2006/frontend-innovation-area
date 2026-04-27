@@ -102,10 +102,8 @@ export function LoginPage() {
                   label="USUARIO"
                   placeholder="Ingresa tu usuario"
                   icon={<User size={20} />}
-                  labelClassName="text-white/80 lg:text-[var(--color-brand-700)] text-[10px] font-bold tracking-[var(--tracking-label)]"
-                  iconClassName="text-[var(--color-accent-400)] lg:text-[var(--color-brand-700)]"
-                  className="h-[54px] bg-white/5 lg:bg-white text-white lg:text-[var(--color-brand-800)] placeholder:text-white/20 lg:placeholder:text-[var(--color-brand-700)]/40 border-white/10 lg:border-[var(--color-brand-700)]/20 rounded-[var(--radius-md)] focus:border-[var(--color-accent-400)]/50 transition-all"
-
+                  labelClassName="text-[#020B1A] text-[10px] font-bold tracking-[var(--tracking-label)]"
+                  className="h-[56px] lg:bg-white text-[#020B1A] placeholder:text-[#020B1A]/40 border-[#020B1A]/20 rounded-[var(--radius-md)] focus:border-[#020B1A] transition-all"
                 />
               </FadeIn>
 
@@ -115,42 +113,44 @@ export function LoginPage() {
                   type="password"
                   placeholder="••••••••"
                   icon={<Lock size={20} />}
-                  labelClassName="text-white/80 lg:text-[var(--color-brand-700)] text-[10px] font-bold tracking-[var(--tracking-label)]"
-                  iconClassName="text-[var(--color-accent-400)] lg:text-[var(--color-brand-700)]"
-                  className="h-[54px] bg-white/5 lg:bg-white text-white lg:text-[var(--color-brand-800)] placeholder:text-white/20 lg:placeholder:text-[var(--color-brand-700)]/40 border-white/10 lg:border-[var(--color-brand-700)]/20 rounded-[var(--radius-md)] focus:border-[var(--color-accent-400)]/50 transition-all"
+                  labelClassName="text-[#020B1A] text-[10px] font-bold tracking-[var(--tracking-label)]"
+                  className="h-[56px] lg:bg-white text-[#020B1A] placeholder:text-[#020B1A]/40 border-[#020B1A]/20 rounded-[var(--radius-md)] focus:border-[#020B1A] transition-all"
                 />
               </FadeIn>
 
-              <FadeIn delay={0.4}>
+              <FadeIn delay={0.4} className="space-y-4">
                 <Button 
                   type="submit"
                   fullWidth 
-                  className="h-[56px] rounded-full bg-[var(--color-brand-500)] hover:bg-[var(--color-brand-600)] text-white font-bold tracking-[0.15em] text-sm shadow-[0_8px_20px_rgba(28,159,232,0.3)] transition-all hover:scale-[1.02] active:scale-[0.98]"
+                  className="h-[56px] rounded-full bg-[#020B1A] hover:bg-[#051125] text-white font-bold tracking-[0.15em] text-sm shadow-[0_8px_20px_rgba(2,11,26,0.3)] transition-all hover:scale-[1.02] active:scale-[0.98]"
                 >
                   INICIAR SESIÓN
+                </Button>
+
+                <Button 
+                  type="button"
+                  fullWidth 
+                  className="h-[56px] rounded-full bg-[#020B1A] hover:bg-[#051125] text-white font-bold tracking-[0.15em] text-sm shadow-[0_8px_20px_rgba(2,11,26,0.3)] transition-all hover:scale-[1.02] active:scale-[0.98] flex items-center justify-center gap-3"
+                >
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
+                    <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-1 .67-2.28 1.07-3.71 1.07-2.85 0-5.27-1.92-6.13-4.51H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
+                    <path d="M5.87 14.13c-.22-.67-.35-1.39-.35-2.13s.13-1.46.35-2.13V7.03H2.18C1.43 8.53 1 10.21 1 12s.43 3.47 1.18 4.97l3.69-2.84z" fill="#FBBC05"/>
+                    <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.03l3.69 2.84c.86-2.59 3.28-4.51 6.13-4.51z" fill="#EA4335"/>
+                  </svg>
+                  GOOGLE
                 </Button>
               </FadeIn>
 
               <FadeIn delay={0.5}>
-                <div className="flex flex-col sm:flex-row items-center justify-between gap-4 text-[10px] font-bold text-white/70 lg:text-[var(--color-brand-700)]/70 px-1 uppercase tracking-wider">
-                  <label className="flex items-center gap-2 cursor-pointer hover:text-[var(--color-accent-400)] lg:hover:text-[var(--color-brand-700)] transition-colors">
-                    <input type="checkbox" className="w-4 h-4 rounded border-white/20 lg:border-[var(--color-brand-700)]/20 bg-white/5 lg:bg-transparent accent-[var(--color-accent-400)] lg:accent-[var(--color-brand-700)] cursor-pointer" />
-                    <span>Recordar</span>
-                  </label>
-                  <a href="#" className="hover:text-[var(--color-accent-400)] lg:hover:text-[var(--color-brand-700)] transition-colors text-right">
+                <div className="flex flex-col sm:flex-row items-center justify-end gap-4 text-[10px] font-bold text-[#020B1A]/70 px-1 uppercase tracking-wider">
+                  <a href="#" className="hover:text-[#020B1A] transition-colors text-right">
                     ¿Olvidaste tu contraseña?
                   </a>
-
                 </div>
               </FadeIn>
             </form>
 
-            {/* Pagination Dots (Footer of form) */}
-            <FadeIn delay={0.6} y={10} className="mt-12 flex justify-center gap-4">
-              <div className="w-2 h-2 rounded-full bg-white/10 lg:bg-[var(--color-brand-100)]" />
-              <div className="w-2 h-2 rounded-full bg-[var(--color-accent-400)] lg:bg-[var(--color-brand-700)] shadow-[0_0_10px_rgba(34,211,238,0.8)]" />
-              <div className="w-2 h-2 rounded-full bg-white/10 lg:bg-[var(--color-brand-100)]" />
-            </FadeIn>
           </div>
 
           {/* Slogan Anchor (Mobile Only) - Acts as a visual base */}

@@ -11,9 +11,9 @@ export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElemen
 const Button = forwardRef<HTMLButtonElement, ButtonProps>(
   ({ className, variant = 'primary', size = 'md', fullWidth = false, ...props }, ref) => {
     const variants = {
-      primary: 'bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)] hover:brightness-110 active:scale-95 shadow-lg shadow-blue-500/10',
-      navy: 'bg-[var(--btn-navy-bg)] text-[var(--btn-navy-text)] hover:brightness-110 active:scale-95',
-      outlined: 'border border-[var(--btn-outlined-border)] bg-transparent text-[var(--btn-outlined-text)] hover:bg-[var(--surface-subtle)]',
+      primary: 'bg-[#020B1A] text-white hover:brightness-125 active:scale-95 shadow-lg shadow-[#020B1A]/10',
+      navy: 'bg-[#020B1A] text-white hover:brightness-125 active:scale-95',
+      outlined: 'border border-[#020B1A] bg-transparent text-[#020B1A] hover:bg-slate-50',
       ghost: 'bg-transparent text-[var(--text-secondary)] hover:bg-[var(--surface-subtle)]',
       danger: 'bg-red-500 text-white hover:bg-red-600 active:scale-95',
     };

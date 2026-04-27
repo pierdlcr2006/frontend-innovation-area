@@ -114,6 +114,7 @@ export function TechBackground() {
     }
 
     function animate() {
+      if (document.hidden) return; // Pause drawing if tab is hidden
       ctx!.clearRect(0, 0, width, height);
       ctx!.fillStyle = '#020b1a';
       ctx!.fillRect(0, 0, width, height);
@@ -122,14 +123,31 @@ export function TechBackground() {
 
     gsap.ticker.add(animate);
 
-    const pulseInterval = setInterval(() => {
+    let isMounted = true;
+
+    function triggerPulse() {
+      if (!isMounted) return;
+      if (document.hidden) {
+        setTimeout(triggerPulse, 1000);
+        return;
+      }
+
       const target = iconHexes.length > 0 && Math.random() > 0.25
         ? iconHexes[Math.floor(Math.random() * iconHexes.length)]
         : hexes[Math.floor(Math.random() * hexes.length)];
       
-      if (!target) return;
+      if (!target) {
+        setTimeout(triggerPulse, 500);
+        return;
+      }
 
-      const tl = gsap.timeline();
+      const tl = gsap.timeline({
+        onComplete: () => {
+          // Wait a bit before triggering the next one
+          setTimeout(triggerPulse, 300 + Math.random() * 700);
+        }
+      });
+
       tl.to(target, {
         pulse: 1,
         opacity: 0.6,
@@ -152,11 +170,22 @@ export function TechBackground() {
             duration: 0.8, 
             yoyo: true, 
             repeat: 1, 
-            ease: 'back.out(2.5)' // Efecto expansión elástica
+            ease: 'back.out(2.5)' 
           }
         );
       }
-    }, 550);
+    }
+
+    // Start the recursive pulse sequence
+    triggerPulse();
+
+    const handleVisibility = () => {
+      if (document.hidden) {
+        gsap.ticker.sleep();
+      } else {
+        gsap.ticker.wake();
+      }
+    };
 
     const handleResize = () => {
       const newRect = container.getBoundingClientRect();
@@ -165,11 +194,13 @@ export function TechBackground() {
     };
 
     window.addEventListener('resize', handleResize);
+    document.addEventListener('visibilitychange', handleVisibility);
 
     return () => {
+      isMounted = false;
       gsap.ticker.remove(animate);
-      clearInterval(pulseInterval);
       window.removeEventListener('resize', handleResize);
+      document.removeEventListener('visibilitychange', handleVisibility);
     };
   }, { scope: containerRef });
 
