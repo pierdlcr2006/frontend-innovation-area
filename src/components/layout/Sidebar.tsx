@@ -25,6 +25,8 @@ import { MOCK_CONVOCATORIAS } from '../../lib/mockData.ts';
  * • React Router <Link> no re-monta el sidebar al navegar
  */
 
+import { useUIStore } from '../../store/useUIStore.ts';
+
 const W_COLLAPSED = 72;
 const W_EXPANDED  = 260;
 
@@ -35,8 +37,8 @@ interface SidebarProps extends HTMLAttributes<HTMLDivElement> {
 
 export function Sidebar({ className, forceOpen = false, onItemClick, ...props }: SidebarProps) {
   const location = useLocation();
+  const { sidebarPinned: isPinned, setSidebarPinned: setIsPinned } = useUIStore();
 
-  const [isPinned,  setIsPinned]  = useState(false);
   const [isHovered, setIsHovered] = useState(false);
 
   const [isPostulacionesOpen, setIsPostulacionesOpen] = useState(false);
@@ -61,15 +63,15 @@ export function Sidebar({ className, forceOpen = false, onItemClick, ...props }:
       {...props}
     >
       {/* ══════════════ LOGO AREA ══════════════ */}
-      <div className="h-16 flex items-center justify-center shrink-0 border-b border-[var(--border-subtle)] px-3 overflow-hidden">
+      <div className="h-20 flex items-center justify-center shrink-0 border-b border-[var(--border-subtle)] px-4 overflow-hidden">
         {/* logo-2.png: ícono solo — visible cuando colapsado */}
         <img
           src="/logo-2.png"
           alt="CDI"
           className="shrink-0 object-contain"
           style={{
-            height: 38,
-            width:  38,
+            height: 51,
+            width:  44,
             opacity:    isExpanded ? 0 : 1,
             position:   isExpanded ? 'absolute' : 'relative',
             transition: 'opacity 180ms ease',
@@ -83,9 +85,9 @@ export function Sidebar({ className, forceOpen = false, onItemClick, ...props }:
           className="object-contain"
           style={{
             height:   'auto',
-            maxHeight: 80,
+            maxHeight: 300,
             width:    isExpanded ? 'auto' : 0,
-            maxWidth: isExpanded ? 200 : 0,
+            maxWidth: isExpanded ? 300 : 0,
             opacity:  isExpanded ? 1 : 0,
             transition: 'opacity 220ms ease 60ms, max-width 280ms cubic-bezier(0.4,0,0.2,1)',
             overflow: 'hidden',
@@ -106,7 +108,6 @@ export function Sidebar({ className, forceOpen = false, onItemClick, ...props }:
             transition: 'max-height 250ms ease, opacity 200ms ease, margin-bottom 250ms ease',
           }}
         >
-          Participante
         </div>
 
         {/* ── Inicio ── */}
@@ -138,7 +139,8 @@ export function Sidebar({ className, forceOpen = false, onItemClick, ...props }:
             }}
             title={!isExpanded ? 'Postulaciones' : undefined}
             className={cn(
-              'flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors w-full mt-0.5',
+              'flex items-center rounded-xl text-sm font-medium transition-all w-full mt-0.5 h-10',
+              isExpanded ? 'px-3 gap-3' : 'justify-center',
               location.pathname.startsWith('/convocatorias')
                 ? 'bg-[var(--color-brand-100)] text-[var(--color-brand-700)]'
                 : 'text-[var(--sidebar-item-text)] hover:bg-[var(--sidebar-item-hover-bg)] hover:text-[var(--text-primary)]'
@@ -157,6 +159,7 @@ export function Sidebar({ className, forceOpen = false, onItemClick, ...props }:
               size={14}
               className="shrink-0"
               style={{
+                display:   isExpanded ? 'block' : 'none',
                 opacity:   isExpanded ? 1 : 0,
                 transform: isPostulacionesOpen ? 'rotate(180deg)' : 'rotate(0deg)',
                 transition: 'opacity 180ms ease, transform 280ms ease',
@@ -192,7 +195,8 @@ export function Sidebar({ className, forceOpen = false, onItemClick, ...props }:
             }}
             title={!isExpanded ? 'Mi Equipo' : undefined}
             className={cn(
-              'flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors w-full mt-0.5',
+              'flex items-center rounded-xl text-sm font-medium transition-all w-full mt-0.5 h-10',
+              isExpanded ? 'px-3 gap-3' : 'justify-center',
               location.pathname.startsWith('/team')
                 ? 'bg-[var(--color-brand-100)] text-[var(--color-brand-700)]'
                 : 'text-[var(--sidebar-item-text)] hover:bg-[var(--sidebar-item-hover-bg)] hover:text-[var(--text-primary)]'
@@ -211,6 +215,7 @@ export function Sidebar({ className, forceOpen = false, onItemClick, ...props }:
               size={14}
               className="shrink-0"
               style={{
+                display:   isExpanded ? 'block' : 'none',
                 opacity:   isExpanded ? 1 : 0,
                 transform: isEquipoOpen ? 'rotate(180deg)' : 'rotate(0deg)',
                 transition: 'opacity 180ms ease, transform 280ms ease',
@@ -238,11 +243,12 @@ export function Sidebar({ className, forceOpen = false, onItemClick, ...props }:
         <button
           onClick={(e) => {
             e.stopPropagation();
-            setIsPinned(p => !p);
+            setIsPinned(!isPinned);
           }}
           title={isPinned ? 'Colapsar sidebar' : 'Mantener sidebar abierto'}
           className={cn(
-            'flex items-center gap-3 w-full rounded-xl px-3 py-2.5 transition-colors',
+            'flex items-center rounded-xl transition-all w-full h-10',
+            isExpanded ? 'px-3 gap-3' : 'justify-center',
             'text-[var(--sidebar-item-text)] hover:bg-[var(--sidebar-item-hover-bg)] hover:text-[var(--text-primary)]',
             isPinned && 'bg-[var(--color-brand-100)] text-[var(--color-brand-700)]'
           )}
@@ -300,7 +306,8 @@ function NavItem({
       onClick={onClick}
       title={!isExpanded ? label : undefined}
       className={cn(
-        'flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors w-full mt-0.5',
+        'flex items-center rounded-xl text-sm font-medium transition-all w-full mt-0.5 h-10',
+        isExpanded ? 'px-3 gap-3' : 'justify-center',
         active
           ? 'bg-[var(--color-brand-100)] text-[var(--color-brand-700)]'
           : 'text-[var(--sidebar-item-text)] hover:bg-[var(--sidebar-item-hover-bg)] hover:text-[var(--text-primary)]'

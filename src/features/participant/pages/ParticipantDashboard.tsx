@@ -116,10 +116,10 @@ export function ParticipantDashboard() {
     
     gsap.to(projectCardRef.current, {
       opacity: 0,
-      y: 20,
-      scale: 0.95,
-      duration: 0.3,
-      ease: 'power2.in',
+      y: 15,
+      duration: 0.25,
+      ease: 'power1.in',
+      force3D: true,
       onComplete: () => setActiveProjectIdx((prev) => (prev + 1) % MOCK_PROJECTS.length)
     });
   };
@@ -128,8 +128,8 @@ export function ParticipantDashboard() {
     if (!projectCardRef.current) return;
     
     gsap.fromTo(projectCardRef.current, 
-      { opacity: 0, y: -20, scale: 0.95 },
-      { opacity: 1, y: 0, scale: 1, duration: 0.6, ease: 'back.out(1.7)' }
+      { opacity: 0, y: -15 },
+      { opacity: 1, y: 0, duration: 0.4, ease: 'power2.out', force3D: true }
     );
   }, { dependencies: [activeProjectIdx], scope: projectCardRef });
 
@@ -139,26 +139,29 @@ export function ParticipantDashboard() {
           
           {/* 1. SECCIÓN: PROYECTO ACTIVO */}
           <div className="flex flex-col gap-4">
-            <div className="flex items-center gap-2 text-[var(--text-muted)] font-bold text-[10px] tracking-widest uppercase ml-1">
+            <div className="flex items-center gap-2 text-[#020B1A] font-bold text-[10px] tracking-widest uppercase ml-1">
               PROYECTO ACTIVO 
               <button 
                 onClick={handleSwitchProject}
-                className="p-1.5 rounded-lg hover:bg-slate-100 text-[var(--color-brand-500)] transition-all active:scale-90"
+                className="p-1.5 rounded-lg bg-[#020B1A] hover:bg-[#020B1A]/90 text-white transition-all active:scale-90 shadow-sm"
                 title="Cambiar proyecto"
               >
-                <ArrowRightLeft size={16} />
+                <ArrowRightLeft size={14} />
               </button>
             </div>
 
-            <div ref={projectCardRef} style={{ opacity: 0 }}>
+            <div 
+              ref={projectCardRef} 
+              style={{ opacity: 0, willChange: 'transform, opacity' }}
+            >
                 <Card 
                   onClick={() => navigate(`/projects/${activeProject.id}`)}
                   className="p-6 sm:p-8 relative overflow-hidden border-0 shadow-2xl shadow-slate-200/50 cursor-pointer group min-h-[300px] flex flex-col justify-between"
                 >
                   {/* Fondo de imagen con overlay */}
                   <div 
-                    className="absolute inset-0 bg-cover bg-center transition-transform duration-700 group-hover:scale-105"
-                    style={{ backgroundImage: `url(${activeProject.image})` }}
+                    className="absolute inset-0 bg-cover bg-center transition-transform duration-700 group-hover:scale-[1.02]"
+                    style={{ backgroundImage: `url(${activeProject.image})`, willChange: 'transform' }}
                   />
                   <div className="absolute inset-0 bg-black/60 group-hover:bg-black/50 transition-all duration-500" />
                   
@@ -213,10 +216,10 @@ export function ParticipantDashboard() {
           <div className="flex flex-col gap-6">
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
               <div className="flex items-center gap-3">
-                <div className="p-2 bg-[var(--color-brand-500)] text-white rounded-lg shadow-lg shrink-0">
+                <div className="p-2 bg-[#020B1A] text-white rounded-lg shadow-lg shrink-0">
                   <LayoutGrid size={20} />
                 </div>
-                <h2 className="text-sm sm:text-lg font-bold text-[var(--color-brand-500)] uppercase tracking-widest">Próximas Convocatorias</h2>
+                <h2 className="text-sm sm:text-lg font-bold text-[#020B1A] uppercase tracking-widest">Próximas Convocatorias</h2>
               </div>
             </div>
 
@@ -281,12 +284,12 @@ export function ParticipantDashboard() {
           <div className="flex flex-col gap-6">
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between border-b border-[var(--border-subtle)] pb-4 gap-4">
               <div className="flex items-center gap-3">
-                <div className="p-2 bg-slate-100 text-[var(--color-brand-500)] rounded-lg shrink-0">
+                <div className="p-2 bg-slate-100 text-[#020B1A] rounded-lg shrink-0">
                   <MessageSquare size={20} />
                 </div>
-                <h2 className="text-sm sm:text-lg font-bold text-[var(--text-primary)]">Bitácora — Últimas actualizaciones</h2>
+                <h2 className="text-sm sm:text-lg font-bold text-[#020B1A]">Bitácora — Últimas actualizaciones</h2>
               </div>
-              <button className="flex items-center gap-2 text-sm font-bold text-[var(--color-brand-500)] hover:gap-3 transition-all">
+              <button className="flex items-center gap-2 text-sm font-bold text-[#020B1A] hover:gap-3 transition-all">
                 Ver todo <ArrowRight size={18} />
               </button>
             </div>
@@ -294,13 +297,13 @@ export function ParticipantDashboard() {
             <StaggerList className="flex flex-col gap-3">
               {[1, 2].map((item) => (
                 <div key={item} className="group cursor-pointer">
-                  <Card className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-[var(--border-subtle)] bg-slate-50/30 hover:bg-white hover:shadow-lg hover:border-[var(--color-brand-500)]/20 transition-all">
+                  <Card className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-[var(--border-subtle)] bg-slate-50/30 hover:bg-white hover:shadow-lg hover:border-[#020B1A]/20 transition-all">
                     <div className="flex items-center gap-5">
-                      <div className="w-12 h-12 rounded-2xl bg-white shadow-sm flex items-center justify-center text-[var(--color-brand-500)] group-hover:scale-110 transition-transform">
+                      <div className="w-12 h-12 rounded-2xl bg-white shadow-sm flex items-center justify-center text-[#020B1A] group-hover:scale-110 transition-transform">
                         <CheckCircle2 size={24} />
                       </div>
                       <div className="flex flex-col gap-1">
-                        <h4 className="font-bold text-[var(--text-primary)] group-hover:text-[var(--color-brand-500)] transition-colors">
+                        <h4 className="font-bold text-[#020B1A] group-hover:text-[#020B1A] transition-colors">
                           Revisión de metodología actualizada
                         </h4>
                         <p className="text-xs text-[var(--text-muted)]">

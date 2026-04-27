@@ -29,7 +29,7 @@ export function Topbar({ onToggleSidebar }: TopbarProps) {
   };
 
   return (
-    <header className="h-16 bg-[var(--sidebar-bg)] border-b border-[var(--border-subtle)] flex items-center justify-between px-4 lg:px-8 shrink-0 z-30 sticky top-0">
+    <header className="h-20 bg-[var(--sidebar-bg)] border-b border-[var(--border-subtle)] flex items-center justify-between px-4 lg:px-8 shrink-0 z-30 sticky top-0">
       
       {/* Mobile Menu & Breadcrumbs */}
       <div className="flex items-center gap-4">
