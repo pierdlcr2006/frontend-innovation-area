@@ -354,6 +354,47 @@ export const MOCK_PROJECT_CHATS: Record<string, ChatMessage[]> = {
   ]
 };
 
+export const MOCK_ADVISOR_CHATS: Record<string, ChatMessage[]> = {
+  'tp1': [
+    {
+      id: 'ma1',
+      senderId: 'mentor1',
+      senderName: 'Dr. José Ramírez',
+      senderAvatar: 'https://i.pravatar.cc/150?u=mentor1',
+      content: 'Hola Jair, he revisado tu propuesta de Energía Renovable. Tenemos que ajustar el presupuesto.',
+      timestamp: 'Ayer, 04:20 PM'
+    },
+    {
+      id: 'ma2',
+      senderId: 'u1',
+      senderName: 'Jair Román Mauricio',
+      senderAvatar: 'https://i.pravatar.cc/150?u=jair',
+      content: 'Entendido Dr. Ramírez. ¿Podemos agendar una reunión para mañana?',
+      timestamp: 'Ayer, 04:35 PM'
+    }
+  ],
+  'tp2': [
+    {
+      id: 'ma3',
+      senderId: 'mentor2',
+      senderName: 'Dra. Elena Vizcarra',
+      senderAvatar: 'https://i.pravatar.cc/150?u=mentor2',
+      content: 'Jair, el avance de Salud Digital es impresionante. Sigan así.',
+      timestamp: 'Hoy, 09:00 AM'
+    }
+  ],
+  'tp3': [
+    {
+      id: 'ma4',
+      senderId: 'mentor3',
+      senderName: 'Ing. Roberto Gómez',
+      senderAvatar: 'https://i.pravatar.cc/150?u=mentor3',
+      content: '¿Cómo van con el kit de robótica? Avísame si necesitas ayuda con el ensamblaje.',
+      timestamp: 'Hace 2 horas'
+    }
+  ]
+};
+
 export const MOCK_CHAT_MESSAGES: ChatMessage[] = MOCK_PROJECT_CHATS['tp1'];
 
 export interface TeamFile {

@@ -44,6 +44,7 @@ export function Sidebar({ className, forceOpen = false, onItemClick, ...props }:
   const [isPostulacionesOpen, setIsPostulacionesOpen] = useState(false);
   const [isEquipoOpen,        setIsEquipoOpen]        = useState(false);
   const [isSeguimientoOpen,   setIsSeguimientoOpen]   = useState(false);
+  const [isAsesorOpen,        setIsAsesorOpen]        = useState(false);
 
   const isExpanded = forceOpen || isPinned || isHovered;
 
@@ -280,7 +281,51 @@ export function Sidebar({ className, forceOpen = false, onItemClick, ...props }:
         </div>
 
         {/* ── Simple nav items ── */}
-        <NavItem to="/asesor"    icon={<GraduationCap size={20} />} label="Mi Asesor" isExpanded={isExpanded} onClick={onItemClick} />
+        {/* ── Mi Asesor dropdown ── */}
+        <div className="flex flex-col">
+          <button
+            onClick={(e) => {
+              e.preventDefault();
+              if (isExpanded) setIsAsesorOpen(p => !p);
+            }}
+            title={!isExpanded ? 'Mi Asesor' : undefined}
+            className={cn(
+              'flex items-center rounded-xl text-sm font-medium transition-all w-full mt-0.5 h-10',
+              isExpanded ? 'px-3 gap-3' : 'justify-center',
+              location.pathname.startsWith('/asesor')
+                ? 'bg-[var(--color-brand-100)] text-[var(--color-brand-700)]'
+                : 'text-[var(--sidebar-item-text)] hover:bg-[var(--sidebar-item-hover-bg)] hover:text-[var(--text-primary)]'
+            )}
+          >
+            <span className="shrink-0 flex items-center justify-center" style={{ width: 20 }}>
+              <GraduationCap size={20} />
+            </span>
+            <span
+              className="flex-1 text-left whitespace-nowrap overflow-hidden"
+              style={{ opacity: isExpanded ? 1 : 0, maxWidth: isExpanded ? 160 : 0, transition: 'opacity 180ms ease, max-width 280ms ease' }}
+            >
+              Mi Asesor
+            </span>
+            <ChevronDown
+              size={14}
+              className="shrink-0"
+              style={{
+                display:   isExpanded ? 'block' : 'none',
+                opacity:   isExpanded ? 1 : 0,
+                transform: isAsesorOpen ? 'rotate(180deg)' : 'rotate(0deg)',
+                transition: 'opacity 180ms ease, transform 280ms ease',
+              }}
+            />
+          </button>
+
+          {/* Sub-options for Mi Asesor */}
+          <div style={{ maxHeight: (isExpanded && isAsesorOpen) ? 200 : 0, overflow: 'hidden', transition: 'max-height 300ms ease' }}>
+            <div className="ml-5.5 pl-4 pt-1 pb-2 space-y-0.5 relative border-l border-slate-200">
+              <TeamSubItem to="/asesor/chat"     label="Comunicación"             active={location.pathname === '/asesor/chat'}     onClick={onItemClick} />
+              <TeamSubItem to="/asesor/sesiones" label="Sesiones y actas"         active={location.pathname === '/asesor/sesiones'} onClick={onItemClick} />
+            </div>
+          </div>
+        </div>
         <NavItem to="/settings"  icon={<Settings size={20} />}     label="Configuración" isExpanded={isExpanded} onClick={onItemClick} />
       </nav>
 

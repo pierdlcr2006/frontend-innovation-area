@@ -12,6 +12,7 @@ import { TeamChatPage } from './features/participant/pages/TeamChatPage.tsx';
 import { TeamFilesPage } from './features/participant/pages/TeamFilesPage.tsx';
 import { BitacoraPage } from './features/participant/pages/BitacoraPage.tsx';
 import { DiariosPage } from './features/participant/pages/DiariosPage.tsx';
+import { AsesorChatPage } from './features/participant/pages/AsesorChatPage.tsx';
 
 /**
  * App — Root routing.
@@ -40,6 +41,7 @@ function App() {
             <Route path="/team/files" element={<TeamFilesPage />} />
             <Route path="/seguimiento/bitacora" element={<BitacoraPage />} />
             <Route path="/seguimiento/diarios" element={<DiariosPage />} />
+            <Route path="/asesor/chat" element={<AsesorChatPage />} />
           </Route>
 
           {/* Root redirect */}
