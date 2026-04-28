@@ -56,7 +56,7 @@ export function AppShell({ children }: AppShellProps) {
       
       <main className="flex flex-1 flex-col overflow-hidden relative">
         <Topbar onToggleSidebar={toggleSidebar} />
-        <div className="flex-1 overflow-y-auto overflow-x-hidden relative">
+        <div className="flex-1 overflow-y-auto overflow-x-hidden">
           <Suspense fallback={<AppShellFallback />}>
             {/* Outlet renders the matched child route. children is for backward compat. */}
             {children ?? <Outlet />}
