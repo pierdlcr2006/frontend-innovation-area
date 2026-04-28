@@ -8,6 +8,11 @@ import { MOCK_PROJECTS_DETAIL } from '../../../lib/mockData.ts';
 import { gsap } from '../../../lib/gsapConfig.ts';
 import { useGSAP } from '@gsap/react';
 import { Breadcrumbs } from '../../../components/ui/Breadcrumbs.tsx';
+import { Modal, ModalContent, ModalHeader, ModalTitle, ModalDescription } from '../../../components/ui/Modal.tsx';
+import { Textarea } from '../../../components/ui/Textarea.tsx';
+import { Button } from '../../../components/ui/Button.tsx';
+import { Send, FileSearch, RefreshCcw } from 'lucide-react';
+import { Avatar } from '../../../components/ui/Avatar.tsx';
 
 export function DeliverableDetailPage() {
   const { projectId, deliverableId } = useParams<{ projectId: string; deliverableId: string }>();
@@ -17,6 +22,9 @@ export function DeliverableDetailPage() {
   
   const [deliverable, setDeliverable] = useState(initialDeliverable);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isReviewModalOpen, setIsReviewModalOpen] = useState(false);
+  const [reviewMessage, setReviewMessage] = useState('');
+  const [isSending, setIsSending] = useState(false);
   
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -66,18 +74,87 @@ export function DeliverableDetailPage() {
               <DeliverableSidebar 
                 deliverable={deliverable} 
                 onOpenUpload={() => setIsModalOpen(true)}
+                onOpenReviewRequest={() => setIsReviewModalOpen(true)}
               />
             </div>
           </div>
         </div>
 
-        {/* Global Rocket Modal - Placed at page level for perfect centering */}
+        {/* Global Rocket Modal */}
         <RocketUploadModal 
           isOpen={isModalOpen}
           onClose={() => setIsModalOpen(false)}
           onUploadSuccess={handleUploadSuccess}
           currentFileName={currentSubmission?.fileName}
         />
+
+        {/* Review Request Modal */}
+        <Modal open={isReviewModalOpen} onOpenChange={setIsReviewModalOpen}>
+          <ModalContent className="max-w-md">
+            <ModalHeader>
+              <div className="flex items-center gap-3 mb-2">
+                <div className="w-10 h-10 rounded-xl bg-slate-100 flex items-center justify-center" style={{ color: 'var(--icon-default-color)' }}>
+                  <FileSearch size={20} />
+                </div>
+                <div>
+                  <ModalTitle>Solicitar Revisión</ModalTitle>
+                  <ModalDescription>Envía una solicitud formal de revisión a tu asesor.</ModalDescription>
+                </div>
+              </div>
+            </ModalHeader>
+
+            <div className="py-6 flex flex-col gap-6">
+              {/* Advisor Info Mini Card */}
+              <div className="flex items-center gap-4 p-4 rounded-2xl bg-slate-50 border border-slate-100">
+                <Avatar src={deliverable.advisor.avatar} fallback={deliverable.advisor.name[0]} size="sm" />
+                <div className="flex flex-col">
+                  <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">PARA EL ASESOR</span>
+                  <span className="text-sm font-bold text-[var(--text-primary)]">{deliverable.advisor.name}</span>
+                </div>
+              </div>
+
+              <Textarea 
+                label="Mensaje para el asesor"
+                placeholder="Hola Dr. Ramírez, el equipo ha finalizado la corrección de la Etapa 2. Quedamos atentos a su revisión..."
+                value={reviewMessage}
+                onChange={(e) => setReviewMessage(e.target.value)}
+                className="min-h-[160px]"
+              />
+            </div>
+
+            <div className="flex gap-3 pt-4 border-t border-slate-100">
+              <Button 
+                variant="ghost" 
+                className="flex-1" 
+                onClick={() => setIsReviewModalOpen(false)}
+                disabled={isSending}
+              >
+                Cancelar
+              </Button>
+              <Button 
+                className="flex-[2] gap-2"
+                disabled={!reviewMessage.trim() || isSending}
+                onClick={() => {
+                  setIsSending(true);
+                  setTimeout(() => {
+                    setIsSending(false);
+                    setIsReviewModalOpen(false);
+                    setReviewMessage('');
+                  }, 2000);
+                }}
+              >
+                {isSending ? (
+                  <RefreshCcw className="w-4 h-4 animate-spin" />
+                ) : (
+                  <>
+                    <Send size={16} />
+                    Enviar Solicitud
+                  </>
+                )}
+              </Button>
+            </div>
+          </ModalContent>
+        </Modal>
       </PageWrapper>
   );
 }

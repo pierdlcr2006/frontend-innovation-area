@@ -538,3 +538,48 @@ export const MOCK_SESSIONS_AND_ACTAS: SessionActa[] = [
     status: 'upcoming'
   }
 ];
+
+export interface MentorMessage {
+  id: string;
+  sender: string;
+  date: string;
+  text: string;
+  avatar: string;
+}
+
+export const MOCK_PROJECT_MENTOR_MESSAGES: Record<string, MentorMessage[]> = {
+  'tp1': [
+    { 
+      id: 'm1', 
+      sender: 'Dr. José Ramírez', 
+      date: '1 Abr', 
+      text: '"Buen avance. Refuerza la metodología en el informe de Etapa 2 antes de entregarlo."',
+      avatar: 'https://i.pravatar.cc/150?u=academic_senior'
+    },
+    { 
+      id: 'm2', 
+      sender: 'Dr. José Ramírez', 
+      date: '28 Mar', 
+      text: '"El prototipo se ve prometedor. Agreguen métricas de rendimiento en la sección técnica."',
+      avatar: 'https://i.pravatar.cc/150?u=academic_senior'
+    }
+  ],
+  'tp2': [
+    { 
+      id: 'm3', 
+      sender: 'Dra. Elena Vizcarra', 
+      date: '2 Abr', 
+      text: '"Excelente trabajo en la integración de la API de salud. Sigan con la validación de datos."',
+      avatar: 'https://i.pravatar.cc/150?u=mentor2'
+    }
+  ],
+  'tp3': [
+    { 
+      id: 'm4', 
+      sender: 'Ing. Roberto Gómez', 
+      date: 'Hace 3 días', 
+      text: '"Revisen el ensamblaje de los motores, parece haber una pequeña holgura."',
+      avatar: 'https://i.pravatar.cc/150?u=mentor3'
+    }
+  ]
+};

@@ -7,9 +7,10 @@ import type { DeliverableDetail } from '../../lib/mockData.ts';
 interface DeliverableSidebarProps {
   deliverable: DeliverableDetail;
   onOpenUpload: () => void;
+  onOpenReviewRequest: () => void;
 }
 
-export function DeliverableSidebar({ deliverable, onOpenUpload }: DeliverableSidebarProps) {
+export function DeliverableSidebar({ deliverable, onOpenUpload, onOpenReviewRequest }: DeliverableSidebarProps) {
   const isDelivered = deliverable.status === 'delivered';
 
   return (
@@ -85,9 +86,13 @@ export function DeliverableSidebar({ deliverable, onOpenUpload }: DeliverableSid
           </div>
         </div>
         
-        <button className="w-full py-3 px-4 rounded-xl border border-slate-200 flex items-center justify-center gap-3 text-sm font-bold text-[var(--text-primary)] hover:bg-slate-50 hover:border-slate-300 transition-all shadow-sm active:scale-95">
-          <MessageSquare size={18} className="text-[var(--color-brand-500)]" />
-          Consultar
+        <button 
+          onClick={onOpenReviewRequest}
+          className="w-full py-4 px-4 rounded-2xl text-white flex items-center justify-center gap-3 text-sm font-black shadow-lg shadow-[var(--color-brand-100)] hover:-translate-y-0.5 transition-all active:scale-95"
+          style={{ background: 'var(--color-button-bg)' }}
+        >
+          <MessageSquare size={18} strokeWidth={3} />
+          SOLICITAR REVISIÓN
         </button>
       </Card>
     </div>
