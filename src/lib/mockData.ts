@@ -474,4 +474,67 @@ export const MOCK_PROJECT_FILES: Record<string, TeamFile[]> = {
   ]
 };
 
-export const MOCK_TEAM_FILES: TeamFile[] = MOCK_PROJECT_FILES['tp1'];
+export interface SessionActa {
+  id: string;
+  projectId: string;
+  title: string;
+  date: string;
+  time: string;
+  type: 'virtual' | 'presencial';
+  link?: string;
+  location?: string;
+  status: 'upcoming' | 'completed' | 'cancelled';
+  acta?: {
+    summary: string;
+    attendance: { name: string; attended: boolean; avatar?: string; role?: string }[];
+    agreements: { id: string; task: string; dueDate: string; status: 'pending' | 'completed' }[];
+    mentorFeedback: string;
+  };
+}
+
+export const MOCK_SESSIONS_AND_ACTAS: SessionActa[] = [
+  {
+    id: 's1',
+    projectId: 'tp1',
+    title: 'Revisión de Arquitectura - Etapa 1',
+    date: '2024-04-10',
+    time: '14:30 - 15:30',
+    type: 'virtual',
+    link: 'https://meet.google.com/abc-defg-hij',
+    status: 'upcoming'
+  },
+  {
+    id: 's2',
+    projectId: 'tp1',
+    title: 'Feedback de Prototipo Funcional',
+    date: '2024-03-28',
+    time: '10:00 - 11:30',
+    type: 'presencial',
+    location: 'Laboratorio de Innovación - Lab 402',
+    status: 'completed',
+    acta: {
+      summary: "Durante esta sesión de seguimiento técnico, se realizó una revisión exhaustiva del primer prototipo funcional de los paneles solares inteligentes. El equipo presentó los avances en el sistema de orientación automatizado y la integración de los sensores de luminosidad. Se observó un desempeño satisfactorio en la captura de energía durante las horas pico, superando las expectativas iniciales en un 15%. Sin embargo, se detectaron ruidos significativos en la señal del sensor de posición durante condiciones de baja iluminación, lo cual podría afectar la precisión a largo plazo. Se discutió la necesidad de implementar filtros digitales y optimizar el consumo energético del microcontrolador en modo reposo. Además, se revisó la documentación técnica y se validó que el cronograma de entregas se mantiene según lo planificado para la siguiente fase de pruebas en campo.",
+      attendance: [
+        { name: 'Jair Román Mauricio', attended: true, avatar: 'https://i.pravatar.cc/150?u=jair', role: 'Líder' },
+        { name: 'Ana García', attended: true, avatar: 'https://i.pravatar.cc/150?u=ana', role: 'Desarrolladora' },
+        { name: 'Carlos Mendoza', attended: false, avatar: 'https://i.pravatar.cc/150?u=carlos', role: 'Hardware' },
+        { name: 'Dr. José Ramírez', attended: true, avatar: 'https://i.pravatar.cc/150?u=academic_senior', role: 'Asesor' }
+      ],
+      agreements: [
+        { id: 'a1', task: 'Implementar filtro de paso bajo en el sensor', dueDate: '05 Abr', status: 'pending' },
+        { id: 'a2', task: 'Actualizar diagrama de flujo de datos', dueDate: '02 Abr', status: 'completed' }
+      ],
+      mentorFeedback: 'Buen avance técnico. Prioricen la estabilidad de la lectura antes de pasar a la integración con la nube.'
+    }
+  },
+  {
+    id: 's3',
+    projectId: 'tp2',
+    title: 'Planificación de Telemedicina',
+    date: '2024-04-15',
+    time: '09:00 - 10:00',
+    type: 'virtual',
+    link: 'https://meet.google.com/xyz-qwert-yui',
+    status: 'upcoming'
+  }
+];

@@ -41,7 +41,6 @@ export function PageWrapper({ children, className, title, breadcrumbs, action, f
     >
       {(title || breadcrumbs || action) && (
         <div className={cn("page-header mb-8 flex flex-col gap-4", fullWidth && "p-6 lg:p-8 pb-0")}>
-          {breadcrumbs && <Breadcrumbs items={breadcrumbs as any} />}
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
             {title && (
               <h1 className="text-[var(--text-2xl)] md:text-[var(--text-3xl)] font-black text-[var(--text-primary)] tracking-[var(--tracking-tight)]">
@@ -50,6 +49,7 @@ export function PageWrapper({ children, className, title, breadcrumbs, action, f
             )}
             {action && <div className="flex items-center gap-3">{action}</div>}
           </div>
+          {breadcrumbs && <Breadcrumbs items={breadcrumbs as any} />}
         </div>
       )}
       <div className={cn("flex flex-col gap-6 content-section", fullWidth ? "h-[calc(100%-120px)] p-0" : "")}>
