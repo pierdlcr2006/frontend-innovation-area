@@ -14,6 +14,7 @@ import { BitacoraPage } from './features/participant/pages/BitacoraPage.tsx';
 import { DiariosPage } from './features/participant/pages/DiariosPage.tsx';
 import { AsesorChatPage } from './features/participant/pages/AsesorChatPage.tsx';
 import { AsesorSessionsPage } from './features/participant/pages/AsesorSessionsPage.tsx';
+import { PropuestasPage } from './features/participant/pages/PropuestasPage.tsx';
 
 /**
  * App — Root routing.
@@ -33,6 +34,7 @@ function App() {
           {/* All authenticated pages share AppShell as layout */}
           <Route element={<AppShell />}>
             <Route path="/dashboard" element={<ParticipantDashboard />} />
+            <Route path="/propuestas" element={<PropuestasPage />} />
             <Route path="/projects" element={<ProjectsPage />} />
             <Route path="/projects/:id" element={<ProjectDetailPage />} />
             <Route path="/projects/:projectId/deliverables/:deliverableId" element={<DeliverableDetailPage />} />

@@ -11,6 +11,7 @@ import {
   PanelLeft,
   PanelLeftClose,
   Activity,
+  Lightbulb,
 } from 'lucide-react';
 import { cn } from '../../lib/utils.ts';
 import { MOCK_CONVOCATORIAS } from '../../lib/mockData.ts';
@@ -128,6 +129,16 @@ export function Sidebar({ className, forceOpen = false, onItemClick, ...props }:
           icon={<FolderKanban size={20} />}
           label="Mis Proyectos"
           active={location.pathname.startsWith('/projects')}
+          isExpanded={isExpanded}
+          onClick={onItemClick}
+        />
+
+        {/* ── Propuestas ── */}
+        <NavItem
+          to="/propuestas"
+          icon={<Lightbulb size={20} />}
+          label="Propuestas"
+          active={location.pathname.startsWith('/propuestas')}
           isExpanded={isExpanded}
           onClick={onItemClick}
         />

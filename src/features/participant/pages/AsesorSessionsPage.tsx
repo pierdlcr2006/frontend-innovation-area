@@ -15,6 +15,7 @@ import { Button } from '../../../components/ui/Button.tsx';
 import { Badge } from '../../../components/ui/Badge.tsx';
 import { Card } from '../../../components/ui/Card.tsx';
 import { Avatar } from '../../../components/ui/Avatar.tsx';
+import { DocumentSheet } from '../../../components/ui/DocumentSheet.tsx';
 import { ProjectSelectionCard } from '../../../components/ui/ProjectSelectionCard.tsx';
 import { 
   MOCK_MY_TEAM_PROJECTS, 
@@ -284,166 +285,136 @@ function ActaCard({ acta, onClick }: { acta: SessionActa; onClick: () => void })
 
 /** Detailed Acta View — Document Style */
 function ActaDetail({ acta }: { acta: SessionActa }) {
-  return (
-    <Card className="bg-white border-none shadow-2xl shadow-slate-200/60 overflow-hidden flex flex-col min-h-[800px] max-w-4xl mx-auto">
-      {/* Paper Header */}
-      <div className="p-12 pb-8 border-b border-slate-100 bg-slate-50/30">
-        <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 mb-8">
-          <div>
-            <span className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-400 mb-2 block">Documento Oficial de Seguimiento</span>
-            <h2 className="text-3xl font-black text-[var(--text-primary)] tracking-tight leading-none">{acta.title}</h2>
-          </div>
-          <div className="text-right">
-            <Badge variant="success" className="py-2 px-4 rounded-xl font-bold flex items-center gap-2 shadow-sm bg-emerald-500 text-white border-none">
-              <CheckCircle2 size={16} />
-              VALIDADA
-            </Badge>
-          </div>
-        </div>
-
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
-          <div className="space-y-1">
-            <span className="text-[9px] font-black uppercase text-slate-400 tracking-wider">Fecha de Sesión</span>
-            <p className="text-xs font-bold text-slate-700">{new Date(acta.date).toLocaleDateString('es-ES', { day: '2-digit', month: 'long', year: 'numeric' })}</p>
-          </div>
-          <div className="space-y-1">
-            <span className="text-[9px] font-black uppercase text-slate-400 tracking-wider">Hora / Duración</span>
-            <p className="text-xs font-bold text-slate-700">{acta.time} (60 min)</p>
-          </div>
-          <div className="space-y-1">
-            <span className="text-[9px] font-black uppercase text-slate-400 tracking-wider">Modalidad</span>
-            <p className="text-xs font-bold text-slate-700 uppercase">{acta.type === 'virtual' ? 'Virtual' : 'Presencial'}</p>
-          </div>
-          <div className="space-y-1">
-            <span className="text-[9px] font-black uppercase text-slate-400 tracking-wider">ID de Acta</span>
-            <p className="text-xs font-bold text-slate-700">#CDI-{acta.id.substring(0, 6).toUpperCase()}</p>
-          </div>
-        </div>
-      </div>
-
-      {/* Paper Body */}
-      <div className="p-12 space-y-12">
-        
-        {/* 1. Asistencia (First as requested) */}
-        <section>
-          <h3 className="text-sm font-black  uppercase tracking-[0.2em] mb-6 flex items-center gap-2">
-            <div className="w-1.5 h-4 bg-[var(--text-primary)] rounded-full" />
-            Control de Asistencia
-          </h3>
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6">
-            {acta.acta?.attendance.map((person: { name: string; attended: boolean; avatar?: string }, i: number) => {
-              const formattedName = person.name.split(' ').slice(0, 2).join(' ');
-              
-              return (
-                <div key={i} className="flex items-center gap-3 p-3 rounded-2xl bg-slate-50/50 border border-slate-100">
-                  <Avatar 
-                    src={person.avatar || `https://i.pravatar.cc/150?u=${i}`} 
-                    fallback={person.name.substring(0, 2)} 
-                    className="w-11 h-11 border-2 border-white shadow-sm shrink-0" 
-                  />
-                  <div className="min-w-0">
-                    <p className="text-[11px] font-bold text-slate-700 truncate">{formattedName}</p>
-                    <span className={cn(
-                      "text-[9px] font-black tracking-tight uppercase",
-                      person.attended ? "text-emerald-500" : "text-rose-500"
-                    )}>
-                      {person.attended ? 'Presente' : 'Falta'}
-                    </span>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </section>
-
-        {/* 2. Resumen Detallado */}
-        <section>
-          <h3 className="text-sm font-black  uppercase tracking-[0.2em] mb-6 flex items-center gap-2">
-            <div className="w-1.5 h-4 bg-[var(--text-primary)] rounded-full" />
-            Resumen Ejecutivo
-          </h3>
-          <div className="prose prose-slate max-w-none">
-            <p className="text-sm text-slate-600 leading-[1.8] font-medium text-justify">
-              {acta.acta?.summary}
-            </p>
-          </div>
-        </section>
-
-        {/* 3. Acuerdos y Compromisos */}
-        <section>
-          <h3 className="text-sm font-black uppercase tracking-[0.2em] mb-6 flex items-center gap-2">
-            <div className="w-1.5 h-4 bg-[var(--text-primary)] rounded-full" />
-            Acuerdos y Compromisos
-          </h3>
-          <ul className="space-y-4 ml-2">
-            {acta.acta?.agreements.map((ag: { id: string; task: string; dueDate: string; status: 'pending' | 'completed' }) => (
-              <li key={ag.id} className="flex items-baseline gap-3">
-                <span className="w-1.5 h-1.5 rounded-full bg-slate-300 shrink-0 mt-2" />
-                <div className="flex-1 flex justify-between items-baseline gap-4">
-                  <p className="text-sm font-bold text-slate-700">
-                    {ag.task}
-                  </p>
-                  <span className="text-[11px] font-black  uppercase tracking-widest shrink-0">
-                    Vence {ag.dueDate}
+  const sections = [
+    {
+      id: 'attendance',
+      title: 'Control de Asistencia',
+      content: (
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6">
+          {acta.acta?.attendance.map((person: { name: string; attended: boolean; avatar?: string }, i: number) => {
+            const formattedName = person.name.split(' ').slice(0, 2).join(' ');
+            return (
+              <div key={i} className="flex items-center gap-3 p-3 rounded-2xl bg-slate-50/50 border border-slate-100">
+                <Avatar 
+                  src={person.avatar || `https://i.pravatar.cc/150?u=${i}`} 
+                  fallback={person.name.substring(0, 2)} 
+                  className="w-11 h-11 border-2 border-white shadow-sm shrink-0" 
+                />
+                <div className="min-w-0">
+                  <p className="text-[11px] font-bold text-slate-700 truncate">{formattedName}</p>
+                  <span className={cn(
+                    "text-[9px] font-black tracking-tight uppercase",
+                    person.attended ? "text-emerald-500" : "text-rose-500"
+                  )}>
+                    {person.attended ? 'Presente' : 'Falta'}
                   </span>
                 </div>
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        {/* 4. Feedback del Mentor */}
-        <section className="pt-8 border-t border-slate-100">
-          <h3 className="text-sm font-black uppercase tracking-[0.2em] mb-6 flex items-center gap-2">
-            <div className="w-1.5 h-4 bg-[var(--text-primary)] rounded-full" />
-            Observaciones del Mentor
-          </h3>
-          <div className="p-8 bg-slate-50 rounded-[32px] border border-slate-100 relative overflow-hidden">
-             <div className="absolute top-0 right-0 w-32 h-32 bg-white/50 rounded-full -mr-16 -mt-16" />
-             <p className="text-sm text-slate-600 font-bold leading-relaxed italic relative z-10 text-center px-8 mb-8">
-               "{acta.acta?.mentorFeedback}"
-             </p>
-             
-             {/* Mentor Signature */}
-             <div className="flex flex-col items-center relative z-10">
-                {(() => {
-                  const mentor = acta.acta?.attendance.find(p => p.role === 'Asesor');
-                  return (
-                    <>
-                      <Avatar 
-                        src={mentor?.avatar || "https://i.pravatar.cc/150?u=mentor"} 
-                        fallback="DR" 
-                        className="w-14 h-14 border-4 border-white shadow-md mb-3" 
-                      />
-                      <span className="text-xs font-black uppercase text-[var(--text-primary)] tracking-[0.2em] mb-1">
-                        {mentor?.name || 'Dr. José Ramírez'}
-                      </span>
-                      <span className="text-[10px] font-bold text-[var(--text-primary)] uppercase tracking-widest">
-                        {mentor?.role || 'Asesor Técnico CDI'}
-                      </span>
-                    </>
-                  );
-                })()}
-             </div>
-          </div>
-        </section>
-      </div>
-
-      {/* Paper Footer */}
-      <div className="mt-auto p-12 pt-8 border-t border-slate-100 bg-slate-50/50 flex flex-col md:flex-row justify-between items-center gap-6">
-        <p className="text-[10px] font-bold text-slate-400 max-w-xs italic text-center md:text-left">
-          Este documento es una evidencia formal de seguimiento y forma parte del expediente académico del proyecto.
-        </p>
-        <div className="flex gap-4">
-           <Button variant="ghost" className="bg-white border border-slate-200 text-slate-500 hover:text-slate-700 h-11 px-8 rounded-xl font-black text-[11px]">
-             DESCARGAR PDF
-           </Button>
-           <Button className="bg-[var(--text-primary)] hover:bg-[#0c1a2e] text-white h-11 px-10 rounded-xl font-black text-[11px] shadow-xl">
-             VER ENTREGABLE
-           </Button>
+              </div>
+            );
+          })}
         </div>
-      </div>
-    </Card>
+      )
+    },
+    {
+      id: 'summary',
+      title: 'Resumen Ejecutivo',
+      content: (
+        <div className="prose prose-slate max-w-none">
+          <p className="text-sm text-slate-600 leading-[1.8] font-medium text-justify">
+            {acta.acta?.summary}
+          </p>
+        </div>
+      )
+    },
+    {
+      id: 'agreements',
+      title: 'Acuerdos y Compromisos',
+      content: (
+        <ul className="space-y-4 ml-2">
+          {acta.acta?.agreements.map((ag: { id: string; task: string; dueDate: string; status: 'pending' | 'completed' }) => (
+            <li key={ag.id} className="flex items-baseline gap-3">
+              <span className="w-1.5 h-1.5 rounded-full bg-slate-300 shrink-0 mt-2" />
+              <div className="flex-1 flex justify-between items-baseline gap-4">
+                <p className="text-sm font-bold text-slate-700">{ag.task}</p>
+                <span className="text-[11px] font-black uppercase tracking-widest shrink-0">
+                  Vence {ag.dueDate}
+                </span>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )
+    },
+    {
+      id: 'feedback',
+      title: 'Observaciones del Mentor',
+      className: 'pt-8 border-t border-slate-100',
+      content: (
+        <div className="p-8 bg-slate-50 rounded-[32px] border border-slate-100 relative overflow-hidden">
+          <div className="absolute top-0 right-0 w-32 h-32 bg-white/50 rounded-full -mr-16 -mt-16" />
+          <p className="text-sm text-slate-600 font-bold leading-relaxed italic relative z-10 text-center px-8 mb-8">
+            "{acta.acta?.mentorFeedback}"
+          </p>
+          <div className="flex flex-col items-center relative z-10">
+            {(() => {
+              const mentor = acta.acta?.attendance.find(p => p.role === 'Asesor');
+              return (
+                <>
+                  <Avatar 
+                    src={mentor?.avatar || "https://i.pravatar.cc/150?u=mentor"} 
+                    fallback="DR" 
+                    className="w-14 h-14 border-4 border-white shadow-md mb-3" 
+                  />
+                  <span className="text-xs font-black uppercase text-[var(--text-primary)] tracking-[0.2em] mb-1">
+                    {mentor?.name || 'Dr. José Ramírez'}
+                  </span>
+                  <span className="text-[10px] font-bold text-[var(--text-primary)] uppercase tracking-widest">
+                    {mentor?.role || 'Asesor Técnico CDI'}
+                  </span>
+                </>
+              );
+            })()}
+          </div>
+        </div>
+      )
+    }
+  ];
+
+  const metadata = [
+    { label: 'Fecha de Sesión', value: new Date(acta.date).toLocaleDateString('es-ES', { day: '2-digit', month: 'long', year: 'numeric' }) },
+    { label: 'Hora / Duración', value: `${acta.time} (60 min)` },
+    { label: 'Modalidad', value: acta.type === 'virtual' ? 'VIRTUAL' : 'PRESENCIAL' },
+    { label: 'ID de Acta', value: `#CDI-${acta.id.substring(0, 6).toUpperCase()}` }
+  ];
+
+  return (
+    <DocumentSheet
+      title={acta.title}
+      subtitle="Documento Oficial de Seguimiento"
+      badge={
+        <Badge variant="success" className="py-2.5 px-6 rounded-2xl font-black flex items-center gap-2 shadow-xl shadow-emerald-100 bg-emerald-500 text-white border-none text-[11px] uppercase tracking-wider">
+          <CheckCircle2 size={16} />
+          VALIDADA
+        </Badge>
+      }
+      metadata={metadata}
+      sections={sections}
+      footer={
+        <div className="flex flex-col md:flex-row justify-between items-center gap-6">
+          <p className="text-[10px] font-bold text-slate-400 max-w-xs italic text-center md:text-left leading-relaxed">
+            Este documento es una evidencia formal de seguimiento y forma parte del expediente académico del proyecto ante el CDI.
+          </p>
+          <div className="flex gap-4">
+            <Button variant="ghost" className="bg-white border border-slate-200 text-slate-500 hover:text-slate-700 h-11 px-8 rounded-xl font-black text-[11px]">
+              DESCARGAR PDF
+            </Button>
+            <Button className="bg-[var(--text-primary)] hover:bg-[#0c1a2e] text-white h-11 px-10 rounded-xl font-black text-[11px] shadow-xl">
+              VER ENTREGABLE
+            </Button>
+          </div>
+        </div>
+      }
+    />
   );
 }
 
