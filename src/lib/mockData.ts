@@ -8,6 +8,40 @@ export interface Deliverable {
   status: 'delivered' | 'pending' | 'upcoming';
 }
 
+export interface ScheduleMilestone {
+  id: string;
+  title: string;
+  date: string;
+  status: 'pending' | 'review' | 'completed' | 'delayed';
+  description: string;
+  evidence?: {
+    type: 'pdf' | 'link' | 'github';
+    url: string;
+    name: string;
+  };
+  mentorFeedback?: {
+    status: 'approved' | 'observed';
+    comment: string;
+    date: string;
+  };
+  comments: Array<{
+    id: string;
+    author: string;
+    text: string;
+    date: string;
+    avatar?: string;
+  }>;
+}
+
+export interface SchedulePhase {
+  id: string;
+  title: string;
+  startDate: string;
+  endDate: string;
+  color: string;
+  milestones: ScheduleMilestone[];
+}
+
 export interface DeliverableDetail extends Deliverable {
   description: string;
   steps: string[];
@@ -667,4 +701,87 @@ export const MOCK_EVALUATIONS: Evaluation[] = [
       { id: 'r2', criterion: 'Optimización de código', levels: { excellent: 10, good: 7, needsImprovement: 4, unacceptable: 0 }, score: 9.2 },
     ]
   },
+];
+
+export const MOCK_CRONOGRAMA: SchedulePhase[] = [
+  {
+    id: 'p1',
+    title: 'Investigación y Empatía',
+    startDate: '2024-03-01',
+    endDate: '2024-03-15',
+    color: '#1e3a8a',
+    milestones: [
+      {
+        id: 'm1',
+        title: 'Mapa de Empatía',
+        date: '2024-03-05',
+        status: 'completed',
+        description: 'Identificación de los dolores y necesidades del usuario final.',
+        evidence: { type: 'pdf', name: 'mapa_empatia_v1.pdf', url: '#' },
+        mentorFeedback: { status: 'approved', comment: 'Excelente profundidad en las entrevistas.', date: '2024-03-06' },
+        comments: []
+      },
+      {
+        id: 'm2',
+        title: 'Definición del Problema',
+        date: '2024-03-12',
+        status: 'completed',
+        description: 'Redacción final del Point of View (POV).',
+        comments: []
+      }
+    ]
+  },
+  {
+    id: 'p2',
+    title: 'Ideación y Prototipado',
+    startDate: '2024-03-16',
+    endDate: '2024-04-10',
+    color: '#0ea5e9',
+    milestones: [
+      {
+        id: 'm3',
+        title: 'Brainstorming de Soluciones',
+        date: '2024-03-25',
+        status: 'completed',
+        description: 'Matriz de priorización de ideas.',
+        comments: [
+          { id: 'c1', author: 'Jair Román', text: 'He subido la matriz actualizada.', date: '2024-03-24' }
+        ]
+      },
+      {
+        id: 'm4',
+        title: 'Prototipo de Baja Fidelidad',
+        date: '2024-04-05',
+        status: 'review',
+        description: 'Wireframes básicos en Figma.',
+        evidence: { type: 'link', name: 'Figma Project', url: 'https://figma.com/...' },
+        comments: []
+      }
+    ]
+  },
+  {
+    id: 'p3',
+    title: 'Validación y Ajustes',
+    startDate: '2024-04-11',
+    endDate: '2024-04-30',
+    color: '#10b981',
+    milestones: [
+      {
+        id: 'm5',
+        title: 'Testeo con Usuarios',
+        date: '2024-04-20',
+        status: 'pending',
+        description: 'Entrevistas de validación con el prototipo funcional.',
+        comments: []
+      },
+      {
+        id: 'm6',
+        title: 'Presentación Final',
+        date: '2024-04-28',
+        status: 'pending',
+        description: 'Pitch final ante el comité de innovación.',
+        comments: []
+      }
+    ]
+  }
 ];

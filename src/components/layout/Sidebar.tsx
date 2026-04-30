@@ -11,8 +11,8 @@ import {
   PanelLeft,
   PanelLeftClose,
   Activity,
-  Lightbulb,
   Trophy,
+  ClipboardList
 } from 'lucide-react';
 import { cn } from '../../lib/utils.ts';
 import { MOCK_CONVOCATORIAS } from '../../lib/mockData.ts';
@@ -43,6 +43,7 @@ export function Sidebar({ className, forceOpen = false, onItemClick, ...props }:
 
   const [isHovered, setIsHovered] = useState(false);
 
+  const [isPlanOpen,           setIsPlanOpen]          = useState(false);
   const [isPostulacionesOpen, setIsPostulacionesOpen] = useState(false);
   const [isEquipoOpen,        setIsEquipoOpen]        = useState(false);
   const [isSeguimientoOpen,   setIsSeguimientoOpen]   = useState(false);
@@ -134,15 +135,51 @@ export function Sidebar({ className, forceOpen = false, onItemClick, ...props }:
           onClick={onItemClick}
         />
 
-        {/* ── Propuestas ── */}
-        <NavItem
-          to="/propuestas"
-          icon={<Lightbulb size={20} />}
-          label="Propuestas"
-          active={location.pathname.startsWith('/propuestas')}
-          isExpanded={isExpanded}
-          onClick={onItemClick}
-        />
+        {/* ── Plan de Proyecto dropdown ── */}
+        <div className="flex flex-col">
+          <button
+            onClick={(e) => {
+              e.preventDefault();
+              if (isExpanded) setIsPlanOpen(p => !p);
+            }}
+            title={!isExpanded ? 'Plan de Proyecto' : undefined}
+            className={cn(
+              'flex items-center rounded-xl text-sm font-medium transition-all w-full mt-0.5 h-10',
+              isExpanded ? 'px-3 gap-3' : 'justify-center',
+              location.pathname.startsWith('/plan')
+                ? 'bg-[var(--color-brand-100)] text-[var(--color-brand-700)]'
+                : 'text-[var(--sidebar-item-text)] hover:bg-[var(--sidebar-item-hover-bg)] hover:text-[var(--text-primary)]'
+            )}
+          >
+            <span className="shrink-0 flex items-center justify-center" style={{ width: 20 }}>
+              <ClipboardList size={20} />
+            </span>
+            <span
+              className="flex-1 text-left whitespace-nowrap overflow-hidden"
+              style={{ opacity: isExpanded ? 1 : 0, maxWidth: isExpanded ? 160 : 0, transition: 'opacity 180ms ease, max-width 280ms ease' }}
+            >
+              Plan de Proyecto
+            </span>
+            <ChevronDown
+              size={14}
+              className="shrink-0"
+              style={{
+                display:   isExpanded ? 'block' : 'none',
+                opacity:   isExpanded ? 1 : 0,
+                transform: isPlanOpen ? 'rotate(180deg)' : 'rotate(0deg)',
+                transition: 'opacity 180ms ease, transform 280ms ease',
+              }}
+            />
+          </button>
+
+          {/* Sub-options for Plan de Proyecto */}
+          <div style={{ maxHeight: (isExpanded && isPlanOpen) ? 200 : 0, overflow: 'hidden', transition: 'max-height 300ms ease' }}>
+            <div className="ml-5.5 pl-4 pt-1 pb-2 space-y-0.5 relative border-l border-slate-200">
+              <TeamSubItem to="/plan/cronograma" label="Cronograma" active={location.pathname === '/plan/cronograma'} onClick={onItemClick} />
+              <TeamSubItem to="/plan/propuestas" label="Propuestas" active={location.pathname === '/plan/propuestas'} onClick={onItemClick} />
+            </div>
+          </div>
+        </div>
 
         {/* ── Postulaciones dropdown ── */}
         <div className="flex flex-col">

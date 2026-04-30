@@ -15,6 +15,7 @@ import { DiariosPage } from './features/participant/pages/DiariosPage.tsx';
 import { AsesorChatPage } from './features/participant/pages/AsesorChatPage.tsx';
 import { AsesorSessionsPage } from './features/participant/pages/AsesorSessionsPage.tsx';
 import { PropuestasPage } from './features/participant/pages/PropuestasPage.tsx';
+import { CronogramaPage } from './features/participant/pages/CronogramaPage.tsx';
 import { TrayectoriaPage } from './features/participant/pages/TrayectoriaPage.tsx';
 
 /**
@@ -35,7 +36,8 @@ function App() {
           {/* All authenticated pages share AppShell as layout */}
           <Route element={<AppShell />}>
             <Route path="/dashboard" element={<ParticipantDashboard />} />
-            <Route path="/propuestas" element={<PropuestasPage />} />
+            <Route path="/plan/cronograma" element={<CronogramaPage />} />
+            <Route path="/plan/propuestas" element={<PropuestasPage />} />
             <Route path="/trayectoria" element={<TrayectoriaPage />} />
             <Route path="/projects" element={<ProjectsPage />} />
             <Route path="/projects/:id" element={<ProjectDetailPage />} />
