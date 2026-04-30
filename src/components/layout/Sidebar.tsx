@@ -12,6 +12,7 @@ import {
   PanelLeftClose,
   Activity,
   Lightbulb,
+  Trophy,
 } from 'lucide-react';
 import { cn } from '../../lib/utils.ts';
 import { MOCK_CONVOCATORIAS } from '../../lib/mockData.ts';
@@ -337,6 +338,14 @@ export function Sidebar({ className, forceOpen = false, onItemClick, ...props }:
             </div>
           </div>
         </div>
+        <NavItem 
+          to="/trayectoria" 
+          icon={<Trophy size={20} />} 
+          label="Mi trayectoria" 
+          active={location.pathname === '/trayectoria'}
+          isExpanded={isExpanded} 
+          onClick={onItemClick} 
+        />
         <NavItem to="/settings"  icon={<Settings size={20} />}     label="Configuración" isExpanded={isExpanded} onClick={onItemClick} />
       </nav>
 

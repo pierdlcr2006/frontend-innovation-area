@@ -60,12 +60,12 @@ const ModalContent = React.forwardRef<
       <DialogPrimitive.Content
         ref={ref}
         className={cn(
-          "fixed left-[50%] top-[50%] z-50 grid w-full max-w-lg translate-x-[-50%] translate-y-[-50%] gap-4 border bg-white p-6 shadow-2xl sm:rounded-[32px] md:max-w-2xl lg:max-w-4xl focus:outline-none",
+          "fixed left-[50%] top-[50%] z-50 grid w-full max-w-lg translate-x-[-50%] translate-y-[-50%] gap-4 border bg-white p-6 shadow-2xl sm:rounded-[32px] md:max-w-2xl lg:max-w-4xl focus:outline-none max-h-[95vh] overflow-hidden flex flex-col",
           className
         )}
         {...props}
       >
-        <div ref={innerRef} className="w-full h-full outline-none">
+        <div ref={innerRef} className="w-full h-full outline-none flex flex-col overflow-hidden">
           {children}
         </div>
         <DialogPrimitive.Close className="absolute right-6 top-6 rounded-full p-2 opacity-70 ring-offset-white transition-all hover:opacity-100 hover:bg-slate-100 focus:outline-none disabled:pointer-events-none data-[state=open]:bg-slate-100 data-[state=open]:text-slate-500">

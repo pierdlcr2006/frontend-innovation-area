@@ -1,5 +1,6 @@
 /* src/styles/tokens.css */
 :root {
+  color-scheme: light;
   /* ═══════════════════════════════════════════════════════
      PALETA PRINCIPAL — CDI Museum/Tech (Dark Primary)
      ═══════════════════════════════════════════════════════ */
@@ -181,17 +182,3 @@
   --duration-slow:   450ms;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --surface-page:    #01060f;
-    --surface-base:    #1e273f;
-    --surface-subtle:  #051126;
-    --border-default:  rgba(255, 255, 255, 0.08);
-    --border-subtle:   rgba(255, 255, 255, 0.04);
-    --text-primary:    #ffffff;
-    --text-secondary:  #cbd5e1;
-    --text-muted:      #94a3b8;
-    --sidebar-bg:      #1e273f;
-    --shadow-card:     0 4px 20px rgba(0, 0, 0, 0.2);
-  }
-}
