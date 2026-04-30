@@ -583,3 +583,88 @@ export const MOCK_PROJECT_MENTOR_MESSAGES: Record<string, MentorMessage[]> = {
     }
   ]
 };
+
+export interface RubricCriterion {
+  id: string;
+  criterion: string;
+  levels: {
+    excellent: number;
+    good: number;
+    needsImprovement: number;
+    unacceptable: number;
+  };
+  score: number;
+  feedback?: string;
+}
+
+export interface Evaluation {
+  id: number;
+  milestone: string;
+  score: number;
+  date: string;
+  status: 'Aprobado' | 'En revisión' | 'Rechazado';
+  feedback: string;
+  mentor: {
+    name: string;
+    avatar: string;
+  };
+  rubric: RubricCriterion[];
+}
+
+export const MOCK_EVALUATIONS: Evaluation[] = [
+  { 
+    id: 1, 
+    milestone: 'Propuesta Inicial', 
+    score: 19.5, 
+    date: '15 ENE 2024', 
+    status: 'Aprobado', 
+    feedback: 'Excelente planteamiento del problema. Se recomienda profundizar en el análisis de competidores directos.', 
+    mentor: {
+      name: 'Dr. Ramírez',
+      avatar: 'https://i.pravatar.cc/150?u=academic_senior'
+    },
+    rubric: [
+      { id: 'r1', criterion: 'Establece adecuadamente el tema a analizar.', levels: { excellent: 2, good: 1.5, needsImprovement: 1, unacceptable: 0.5 }, score: 2 },
+      { id: 'r2', criterion: 'Describe adecuadamente las ideas principales o resumen.', levels: { excellent: 3, good: 2, needsImprovement: 1, unacceptable: 0.5 }, score: 3 },
+      { id: 'r3', criterion: 'Analiza la intención del autor, calidad de texto y destinatario.', levels: { excellent: 3, good: 2, needsImprovement: 1, unacceptable: 0.5 }, score: 3 },
+      { id: 'r4', criterion: 'Otorga un juicio de valor u opinión central.', levels: { excellent: 3, good: 2, needsImprovement: 1, unacceptable: 0.5 }, score: 3 },
+      { id: 'r5', criterion: 'Argumenta en base a sus experiencia y referencia de otras fuentes.', levels: { excellent: 3, good: 2, needsImprovement: 1, unacceptable: 0.5 }, score: 3 },
+      { id: 'r6', criterion: 'Relaciona el tema con aspectos de la realidad.', levels: { excellent: 3, good: 2, needsImprovement: 1, unacceptable: 0.5 }, score: 3 },
+      { id: 'r7', criterion: 'Respeta las reglas ortográficas.', levels: { excellent: 3, good: 2, needsImprovement: 1, unacceptable: 0.5 }, score: 2.5 },
+    ]
+  },
+  { 
+    id: 2, 
+    milestone: 'Prototipado Alfa', 
+    score: 17.8, 
+    date: '12 FEB 2024', 
+    status: 'Aprobado', 
+    feedback: 'La arquitectura técnica es robusta, pero la interfaz de usuario necesita iteración en accesibilidad.', 
+    mentor: {
+      name: 'Ing. Morales',
+      avatar: 'https://i.pravatar.cc/150?u=mentor3'
+    },
+    rubric: [
+      { id: 'r1', criterion: 'Funcionalidad del prototipo', levels: { excellent: 5, good: 4, needsImprovement: 3, unacceptable: 1 }, score: 4.5 },
+      { id: 'r2', criterion: 'Diseño de Interfaz (UI)', levels: { excellent: 5, good: 4, needsImprovement: 2, unacceptable: 0 }, score: 3.5 },
+      { id: 'r3', criterion: 'Experiencia de Usuario (UX)', levels: { excellent: 5, good: 4, needsImprovement: 3, unacceptable: 1 }, score: 4.8 },
+      { id: 'r4', criterion: 'Documentación técnica', levels: { excellent: 5, good: 3, needsImprovement: 2, unacceptable: 0 }, score: 5 },
+    ]
+  },
+  { 
+    id: 3, 
+    milestone: 'Validación Técnica', 
+    score: 18.2, 
+    date: '05 MAR 2024', 
+    status: 'Aprobado', 
+    feedback: 'Resultados de pruebas contundentes. Gran trabajo en la optimización de recursos.', 
+    mentor: {
+      name: 'Dra. Solís',
+      avatar: 'https://i.pravatar.cc/150?u=mentor2'
+    },
+    rubric: [
+      { id: 'r1', criterion: 'Pruebas de estrés', levels: { excellent: 10, good: 8, needsImprovement: 5, unacceptable: 2 }, score: 9 },
+      { id: 'r2', criterion: 'Optimización de código', levels: { excellent: 10, good: 7, needsImprovement: 4, unacceptable: 0 }, score: 9.2 },
+    ]
+  },
+];

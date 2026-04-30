@@ -4,33 +4,53 @@ import { Card } from '../../../components/ui/Card.tsx';
 import { Button } from '../../../components/ui/Button.tsx';
 import { Badge } from '../../../components/ui/Badge.tsx';
 import { Avatar } from '../../../components/ui/Avatar.tsx';
-import { ProgressBar } from '../../../components/ui/ProgressBar.tsx';
 import { cn } from '../../../lib/utils.ts';
 import { 
-  Trophy, 
   History, 
   FileCheck, 
-  BarChart3, 
   Download, 
   ExternalLink, 
   Search,
   ChevronRight,
-  Star,
   Award,
   Calendar,
   MapPin,
   ClipboardCheck,
   MessageSquare,
-  CheckCircle2
+  CheckCircle2,
+  FolderOpen,
+  FileText
 } from 'lucide-react';
 import { useGSAP } from '@gsap/react';
 import { gsap } from '../../../lib/gsapConfig.ts';
+import { OptionCard } from '../../../components/ui/OptionCard.tsx';
+import { MOCK_EVALUATIONS, type Evaluation } from '../../../lib/mockData.ts';
+import { RubricTable } from '../../../components/projects/RubricTable.tsx';
+import { SearchInput } from '../../../components/ui/SearchInput.tsx';
+import { CertificatePreview } from '../../../components/ui/CertificatePreview.tsx';
 
 const TABS = [
-  { id: 'grades', label: 'Calificaciones', icon: ClipboardCheck },
-  { id: 'history', label: 'Historial', icon: History },
-  { id: 'certificates', label: 'Certificados', icon: Award },
-  { id: 'analytics', label: 'Desempeño', icon: BarChart3 },
+  { 
+    id: 'grades', 
+    label: 'Calificaciones', 
+    icon: ClipboardCheck, 
+    description: 'Puntajes y Feedback',
+    image: 'https://images.unsplash.com/photo-1434030216411-0b793f4b4173?w=400&h=300&fit=crop'
+  },
+  { 
+    id: 'history', 
+    label: 'Historial', 
+    icon: History, 
+    description: 'Proyectos Pasados',
+    image: 'https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?w=400&h=300&fit=crop'
+  },
+  { 
+    id: 'certificates', 
+    label: 'Certificados', 
+    icon: Award, 
+    description: 'Logros y Diplomas',
+    image: 'https://images.unsplash.com/photo-1523240795612-9a054b0db644?w=400&h=300&fit=crop'
+  },
 ];
 
 export function TrayectoriaPage() {
@@ -39,66 +59,60 @@ export function TrayectoriaPage() {
 
   useGSAP(() => {
     gsap.from('.tray-header', { opacity: 0, y: -20, duration: 0.6, ease: 'power2.out' });
-    gsap.from('.tray-tabs', { opacity: 0, y: 10, duration: 0.5, delay: 0.2, ease: 'power2.out' });
-    gsap.from('.tray-content', { opacity: 0, scale: 0.98, duration: 0.4, delay: 0.4, ease: 'power1.out' });
+    gsap.from('.tray-content', { opacity: 0, x: -20, duration: 0.5, delay: 0.2, ease: 'power2.out' });
+    gsap.from('.tray-sidebar', { opacity: 0, x: 20, duration: 0.5, delay: 0.3, ease: 'power2.out' });
   }, { scope: containerRef });
 
   return (
-    <PageWrapper className="pb-20">
-      <div ref={containerRef} className="flex flex-col gap-8">
+    <PageWrapper className="pb-20 pt-8">
+      <div ref={containerRef} className="flex flex-col lg:flex-row gap-12 items-start">
         
-        {/* Header */}
-        <div className="tray-header flex flex-col md:flex-row md:items-center justify-between gap-6">
-          <div className="flex items-center gap-4">
-            <div className="w-14 h-14 rounded-2xl bg-indigo-600 flex items-center justify-center text-white shadow-xl shadow-indigo-200">
-              <Trophy size={32} />
-            </div>
-            <div>
-              <h1 className="text-3xl font-black text-[var(--text-primary)]">Mi Trayectoria</h1>
-              <p className="text-[var(--text-muted)] mt-1 font-medium italic">Tu legado de innovación en el CDI.</p>
-            </div>
-          </div>
+        {/* Main Content (Left) */}
+        <div className="flex-1 min-w-0 w-full flex flex-col gap-8">
           
-          <div className="flex items-center gap-3 bg-white p-1.5 rounded-2xl border border-slate-100 shadow-sm">
-             <div className="px-4 py-2 flex flex-col items-end">
-                <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Puntaje Global</span>
-                <span className="text-xl font-black text-indigo-600">9.4/10</span>
-             </div>
-             <div className="w-px h-10 bg-slate-100" />
-             <div className="px-4 py-2 flex flex-col items-end">
-                <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Logros</span>
-                <span className="text-xl font-black text-[var(--text-primary)]">12</span>
-             </div>
+          {/* Header */}
+          <div className="tray-header flex items-center gap-5 border-b border-slate-100 pb-6">
+            <div className="flex flex-col">
+              <h1 className="text-3xl sm:text-4xl font-black text-[var(--text-primary)] tracking-tight">Mi Trayectoria</h1>
+              <p className="text-[var(--text-muted)] mt-1 font-bold text-xs uppercase tracking-widest flex items-center gap-2">
+                <span className="w-8 h-px bg-[var(--text-primary)]" />
+                Tu legado de innovación en el CDI
+              </p>
+            </div>
+          </div>
+
+          {/* Tab Content */}
+          <div className="tray-content min-h-[600px]">
+            {activeTab === 'grades' && <GradesTab />}
+            {activeTab === 'history' && <HistoryTab />}
+            {activeTab === 'certificates' && <CertificatesTab />}
           </div>
         </div>
 
-        {/* Tabs Navigation */}
-        <div className="tray-tabs flex items-center gap-1 bg-slate-100/50 p-1.5 rounded-2xl w-fit border border-slate-200/50">
-          {TABS.map((tab) => (
-            <button
-              key={tab.id}
-              onClick={() => setActiveTab(tab.id)}
-              className={cn(
-                "flex items-center gap-2 px-6 py-3 rounded-xl text-xs font-black uppercase tracking-widest transition-all duration-300",
-                activeTab === tab.id 
-                  ? "bg-white text-indigo-600 shadow-lg shadow-indigo-100" 
-                  : "text-slate-400 hover:text-slate-600 hover:bg-white/40"
-              )}
-            >
-              <tab.icon size={16} />
-              {tab.label}
-            </button>
-          ))}
-        </div>
+        {/* Navigation Sidebar (Right) */}
+        <div className="tray-sidebar w-full lg:w-[340px] shrink-0 sticky top-10 flex flex-col gap-8">
 
-        {/* Tab Content */}
-        <div className="tray-content min-h-[600px]">
-          {activeTab === 'grades' && <GradesTab />}
-          {activeTab === 'history' && <HistoryTab />}
-          {activeTab === 'certificates' && <CertificatesTab />}
-          {activeTab === 'analytics' && <AnalyticsTab />}
-        </div>
+            <div className="flex flex-col gap-2">
+              <h2 className="text-2xl font-black text-[var(--text-primary)] tracking-tight">Ecosistema & Avances</h2>
+              <div className="w-12 h-1 bg-[var(--text-primary)] rounded-full" />
+            </div>
 
+            <div className="flex flex-col gap-6">
+              <h3 className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">Seleccionar Sección</h3>
+              <div className="flex flex-col gap-5">
+                {TABS.map((tab) => (
+                  <OptionCard
+                    key={tab.id}
+                    label={tab.label}
+                    description={tab.description}
+                    image={tab.image}
+                    isActive={activeTab === tab.id}
+                    onClick={() => setActiveTab(tab.id)}
+                  />
+                ))}
+              </div>
+            </div>
+          </div>
       </div>
     </PageWrapper>
   );
@@ -106,44 +120,97 @@ export function TrayectoriaPage() {
 
 // ─── TAB 1: GRADES & FEEDBACK ───
 function GradesTab() {
-  const evaluations = [
-    { id: 1, milestone: 'Propuesta Inicial', score: 9.5, date: '15 Ene 2024', status: 'Aprobado', feedback: 'Excelente planteamiento del problema. Se recomienda profundizar en el análisis de competidores directos.', mentor: 'Dr. Ramírez' },
-    { id: 2, milestone: 'Prototipado Alfa', score: 8.8, date: '12 Feb 2024', status: 'Aprobado', feedback: 'La arquitectura técnica es robusta, pero la interfaz de usuario necesita iteración en accesibilidad.', mentor: 'Ing. Morales' },
-    { id: 3, milestone: 'Validación Técnica', score: 9.2, date: '05 Mar 2024', status: 'Aprobado', feedback: 'Resultados de pruebas contundentes. Gran trabajo en la optimización de recursos.', mentor: 'Dra. Solís' },
-  ];
+  const [selectedEval, setSelectedEval] = useState<Evaluation | null>(null);
+
+  if (selectedEval) {
+    return (
+      <div className="flex flex-col gap-6 animate-in fade-in slide-in-from-left-4 duration-500">
+        <div className="flex items-center justify-between mb-4">
+          <Button 
+            onClick={() => setSelectedEval(null)}
+            className="flex items-center justify-center text-white font-black uppercase text-[10px] tracking-[0.1em] rounded-xl px-6 h-10 shadow-lg shadow-slate-200/50"
+            style={{ background: 'var(--color-button-bg)' }}
+          >
+            Volver a Evaluaciones
+          </Button>
+          <div className="flex items-center gap-3">
+             <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Mentor:</span>
+             <div className="flex items-center gap-2 bg-white px-3 py-1.5 rounded-full border border-slate-100 shadow-sm">
+                <Avatar size="sm" src={selectedEval.mentor.avatar} fallback={selectedEval.mentor.name[0]} className="w-5 h-5" />
+                <span className="text-[10px] font-bold text-slate-700">{selectedEval.mentor.name}</span>
+             </div>
+          </div>
+        </div>
+        
+        <RubricTable 
+          milestone={selectedEval.milestone} 
+          rubric={selectedEval.rubric} 
+          totalScore={selectedEval.score} 
+        />
+      </div>
+    );
+  }
 
   return (
     <div className="flex flex-col gap-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
-      <div className="grid lg:grid-cols-3 gap-6">
-        {evaluations.map((ev) => (
-          <Card key={ev.id} className="p-6 border-[var(--border-subtle)] hover:border-indigo-200 transition-all group">
-            <div className="flex justify-between items-start mb-6">
-              <div>
+      <div className="flex flex-col gap-4">
+        {MOCK_EVALUATIONS.map((ev) => (
+          <Card 
+            key={ev.id} 
+            className="p-5 md:p-6 border-[var(--border-subtle)] hover:border-[var(--text-primary)] transition-all group overflow-hidden"
+          >
+            <div className="flex flex-col lg:flex-row lg:items-center gap-6">
+              
+              {/* Milestone Info */}
+              <div className="flex flex-col min-w-[200px]">
                 <span className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">{ev.date}</span>
                 <h3 className="text-lg font-black text-[var(--text-primary)] mt-1">{ev.milestone}</h3>
               </div>
-              <div className="flex flex-col items-end">
-                <span className="text-2xl font-black text-indigo-600">{ev.score}</span>
-                <Badge variant="success" className="mt-1 text-[8px] uppercase">{ev.status}</Badge>
-              </div>
-            </div>
-            
-            <div className="p-4 rounded-xl bg-slate-50 border border-slate-100 mb-6">
-              <div className="flex items-center gap-2 mb-2">
-                <MessageSquare size={14} className="text-indigo-500" />
-                <span className="text-[10px] font-black text-indigo-600 uppercase tracking-widest">Feedback del Mentor</span>
-              </div>
-              <p className="text-xs text-slate-600 leading-relaxed italic">"{ev.feedback}"</p>
-            </div>
 
-            <div className="flex items-center justify-between pt-4 border-t border-slate-50">
-              <div className="flex items-center gap-2">
-                <Avatar size="sm" fallback={ev.mentor[0]} className="w-6 h-6" />
-                <span className="text-[10px] font-bold text-slate-500">{ev.mentor}</span>
+              {/* Feedback Box */}
+              <div className="flex-1 p-4 rounded-2xl bg-slate-50 border border-slate-100 flex items-start gap-4 relative">
+                <div className="w-8 h-8 rounded-xl bg-white border border-slate-100 flex items-center justify-center shrink-0 shadow-sm mt-0.5">
+                  <MessageSquare size={14} className="text-[var(--text-primary)]" />
+                </div>
+                <div className="flex flex-col gap-1">
+                  <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Feedback del Mentor</span>
+                  <p className="text-xs text-slate-600 leading-relaxed italic">
+                    "{ev.feedback}"
+                  </p>
+                </div>
               </div>
-              <Button variant="ghost" size="sm" className="text-[9px] font-black uppercase text-indigo-600 h-8">
-                Ver Rúbrica <ChevronRight size={14} className="ml-1" />
-              </Button>
+
+              {/* Score & Meta */}
+              <div className="flex items-center justify-between lg:justify-end gap-10 shrink-0 border-t lg:border-t-0 lg:border-l border-slate-100 pt-5 lg:pt-0 lg:pl-10">
+                
+                {/* Score Circle */}
+                <div className="flex flex-col items-center">
+                  <div className="relative flex items-center justify-center">
+                    <span className="text-3xl font-black text-[var(--text-primary)] tracking-tighter">{ev.score}</span>
+                  </div>
+                  <Badge variant="success" className="mt-1 text-[8px] font-black uppercase tracking-widest px-2 py-0.5 rounded-full">
+                    {ev.status}
+                  </Badge>
+                </div>
+
+                {/* Mentor & Action */}
+                <div className="flex flex-col items-end gap-2">
+                  <div className="flex items-center gap-2">
+                    <Avatar size="sm" src={ev.mentor.avatar} fallback={ev.mentor.name[0]} className="w-6 h-6 border-2 border-white shadow-sm" />
+                    <span className="text-[10px] font-bold text-slate-500">{ev.mentor.name}</span>
+                  </div>
+                  <Button 
+                    variant="ghost" 
+                    size="sm" 
+                    onClick={() => setSelectedEval(ev)}
+                    className="text-[10px] font-black uppercase text-[var(--text-primary)] h-8 px-0 hover:bg-transparent group/btn"
+                  >
+                    Ver Rúbrica 
+                    <ChevronRight size={14} className="ml-1 transition-transform group-hover/btn:translate-x-1" />
+                  </Button>
+                </div>
+
+              </div>
             </div>
           </Card>
         ))}
@@ -154,64 +221,192 @@ function GradesTab() {
 
 // ─── TAB 2: HISTORY ───
 function HistoryTab() {
+  const [searchQuery, setSearchQuery] = useState('');
+  const [selectedProject, setSelectedProject] = useState<any>(null);
+
   const projects = [
-    { id: 1, title: 'EcoTech Smart Grid', year: '2023', location: 'Sede Central', role: 'Líder de Proyecto', convocatoria: 'Innovación Sostenible', status: 'Finalizado', logo: 'E' },
-    { id: 2, title: 'BioScan Mobile', year: '2022', location: 'Sede Norte', role: 'Integrante', convocatoria: 'Salud Digital', status: 'Finalizado', logo: 'B' },
+    { 
+      id: 1, 
+      title: 'EcoTech Smart Grid', 
+      year: '2023', 
+      location: 'Sede Central', 
+      role: 'Líder de Proyecto', 
+      convocatoria: 'Innovación Sostenible', 
+      status: 'Finalizado', 
+      image: 'https://images.unsplash.com/photo-1473341304170-971dccb5ac1e?w=800&auto=format&fit=crop',
+      team: [
+        { name: 'Jair Román Mauricio', avatar: 'https://i.pravatar.cc/150?u=jair' },
+        { name: 'Ana García', avatar: 'https://i.pravatar.cc/150?u=ana' },
+        { name: 'Carlos Mendoza', avatar: 'https://i.pravatar.cc/150?u=carlos' }
+      ],
+      deliverables: [
+        { id: 'd1', title: 'Propuesta Inicial', type: 'PDF', stage: 'Etapa 1', date: '15 Ene', score: 19.5, status: 'delivered' },
+        { id: 'd2', title: 'Prototipo v1', type: 'PDF', stage: 'Etapa 1', date: '28 Feb', score: 18.0, status: 'delivered' },
+        { id: 'd3', title: 'Informe Final', type: 'PDF', stage: 'Etapa 2', date: '10 Dic', score: 19.0, status: 'delivered' },
+      ]
+    },
+    { 
+      id: 2, 
+      title: 'BioScan Mobile', 
+      year: '2022', 
+      location: 'Sede Norte', 
+      role: 'Integrante', 
+      convocatoria: 'Salud Digital', 
+      status: 'Finalizado', 
+      image: 'https://images.unsplash.com/photo-1576091160550-2173dba999ef?w=800&auto=format&fit=crop',
+      team: [
+        { name: 'Jair Román Mauricio', avatar: 'https://i.pravatar.cc/150?u=jair' },
+        { name: 'Sofía López', avatar: 'https://i.pravatar.cc/150?u=sofia' }
+      ],
+      deliverables: [
+        { id: 'd4', title: 'Investigación UX', type: 'PDF', stage: 'Etapa 1', date: '12 Mar', score: 17.5, status: 'delivered' },
+        { id: 'd5', title: 'Mockups Finales', type: 'IMG', stage: 'Etapa 1', date: '05 May', score: 18.5, status: 'delivered' },
+      ]
+    },
   ];
+
+  const filteredProjects = projects.filter(p => 
+    p.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+    p.convocatoria.toLowerCase().includes(searchQuery.toLowerCase())
+  );
+
+  if (selectedProject) {
+    return (
+      <div className="flex flex-col gap-8 animate-in fade-in slide-in-from-left-4 duration-500">
+        <div className="flex items-center justify-between">
+          <Button 
+            variant="ghost" 
+            onClick={() => setSelectedProject(null)}
+            className="flex items-center gap-2 text-[var(--text-primary)] font-black uppercase text-[10px] tracking-widest hover:bg-slate-100 rounded-xl px-4 h-10 shadow-lg shadow-slate-200/50"
+            style={{ background: 'var(--color-button-bg)', color: 'white' }}
+          >
+            Volver a Proyectos
+          </Button>
+          
+          <div className="flex -space-x-3">
+             {selectedProject.team.map((m: any, i: number) => (
+                <Avatar key={i} size="sm" src={m.avatar} fallback={m.name[0]} className="w-8 h-8 border-2 border-white shadow-sm hover:z-10 transition-all cursor-pointer" />
+             ))}
+             <div className="w-8 h-8 rounded-full bg-slate-100 border-2 border-white flex items-center justify-center text-[10px] font-black text-slate-400">
+               +{selectedProject.team.length}
+             </div>
+          </div>
+        </div>
+
+        <div className="flex flex-col gap-6">
+          <div className="flex items-center gap-4 text-[var(--color-brand-500)]">
+             <FolderOpen size={24} />
+             <h3 className="font-black text-2xl text-[var(--text-primary)] tracking-tight">Entregables: {selectedProject.title}</h3>
+          </div>
+
+          <Card className="p-0 border-[var(--border-subtle)] shadow-xl overflow-hidden">
+             <div className="divide-y divide-slate-100">
+               {selectedProject.deliverables.map((item: any) => (
+                 <div key={item.id} className="p-6 flex items-center justify-between group hover:bg-slate-50/50 transition-all">
+                   <div className="flex items-center gap-6">
+                      <div className="w-1.5 h-14 rounded-full bg-emerald-500 shadow-[0_0_12px_rgba(16,185,129,0.3)]" />
+                      <div className="p-4 bg-slate-100 rounded-2xl text-slate-400 group-hover:text-[var(--color-brand-500)] group-hover:bg-blue-50 transition-all">
+                        <FileText size={24} />
+                      </div>
+                      <div>
+                        <h4 className="font-black text-lg text-[var(--text-primary)] mb-1">{item.title}</h4>
+                        <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest flex items-center gap-2">
+                          {item.type} • {item.stage} • <Calendar size={12} /> {item.date}
+                        </p>
+                      </div>
+                   </div>
+
+                   <div className="flex items-center gap-10">
+                      <div className="flex flex-col items-center">
+                         <span className="text-xl font-black text-[var(--text-primary)]">{item.score}</span>
+                         <span className="text-[8px] font-black text-slate-400 uppercase tracking-widest">Puntaje</span>
+                      </div>
+                      <Badge className="bg-emerald-50 text-emerald-600 border-emerald-100 font-black uppercase text-[9px] tracking-widest px-4 py-1.5 rounded-full">
+                        Entregado
+                      </Badge>
+                   </div>
+                 </div>
+               ))}
+             </div>
+          </Card>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="flex flex-col gap-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
-      <div className="flex items-center justify-between">
-        <h2 className="text-xl font-black text-[var(--text-primary)]">Proyectos Anteriores</h2>
-        <div className="flex items-center gap-2 bg-white px-4 py-2 rounded-xl border border-slate-100 shadow-sm">
-           <Search size={16} className="text-slate-400" />
-           <input type="text" placeholder="Buscar proyecto..." className="bg-transparent border-none text-xs font-medium outline-none w-48" />
-        </div>
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
+        <h2 className="text-2xl font-black text-[var(--text-primary)] tracking-tight">Proyectos Anteriores</h2>
+        <SearchInput 
+          placeholder="Buscar por título o convocatoria..." 
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+          onClear={() => setSearchQuery('')}
+          containerClassName="sm:w-80"
+        />
       </div>
 
-      <div className="grid md:grid-cols-2 gap-6">
-        {projects.map((proj) => (
-          <Card key={proj.id} className="p-8 border-none shadow-xl shadow-slate-200/50 relative overflow-hidden group">
-            <div className="absolute top-0 right-0 w-24 h-24 bg-indigo-50 rounded-bl-[100px] -mr-8 -mt-8 transition-all group-hover:scale-150 group-hover:bg-indigo-100 duration-500" />
+      <div className="grid md:grid-cols-2 gap-8">
+        {filteredProjects.length > 0 ? filteredProjects.map((proj) => (
+          <Card key={proj.id} className="p-0 border-none shadow-2xl relative overflow-hidden group min-h-[340px] flex flex-col justify-end">
+            {/* Background Image with Overlay */}
+            <div className="absolute inset-0 z-0">
+              <img 
+                src={proj.image} 
+                alt={proj.title} 
+                className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" 
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#020b1a] via-[#020b1a]/80 to-transparent" />
+            </div>
             
-            <div className="relative z-10">
-              <div className="flex items-start justify-between mb-8">
-                <div className="w-16 h-16 rounded-2xl bg-indigo-600 text-white flex items-center justify-center text-3xl font-black shadow-lg shadow-indigo-200">
-                  {proj.logo}
-                </div>
-                <div className="flex flex-col items-end gap-2">
-                  <Badge className="bg-emerald-50 text-emerald-600 border-emerald-100 font-black uppercase text-[8px] tracking-widest">{proj.status}</Badge>
-                  <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">{proj.year}</span>
-                </div>
+            <div className="relative z-10 p-8">
+              <div className="flex items-center justify-between mb-4">
+                <Badge className="bg-emerald-500/10 text-emerald-400 border-emerald-500/20 font-black uppercase text-[8px] tracking-widest backdrop-blur-md">
+                  {proj.status}
+                </Badge>
+                <span className="text-[10px] font-black text-white/50 uppercase tracking-widest">{proj.year}</span>
               </div>
 
-              <h3 className="text-2xl font-black text-[var(--text-primary)] mb-2">{proj.title}</h3>
+              <h3 className="text-2xl font-black text-white mb-4 tracking-tight leading-tight group-hover:text-[var(--text-accent)] transition-colors duration-300">
+                {proj.title}
+              </h3>
               
-              <div className="grid grid-cols-2 gap-4 mb-8">
-                <div className="flex flex-col">
-                  <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Rol</span>
-                  <span className="text-sm font-bold text-slate-700">{proj.role}</span>
+              <div className="grid grid-cols-2 gap-6 mb-8">
+                <div className="flex flex-col gap-1">
+                  <span className="text-[9px] font-black text-white/40 uppercase tracking-widest">Rol</span>
+                  <span className="text-sm font-bold text-white/90">{proj.role}</span>
                 </div>
-                <div className="flex flex-col">
-                  <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Convocatoria</span>
-                  <span className="text-sm font-bold text-slate-700">{proj.convocatoria}</span>
+                <div className="flex flex-col gap-1">
+                  <span className="text-[9px] font-black text-white/40 uppercase tracking-widest">Convocatoria</span>
+                  <span className="text-sm font-bold text-white/90">{proj.convocatoria}</span>
                 </div>
-                <div className="flex items-center gap-1.5 text-xs text-slate-500 font-medium col-span-2">
-                  <MapPin size={12} /> {proj.location}
+                <div className="flex items-center gap-1.5 text-xs text-white/60 font-medium col-span-2">
+                  <MapPin size={12} className="text-emerald-400" /> {proj.location}
                 </div>
               </div>
 
               <div className="flex items-center gap-3">
-                <Button className="flex-1 rounded-xl h-12 bg-[var(--text-primary)] hover:bg-[var(--text-primary)]/90 gap-2 font-black uppercase tracking-widest text-[10px]">
+                <Button 
+                  onClick={() => setSelectedProject(proj)}
+                  className="flex-1 rounded-xl h-12 bg-white text-[var(--text-inverse)] hover:bg-slate-100 gap-2 font-black uppercase tracking-widest text-[10px] transition-all active:scale-95 shadow-lg shadow-black/20"
+                >
                   <FileCheck size={16} /> Ver Entregables
                 </Button>
-                <Button variant="ghost" className="w-12 h-12 rounded-xl border-slate-100 hover:bg-slate-50">
+                <Button variant="ghost" className="w-12 h-12 rounded-xl border-white/10 bg-white/5 hover:bg-white/10 text-white backdrop-blur-md transition-all active:scale-95">
                   <ExternalLink size={18} />
                 </Button>
               </div>
             </div>
           </Card>
-        ))}
+        )) : (
+          <div className="col-span-full py-20 flex flex-col items-center justify-center text-slate-400 gap-4">
+             <div className="p-6 bg-slate-100 rounded-full">
+                <Search size={48} className="opacity-20" />
+             </div>
+             <p className="font-bold text-sm tracking-widest uppercase">No se encontraron proyectos</p>
+          </div>
+        )}
       </div>
     </div>
   );
@@ -219,60 +414,147 @@ function HistoryTab() {
 
 // ─── TAB 3: CERTIFICATES ───
 function CertificatesTab() {
+  const [downloadingAll, setDownloadingAll] = useState(false);
+  const [downloadingId, setDownloadingId] = useState<string | null>(null);
+  const [selectedCert, setSelectedCert] = useState<any>(null);
+
   const certs = [
-    { id: 'CDI-2024-001', title: 'Líder de Proyecto Innovación Tecnológica', date: 'Marzo 2024', verified: true },
-    { id: 'CDI-2023-042', title: 'Participación Destacada - Agrotech', date: 'Octubre 2023', verified: true },
-    { id: 'CDI-2023-015', title: 'Certificación en Diseño de Prototipos', date: 'Julio 2023', verified: true },
+    { 
+      id: 'CDI-2024-001', 
+      title: 'Líder de Proyecto Innovación Tecnológica', 
+      date: 'Marzo 2024', 
+      verified: true, 
+      code: '001',
+      image: 'https://images.unsplash.com/photo-1557804506-669a67965ba0?w=800&auto=format&fit=crop'
+    },
+    { 
+      id: 'CDI-2023-042', 
+      title: 'Participación Destacada  Agrotech', 
+      date: 'Octubre 2023', 
+      verified: true, 
+      code: '042',
+      image: 'https://images.unsplash.com/photo-1523348837708-15d4a09cfac2?w=800&auto=format&fit=crop'
+    },
+    { 
+      id: 'CDI-2023-015', 
+      title: 'Certificación en Diseño de Prototipos', 
+      date: 'Julio 2023', 
+      verified: true, 
+      code: '015',
+      image: 'https://images.unsplash.com/photo-1558655146-d09347e92766?w=800&auto=format&fit=crop'
+    },
   ];
+
+  const handleDownloadAll = () => {
+    setDownloadingAll(true);
+    setTimeout(() => setDownloadingAll(false), 2000);
+  };
+
+  const handleDownloadSingle = (id: string) => {
+    setDownloadingId(id);
+    setTimeout(() => setDownloadingId(null), 1500);
+  };
+
+  if (selectedCert) {
+    return (
+      <CertificatePreview 
+        cert={selectedCert}
+        userName="Jair Román Mauricio" // Esto podría venir de un contexto de usuario
+        onClose={() => setSelectedCert(null)}
+        onDownload={handleDownloadSingle}
+        downloadingId={downloadingId}
+      />
+    );
+  }
 
   return (
     <div className="flex flex-col gap-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
-       <div className="p-8 rounded-3xl bg-indigo-900 text-white flex flex-col md:flex-row items-center justify-between gap-8 relative overflow-hidden">
-          <div className="absolute top-0 right-0 w-64 h-64 bg-white/5 rounded-full -mr-32 -mt-32 blur-3xl" />
+       <div className="p-8 rounded-[2rem] bg-slate-900 text-white flex flex-col lg:flex-row lg:items-center justify-between gap-8 relative overflow-hidden shadow-2xl border border-slate-800">
+          {/* Decorative Glows */}
+          <div className="absolute -top-24 -left-24 w-64 h-64 bg-blue-500/20 rounded-full blur-[100px] pointer-events-none" />
+          <div className="absolute -bottom-24 -right-24 w-80 h-80 bg-cyan-500/20 rounded-full blur-[120px] pointer-events-none" />
+          
           <div className="relative z-10">
-            <h2 className="text-2xl font-black mb-2">Consolidado de Logros</h2>
-            <p className="text-indigo-200 text-sm max-w-md">Obtén un resumen oficial de todas tus certificaciones y méritos acumulados en el sistema CDI.</p>
+            <h2 className="text-3xl md:text-4xl font-black mb-3 text-white tracking-tight leading-tight">Consolidado de Logros</h2>
+            <p className="text-slate-300 text-sm max-w-lg font-medium leading-relaxed">Obtén un resumen oficial de todas tus certificaciones y méritos acumulados en el sistema CDI.</p>
           </div>
-          <Button className="relative z-10 h-14 px-10 rounded-2xl bg-white text-indigo-900 hover:bg-indigo-50 font-black uppercase tracking-widest text-xs shadow-2xl">
-            Descargar Todo <Download size={20} className="ml-2" />
+
+          <Button 
+            onClick={handleDownloadAll}
+            disabled={downloadingAll}
+            className={cn(
+              "relative z-10 h-14 px-8 rounded-2xl font-black uppercase tracking-widest text-[10px] transition-all duration-300 active:scale-95 shadow-xl border-none",
+              downloadingAll 
+                ? "bg-emerald-500 text-[var(--text-inverse)]" 
+                : "bg-slate-800 text-[var(--text-inverse)] hover:bg-slate-700"
+            )}
+          >
+            {downloadingAll ? (
+              <span className="flex items-center gap-3">
+                 <div className="w-4 h-4 border-2 border-slate-900 border-t-transparent rounded-full animate-spin" />
+                 Procesando...
+              </span>
+            ) : (
+              <span className="flex items-center gap-2">Descargar Todo <Download size={18} /></span>
+            )}
           </Button>
        </div>
 
-       <div className="flex flex-col gap-4">
+       <div className="grid grid-cols-1 gap-6">
          {certs.map(cert => (
-           <div key={cert.id} className="p-6 rounded-2xl bg-white border border-slate-100 flex flex-col md:flex-row md:items-center justify-between gap-6 hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
-              <div className="flex items-center gap-6">
-                <div className="w-14 h-14 rounded-2xl bg-slate-50 flex items-center justify-center text-indigo-600 border border-slate-100">
-                   <Award size={28} />
-                </div>
-                <div>
-                   <h3 className="font-black text-lg text-[var(--text-primary)]">{cert.title}</h3>
-                   <div className="flex items-center gap-4 mt-1">
-                      <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest flex items-center gap-1.5">
-                        <Calendar size={12} /> {cert.date}
-                      </span>
-                      <span className="text-[10px] font-black text-indigo-400 uppercase tracking-widest flex items-center gap-1.5">
-                        ID: {cert.id}
-                      </span>
-                   </div>
-                </div>
+           <Card 
+             key={cert.id} 
+             onClick={() => setSelectedCert(cert)}
+             className="group p-0 rounded-[1.5rem] bg-white border-none shadow-lg hover:shadow-xl transition-all duration-500 flex flex-col md:flex-row md:h-[180px] overflow-hidden cursor-pointer"
+           >
+              {/* Image Section */}
+              <div className="relative w-full md:w-64 h-48 md:h-full shrink-0 overflow-hidden">
+                <img src={cert.image} alt={cert.title} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
+                <div className="absolute inset-0 bg-gradient-to-r from-slate-900/90 via-slate-900/60 to-transparent" />
               </div>
 
-              <div className="flex items-center gap-3">
-                <div className="hidden md:flex flex-col items-end mr-4">
-                   <span className="text-[9px] font-black text-emerald-500 uppercase tracking-widest flex items-center gap-1">
-                      <CheckCircle2 size={10} /> Verificado
-                   </span>
-                   <span className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">Código: {cert.id.split('-').pop()}</span>
+              {/* Content Section */}
+              <div className="flex-1 p-6 md:p-8 flex flex-col xl:flex-row xl:items-center justify-between gap-6 min-w-0">
+                <div className="flex flex-col gap-2 min-w-0">
+                  <h3 className="font-black text-lg text-slate-900 leading-tight tracking-tight group-hover:text-cyan-600 transition-colors">
+                    {cert.title}
+                  </h3>
+                  <div className="flex flex-wrap items-center gap-4 text-[10px] font-black text-slate-400 uppercase tracking-widest mt-1">
+                    <span className="flex items-center gap-1.5"><Calendar size={14} className="text-cyan-500" /> {cert.date}</span>
+                    <span className="flex items-center gap-1.5 px-2.5 py-1 bg-slate-50 rounded-lg">ID: {cert.id}</span>
+                  </div>
                 </div>
-                <Button variant="ghost" className="h-12 w-12 rounded-xl border-slate-100">
-                   <Download size={18} />
-                </Button>
-                <Button className="h-12 px-6 rounded-xl bg-indigo-50 text-indigo-600 hover:bg-indigo-100 font-black uppercase tracking-widest text-[10px]">
-                   Compartir
-                </Button>
+
+                <div className="flex flex-col sm:flex-row items-start sm:items-center gap-6 shrink-0 border-t xl:border-t-0 xl:border-l border-slate-100 pt-6 xl:pt-0 xl:pl-8">
+                  <div className="flex flex-col sm:items-end gap-1">
+                    <div className="flex items-center gap-1.5 text-emerald-600 font-black text-[9px] uppercase tracking-widest bg-emerald-50 px-3 py-1 rounded-full border border-emerald-100">
+                       <CheckCircle2 size={12} /> Verificado
+                    </div>
+                    <span className="text-[9px] font-black text-slate-400 sm:mr-2">COD: {cert.code}</span>
+                  </div>
+                  <Button 
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleDownloadSingle(cert.id);
+                    }}
+                    disabled={downloadingId === cert.id}
+                    className={cn(
+                      "h-12 px-6 rounded-xl font-black uppercase tracking-widest text-[10px] shadow-md transition-all duration-300 active:scale-95 border-none w-full sm:w-auto",
+                      downloadingId === cert.id 
+                        ? "bg-emerald-500 text-white" 
+                        : "bg-slate-900 text-white hover:bg-slate-800"
+                    )}
+                  >
+                    {downloadingId === cert.id ? (
+                      <span className="flex items-center justify-center gap-2">
+                         <div className="w-3 h-3 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                         ...
+                      </span>
+                    ) : 'Descargar'}
+                  </Button>
+                </div>
               </div>
-           </div>
+           </Card>
          ))}
        </div>
     </div>
@@ -280,101 +562,3 @@ function CertificatesTab() {
 }
 
 // ─── TAB 4: ANALYTICS ───
-function AnalyticsTab() {
-  const stats = [
-    { label: 'Promedio General', value: '9.4', color: 'indigo', icon: Star },
-    { label: 'Entregas a Tiempo', value: '100%', color: 'emerald', icon: ClipboardCheck },
-    { label: 'Proyectos Finalizados', value: '08', color: 'amber', icon: Trophy },
-  ];
-
-  return (
-    <div className="flex flex-col gap-10 animate-in fade-in slide-in-from-bottom-4 duration-500">
-      
-      {/* KPI Section */}
-      <div className="grid md:grid-cols-3 gap-6">
-        {stats.map((stat, idx) => (
-          <Card key={idx} className="p-8 border-none shadow-xl shadow-slate-200/50 flex items-center justify-between group overflow-hidden relative">
-             <div className={cn(
-               "absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500 bg-gradient-to-br",
-               stat.color === 'indigo' ? "from-indigo-50/50 to-transparent" :
-               stat.color === 'emerald' ? "from-emerald-50/50 to-transparent" : "from-amber-50/50 to-transparent"
-             )} />
-             <div className="relative z-10 flex flex-col gap-2">
-                <span className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">{stat.label}</span>
-                <span className={cn(
-                  "text-4xl font-black",
-                  stat.color === 'indigo' ? "text-indigo-600" :
-                  stat.color === 'emerald' ? "text-emerald-600" : "text-amber-600"
-                )}>{stat.value}</span>
-             </div>
-             <div className={cn(
-                "relative z-10 w-16 h-16 rounded-3xl flex items-center justify-center transition-transform group-hover:scale-110 duration-500 shadow-lg",
-                stat.color === 'indigo' ? "bg-indigo-600 text-white shadow-indigo-100" :
-                stat.color === 'emerald' ? "bg-emerald-600 text-white shadow-emerald-100" : "bg-amber-500 text-white shadow-amber-100"
-             )}>
-                <stat.icon size={28} />
-             </div>
-          </Card>
-        ))}
-      </div>
-
-      <div className="grid lg:grid-cols-2 gap-10">
-        {/* Performance Chart Placeholder */}
-        <Card className="p-8 border-[var(--border-subtle)] flex flex-col gap-8">
-           <div className="flex items-center justify-between">
-              <h3 className="text-lg font-black text-[var(--text-primary)]">Evolución de Desempeño</h3>
-              <Badge variant="neutral" className="uppercase text-[9px] tracking-widest font-black">Último Año</Badge>
-           </div>
-           
-           <div className="flex flex-col gap-6">
-              {[
-                { label: 'Habilidades Técnicas', val: 95 },
-                { label: 'Soft Skills / Comunicación', val: 88 },
-                { label: 'Gestión de Proyectos', val: 92 },
-                { label: 'Innovación / Creatividad', val: 98 },
-              ].map(item => (
-                <div key={item.label} className="flex flex-col gap-3">
-                   <div className="flex justify-between items-end">
-                      <span className="text-[10px] font-black text-slate-500 uppercase tracking-widest">{item.label}</span>
-                      <span className="text-sm font-black text-[var(--text-primary)]">{item.val}%</span>
-                   </div>
-                   <ProgressBar value={item.val} className="h-2 rounded-full" />
-                </div>
-              ))}
-           </div>
-        </Card>
-
-        {/* Requirements Progress */}
-        <Card className="p-8 border-none bg-indigo-50/30 flex flex-col gap-8">
-           <h3 className="text-lg font-black text-indigo-900">Certificación Senior Innovator</h3>
-           <p className="text-sm text-indigo-700 leading-relaxed">Estás a solo un paso de obtener la certificación de máximo nivel en el ecosistema CDI.</p>
-           
-           <div className="flex flex-col gap-4">
-              {[
-                { label: '3 Proyectos Finalizados', done: true },
-                { label: 'Promedio mayor a 9.0', done: true },
-                { label: '1 Proyecto como Líder', done: true },
-                { label: 'Ponencia en Expo CDI', done: false },
-              ].map((req, i) => (
-                <div key={i} className="flex items-center gap-3 p-4 rounded-2xl bg-white border border-indigo-100/50">
-                   <div className={cn(
-                     "w-6 h-6 rounded-lg flex items-center justify-center transition-all",
-                     req.done ? "bg-emerald-500 text-white" : "bg-slate-200 text-slate-400"
-                   )}>
-                     <CheckCircle2 size={14} />
-                   </div>
-                   <span className={cn("text-xs font-bold", req.done ? "text-indigo-900" : "text-slate-400")}>{req.label}</span>
-                   {req.done && <Badge variant="success" className="ml-auto text-[7px] py-0 px-1.5 h-4">OK</Badge>}
-                </div>
-              ))}
-           </div>
-
-           <Button className="w-full h-14 rounded-2xl bg-indigo-600 text-white font-black uppercase tracking-widest text-xs mt-4">
-              Ver Plan de Carrera
-           </Button>
-        </Card>
-      </div>
-
-    </div>
-  );
-}
