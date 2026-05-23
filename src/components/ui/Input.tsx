@@ -38,13 +38,13 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
               "focus:border-[var(--text-primary)] focus:ring-2 focus:ring-[var(--text-primary)]/10 text-[var(--text-primary)]",
               "placeholder:text-[var(--text-primary)]",
               icon && "pl-12",
-              error && "border-red-500 focus:border-red-500 focus:ring-red-500/10",
+              error && "border-[var(--color-danger)] focus:border-[var(--color-danger)] focus:ring-[var(--color-danger-bg)]",
               className
             )}
             {...props}
           />
         </div>
-        {error && <p className="text-[11px] text-red-500 ml-4">{error}</p>}
+        {error && <p className="text-[11px] text-[var(--color-danger)] ml-4">{error}</p>}
       </div>
     );
   }

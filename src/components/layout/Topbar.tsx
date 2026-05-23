@@ -5,6 +5,8 @@ import { Avatar } from '../ui/Avatar.tsx';
 import { useGSAP } from '@gsap/react';
 import { gsap } from '../../lib/gsapConfig.ts';
 import { cn } from '../../lib/utils.ts';
+import { useAuthStore } from '../../store/useAuthStore.ts';
+import * as authApi from '../../features/auth/api/authApi.ts';
 
 interface TopbarProps {
   onToggleSidebar?: () => void;
@@ -12,6 +14,8 @@ interface TopbarProps {
 
 export function Topbar({ onToggleSidebar }: TopbarProps) {
   const navigate = useNavigate();
+  const session = useAuthStore((state) => state.session);
+  const clearSession = useAuthStore((state) => state.clearSession);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
   const [notifications, setNotifications] = useState([
@@ -36,6 +40,14 @@ export function Topbar({ onToggleSidebar }: TopbarProps) {
   const notificationsRef = useRef<HTMLDivElement>(null);
 
   const hasUnread = notifications.some(n => !n.isRead);
+  const userName = session?.user.fullName ?? 'Usuario CDI';
+  const userEmail = session?.user.email ?? 'usuario@cdi.edu';
+  const userInitials = userName
+    .split(' ')
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase())
+    .join('') || 'CD';
 
   const markAllAsRead = () => {
     setNotifications(prev => prev.map(n => ({ ...n, isRead: true })));
@@ -63,8 +75,16 @@ export function Topbar({ onToggleSidebar }: TopbarProps) {
   }, { dependencies: [isNotificationsOpen] });
 
   const handleLogout = () => {
+    const activeSession = session;
+
     setIsMenuOpen(false);
-    navigate('/login');
+    clearSession();
+
+    if (activeSession) {
+      void authApi.logout(activeSession.refreshToken, activeSession.accessToken).catch(() => undefined);
+    }
+
+    navigate('/login', { replace: true });
   };
 
   return (
@@ -180,7 +200,7 @@ export function Topbar({ onToggleSidebar }: TopbarProps) {
             onClick={() => setIsMenuOpen(!isMenuOpen)}
           >
             <div className="relative">
-              <Avatar fallback="JR" size="sm" className="ring-2 ring-transparent group-hover:ring-[var(--color-brand-600)]/30 transition-all" />
+              <Avatar fallback={userInitials} size="sm" className="ring-2 ring-transparent group-hover:ring-[var(--color-brand-600)]/30 transition-all" />
             </div>
           </div>
 
@@ -196,8 +216,8 @@ export function Topbar({ onToggleSidebar }: TopbarProps) {
                 className="absolute right-0 mt-3 w-56 bg-white rounded-2xl shadow-2xl border border-slate-100 py-2 z-50 overflow-hidden"
               >
                 <div className="px-4 py-3 border-b border-slate-50 mb-1">
-                  <p className="text-sm font-bold text-[var(--text-primary)]">Jair Roman</p>
-                  <p className="text-[10px] text-[var(--text-muted)] font-medium">jair.roman@cdi.edu</p>
+                  <p className="text-sm font-bold text-[var(--text-primary)]">{userName}</p>
+                  <p className="text-[10px] text-[var(--text-muted)] font-medium">{userEmail}</p>
                 </div>
                 
                 <button className="w-full flex items-center gap-3 px-4 py-2 text-sm text-slate-600 hover:bg-slate-50 hover:text-[var(--color-brand-500)] transition-colors">
@@ -226,4 +246,3 @@ export function Topbar({ onToggleSidebar }: TopbarProps) {
     </header>
   );
 }
-

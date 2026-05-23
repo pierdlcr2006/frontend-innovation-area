@@ -1,6 +1,8 @@
 /* src/App.tsx */
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { LoginPage } from './features/auth/pages/LoginPage.tsx';
+import { OAuthCallbackPage } from './features/auth/pages/OAuthCallbackPage.tsx';
+import { AuthGuard } from './components/auth/AuthGuard.tsx';
 import { AppShell } from './components/layout/AppShell.tsx';
 import { ParticipantDashboard } from './features/participant/pages/ParticipantDashboard.tsx';
 import { ProjectsPage } from './features/participant/pages/ProjectsPage.tsx';
@@ -32,24 +34,28 @@ function App() {
         <Routes>
           {/* Auth — no shell */}
           <Route path="/login" element={<LoginPage />} />
+          <Route path="/auth/login" element={<LoginPage />} />
+          <Route path="/auth/oauth2/callback" element={<OAuthCallbackPage />} />
 
           {/* All authenticated pages share AppShell as layout */}
-          <Route element={<AppShell />}>
-            <Route path="/dashboard" element={<ParticipantDashboard />} />
-            <Route path="/plan/cronograma" element={<CronogramaPage />} />
-            <Route path="/plan/propuestas" element={<PropuestasPage />} />
-            <Route path="/trayectoria" element={<TrayectoriaPage />} />
-            <Route path="/projects" element={<ProjectsPage />} />
-            <Route path="/projects/:id" element={<ProjectDetailPage />} />
-            <Route path="/projects/:projectId/deliverables/:deliverableId" element={<DeliverableDetailPage />} />
-            <Route path="/convocatorias/:id" element={<ConvocatoriaDetailPage />} />
-            <Route path="/team/members" element={<TeamMembersPage />} />
-            <Route path="/team/chat" element={<TeamChatPage />} />
-            <Route path="/team/files" element={<TeamFilesPage />} />
-            <Route path="/seguimiento/bitacora" element={<BitacoraPage />} />
-            <Route path="/seguimiento/diarios" element={<DiariosPage />} />
-            <Route path="/asesor/chat" element={<AsesorChatPage />} />
-            <Route path="/asesor/sesiones" element={<AsesorSessionsPage />} />
+          <Route element={<AuthGuard />}>
+            <Route element={<AppShell />}>
+              <Route path="/dashboard" element={<ParticipantDashboard />} />
+              <Route path="/plan/cronograma" element={<CronogramaPage />} />
+              <Route path="/plan/propuestas" element={<PropuestasPage />} />
+              <Route path="/trayectoria" element={<TrayectoriaPage />} />
+              <Route path="/projects" element={<ProjectsPage />} />
+              <Route path="/projects/:id" element={<ProjectDetailPage />} />
+              <Route path="/projects/:projectId/deliverables/:deliverableId" element={<DeliverableDetailPage />} />
+              <Route path="/convocatorias/:id" element={<ConvocatoriaDetailPage />} />
+              <Route path="/team/members" element={<TeamMembersPage />} />
+              <Route path="/team/chat" element={<TeamChatPage />} />
+              <Route path="/team/files" element={<TeamFilesPage />} />
+              <Route path="/seguimiento/bitacora" element={<BitacoraPage />} />
+              <Route path="/seguimiento/diarios" element={<DiariosPage />} />
+              <Route path="/asesor/chat" element={<AsesorChatPage />} />
+              <Route path="/asesor/sesiones" element={<AsesorSessionsPage />} />
+            </Route>
           </Route>
 
           {/* Root redirect */}
