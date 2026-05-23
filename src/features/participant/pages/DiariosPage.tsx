@@ -1,23 +1,25 @@
 import { useState, useMemo } from 'react';
-import { useMediaQuery } from 'react-responsive';
-import { LayoutTemplate, Plus, Pencil, Columns, Star } from 'lucide-react';
+import { LayoutTemplate, Plus, Pencil, Star } from 'lucide-react';
 import { cn } from '../../../lib/utils.ts';
 import { Button } from '../../../components/ui/Button.tsx';
+<<<<<<< Updated upstream
 import { ContextSidebar, ContextSidebarSection } from '../../../components/ui/ContextSidebar.tsx';
+=======
+import { Input } from '../../../components/ui/Input.tsx';
+>>>>>>> Stashed changes
 import { Modal, ModalContent, ModalHeader, ModalTitle } from '../../../components/ui/Modal.tsx';
 import { KanbanBoard } from '../../../components/kanban/KanbanBoard.tsx';
 import { CardDetailModal } from '../../../components/kanban/CardDetailModal.tsx';
 import { MOCK_MY_TEAM_PROJECTS } from '../../../lib/mockData.ts';
-import { ProjectSelectionCard } from '../../../components/ui/ProjectSelectionCard.tsx';
 import { MOCK_KANBAN_BOARDS } from '../../../lib/mockKanbanData.ts';
 import { BoardCard } from '../../../components/kanban/BoardCard.tsx';
 import type { KanbanBoard as KanbanBoardType, KanbanCard } from '../../../types/kanban.ts';
 
 import { PageWrapper } from '../../../components/layout/PageWrapper.tsx';
+import { SearchInput } from '../../../components/ui/SearchInput.tsx';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../../../components/ui/Select.tsx';
 
 export function DiariosPage() {
-  const isMobile = useMediaQuery({ maxWidth: 767 });
-  const [showRightSidebar] = useState(false);
   
   // View State
   const [currentView, setCurrentView] = useState<'grid' | 'kanban'>('grid');
@@ -140,7 +142,69 @@ export function DiariosPage() {
           }
         >
           {currentView === 'grid' ? (
-            <div className="h-full">
+            <div className="h-full flex flex-col">
+              {/* Horizontal Filter Bar */}
+              <div className="bg-white border border-slate-100 rounded-[24px] p-4 mb-8 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-sm shadow-slate-100/50">
+                <div className="flex flex-col sm:flex-row sm:items-center gap-4 flex-1">
+                  {/* Project Selector Dropdown */}
+                  <div className="w-full sm:w-72 shrink-0">
+                    <Select value={selectedProjectId || ''} onValueChange={handleProjectSelect}>
+                      <SelectTrigger className="h-11 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100/50">
+                        <SelectValue placeholder="Seleccionar proyecto" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {MOCK_MY_TEAM_PROJECTS.map((project) => (
+                          <SelectItem key={project.id} value={project.id}>
+                            <div className="flex items-center gap-2">
+                              <span className="font-bold text-sm text-[var(--text-primary)]">{project.title}</span>
+                              <span className="text-[9px] bg-slate-100 text-slate-500 px-2 py-0.5 rounded-full font-black uppercase tracking-wider">{project.area}</span>
+                            </div>
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  {/* Filter Pills (Todos / Marcados) */}
+                  <div className="flex bg-slate-100/80 p-1 rounded-xl shrink-0 self-start sm:self-auto">
+                    <button
+                      onClick={() => setSidebarFilter('todos')}
+                      className={cn(
+                        "flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-bold transition-all",
+                        sidebarFilter === 'todos'
+                          ? "bg-white text-[var(--text-primary)] shadow-sm"
+                          : "text-slate-500 hover:text-slate-700"
+                      )}
+                    >
+                      <LayoutTemplate size={14} />
+                      <span>Todos</span>
+                    </button>
+                    <button
+                      onClick={() => setSidebarFilter('marcados')}
+                      className={cn(
+                        "flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-bold transition-all",
+                        sidebarFilter === 'marcados'
+                          ? "bg-white text-[var(--text-primary)] shadow-sm"
+                          : "text-slate-500 hover:text-slate-700"
+                      )}
+                    >
+                      <Star size={14} fill={sidebarFilter === 'marcados' ? "currentColor" : "none"} className={cn(sidebarFilter === 'marcados' ? "text-yellow-500" : "")} />
+                      <span>Marcados</span>
+                    </button>
+                  </div>
+                </div>
+
+                {/* Search Input */}
+                <div className="w-full md:w-72 shrink-0">
+                  <SearchInput
+                    placeholder="Buscar tablero..."
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    onClear={() => setSearchQuery('')}
+                  />
+                </div>
+              </div>
+
               {filteredBoards.length === 0 ? (
                 <div className="flex flex-col items-center justify-center text-center gap-6 max-w-sm mx-auto py-20">
                    <div className="w-24 h-24 rounded-[32px] bg-white shadow-2xl shadow-slate-200 flex items-center justify-center text-[var(--color-brand-600)] border border-slate-50">
@@ -181,80 +245,6 @@ export function DiariosPage() {
           )}
         </PageWrapper>
       </main>
-
-      {/* ─── RIGHT SIDEBAR ─── */}
-      <aside className={cn("w-[280px] lg:w-[320px] bg-white border-l border-slate-100 flex flex-col transition-all", isMobile && !showRightSidebar ? "hidden" : "flex")}>
-        <div className="px-6 py-6 border-b border-slate-100 flex flex-col flex-1 overflow-hidden">
-          <ContextSidebar 
-            title="Diarios" 
-            subtitle="ESPACIO DE TRABAJO" 
-            icon={Columns} 
-            searchPlaceholder="Buscar tablero..." 
-            searchValue={searchQuery} 
-            onSearchChange={setSearchQuery}
-            className="flex-1 overflow-hidden"
-          >
-            <div className="flex flex-col gap-8 flex-1 overflow-hidden">
-              {/* Filter Section */}
-              <ContextSidebarSection title="Mis Tableros">
-                <div className="flex flex-col gap-2">
-                  <button 
-                    onClick={() => setSidebarFilter('todos')}
-                    className={cn(
-                      "flex items-center gap-3 p-3 rounded-xl transition-all border",
-                      sidebarFilter === 'todos' 
-                        ? "bg-[var(--surface-base)] border-[var(--border-subtle)] shadow-[var(--shadow-card)]" 
-                        : "bg-transparent border-transparent hover:bg-slate-50 text-slate-600"
-                    )}
-                  >
-                    <div className={cn(
-                      "w-8 h-8 rounded-lg flex items-center justify-center shrink-0",
-                      sidebarFilter === 'todos' ? "bg-[var(--color-brand-100)] text-[var(--color-brand-600)]" : "bg-slate-100 text-slate-400"
-                    )}>
-                      <LayoutTemplate size={16} />
-                    </div>
-                    <span className={cn("text-sm font-bold", sidebarFilter === 'todos' ? "text-[var(--text-primary)]" : "")}>Todos</span>
-                  </button>
-
-                  <button 
-                    onClick={() => setSidebarFilter('marcados')}
-                    className={cn(
-                      "flex items-center gap-3 p-3 rounded-xl transition-all border",
-                      sidebarFilter === 'marcados' 
-                        ? "bg-[var(--surface-base)] border-[var(--border-subtle)] shadow-[var(--shadow-card)]" 
-                        : "bg-transparent border-transparent hover:bg-slate-50 text-slate-600"
-                    )}
-                  >
-                    <div className={cn(
-                      "w-8 h-8 rounded-lg flex items-center justify-center shrink-0",
-                      sidebarFilter === 'marcados' ? "bg-yellow-50 text-yellow-500" : "bg-slate-100 text-slate-400"
-                    )}>
-                      <Star size={16} fill={sidebarFilter === 'marcados' ? "currentColor" : "none"} />
-                    </div>
-                    <span className={cn("text-sm font-bold", sidebarFilter === 'marcados' ? "text-[var(--text-primary)]" : "")}>Marcados</span>
-                  </button>
-                </div>
-              </ContextSidebarSection>
-
-              {/* Projects Section */}
-              <div className="flex flex-col gap-4 mt-auto pt-6 border-t border-slate-100 shrink-0">
-                <h3 className="px-2 text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">Mis Proyectos</h3>
-                <div className="flex flex-col gap-3 overflow-y-auto custom-scrollbar-minimal pr-1 max-h-[260px]">
-                   {MOCK_MY_TEAM_PROJECTS.map(project => (
-                     <ProjectSelectionCard 
-                        key={project.id} 
-                        project={project} 
-                        isActive={selectedProjectId === project.id} 
-                        onClick={() => handleProjectSelect(project.id)}
-                        className="h-20"
-                     />
-                   ))}
-                </div>
-              </div>
-            </div>
-          </ContextSidebar>
-        </div>
-      </aside>
 
       {/* ─── CREATE BOARD MODAL ─── */}
       <Modal open={isCreateModalOpen} onOpenChange={setIsCreateModalOpen}>
