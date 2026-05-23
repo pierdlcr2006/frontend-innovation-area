@@ -1,15 +1,17 @@
 import { CheckCircle2, Download, MessageSquare, Clock, Upload, RefreshCcw } from 'lucide-react';
 import { Card } from '../ui/Card.tsx';
 import { Avatar } from '../ui/Avatar.tsx';
+import { Button } from '../ui/Button.tsx';
 import { cn } from '../../lib/utils.ts';
 import type { DeliverableDetail } from '../../lib/mockData.ts';
 
 interface DeliverableSidebarProps {
   deliverable: DeliverableDetail;
   onOpenUpload: () => void;
+  onOpenReviewRequest: () => void;
 }
 
-export function DeliverableSidebar({ deliverable, onOpenUpload }: DeliverableSidebarProps) {
+export function DeliverableSidebar({ deliverable, onOpenUpload, onOpenReviewRequest }: DeliverableSidebarProps) {
   const isDelivered = deliverable.status === 'delivered';
 
   return (
@@ -48,21 +50,22 @@ export function DeliverableSidebar({ deliverable, onOpenUpload }: DeliverableSid
 
           <div className="flex flex-col gap-3 pt-4 border-t border-slate-100">
             {isDelivered ? (
-              <button 
+              <Button 
+                variant="outlined"
                 onClick={onOpenUpload}
-                className="w-full py-3 px-4 rounded-xl border border-slate-200 flex items-center justify-center gap-2 text-xs font-bold text-slate-600 hover:bg-slate-50 hover:border-slate-300 transition-all active:scale-95"
+                className="w-full py-3 px-4 h-12 rounded-xl flex items-center justify-center gap-2 text-xs font-bold text-slate-600 hover:bg-slate-50 hover:border-slate-300 transition-all active:scale-95 border border-slate-200"
               >
                 <RefreshCcw size={14} />
                 Reemplazar entrega
-              </button>
+              </Button>
             ) : (
-              <button 
+              <Button 
                 onClick={onOpenUpload}
-                className="w-full py-4 px-4 rounded-2xl bg-[var(--color-brand-500)] text-white flex items-center justify-center gap-3 text-sm font-black shadow-lg shadow-[var(--color-brand-100)] hover:bg-[var(--color-brand-600)] hover:-translate-y-0.5 transition-all active:scale-95"
+                className="w-full py-4 px-4 rounded-2xl bg-[var(--color-brand-500)] hover:bg-[var(--color-brand-600)] text-white flex items-center justify-center gap-3 text-sm font-black shadow-lg shadow-[var(--color-brand-100)] hover:-translate-y-0.5 transition-all active:scale-95 border-none h-14"
               >
                 <Upload size={18} strokeWidth={3} />
                 SUBIR ARCHIVO
-              </button>
+              </Button>
             )}
           </div>
 
@@ -85,10 +88,14 @@ export function DeliverableSidebar({ deliverable, onOpenUpload }: DeliverableSid
           </div>
         </div>
         
-        <button className="w-full py-3 px-4 rounded-xl border border-slate-200 flex items-center justify-center gap-3 text-sm font-bold text-[var(--text-primary)] hover:bg-slate-50 hover:border-slate-300 transition-all shadow-sm active:scale-95">
-          <MessageSquare size={18} className="text-[var(--color-brand-500)]" />
-          Consultar
-        </button>
+        <Button 
+          onClick={onOpenReviewRequest}
+          className="w-full py-4 px-4 rounded-2xl text-white flex items-center justify-center gap-3 text-sm font-black shadow-lg shadow-[var(--color-brand-100)] hover:-translate-y-0.5 transition-all active:scale-95 border-none h-14"
+          style={{ background: 'var(--color-button-bg)' }}
+        >
+          <MessageSquare size={18} strokeWidth={3} />
+          SOLICITAR REVISIÓN
+        </Button>
       </Card>
     </div>
   );

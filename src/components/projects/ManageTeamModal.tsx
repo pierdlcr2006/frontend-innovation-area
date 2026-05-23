@@ -198,7 +198,7 @@ export function ManageTeamModal({ isOpen, onClose, members }: ManageTeamModalPro
                       <Button 
                         onClick={handleInvite}
                         disabled={isInviting || !inviteEmail}
-                        className="h-14 px-8 rounded-2xl bg-[var(--text-primary)] hover:bg-[#051126] text-white font-black shadow-lg shadow-blue-100 transition-all active:scale-95 uppercase tracking-wider"
+                        className="h-14 px-8 rounded-2xl bg-[var(--text-primary)] hover:bg-[var(--btn-primary-hover)] text-white font-black shadow-lg shadow-blue-100 transition-all active:scale-95 uppercase tracking-wider"
                       >
                         {isInviting ? 'Enviando...' : 'Invitar'}
                       </Button>
@@ -229,7 +229,7 @@ export function ManageTeamModal({ isOpen, onClose, members }: ManageTeamModalPro
                           </div>
                           <Button 
                             onClick={() => handleCancelInvite(email)}
-                            className="bg-[var(--text-primary)] text-rose-500 hover:bg-[#051126] rounded-xl px-4 py-2 text-[10px] font-black uppercase tracking-wider transition-all shadow-md active:scale-95"
+                            className="bg-[var(--text-primary)] text-rose-500 hover:bg-[var(--btn-primary-hover)] rounded-xl px-4 py-2 text-[10px] font-black uppercase tracking-wider transition-all shadow-md active:scale-95"
                           >
                             Cancelar
                           </Button>

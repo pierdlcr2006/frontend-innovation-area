@@ -1,6 +1,7 @@
 import { Users, Settings } from 'lucide-react';
 import { Card } from '../ui/Card';
 import { Avatar } from '../ui/Avatar';
+import { Button } from '../ui/Button';
 import { ManageTeamModal } from './ManageTeamModal';
 import type { TeamMember } from '../../lib/mockData';
 import { useState } from 'react';
@@ -21,13 +22,13 @@ export function TeamMembersCard({ members }: TeamMembersCardProps) {
         </div>
         
         {/* Manage Button — Replaces the member count */}
-        <button 
+        <Button 
           onClick={() => setIsManageModalOpen(true)}
-          className="w-10 h-10 rounded-2xl bg-[var(--text-primary)] text-white flex items-center justify-center hover:bg-[#051126] hover:scale-110 transition-all shadow-lg active:scale-95 group shrink-0 ml-2"
+          className="w-10 h-10 rounded-2xl bg-[var(--text-primary)] hover:bg-[var(--btn-primary-hover)] hover:scale-110 transition-all shadow-lg active:scale-95 group shrink-0 ml-2 border-none p-0 flex items-center justify-center text-white"
           title="Gestionar equipo"
         >
           <Settings size={20} className="group-hover:rotate-90 transition-transform duration-500" />
-        </button>
+        </Button>
       </div>
       
       <div className="flex flex-col gap-4">

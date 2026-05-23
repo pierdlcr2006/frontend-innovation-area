@@ -1,5 +1,6 @@
 import { useState, useRef } from 'react';
 import { Rocket, X, Upload, CheckCircle2, FileText } from 'lucide-react';
+import { Button } from '../ui/Button';
 import { gsap } from '../../lib/gsapConfig.ts';
 import { useGSAP } from '@gsap/react';
 import { cn } from '../../lib/utils.ts';
@@ -100,13 +101,14 @@ export function RocketUploadModal({ isOpen, onClose, onUploadSuccess, currentFil
         ref={modalRef}
         className="relative w-full max-w-md bg-white rounded-[32px] shadow-2xl overflow-hidden"
       >
-        <button 
+        <Button 
+          variant="ghost"
           onClick={resetAndClose}
           disabled={isUploading}
-          className="absolute top-6 right-6 p-2 rounded-full hover:bg-slate-100 transition-colors z-10 disabled:opacity-0"
+          className="absolute top-6 right-6 p-2 h-auto w-auto rounded-full hover:bg-slate-100 transition-colors z-10 disabled:opacity-0 border-none shrink-0"
         >
           <X size={20} className="text-slate-400" />
-        </button>
+        </Button>
 
         <div className="p-8 pt-12 min-h-[400px] flex flex-col items-center justify-center text-center">
           
@@ -158,16 +160,16 @@ export function RocketUploadModal({ isOpen, onClose, onUploadSuccess, currentFil
               </div>
             </label>
 
-            <button 
+            <Button 
               onClick={handleUpload}
               disabled={!file && !currentFileName}
               className={cn(
-                "w-full mt-8 py-4 rounded-2xl font-bold text-white shadow-lg transition-all active:scale-95 disabled:opacity-50 disabled:pointer-events-none",
-                file ? "bg-[var(--color-brand-500)] shadow-[var(--color-brand-200)]" : "bg-slate-800"
+                "w-full mt-8 rounded-2xl h-14 font-bold text-white shadow-lg transition-all active:scale-95 disabled:opacity-50 disabled:pointer-events-none border-none",
+                file ? "bg-[var(--color-brand-500)] shadow-[var(--color-brand-200)] hover:brightness-110" : "bg-slate-800 hover:bg-slate-900"
               )}
             >
               {currentFileName ? 'Actualizar entrega' : 'Enviar ahora'}
-            </button>
+            </Button>
           </div>
 
           {/* Rocket Animation Layer */}

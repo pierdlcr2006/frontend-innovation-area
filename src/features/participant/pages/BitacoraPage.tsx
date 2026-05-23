@@ -19,7 +19,7 @@ import { Avatar } from '../../../components/ui/Avatar.tsx';
 import { Modal, ModalContent, ModalHeader, ModalTitle } from '../../../components/ui/Modal.tsx';
 import { Input } from '../../../components/ui/Input.tsx';
 import { Badge } from '../../../components/ui/Badge.tsx';
-import { Breadcrumbs } from '../../../components/ui/Breadcrumbs.tsx';
+import { PageWrapper } from '../../../components/layout/PageWrapper.tsx';
 import { MOCK_MY_TEAM_PROJECTS, MOCK_TEAM_MEMBERS, type TeamMember } from '../../../lib/mockData.ts';
 import { cn } from '../../../lib/utils.ts';
 import { useGSAP } from '@gsap/react';
@@ -170,48 +170,38 @@ export function BitacoraPage() {
     : [];
 
   return (
-    <div className="flex h-[calc(100dvh-64px)] overflow-hidden bg-white">
+    <div className="flex h-full w-full overflow-hidden bg-white">
       
       {/* ─── MAIN AREA: Bitacora Content ─── */}
-      <main className="flex-1 flex flex-col min-w-0 bg-slate-50/30">
+      <main className="flex-1 flex flex-col min-w-0 bg-slate-50/30 overflow-y-auto custom-scrollbar">
         
-        {/* Header con estilo PageWrapper */}
-        <header className="px-8 py-10 bg-white">
-          <div className="flex flex-col gap-4">
-            <h1 className="text-3xl font-black text-[var(--text-primary)] tracking-tight">
-              Bitácoras de Auditoría
-            </h1>
-            
-            <Breadcrumbs 
-              items={[
-                { 
-                  label: 'Miembros del Equipo', 
-                  active: !selectedMember,
-                  href: '#',
-                },
-                ...(selectedMember ? [{ 
-                  label: selectedMember.name, 
-                  active: !selectedBitacora,
-                  href: '#',
-                }] : []),
-                ...(selectedBitacora ? [{ 
-                  label: selectedBitacora.name, 
-                  active: true 
-                }] : [])
-              ].map((item, i) => ({
-                ...item,
-                onClick: (e: React.MouseEvent) => {
-                  e.preventDefault();
-                  if (i === 0) { setSelectedMember(null); setSelectedBitacora(null); }
-                  if (i === 1 && selectedBitacora) { setSelectedBitacora(null); }
-                }
-              })) as any} 
-            />
-          </div>
-        </header>
-
-        {/* Content Area */}
-        <div className="flex-1 overflow-y-auto p-6 custom-scrollbar-minimal">
+        <PageWrapper
+          title="Bitácoras de Auditoría"
+          breadcrumbs={[
+            { 
+              label: 'Miembros del Equipo', 
+              active: !selectedMember,
+              href: '#',
+            },
+            ...(selectedMember ? [{ 
+              label: selectedMember.name, 
+              active: !selectedBitacora,
+              href: '#',
+            }] : []),
+            ...(selectedBitacora ? [{ 
+              label: selectedBitacora.name, 
+              active: true 
+            }] : [])
+          ].map((item, i) => ({
+            ...item,
+            onClick: (e: React.MouseEvent) => {
+              e.preventDefault();
+              if (i === 0) { setSelectedMember(null); setSelectedBitacora(null); }
+              if (i === 1 && selectedBitacora) { setSelectedBitacora(null); }
+            }
+          })) as any}
+          className="pb-20"
+        >
           
           {!selectedProjectId ? (
             
@@ -408,7 +398,7 @@ export function BitacoraPage() {
 
             </div>
           )}
-        </div>
+        </PageWrapper>
       </main>
 
       {/* ─── RIGHT SIDEBAR ─── */}

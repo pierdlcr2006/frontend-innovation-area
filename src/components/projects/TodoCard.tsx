@@ -13,10 +13,13 @@ export function TodoCard({ deliverables }: TodoCardProps) {
     <Card className="p-6 bg-white border-[var(--border-subtle)] shadow-sm">
       <div className="flex items-center justify-between mb-6">
         <div className="flex items-center gap-2">
-          <ClipboardCheck size={20} className="text-blue-500" />
+          <ClipboardCheck size={20} style={{ color: 'var(--icon-default-color)' }} />
           <h3 className="font-bold text-[var(--text-primary)]">Por hacer</h3>
         </div>
-        <span className="w-5 h-5 bg-orange-500 text-white text-[10px] font-bold flex items-center justify-center rounded-full">
+        <span 
+          className="w-5 h-5 text-white text-[10px] font-bold flex items-center justify-center rounded-full"
+          style={{ backgroundColor: 'var(--icon-default-color)' }}
+        >
           {pendingTasks.length}
         </span>
       </div>

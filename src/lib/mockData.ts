@@ -8,6 +8,40 @@ export interface Deliverable {
   status: 'delivered' | 'pending' | 'upcoming';
 }
 
+export interface ScheduleMilestone {
+  id: string;
+  title: string;
+  date: string;
+  status: 'pending' | 'review' | 'completed' | 'delayed';
+  description: string;
+  evidence?: {
+    type: 'pdf' | 'link' | 'github';
+    url: string;
+    name: string;
+  };
+  mentorFeedback?: {
+    status: 'approved' | 'observed';
+    comment: string;
+    date: string;
+  };
+  comments: Array<{
+    id: string;
+    author: string;
+    text: string;
+    date: string;
+    avatar?: string;
+  }>;
+}
+
+export interface SchedulePhase {
+  id: string;
+  title: string;
+  startDate: string;
+  endDate: string;
+  color: string;
+  milestones: ScheduleMilestone[];
+}
+
 export interface DeliverableDetail extends Deliverable {
   description: string;
   steps: string[];
@@ -354,6 +388,47 @@ export const MOCK_PROJECT_CHATS: Record<string, ChatMessage[]> = {
   ]
 };
 
+export const MOCK_ADVISOR_CHATS: Record<string, ChatMessage[]> = {
+  'tp1': [
+    {
+      id: 'ma1',
+      senderId: 'mentor1',
+      senderName: 'Dr. José Ramírez',
+      senderAvatar: 'https://i.pravatar.cc/150?u=mentor1',
+      content: 'Hola Jair, he revisado tu propuesta de Energía Renovable. Tenemos que ajustar el presupuesto.',
+      timestamp: 'Ayer, 04:20 PM'
+    },
+    {
+      id: 'ma2',
+      senderId: 'u1',
+      senderName: 'Jair Román Mauricio',
+      senderAvatar: 'https://i.pravatar.cc/150?u=jair',
+      content: 'Entendido Dr. Ramírez. ¿Podemos agendar una reunión para mañana?',
+      timestamp: 'Ayer, 04:35 PM'
+    }
+  ],
+  'tp2': [
+    {
+      id: 'ma3',
+      senderId: 'mentor2',
+      senderName: 'Dra. Elena Vizcarra',
+      senderAvatar: 'https://i.pravatar.cc/150?u=mentor2',
+      content: 'Jair, el avance de Salud Digital es impresionante. Sigan así.',
+      timestamp: 'Hoy, 09:00 AM'
+    }
+  ],
+  'tp3': [
+    {
+      id: 'ma4',
+      senderId: 'mentor3',
+      senderName: 'Ing. Roberto Gómez',
+      senderAvatar: 'https://i.pravatar.cc/150?u=mentor3',
+      content: '¿Cómo van con el kit de robótica? Avísame si necesitas ayuda con el ensamblaje.',
+      timestamp: 'Hace 2 horas'
+    }
+  ]
+};
+
 export const MOCK_CHAT_MESSAGES: ChatMessage[] = MOCK_PROJECT_CHATS['tp1'];
 
 export interface TeamFile {
@@ -433,4 +508,280 @@ export const MOCK_PROJECT_FILES: Record<string, TeamFile[]> = {
   ]
 };
 
-export const MOCK_TEAM_FILES: TeamFile[] = MOCK_PROJECT_FILES['tp1'];
+export interface SessionActa {
+  id: string;
+  projectId: string;
+  title: string;
+  date: string;
+  time: string;
+  type: 'virtual' | 'presencial';
+  link?: string;
+  location?: string;
+  status: 'upcoming' | 'completed' | 'cancelled';
+  acta?: {
+    summary: string;
+    attendance: { name: string; attended: boolean; avatar?: string; role?: string }[];
+    agreements: { id: string; task: string; dueDate: string; status: 'pending' | 'completed' }[];
+    mentorFeedback: string;
+  };
+}
+
+export const MOCK_SESSIONS_AND_ACTAS: SessionActa[] = [
+  {
+    id: 's1',
+    projectId: 'tp1',
+    title: 'Revisión de Arquitectura - Etapa 1',
+    date: '2024-04-10',
+    time: '14:30 - 15:30',
+    type: 'virtual',
+    link: 'https://meet.google.com/abc-defg-hij',
+    status: 'upcoming'
+  },
+  {
+    id: 's2',
+    projectId: 'tp1',
+    title: 'Feedback de Prototipo Funcional',
+    date: '2024-03-28',
+    time: '10:00 - 11:30',
+    type: 'presencial',
+    location: 'Laboratorio de Innovación - Lab 402',
+    status: 'completed',
+    acta: {
+      summary: "Durante esta sesión de seguimiento técnico, se realizó una revisión exhaustiva del primer prototipo funcional de los paneles solares inteligentes. El equipo presentó los avances en el sistema de orientación automatizado y la integración de los sensores de luminosidad. Se observó un desempeño satisfactorio en la captura de energía durante las horas pico, superando las expectativas iniciales en un 15%. Sin embargo, se detectaron ruidos significativos en la señal del sensor de posición durante condiciones de baja iluminación, lo cual podría afectar la precisión a largo plazo. Se discutió la necesidad de implementar filtros digitales y optimizar el consumo energético del microcontrolador en modo reposo. Además, se revisó la documentación técnica y se validó que el cronograma de entregas se mantiene según lo planificado para la siguiente fase de pruebas en campo.",
+      attendance: [
+        { name: 'Jair Román Mauricio', attended: true, avatar: 'https://i.pravatar.cc/150?u=jair', role: 'Líder' },
+        { name: 'Ana García', attended: true, avatar: 'https://i.pravatar.cc/150?u=ana', role: 'Desarrolladora' },
+        { name: 'Carlos Mendoza', attended: false, avatar: 'https://i.pravatar.cc/150?u=carlos', role: 'Hardware' },
+        { name: 'Dr. José Ramírez', attended: true, avatar: 'https://i.pravatar.cc/150?u=academic_senior', role: 'Asesor' }
+      ],
+      agreements: [
+        { id: 'a1', task: 'Implementar filtro de paso bajo en el sensor', dueDate: '05 Abr', status: 'pending' },
+        { id: 'a2', task: 'Actualizar diagrama de flujo de datos', dueDate: '02 Abr', status: 'completed' }
+      ],
+      mentorFeedback: 'Buen avance técnico. Prioricen la estabilidad de la lectura antes de pasar a la integración con la nube.'
+    }
+  },
+  {
+    id: 's3',
+    projectId: 'tp2',
+    title: 'Planificación de Telemedicina',
+    date: '2024-04-15',
+    time: '09:00 - 10:00',
+    type: 'virtual',
+    link: 'https://meet.google.com/xyz-qwert-yui',
+    status: 'upcoming'
+  }
+];
+
+export interface MentorMessage {
+  id: string;
+  sender: string;
+  date: string;
+  text: string;
+  avatar: string;
+}
+
+export const MOCK_PROJECT_MENTOR_MESSAGES: Record<string, MentorMessage[]> = {
+  'tp1': [
+    { 
+      id: 'm1', 
+      sender: 'Dr. José Ramírez', 
+      date: '1 Abr', 
+      text: '"Buen avance. Refuerza la metodología en el informe de Etapa 2 antes de entregarlo."',
+      avatar: 'https://i.pravatar.cc/150?u=academic_senior'
+    },
+    { 
+      id: 'm2', 
+      sender: 'Dr. José Ramírez', 
+      date: '28 Mar', 
+      text: '"El prototipo se ve prometedor. Agreguen métricas de rendimiento en la sección técnica."',
+      avatar: 'https://i.pravatar.cc/150?u=academic_senior'
+    }
+  ],
+  'tp2': [
+    { 
+      id: 'm3', 
+      sender: 'Dra. Elena Vizcarra', 
+      date: '2 Abr', 
+      text: '"Excelente trabajo en la integración de la API de salud. Sigan con la validación de datos."',
+      avatar: 'https://i.pravatar.cc/150?u=mentor2'
+    }
+  ],
+  'tp3': [
+    { 
+      id: 'm4', 
+      sender: 'Ing. Roberto Gómez', 
+      date: 'Hace 3 días', 
+      text: '"Revisen el ensamblaje de los motores, parece haber una pequeña holgura."',
+      avatar: 'https://i.pravatar.cc/150?u=mentor3'
+    }
+  ]
+};
+
+export interface RubricCriterion {
+  id: string;
+  criterion: string;
+  levels: {
+    excellent: number;
+    good: number;
+    needsImprovement: number;
+    unacceptable: number;
+  };
+  score: number;
+  feedback?: string;
+}
+
+export interface Evaluation {
+  id: number;
+  milestone: string;
+  score: number;
+  date: string;
+  status: 'Aprobado' | 'En revisión' | 'Rechazado';
+  feedback: string;
+  mentor: {
+    name: string;
+    avatar: string;
+  };
+  rubric: RubricCriterion[];
+}
+
+export const MOCK_EVALUATIONS: Evaluation[] = [
+  { 
+    id: 1, 
+    milestone: 'Propuesta Inicial', 
+    score: 19.5, 
+    date: '15 ENE 2024', 
+    status: 'Aprobado', 
+    feedback: 'Excelente planteamiento del problema. Se recomienda profundizar en el análisis de competidores directos.', 
+    mentor: {
+      name: 'Dr. Ramírez',
+      avatar: 'https://i.pravatar.cc/150?u=academic_senior'
+    },
+    rubric: [
+      { id: 'r1', criterion: 'Establece adecuadamente el tema a analizar.', levels: { excellent: 2, good: 1.5, needsImprovement: 1, unacceptable: 0.5 }, score: 2 },
+      { id: 'r2', criterion: 'Describe adecuadamente las ideas principales o resumen.', levels: { excellent: 3, good: 2, needsImprovement: 1, unacceptable: 0.5 }, score: 3 },
+      { id: 'r3', criterion: 'Analiza la intención del autor, calidad de texto y destinatario.', levels: { excellent: 3, good: 2, needsImprovement: 1, unacceptable: 0.5 }, score: 3 },
+      { id: 'r4', criterion: 'Otorga un juicio de valor u opinión central.', levels: { excellent: 3, good: 2, needsImprovement: 1, unacceptable: 0.5 }, score: 3 },
+      { id: 'r5', criterion: 'Argumenta en base a sus experiencia y referencia de otras fuentes.', levels: { excellent: 3, good: 2, needsImprovement: 1, unacceptable: 0.5 }, score: 3 },
+      { id: 'r6', criterion: 'Relaciona el tema con aspectos de la realidad.', levels: { excellent: 3, good: 2, needsImprovement: 1, unacceptable: 0.5 }, score: 3 },
+      { id: 'r7', criterion: 'Respeta las reglas ortográficas.', levels: { excellent: 3, good: 2, needsImprovement: 1, unacceptable: 0.5 }, score: 2.5 },
+    ]
+  },
+  { 
+    id: 2, 
+    milestone: 'Prototipado Alfa', 
+    score: 17.8, 
+    date: '12 FEB 2024', 
+    status: 'Aprobado', 
+    feedback: 'La arquitectura técnica es robusta, pero la interfaz de usuario necesita iteración en accesibilidad.', 
+    mentor: {
+      name: 'Ing. Morales',
+      avatar: 'https://i.pravatar.cc/150?u=mentor3'
+    },
+    rubric: [
+      { id: 'r1', criterion: 'Funcionalidad del prototipo', levels: { excellent: 5, good: 4, needsImprovement: 3, unacceptable: 1 }, score: 4.5 },
+      { id: 'r2', criterion: 'Diseño de Interfaz (UI)', levels: { excellent: 5, good: 4, needsImprovement: 2, unacceptable: 0 }, score: 3.5 },
+      { id: 'r3', criterion: 'Experiencia de Usuario (UX)', levels: { excellent: 5, good: 4, needsImprovement: 3, unacceptable: 1 }, score: 4.8 },
+      { id: 'r4', criterion: 'Documentación técnica', levels: { excellent: 5, good: 3, needsImprovement: 2, unacceptable: 0 }, score: 5 },
+    ]
+  },
+  { 
+    id: 3, 
+    milestone: 'Validación Técnica', 
+    score: 18.2, 
+    date: '05 MAR 2024', 
+    status: 'Aprobado', 
+    feedback: 'Resultados de pruebas contundentes. Gran trabajo en la optimización de recursos.', 
+    mentor: {
+      name: 'Dra. Solís',
+      avatar: 'https://i.pravatar.cc/150?u=mentor2'
+    },
+    rubric: [
+      { id: 'r1', criterion: 'Pruebas de estrés', levels: { excellent: 10, good: 8, needsImprovement: 5, unacceptable: 2 }, score: 9 },
+      { id: 'r2', criterion: 'Optimización de código', levels: { excellent: 10, good: 7, needsImprovement: 4, unacceptable: 0 }, score: 9.2 },
+    ]
+  },
+];
+
+export const MOCK_CRONOGRAMA: SchedulePhase[] = [
+  {
+    id: 'p1',
+    title: 'Investigación y Empatía',
+    startDate: '2024-03-01',
+    endDate: '2024-03-15',
+    color: '#1e3a8a',
+    milestones: [
+      {
+        id: 'm1',
+        title: 'Mapa de Empatía',
+        date: '2024-03-05',
+        status: 'completed',
+        description: 'Identificación de los dolores y necesidades del usuario final.',
+        evidence: { type: 'pdf', name: 'mapa_empatia_v1.pdf', url: '#' },
+        mentorFeedback: { status: 'approved', comment: 'Excelente profundidad en las entrevistas.', date: '2024-03-06' },
+        comments: []
+      },
+      {
+        id: 'm2',
+        title: 'Definición del Problema',
+        date: '2024-03-12',
+        status: 'completed',
+        description: 'Redacción final del Point of View (POV).',
+        comments: []
+      }
+    ]
+  },
+  {
+    id: 'p2',
+    title: 'Ideación y Prototipado',
+    startDate: '2024-03-16',
+    endDate: '2024-04-10',
+    color: '#0ea5e9',
+    milestones: [
+      {
+        id: 'm3',
+        title: 'Brainstorming de Soluciones',
+        date: '2024-03-25',
+        status: 'completed',
+        description: 'Matriz de priorización de ideas.',
+        comments: [
+          { id: 'c1', author: 'Jair Román', text: 'He subido la matriz actualizada.', date: '2024-03-24' }
+        ]
+      },
+      {
+        id: 'm4',
+        title: 'Prototipo de Baja Fidelidad',
+        date: '2024-04-05',
+        status: 'review',
+        description: 'Wireframes básicos en Figma.',
+        evidence: { type: 'link', name: 'Figma Project', url: 'https://figma.com/...' },
+        comments: []
+      }
+    ]
+  },
+  {
+    id: 'p3',
+    title: 'Validación y Ajustes',
+    startDate: '2024-04-11',
+    endDate: '2024-04-30',
+    color: '#10b981',
+    milestones: [
+      {
+        id: 'm5',
+        title: 'Testeo con Usuarios',
+        date: '2024-04-20',
+        status: 'pending',
+        description: 'Entrevistas de validación con el prototipo funcional.',
+        comments: []
+      },
+      {
+        id: 'm6',
+        title: 'Presentación Final',
+        date: '2024-04-28',
+        status: 'pending',
+        description: 'Pitch final ante el comité de innovación.',
+        comments: []
+      }
+    ]
+  }
+];

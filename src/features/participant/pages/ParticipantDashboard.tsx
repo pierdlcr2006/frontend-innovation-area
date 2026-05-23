@@ -11,6 +11,7 @@ import { PageWrapper } from '../../../components/layout/PageWrapper.tsx';
 import { Card } from '../../../components/ui/Card.tsx';
 import { Badge } from '../../../components/ui/Badge.tsx';
 import { Avatar } from '../../../components/ui/Avatar.tsx';
+import { Button } from '../../../components/ui/Button.tsx';
 import { ProgressBar } from '../../../components/ui/ProgressBar.tsx';
 import { StaggerList } from '../../../components/animations/StaggerList.tsx';
 import { InfiniteCarousel } from '../../../components/ui/InfiniteCarousel.tsx';
@@ -141,13 +142,14 @@ export function ParticipantDashboard() {
           <div className="flex flex-col gap-4">
             <div className="flex items-center gap-2 text-[var(--text-primary)] font-bold text-[10px] tracking-widest uppercase ml-1">
               PROYECTO ACTIVO 
-              <button 
+              <Button 
+                variant="navy"
                 onClick={handleSwitchProject}
-                className="p-1.5 rounded-lg bg-[var(--text-primary)] hover:bg-[var(--text-primary)]/90 text-white transition-all active:scale-90 shadow-sm"
+                className="p-1.5 h-auto w-auto rounded-lg bg-[var(--text-primary)] hover:bg-[var(--text-primary)]/90 text-white transition-all active:scale-90 shadow-sm border-none flex items-center justify-center shrink-0"
                 title="Cambiar proyecto"
               >
                 <ArrowRightLeft size={14} />
-              </button>
+              </Button>
             </div>
 
             <div 
@@ -262,9 +264,9 @@ export function ParticipantDashboard() {
                           <div className="mt-3">
                             <Badge 
                               className={`
-                                ${call.variant === 'danger' ? 'bg-[#ff004c]' : 
-                                  call.variant === 'warning' ? 'bg-[#f59e0b]' : 
-                                  call.variant === 'info' ? 'bg-[#00a6ff]' : 'bg-[#334155]'}
+                                ${call.variant === 'danger' ? 'bg-[var(--color-danger)]' : 
+                                  call.variant === 'warning' ? 'bg-[var(--color-warning)]' : 
+                                  call.variant === 'info' ? 'bg-[var(--color-info)]' : 'bg-[var(--text-secondary)]'}
                                 text-white border-0 font-extrabold text-[8px] px-4 py-2 rounded-full uppercase tracking-widest
                               `}
                             >
@@ -289,9 +291,12 @@ export function ParticipantDashboard() {
                 </div>
                 <h2 className="text-sm sm:text-lg font-bold text-[var(--text-primary)]">Bitácora — Últimas actualizaciones</h2>
               </div>
-              <button className="flex items-center gap-2 text-sm font-bold text-[var(--text-primary)] hover:gap-3 transition-all">
+              <Button 
+                variant="ghost" 
+                className="flex items-center gap-2 text-sm font-bold text-[var(--text-primary)] hover:gap-3 transition-all h-auto w-auto p-0 hover:bg-transparent border-none uppercase-none tracking-normal"
+              >
                 Ver todo <ArrowRight size={18} />
-              </button>
+              </Button>
             </div>
 
             <StaggerList className="flex flex-col gap-3">

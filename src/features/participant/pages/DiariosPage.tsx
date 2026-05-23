@@ -2,11 +2,7 @@ import { useState, useMemo } from 'react';
 import { LayoutTemplate, Plus, Pencil, Star } from 'lucide-react';
 import { cn } from '../../../lib/utils.ts';
 import { Button } from '../../../components/ui/Button.tsx';
-<<<<<<< Updated upstream
-import { ContextSidebar, ContextSidebarSection } from '../../../components/ui/ContextSidebar.tsx';
-=======
 import { Input } from '../../../components/ui/Input.tsx';
->>>>>>> Stashed changes
 import { Modal, ModalContent, ModalHeader, ModalTitle } from '../../../components/ui/Modal.tsx';
 import { KanbanBoard } from '../../../components/kanban/KanbanBoard.tsx';
 import { CardDetailModal } from '../../../components/kanban/CardDetailModal.tsx';
@@ -118,7 +114,7 @@ export function DiariosPage() {
   }, [currentView, activeBoard]);
 
   return (
-    <div className="flex h-[calc(100dvh-64px)] overflow-hidden bg-white">
+    <div className="flex h-full w-full overflow-hidden bg-white">
       {/* ─── MAIN AREA ─── */}
       <main className={cn(
         "flex-1 flex flex-col min-w-0 bg-slate-50/30 overflow-x-hidden",
@@ -127,13 +123,12 @@ export function DiariosPage() {
         <PageWrapper
           title={currentView === 'kanban' ? activeBoard?.title : 'Diarios de Progreso'}
           breadcrumbs={breadcrumbs as any}
-          fullWidth={currentView === 'kanban'}
           className={cn(currentView === 'kanban' && "h-full flex flex-col")}
           action={
             currentView === 'grid' ? (
               <Button 
                 onClick={() => setIsCreateModalOpen(true)}
-                className="rounded-xl shadow-lg bg-[var(--text-primary)] hover:bg-[#0c1a2e] text-white flex items-center gap-2 px-4 h-10 border-none transition-all active:scale-95"
+                className="rounded-xl shadow-lg bg-[var(--text-primary)] hover:bg-[var(--btn-primary-hover)] text-white flex items-center gap-2 px-4 h-10 border-none transition-all active:scale-95"
               >
                 <Plus size={18} className="text-white" />
                 <span className="font-bold text-white">Crear Tablero</span>
@@ -258,21 +253,19 @@ export function DiariosPage() {
           </ModalHeader>
           
           <form onSubmit={handleCreateBoard} className="space-y-6">
-            <div className="space-y-2">
-              <label className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] ml-1">Nombre del tablero</label>
-              <input 
-                type="text" 
-                value={newBoardName}
-                onChange={(e) => setNewBoardName(e.target.value)}
-                placeholder="Ej: Marketing, Desarrollo..."
-                className="w-full h-14 bg-slate-50 border border-slate-100 rounded-2xl px-5 font-bold text-slate-700 focus:bg-white focus:border-[var(--color-brand-400)] focus:ring-4 focus:ring-[var(--color-brand-500)]/10 outline-none transition-all placeholder:text-slate-300"
-                autoFocus
-              />
-            </div>
+            <Input 
+              label="Nombre del tablero"
+              type="text" 
+              value={newBoardName}
+              onChange={(e) => setNewBoardName(e.target.value)}
+              placeholder="Ej: Marketing, Desarrollo..."
+              className="h-14 rounded-2xl bg-slate-50 border-slate-100 font-bold focus:bg-white placeholder:text-slate-300"
+              autoFocus
+            />
 
             <div className="pt-4 flex gap-3">
               <Button type="button" variant="ghost" onClick={() => setIsCreateModalOpen(false)} className="flex-1 h-14 rounded-2xl font-bold">Cancelar</Button>
-              <Button type="submit" disabled={!newBoardName.trim()} className="flex-1 h-14 rounded-2xl bg-[var(--text-primary)] hover:bg-[#0c1a2e] text-white font-bold shadow-xl shadow-slate-200 border-none">Crear Tablero</Button>
+              <Button type="submit" disabled={!newBoardName.trim()} className="flex-1 h-14 rounded-2xl bg-[var(--text-primary)] hover:bg-[var(--btn-primary-hover)] text-white font-bold shadow-xl shadow-slate-200 border-none">Crear Tablero</Button>
             </div>
           </form>
         </ModalContent>
@@ -289,14 +282,18 @@ export function DiariosPage() {
           </ModalHeader>
           
           <form onSubmit={handleRenameBoard} className="space-y-6">
-            <div className="space-y-2">
-              <label className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] ml-1">Nuevo nombre</label>
-              <input type="text" value={newBoardName} onChange={(e) => setNewBoardName(e.target.value)} className="w-full h-14 bg-slate-50 border border-slate-100 rounded-2xl px-5 font-bold text-slate-700 focus:bg-white focus:border-[var(--color-brand-400)] focus:ring-4 focus:ring-[var(--color-brand-500)]/10 outline-none transition-all" autoFocus />
-            </div>
+            <Input 
+              label="Nuevo nombre"
+              type="text" 
+              value={newBoardName} 
+              onChange={(e) => setNewBoardName(e.target.value)} 
+              className="h-14 rounded-2xl bg-slate-50 border-slate-100 font-bold focus:bg-white"
+              autoFocus 
+            />
 
             <div className="pt-4 flex gap-3">
               <Button type="button" variant="ghost" onClick={() => setIsRenameModalOpen(false)} className="flex-1 h-14 rounded-2xl font-bold">Cancelar</Button>
-              <Button type="submit" disabled={!newBoardName.trim()} className="flex-1 h-14 rounded-2xl bg-[var(--text-primary)] hover:bg-[#0c1a2e] text-white font-bold shadow-xl shadow-slate-200 border-none">Guardar Cambios</Button>
+              <Button type="submit" disabled={!newBoardName.trim()} className="flex-1 h-14 rounded-2xl bg-[var(--text-primary)] hover:bg-[var(--btn-primary-hover)] text-white font-bold shadow-xl shadow-slate-200 border-none">Guardar Cambios</Button>
             </div>
           </form>
         </ModalContent>
