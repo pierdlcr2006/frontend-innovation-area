@@ -14,6 +14,7 @@ import {
 
 import { PageWrapper } from '../../../components/layout/PageWrapper.tsx';
 import { Card } from '../../../components/ui/Card.tsx';
+import { Button } from '../../../components/ui/Button.tsx';
 import { ConvocatoriaHero } from '../../../components/convocatoria/ConvocatoriaHero.tsx';
 import { PostulacionWizard } from '../../../components/convocatoria/PostulacionWizard.tsx';
 import { MOCK_CONVOCATORIAS } from '../../../lib/mockData.ts';
@@ -22,7 +23,7 @@ import { cn } from '../../../lib/utils.ts';
 import { Modal, ModalTrigger } from '../../../components/ui/Modal.tsx';
 import { gsap } from '../../../lib/gsapConfig.ts';
 import { useGSAP } from '@gsap/react';
-import { Breadcrumbs } from '../../../components/ui/Breadcrumbs.tsx';
+
 
 const TABS = ['General', 'Requisitos', 'Fechas', 'Consultas'];
 
@@ -42,15 +43,14 @@ export function ConvocatoriaDetailPage() {
   }, { scope: containerRef, dependencies: [id] });
 
   return (
-    <PageWrapper className="pb-20">
+    <PageWrapper 
+      breadcrumbs={[
+        { label: 'INICIO', href: '/dashboard' },
+        { label: convocatoria.title, active: true }
+      ]}
+      className="pb-20"
+    >
         <div ref={containerRef}>
-          {/* Breadcrumbs Navigation */}
-          <div className="mb-6">
-            <Breadcrumbs items={[
-              { label: 'INICIO', href: '/dashboard' },
-              { label: convocatoria.title, active: true }
-            ]} />
-          </div>
 
           <div className="conv-hero">
             <ConvocatoriaHero 
@@ -189,10 +189,10 @@ export function ConvocatoriaDetailPage() {
                 <div className="flex flex-col gap-4">
                   <Modal>
                     <ModalTrigger asChild>
-                      <button className="w-full py-4 px-6 bg-[var(--text-primary)] text-white rounded-2xl font-bold flex items-center justify-center gap-3 hover:bg-[#051125] transition-all shadow-lg active:scale-95 group">
+                      <Button className="w-full h-14 rounded-2xl gap-3 group">
                         Postular al proyecto
                         <Send size={18} className="group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" />
-                      </button>
+                      </Button>
                     </ModalTrigger>
                     <PostulacionWizard />
                   </Modal>
@@ -247,10 +247,13 @@ function PostulationStatusCard({ status }: { status: keyof typeof PROJECT_STATUS
           </div>
         </div>
 
-        <button className="w-full py-3 bg-white border border-slate-200 text-[var(--text-primary)] rounded-xl text-xs font-bold flex items-center justify-center gap-2 hover:bg-slate-50 transition-all active:scale-95">
+        <Button 
+          variant="outlined"
+          className="w-full h-11 rounded-xl text-xs gap-2"
+        >
           <FileText size={14} className="text-slate-400" />
           Ver mi propuesta
-        </button>
+        </Button>
       </div>
     </Card>
   );

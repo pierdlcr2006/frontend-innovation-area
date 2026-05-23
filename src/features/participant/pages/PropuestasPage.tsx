@@ -79,8 +79,7 @@ export function PropuestasPage() {
   // GSAP Animations
   useGSAP(() => {
     const tl = gsap.timeline();
-    tl.from('.prop-header', { opacity: 0, y: -20, duration: 0.6, ease: 'power2.out' })
-      .from('.prop-content', { opacity: 0, y: 30, duration: 0.7, ease: 'power3.out' }, '-=0.3')
+    tl.from('.prop-content', { opacity: 0, y: 30, duration: 0.7, ease: 'power3.out' })
       .from('.prop-sidebar', { opacity: 0, x: 20, duration: 0.7, ease: 'power3.out' }, '-=0.5');
   }, { scope: containerRef });
 
@@ -150,45 +149,42 @@ export function PropuestasPage() {
   }
 
   return (
-    <PageWrapper className="pb-20">
-      <div ref={containerRef}>
-        {/* Header */}
-        <div className="prop-header mb-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div>
-            <h1 className="text-3xl font-black text-[var(--text-primary)] flex items-center gap-3">
-              <div className="w-12 h-12 rounded-2xl bg-[var(--color-brand-50)] flex items-center justify-center text-[var(--color-brand-500)]">
-                <Lightbulb size={28} />
-              </div>
-              Nueva Propuesta
-            </h1>
-            <p className="text-[var(--text-muted)] mt-1 ml-15">Estructura tu idea innovadora y prepárala para la validación.</p>
-          </div>
-          
-          <div className="flex items-center gap-3 ml-15 md:ml-0">
+    <PageWrapper 
+      title="Nueva Propuesta"
+      subtitle="Estructura tu idea innovadora y prepárala para la validación"
+      titleIcon={<Lightbulb size={28} />}
+      breadcrumbs={[
+        { label: 'INICIO', href: '/dashboard' },
+        { label: 'Nueva Propuesta', active: true }
+      ]}
+      action={
+        <div className="flex items-center gap-3">
+          <div className={cn(
+            "flex items-center gap-2 px-4 py-2 rounded-full text-[10px] font-black uppercase tracking-widest transition-all duration-300",
+            isSaving 
+              ? "bg-amber-50 text-amber-600 border border-amber-100" 
+              : "bg-emerald-50 text-emerald-600 border border-emerald-100"
+          )}>
             <div className={cn(
-              "flex items-center gap-2 px-4 py-2 rounded-full text-[10px] font-black uppercase tracking-widest transition-all duration-300",
-              isSaving 
-                ? "bg-amber-50 text-amber-600 border border-amber-100" 
-                : "bg-emerald-50 text-emerald-600 border border-emerald-100"
-            )}>
-              <div className={cn(
-                "w-2 h-2 rounded-full",
-                isSaving ? "bg-amber-500 animate-spin border-t-transparent border-2" : "bg-emerald-500 animate-pulse"
-              )} />
-              {isSaving ? 'Guardando...' : 'Borrador guardado'}
-            </div>
-            <Button 
-              variant="primary" 
-              onClick={handleSave} 
-              disabled={isSaving}
-              className="gap-2 h-10 px-6 rounded-xl shadow-lg shadow-blue-200/50"
-            >
-              <Save size={16} className={cn(isSaving && "animate-bounce")} />
-              {isSaving ? 'Guardando' : 'Guardar'}
-            </Button>
+              "w-2 h-2 rounded-full",
+              isSaving ? "bg-amber-500 animate-spin border-t-transparent border-2" : "bg-emerald-500 animate-pulse"
+            )} />
+            {isSaving ? 'Guardando...' : 'Borrador guardado'}
           </div>
+          <Button 
+            variant="primary" 
+            onClick={handleSave} 
+            disabled={isSaving}
+            className="gap-2 h-10 px-6 rounded-xl shadow-lg shadow-blue-200/50"
+          >
+            <Save size={16} className={cn(isSaving && "animate-bounce")} />
+            {isSaving ? 'Guardando' : 'Guardar'}
+          </Button>
         </div>
-
+      }
+      className="pb-20"
+    >
+      <div ref={containerRef}>
         <div className="flex flex-col lg:grid lg:grid-cols-12 gap-8">
           {/* Main Editor Area */}
           <div className="prop-content lg:col-span-8 flex flex-col gap-8">
@@ -315,8 +311,9 @@ export function PropuestasPage() {
                                 </div>
                               </div>
                               {member.id !== 'me' && (
-                                <button 
-                                  className="text-slate-300 hover:text-red-500 transition-colors"
+                                <Button 
+                                  variant="ghost"
+                                  className="text-slate-300 hover:text-red-500 hover:bg-red-50 rounded-lg p-1.5 h-auto w-auto transition-colors border-none"
                                   onClick={() => setProposal({
                                     ...proposal,
                                     team: {
@@ -326,7 +323,7 @@ export function PropuestasPage() {
                                   })}
                                 >
                                   <Trash2 size={14} />
-                                </button>
+                                </Button>
                               )}
                             </div>
                           ))}
@@ -491,7 +488,14 @@ export function PropuestasPage() {
 function PostSubmissionDashboard({ proposal }: { proposal: Proposal }) {
   console.log('Visualizando propuesta enviada:', proposal.id);
   return (
-    <PageWrapper className="pb-20">
+    <PageWrapper 
+      breadcrumbs={[
+        { label: 'INICIO', href: '/dashboard' },
+        { label: 'Nueva Propuesta', href: '#' },
+        { label: 'Propuesta Enviada', active: true }
+      ]}
+      className="pb-20"
+    >
       <div className="max-w-5xl mx-auto flex flex-col gap-10">
         {/* Success Header */}
         <div className="text-center flex flex-col items-center gap-4">

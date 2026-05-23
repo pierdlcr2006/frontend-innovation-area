@@ -140,7 +140,7 @@ function StepForm({ onSubmit }: { onSubmit: (e: React.FormEvent) => void }) {
               <div className="p-2 bg-slate-50 border border-slate-100 rounded-lg"><Users size={20} /></div>
               <h3 className="font-black text-xl tracking-tight uppercase">Equipo de trabajo</h3>
             </div>
-            <Button type="button" onClick={addMember} className="bg-[var(--text-primary)] hover:bg-[#051125] text-white font-black rounded-xl px-5 h-11 flex items-center gap-2 transition-all active:scale-95 shadow-lg shadow-blue-100">
+            <Button type="button" onClick={addMember} className="bg-[var(--text-primary)] hover:bg-[var(--btn-primary-hover)] text-white font-black rounded-xl px-5 h-11 flex items-center gap-2 transition-all active:scale-95 shadow-lg shadow-blue-100">
               <UserPlus size={18} />
               Añadir miembro
             </Button>
@@ -162,13 +162,14 @@ function StepForm({ onSubmit }: { onSubmit: (e: React.FormEvent) => void }) {
                   <Input label="CORREO ELECTRÓNICO INSTITUCIONAL" placeholder="correo@institucion.edu.pe" className="focus:border-[var(--text-primary)] focus:ring-[var(--text-primary)]/20" />
                   <Input label="ROL / ESPECIALIDAD" placeholder="Ej. Diseño UX/UI" className="focus:border-[var(--text-primary)] focus:ring-[var(--text-primary)]/20" />
                 </div>
-                <button 
+                <Button 
                   type="button"
+                  variant="ghost"
                   onClick={() => removeMember(member.id)}
-                  className="mb-1 p-3 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-xl transition-all"
+                  className="mb-1 p-3 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-xl transition-all h-auto w-auto border-none"
                 >
                   <Trash2 size={22} />
-                </button>
+                </Button>
               </Card>
             ))}
           </div>
@@ -195,7 +196,7 @@ function StepForm({ onSubmit }: { onSubmit: (e: React.FormEvent) => void }) {
         </section>
 
         <div className="flex flex-col-reverse sm:flex-row items-center justify-end pt-8 sm:pt-12 border-t border-slate-100 gap-4">
-          <Button type="submit" size="lg" className="px-10 sm:px-16 rounded-[22px] shadow-2xl h-[56px] sm:h-[64px] font-bold w-full sm:w-auto bg-[var(--text-primary)] hover:bg-[#051125] text-white transition-all active:scale-95 group">
+          <Button type="submit" size="lg" className="px-10 sm:px-16 rounded-[22px] shadow-2xl h-[56px] sm:h-[64px] font-bold w-full sm:w-auto bg-[var(--text-primary)] hover:bg-[var(--btn-primary-hover)] text-white transition-all active:scale-95 group">
             Enviar postulación
             <Rocket size={18} className="ml-3 group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" />
           </Button>

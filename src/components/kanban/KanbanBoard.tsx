@@ -5,6 +5,7 @@ import type { KanbanBoard as KanbanBoardType, KanbanCard } from '../../types/kan
 import { KanbanList } from './KanbanList';
 import { Plus } from 'lucide-react';
 import { Button } from '../ui/Button';
+import { Input } from '../ui/Input';
 
 interface KanbanBoardProps {
   initialBoard: KanbanBoardType;
@@ -141,7 +142,7 @@ export function KanbanBoard({ initialBoard, onCardClick }: KanbanBoardProps) {
                   {isAddingList ? (
                     <div className="bg-[var(--surface-base)] rounded-[var(--radius-lg)] p-3 border border-[var(--border-subtle)] shadow-[var(--shadow-card)]">
                       <form onSubmit={handleAddNewList} className="flex flex-col gap-3">
-                        <input
+                        <Input
                           type="text"
                           value={newListTitle}
                           onChange={(e) => setNewListTitle(e.target.value)}

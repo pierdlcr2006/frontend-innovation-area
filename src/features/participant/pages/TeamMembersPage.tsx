@@ -5,6 +5,7 @@ import { Card } from '../../../components/ui/Card.tsx';
 import { Avatar } from '../../../components/ui/Avatar.tsx';
 import { Badge } from '../../../components/ui/Badge.tsx';
 import { Button } from '../../../components/ui/Button.tsx';
+import { Breadcrumbs } from '../../../components/ui/Breadcrumbs.tsx';
 import { MOCK_TEAM_MEMBERS } from '../../../lib/mockData.ts';
 import { useGSAP } from '@gsap/react';
 import { gsap } from '../../../lib/gsapConfig.ts';
@@ -62,13 +63,20 @@ export function TeamMembersPage() {
   }, { scope: containerRef, dependencies: [isMobileView] });
 
   return (
-    <div ref={containerRef} className="flex flex-col lg:flex-row h-[calc(100dvh-64px)] overflow-hidden bg-white">
+    <div ref={containerRef} className="flex flex-col lg:flex-row h-full w-full overflow-hidden bg-white">
         
         {/* ─── COLUMNA IZQUIERDA: Integrantes (Roster) ─── */}
-        <div className="flex-1 flex flex-col overflow-y-auto custom-scrollbar-minimal p-6 md:p-10 lg:p-16">
+        <div className="flex-1 flex flex-col overflow-y-auto custom-scrollbar-minimal p-4 md:p-6 lg:p-8">
           <div className="max-w-3xl w-full mx-auto">
             {/* Header Section */}
             <div className="header-section opacity-0 mb-10 lg:mb-16">
+              <Breadcrumbs 
+                items={[
+                  { label: 'INICIO', href: '/dashboard' },
+                  { label: 'Miembros del Equipo', active: true }
+                ]} 
+                className="mb-6"
+              />
               <div className="flex items-center gap-3 text-[var(--color-brand-600)] font-bold text-[10px] md:text-xs tracking-[0.2em] uppercase mb-4">
                 <div className="w-8 md:w-12 h-[2px] bg-[var(--color-brand-500)]" />
                 GESTIÓN DE TALENTO · CDI
@@ -111,9 +119,12 @@ export function TeamMembersPage() {
                     <Badge variant={member.isLeader ? 'info' : 'neutral'} className="hidden sm:flex min-w-[90px] justify-center py-2 rounded-xl text-[10px] font-black tracking-widest">
                       {member.isLeader ? 'LÍDER' : 'MIEMBRO'}
                     </Badge>
-                    <button className="p-3 lg:p-4 text-slate-300 hover:text-[var(--color-brand-600)] hover:bg-blue-50 rounded-2xl transition-all border border-transparent hover:border-blue-100">
+                    <Button 
+                      variant="ghost" 
+                      className="p-3 lg:p-4 h-auto w-auto text-slate-300 hover:text-[var(--color-brand-600)] hover:bg-blue-50 rounded-2xl transition-all border border-transparent hover:border-blue-100 shrink-0 uppercase-none tracking-normal"
+                    >
                       <Mail size={22} />
-                    </button>
+                    </Button>
                   </div>
                 </Card>
               ))}

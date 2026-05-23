@@ -11,7 +11,7 @@ import { MOCK_PROJECTS_DETAIL } from '../../../lib/mockData.ts';
 import { gsap } from '../../../lib/gsapConfig.ts';
 import { useGSAP } from '@gsap/react';
 
-import { Breadcrumbs } from '../../../components/ui/Breadcrumbs.tsx';
+
 
 export function ProjectDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -39,14 +39,14 @@ export function ProjectDetailPage() {
   }, { scope: containerRef, dependencies: [id] });
 
   return (
-    <PageWrapper className="pb-20">
+    <PageWrapper 
+      breadcrumbs={[
+        { label: 'Mis Proyectos', href: '/projects' },
+        { label: project.title, active: true }
+      ]}
+      className="pb-20"
+    >
         <div ref={containerRef}>
-          <div className="flex items-center gap-4 mb-6">
-            <Breadcrumbs items={[
-              { label: 'Mis Proyectos', href: '/projects' },
-              { label: project.title, active: true }
-            ]} />
-          </div>
 
           <div className="flex flex-col lg:flex-row gap-8">
             {/* Left Column: Hero and Deliverables */}

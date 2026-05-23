@@ -122,7 +122,7 @@ export function LoginPage() {
                 <Button 
                   type="submit"
                   fullWidth 
-                  className="h-[56px] rounded-full bg-[var(--text-primary)] hover:bg-[#051125] text-white font-bold tracking-[0.15em] text-sm shadow-[0_8px_20px_rgba(2,11,26,0.3)] transition-all hover:scale-[1.02] active:scale-[0.98]"
+                  className="h-[56px] rounded-full bg-[var(--text-primary)] hover:bg-[var(--btn-primary-hover)] text-white font-bold tracking-[0.15em] text-sm shadow-[0_8px_20px_rgba(2,11,26,0.3)] transition-all hover:scale-[1.02] active:scale-[0.98]"
                 >
                   INICIAR SESIÓN
                 </Button>
@@ -130,7 +130,7 @@ export function LoginPage() {
                 <Button 
                   type="button"
                   fullWidth 
-                  className="h-[56px] rounded-full bg-[var(--text-primary)] hover:bg-[#051125] text-white font-bold tracking-[0.15em] text-sm shadow-[0_8px_20px_rgba(2,11,26,0.3)] transition-all hover:scale-[1.02] active:scale-[0.98] flex items-center justify-center gap-3"
+                  className="h-[56px] rounded-full bg-[var(--text-primary)] hover:bg-[var(--btn-primary-hover)] text-white font-bold tracking-[0.15em] text-sm shadow-[0_8px_20px_rgba(2,11,26,0.3)] transition-all hover:scale-[1.02] active:scale-[0.98] flex items-center justify-center gap-3"
                 >
                   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                     <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
@@ -197,9 +197,13 @@ export function LoginPage() {
 
           {/* Decorative Navigation */}
           <div className="absolute top-12 right-12 flex items-center gap-8 text-[11px] font-bold text-white/60 uppercase tracking-[0.2em] z-20">
-            <button className="px-8 py-2.5 bg-white text-[var(--color-dark-panel-from)] rounded-full text-[10px] font-black tracking-[0.25em] hover:bg-blue-50 transition-all shadow-2xl active:scale-95">
+            <Button 
+              type="button"
+              variant="outlined"
+              className="px-8 h-10 bg-white text-[var(--color-dark-panel-from)] border-none text-[10px] font-black tracking-[0.25em] hover:bg-blue-50 transition-all shadow-2xl active:scale-95 uppercase"
+            >
               SIGN IN
-            </button>
+            </Button>
           </div>
         </div>
       </div>

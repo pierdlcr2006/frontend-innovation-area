@@ -2,6 +2,7 @@ import { Circle, ChevronLeft, Search, GraduationCap } from 'lucide-react';
 import { Button } from '../../../components/ui/Button.tsx';
 import { SearchInput } from '../../../components/ui/SearchInput.tsx';
 import { ProjectSelectionCard } from '../../../components/ui/ProjectSelectionCard.tsx';
+import { Breadcrumbs } from '../../../components/ui/Breadcrumbs.tsx';
 import { Chat, type ChatMessage } from '../../../components/ui/Chat.tsx';
 import { 
   MOCK_MY_TEAM_PROJECTS, 
@@ -132,30 +133,38 @@ export function AsesorChatPage() {
 /** Chat header component */
 function ChatHeader({ isMobile, project, onShowProjects }: { isMobile: boolean; project: MyTeamProject; onShowProjects: () => void }) {
   return (
-    <div className="px-4 md:px-6 lg:px-8 py-3 md:py-4 border-b border-slate-100 bg-white flex items-center justify-between shrink-0">
-      <div className="flex items-center gap-3 md:gap-4">
-        <div className="w-10 h-10 md:w-12 md:h-12 rounded-2xl bg-[var(--color-brand-50)] flex items-center justify-center border border-[var(--color-brand-100)] shrink-0 shadow-sm text-[var(--color-brand-600)]">
-           <GraduationCap size={24} />
-        </div>
-        <div className="min-w-0">
-          <h1 className="text-sm md:text-lg font-bold text-[var(--text-primary)] tracking-tight truncate">
-            Asesoría: {project.title}
-          </h1>
-          <div className="flex items-center gap-2">
-            <Circle size={7} fill="#10b981" className="text-emerald-500" />
-            <span className="text-[10px] md:text-xs text-[var(--text-muted)] font-medium truncate">
-              Chat directo con el asesor · {project.area}
-            </span>
+    <div className="px-4 md:px-6 lg:px-8 pt-4 md:pt-6 lg:pt-8 pb-3 md:pb-4 border-b border-slate-100 bg-white flex flex-col gap-4 shrink-0">
+      <Breadcrumbs 
+        items={[
+          { label: 'INICIO', href: '/dashboard' },
+          { label: 'Chat con Asesor', active: true }
+        ]} 
+      />
+      <div className="flex items-center justify-between w-full">
+        <div className="flex items-center gap-3 md:gap-4">
+          <div className="w-10 h-10 md:w-12 md:h-12 rounded-2xl bg-[var(--color-brand-50)] flex items-center justify-center border border-[var(--color-brand-100)] shrink-0 shadow-sm text-[var(--color-brand-600)]">
+             <GraduationCap size={24} />
+          </div>
+          <div className="min-w-0">
+            <h1 className="text-sm md:text-lg font-bold text-[var(--text-primary)] tracking-tight truncate">
+              Asesoría: {project.title}
+            </h1>
+            <div className="flex items-center gap-2">
+              <Circle size={7} fill="var(--color-success)" className="text-[var(--color-success)]" />
+              <span className="text-[10px] md:text-xs text-[var(--text-muted)] font-medium truncate">
+                Chat directo con el asesor · {project.area}
+              </span>
+            </div>
           </div>
         </div>
+        
+        {isMobile && (
+          <Button variant="ghost" size="sm" onClick={onShowProjects} className="bg-slate-50 border border-slate-200">
+            <Search size={16} className="mr-1" />
+            Proyectos
+          </Button>
+        )}
       </div>
-      
-      {isMobile && (
-        <Button variant="ghost" size="sm" onClick={onShowProjects} className="bg-slate-50 border border-slate-200">
-          <Search size={16} className="mr-1" />
-          Proyectos
-        </Button>
-      )}
     </div>
   );
 }

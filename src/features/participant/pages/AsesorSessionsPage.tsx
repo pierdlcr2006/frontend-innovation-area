@@ -66,7 +66,6 @@ export function AsesorSessionsPage() {
           ] : [
             { label: 'Sesiones y Actas', active: true }
           ]}
-          fullWidth
           className="flex-1 flex flex-col"
           action={
             isMobile && (
@@ -230,7 +229,7 @@ function SessionCard({ session }: { session: SessionActa }) {
             href={session.link} 
             target="_blank" 
             rel="noopener noreferrer"
-            className="w-full md:w-auto h-10 px-6 rounded-xl bg-[var(--text-primary)] hover:bg-[#0c1a2e] text-white flex items-center justify-center gap-2 text-[11px] font-bold uppercase tracking-wider transition-all active:scale-95 shadow-lg"
+            className="w-full md:w-auto h-10 px-6 rounded-xl bg-[var(--text-primary)] hover:bg-[var(--btn-primary-hover)] text-white flex items-center justify-center gap-2 text-[11px] font-bold uppercase tracking-wider transition-all active:scale-95 shadow-lg"
           >
             Unirse a reunión
             <ExternalLink size={14} />
@@ -408,7 +407,7 @@ function ActaDetail({ acta }: { acta: SessionActa }) {
             <Button variant="ghost" className="bg-white border border-slate-200 text-slate-500 hover:text-slate-700 h-11 px-8 rounded-xl font-black text-[11px]">
               DESCARGAR PDF
             </Button>
-            <Button className="bg-[var(--text-primary)] hover:bg-[#0c1a2e] text-white h-11 px-10 rounded-xl font-black text-[11px] shadow-xl">
+            <Button className="bg-[var(--text-primary)] hover:bg-[var(--btn-primary-hover)] text-white h-11 px-10 rounded-xl font-black text-[11px] shadow-xl">
               VER ENTREGABLE
             </Button>
           </div>

@@ -8,12 +8,14 @@ interface PageWrapperProps {
   children: ReactNode;
   className?: string;
   title?: string;
+  subtitle?: string;
+  titleIcon?: ReactNode;
   breadcrumbs?: { label: string; href?: string; active?: boolean; onClick?: (e: any) => void }[];
   action?: ReactNode;
   fullWidth?: boolean;
 }
 
-export function PageWrapper({ children, className, title, breadcrumbs, action, fullWidth }: PageWrapperProps) {
+export function PageWrapper({ children, className, title, subtitle, titleIcon, breadcrumbs, action, fullWidth }: PageWrapperProps) {
   const containerRef = useRef<HTMLDivElement>(null);
 
   useGSAP(() => {
@@ -39,17 +41,30 @@ export function PageWrapper({ children, className, title, breadcrumbs, action, f
         className
       )}
     >
-      {(title || breadcrumbs || action) && (
+      {(title || subtitle || titleIcon || breadcrumbs || action) && (
         <div className={cn("page-header mb-8 flex flex-col gap-4", fullWidth && "p-6 lg:p-8 pb-0")}>
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-            {title && (
-              <h1 className="text-[var(--text-2xl)] md:text-[var(--text-3xl)] font-black text-[var(--text-primary)] tracking-[var(--tracking-tight)]">
-                {title}
-              </h1>
-            )}
-            {action && <div className="flex items-center gap-3">{action}</div>}
-          </div>
           {breadcrumbs && <Breadcrumbs items={breadcrumbs as any} />}
+          {(title || subtitle || titleIcon || action) && (
+            <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
+              <div className="flex flex-col">
+                <div className="flex items-center gap-3">
+                  {titleIcon && <div className="shrink-0 flex items-center">{titleIcon}</div>}
+                  {title && (
+                    <h1 className="text-[var(--text-2xl)] md:text-[var(--text-3xl)] font-black text-[var(--text-primary)] tracking-[var(--tracking-tight)]">
+                      {title}
+                    </h1>
+                  )}
+                </div>
+                {subtitle && (
+                  <p className="text-[var(--text-muted)] mt-1 font-bold text-xs uppercase tracking-widest flex items-center gap-2">
+                    <span className="w-8 h-px bg-[var(--text-primary)]" />
+                    {subtitle}
+                  </p>
+                )}
+              </div>
+              {action && <div className="flex items-center gap-3">{action}</div>}
+            </div>
+          )}
         </div>
       )}
       <div className={cn("flex flex-col gap-6 content-section", fullWidth ? "h-[calc(100%-120px)] p-0" : "")}>

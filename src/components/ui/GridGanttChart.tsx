@@ -82,7 +82,7 @@ export function GridGanttChart({ phases, projectId }: GridGanttChartProps) {
           {semester.months.map((month) => (
             <div 
               key={month} 
-              className="flex-1 min-w-[60px] bg-[#020b1a] text-white text-[10px] font-bold tracking-widest uppercase text-center py-2 rounded shadow-sm"
+              className="flex-1 min-w-[60px] bg-[var(--color-brand-500)] text-white text-[10px] font-bold tracking-widest uppercase text-center py-2 rounded shadow-sm"
             >
               {month}
             </div>

@@ -2,7 +2,6 @@ import {
   Folder, 
   FileText, 
   MoreVertical, 
-  ChevronRight, 
   FileSpreadsheet, 
   Image as ImageIcon,
   LayoutGrid,
@@ -18,6 +17,7 @@ import {
 } from 'lucide-react';
 
 import { Button } from '../../../components/ui/Button.tsx';
+import { Input } from '../../../components/ui/Input.tsx';
 import { ContextSidebar, ContextSidebarSection, ContextSidebarItem } from '../../../components/ui/ContextSidebar.tsx';
 import { ProjectSelectionCard } from '../../../components/ui/ProjectSelectionCard.tsx';
 import { Modal, ModalContent, ModalHeader, ModalTitle } from '../../../components/ui/Modal.tsx';
@@ -26,6 +26,7 @@ import { cn } from '../../../lib/utils.ts';
 import { useState, useMemo, useRef, useEffect } from 'react';
 import { useMediaQuery } from 'react-responsive';
 import { useGSAP } from '@gsap/react';
+import { PageWrapper } from '../../../components/layout/PageWrapper.tsx';
 import { gsap } from '../../../lib/gsapConfig.ts';
 
 /**
@@ -151,69 +152,62 @@ export function TeamFilesPage() {
   };
 
   const FOLDER_COLORS = [
-    { id: 'red', bg: 'bg-red-500', label: 'Rojo', hex: '#ef4444' },
-    { id: 'yellow', bg: 'bg-amber-500', label: 'Amarillo', hex: '#f59e0b' },
-    { id: 'blue', bg: 'bg-blue-500', label: 'Azul', hex: '#3b82f6' },
+    { id: 'red', bg: 'bg-[var(--color-danger)]', label: 'Rojo', hex: 'var(--color-danger)' },
+    { id: 'yellow', bg: 'bg-[var(--color-warning)]', label: 'Amarillo', hex: 'var(--color-warning)' },
+    { id: 'blue', bg: 'bg-[var(--color-info)]', label: 'Azul', hex: 'var(--color-info)' },
   ];
 
   return (
-    <div className="flex h-[calc(100dvh-64px)] overflow-hidden bg-white">
+    <div className="flex h-full w-full overflow-hidden bg-white">
       <input type="file" ref={fileInputRef} className="hidden" />
 
       {/* ─── MAIN AREA: File Explorer ─── */}
-      <main className="flex-1 flex flex-col min-w-0 bg-slate-50/30">
-        <header className="px-6 py-4 border-b border-slate-100 bg-white flex items-center justify-between gap-4">
-          <div className="flex items-center gap-4">
-             <div className="flex flex-col">
-               <h1 className="text-lg font-bold text-[var(--text-primary)]">Explorador de Archivos</h1>
-               <div className="flex items-center gap-1.5 text-[10px] font-black text-slate-400 uppercase tracking-widest mt-0.5">
-                  {currentFolder && (
-                    <>
-                      <ChevronRight size={10} />
-                      <span className="text-[var(--color-brand-600)]">{currentFolder.name}</span>
-                    </>
-                  )}
-               </div>
-             </div>
-          </div>
+      {/* ─── MAIN AREA: File Explorer ─── */}
+      <main className="flex-1 flex flex-col min-w-0 bg-slate-50/30 overflow-y-auto custom-scrollbar">
+        <PageWrapper
+          title={currentFolder ? currentFolder.name : "Explorador de Archivos"}
+          breadcrumbs={[
+            { label: 'Archivos', active: !currentFolder, onClick: (e: any) => { e.preventDefault(); setCurrentFolder(null); } },
+            ...(currentFolder ? [{ label: currentFolder.name, active: true }] : [])
+          ]}
+          action={
+            <div className="flex items-center gap-2">
+              <div className="hidden sm:flex p-1 bg-slate-100 rounded-xl mr-2">
+                 <button onClick={() => setViewMode('grid')} className={cn("p-1.5 rounded-lg transition-all", viewMode === 'grid' ? "bg-white text-[var(--color-brand-600)] shadow-sm border border-slate-200" : "text-slate-400")}><LayoutGrid size={16} /></button>
+                 <button onClick={() => setViewMode('list')} className={cn("p-1.5 rounded-lg transition-all", viewMode === 'list' ? "bg-white text-[var(--color-brand-600)] shadow-sm border border-slate-200" : "text-slate-400")}><ListIcon size={16} /></button>
+              </div>
+              
+              {/* Upload Button with Dropdown */}
+              <div className="relative">
+                <Button 
+                  size="sm" 
+                  onClick={() => setIsUploadMenuOpen(!isUploadMenuOpen)}
+                  className="rounded-xl shadow-lg bg-[var(--text-primary)] hover:bg-[var(--btn-primary-hover)] text-white flex items-center gap-2 px-4 h-10 border-none transition-all active:scale-95"
+                >
+                  <Plus size={18} className="text-white" />
+                  <span className="font-bold text-white">Subir</span>
+                </Button>
 
-          <div className="flex items-center gap-2">
-            <div className="hidden sm:flex p-1 bg-slate-100 rounded-xl mr-2">
-               <button onClick={() => setViewMode('grid')} className={cn("p-1.5 rounded-lg transition-all", viewMode === 'grid' ? "bg-white text-[var(--color-brand-600)] shadow-sm border border-slate-200" : "text-slate-400")}><LayoutGrid size={16} /></button>
-               <button onClick={() => setViewMode('list')} className={cn("p-1.5 rounded-lg transition-all", viewMode === 'list' ? "bg-white text-[var(--color-brand-600)] shadow-sm border border-slate-200" : "text-slate-400")}><ListIcon size={16} /></button>
+                {isUploadMenuOpen && (
+                  <>
+                    <div className="fixed inset-0 z-40" onClick={() => setIsUploadMenuOpen(false)} />
+                    <div ref={uploadMenuRef} className="absolute right-0 mt-3 w-56 bg-white rounded-2xl shadow-2xl border border-slate-100 py-2 z-50 overflow-hidden">
+                      <button onClick={() => { handleUploadClick(); setIsUploadMenuOpen(false); }} className="w-full flex items-center gap-3 px-4 py-3 text-sm font-bold text-slate-600 hover:bg-slate-50 hover:text-[var(--color-brand-600)] transition-all">
+                        <FileUp size={18} />
+                        Subir Archivo
+                      </button>
+                      <button onClick={() => { setIsCreateModalOpen(true); setIsUploadMenuOpen(false); }} className="w-full flex items-center gap-3 px-4 py-3 text-sm font-bold text-slate-600 hover:bg-slate-50 hover:text-[var(--color-brand-600)] transition-all">
+                        <FolderPlus size={18} />
+                        Crear Carpeta
+                      </button>
+                    </div>
+                  </>
+                )}
+              </div>
             </div>
-            
-            {/* Upload Button with Dropdown */}
-            <div className="relative">
-              <Button 
-                size="sm" 
-                onClick={() => setIsUploadMenuOpen(!isUploadMenuOpen)}
-                className="rounded-xl shadow-lg bg-[var(--text-primary)] hover:bg-[#0c1a2e] text-white flex items-center gap-2 px-4 h-10 border-none transition-all active:scale-95"
-              >
-                <Plus size={18} className="text-white" />
-                <span className="font-bold text-white">Subir</span>
-              </Button>
-
-              {isUploadMenuOpen && (
-                <>
-                  <div className="fixed inset-0 z-40" onClick={() => setIsUploadMenuOpen(false)} />
-                  <div ref={uploadMenuRef} className="absolute right-0 mt-3 w-56 bg-white rounded-2xl shadow-2xl border border-slate-100 py-2 z-50 overflow-hidden">
-                    <button onClick={() => { handleUploadClick(); setIsUploadMenuOpen(false); }} className="w-full flex items-center gap-3 px-4 py-3 text-sm font-bold text-slate-600 hover:bg-slate-50 hover:text-[var(--color-brand-600)] transition-all">
-                      <FileUp size={18} />
-                      Subir Archivo
-                    </button>
-                    <button onClick={() => { setIsCreateModalOpen(true); setIsUploadMenuOpen(false); }} className="w-full flex items-center gap-3 px-4 py-3 text-sm font-bold text-slate-600 hover:bg-slate-50 hover:text-[var(--color-brand-600)] transition-all">
-                      <FolderPlus size={18} />
-                      Crear Carpeta
-                    </button>
-                  </div>
-                </>
-              )}
-            </div>
-          </div>
-        </header>
-
-        <div className="flex-1 overflow-y-auto p-6 custom-scrollbar-minimal">
+          }
+          className="pb-20"
+        >
           {!selectedProjectId ? (
             <div className="h-full flex flex-col items-center justify-center text-center gap-6 max-w-sm mx-auto">
                <div className="w-24 h-24 rounded-[32px] bg-white shadow-2xl shadow-slate-200 flex items-center justify-center text-[var(--color-brand-600)] border border-slate-50 relative overflow-hidden group">
@@ -248,7 +242,7 @@ export function TeamFilesPage() {
                <p className="text-sm font-bold uppercase tracking-widest">Carpeta vacía</p>
             </div>
           )}
-        </div>
+        </PageWrapper>
       </main>
 
       {/* ─── RIGHT SIDEBAR ─── */}
@@ -306,17 +300,15 @@ export function TeamFilesPage() {
           </ModalHeader>
           
           <form onSubmit={handleCreateFolder} className="space-y-6">
-            <div className="space-y-2">
-              <label className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] ml-1">Nombre de la carpeta</label>
-              <input 
-                type="text" 
-                value={newFolderName}
-                onChange={(e) => setNewFolderName(e.target.value)}
-                placeholder="Ej: Documentación Técnica"
-                className="w-full h-14 bg-slate-50 border border-slate-100 rounded-2xl px-5 font-bold text-slate-700 focus:bg-white focus:border-[var(--color-brand-400)] focus:ring-4 focus:ring-[var(--color-brand-500)]/10 outline-none transition-all placeholder:text-slate-300"
-                autoFocus
-              />
-            </div>
+            <Input 
+              label="Nombre de la carpeta"
+              type="text" 
+              value={newFolderName}
+              onChange={(e) => setNewFolderName(e.target.value)}
+              placeholder="Ej: Documentación Técnica"
+              className="h-14 rounded-2xl bg-slate-50 border-slate-100 font-bold focus:bg-white placeholder:text-slate-300"
+              autoFocus
+            />
 
             <div className="space-y-3">
               <label className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] ml-1">Color del icono</label>
@@ -342,7 +334,7 @@ export function TeamFilesPage() {
 
             <div className="pt-4 flex gap-3">
               <Button type="button" variant="ghost" onClick={() => setIsCreateModalOpen(false)} className="flex-1 h-14 rounded-2xl font-bold">Cancelar</Button>
-              <Button type="submit" disabled={!newFolderName.trim()} className="flex-1 h-14 rounded-2xl bg-[var(--text-primary)] hover:bg-[#0c1a2e] text-white font-bold shadow-xl shadow-slate-200 border-none">Crear Carpeta</Button>
+              <Button type="submit" disabled={!newFolderName.trim()} className="flex-1 h-14 rounded-2xl bg-[var(--text-primary)] hover:bg-[var(--btn-primary-hover)] text-white font-bold shadow-xl shadow-slate-200 border-none">Crear Carpeta</Button>
             </div>
           </form>
         </ModalContent>
@@ -359,10 +351,14 @@ export function TeamFilesPage() {
           </ModalHeader>
           
           <form onSubmit={handleEditFile} className="space-y-6">
-            <div className="space-y-2">
-              <label className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] ml-1">Nuevo nombre</label>
-              <input type="text" value={newFolderName} onChange={(e) => setNewFolderName(e.target.value)} className="w-full h-14 bg-slate-50 border border-slate-100 rounded-2xl px-5 font-bold text-slate-700 focus:bg-white focus:border-[var(--color-brand-400)] focus:ring-4 focus:ring-[var(--color-brand-500)]/10 outline-none transition-all" autoFocus />
-            </div>
+            <Input 
+              label="Nuevo nombre"
+              type="text" 
+              value={newFolderName} 
+              onChange={(e) => setNewFolderName(e.target.value)} 
+              className="h-14 rounded-2xl bg-slate-50 border-slate-100 font-bold focus:bg-white"
+              autoFocus 
+            />
 
             {editingFile?.type === 'folder' && (
               <div className="space-y-3">
@@ -380,7 +376,7 @@ export function TeamFilesPage() {
 
             <div className="pt-4 flex gap-3">
               <Button type="button" variant="ghost" onClick={() => setIsEditModalOpen(false)} className="flex-1 h-14 rounded-2xl font-bold">Cancelar</Button>
-              <Button type="submit" disabled={!newFolderName.trim()} className="flex-1 h-14 rounded-2xl bg-[var(--text-primary)] hover:bg-[#0c1a2e] text-white font-bold shadow-xl shadow-slate-200 border-none">Guardar Cambios</Button>
+              <Button type="submit" disabled={!newFolderName.trim()} className="flex-1 h-14 rounded-2xl bg-[var(--text-primary)] hover:bg-[var(--btn-primary-hover)] text-white font-bold shadow-xl shadow-slate-200 border-none">Guardar Cambios</Button>
             </div>
           </form>
         </ModalContent>
@@ -451,7 +447,7 @@ function FileCard({ file, viewMode, isMenuOpen, onMenuToggle, onClick, onRename,
         <div className={cn(
           "w-10 h-10 rounded-lg flex items-center justify-center shrink-0", 
           "bg-slate-50"
-        )} style={{ color: file.color || (file.type === 'folder' ? '#3b82f6' : '#94a3b8') }}>
+        )} style={{ color: file.color || (file.type === 'folder' ? 'var(--color-info)' : 'var(--text-disabled)') }}>
           {getFileIcon(file.type, 20)}
         </div>
         <div className="flex-1 min-w-0">
@@ -469,7 +465,7 @@ function FileCard({ file, viewMode, isMenuOpen, onMenuToggle, onClick, onRename,
         <div className={cn(
           "w-12 h-12 rounded-2xl flex items-center justify-center shadow-sm", 
           "bg-slate-50"
-        )} style={{ color: file.color || (file.type === 'folder' ? '#3b82f6' : '#94a3b8') }}>
+        )} style={{ color: file.color || (file.type === 'folder' ? 'var(--color-info)' : 'var(--text-disabled)') }}>
           {getFileIcon(file.type, 24)}
         </div>
         {renderActions()}

@@ -75,7 +75,7 @@ const DELIVERABLES = [
   { id: 'd2', title: 'Presentación Demo final', project: 'EcoTech 2024', date: '25 Abr', daysLeft: '21 días', type: 'upload', status: 'upcoming' }
 ];
 
-import { Breadcrumbs } from '../../../components/ui/Breadcrumbs.tsx';
+
 
 export function ProjectsPage() {
   const { viewMode, setViewMode } = useProjectsStore();
@@ -89,29 +89,28 @@ export function ProjectsPage() {
   }, { dependencies: [viewMode] });
 
   return (
-    <PageWrapper>
-        <div className="flex flex-col md:flex-row gap-6 md:gap-8 pb-10">
-          
-          {/* Main Content Area */}
-          <div className="flex-1 min-w-0">
-            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-8 gap-4">
-              <Breadcrumbs items={[{ label: 'Mis Proyectos', active: true }]} />
-              
-              <div className="flex items-center bg-white rounded-xl border border-[var(--border-subtle)] p-1 shadow-sm">
-                <ViewButton active={viewMode === 'grid'} onClick={() => setViewMode('grid')} icon={<LayoutGrid size={18} />} />
-                <ViewButton active={viewMode === 'list'} onClick={() => setViewMode('list')} icon={<List size={18} />} />
-                <ViewButton active={viewMode === 'deliverables'} onClick={() => setViewMode('deliverables')} icon={<Calendar size={18} />} />
-              </div>
-            </div>
-
-            <div ref={containerRef} className="min-h-[400px]">
-              {viewMode === 'grid' && <ProjectGrid projects={MOCK_PROJECTS} />}
-              {viewMode === 'list' && <ProjectList projects={MOCK_PROJECTS} />}
-              {viewMode === 'deliverables' && <ProjectDeliverables items={DELIVERABLES} />}
-            </div>
+    <PageWrapper
+      breadcrumbs={[{ label: 'Mis Proyectos', active: true }]}
+      action={
+        <div className="flex items-center bg-white rounded-xl border border-[var(--border-subtle)] p-1 shadow-sm">
+          <ViewButton active={viewMode === 'grid'} onClick={() => setViewMode('grid')} icon={<LayoutGrid size={18} />} />
+          <ViewButton active={viewMode === 'list'} onClick={() => setViewMode('list')} icon={<List size={18} />} />
+          <ViewButton active={viewMode === 'deliverables'} onClick={() => setViewMode('deliverables')} icon={<Calendar size={18} />} />
+        </div>
+      }
+    >
+      <div className="flex flex-col md:flex-row gap-6 md:gap-8 pb-10">
+        
+        {/* Main Content Area */}
+        <div className="flex-1 min-w-0">
+          <div ref={containerRef} className="min-h-[400px]">
+            {viewMode === 'grid' && <ProjectGrid projects={MOCK_PROJECTS} />}
+            {viewMode === 'list' && <ProjectList projects={MOCK_PROJECTS} />}
+            {viewMode === 'deliverables' && <ProjectDeliverables items={DELIVERABLES} />}
           </div>
         </div>
-      </PageWrapper>
+      </div>
+    </PageWrapper>
   );
 }
 

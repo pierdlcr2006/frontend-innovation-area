@@ -7,7 +7,7 @@ import { RocketUploadModal } from '../../../components/projects/RocketUploadModa
 import { MOCK_PROJECTS_DETAIL } from '../../../lib/mockData.ts';
 import { gsap } from '../../../lib/gsapConfig.ts';
 import { useGSAP } from '@gsap/react';
-import { Breadcrumbs } from '../../../components/ui/Breadcrumbs.tsx';
+
 import { Modal, ModalContent, ModalHeader, ModalTitle, ModalDescription } from '../../../components/ui/Modal.tsx';
 import { Textarea } from '../../../components/ui/Textarea.tsx';
 import { Button } from '../../../components/ui/Button.tsx';
@@ -52,16 +52,15 @@ export function DeliverableDetailPage() {
   }, { scope: containerRef });
 
   return (
-    <PageWrapper className="pb-20">
+    <PageWrapper 
+      breadcrumbs={[
+        { label: 'Mis Proyectos', href: '/projects' },
+        { label: project.title, href: `/projects/${projectId}` },
+        { label: deliverable.title, active: true }
+      ]}
+      className="pb-20"
+    >
         <div ref={containerRef}>
-          {/* Header Navigation */}
-          <div className="header-anim flex items-center gap-4 mb-8">
-            <Breadcrumbs items={[
-              { label: 'Mis Proyectos', href: '/projects' },
-              { label: project.title, href: `/projects/${projectId}` },
-              { label: deliverable.title, active: true }
-            ]} />
-          </div>
 
           <div className="flex flex-col md:grid md:grid-cols-12 gap-6 md:gap-8">
             {/* Left Content Column */}

@@ -58,28 +58,24 @@ export function TrayectoriaPage() {
   const containerRef = useRef<HTMLDivElement>(null);
 
   useGSAP(() => {
-    gsap.from('.tray-header', { opacity: 0, y: -20, duration: 0.6, ease: 'power2.out' });
     gsap.from('.tray-content', { opacity: 0, x: -20, duration: 0.5, delay: 0.2, ease: 'power2.out' });
     gsap.from('.tray-sidebar', { opacity: 0, x: 20, duration: 0.5, delay: 0.3, ease: 'power2.out' });
   }, { scope: containerRef });
 
   return (
-    <PageWrapper className="pb-20 pt-8">
+    <PageWrapper 
+      title="Mi Trayectoria"
+      subtitle="Tu legado de innovación en el CDI"
+      breadcrumbs={[
+        { label: 'INICIO', href: '/dashboard' },
+        { label: 'Mi Trayectoria', active: true }
+      ]}
+      className="pb-20 pt-8"
+    >
       <div ref={containerRef} className="flex flex-col lg:flex-row gap-12 items-start">
         
         {/* Main Content (Left) */}
         <div className="flex-1 min-w-0 w-full flex flex-col gap-8">
-          
-          {/* Header */}
-          <div className="tray-header flex items-center gap-5 border-b border-slate-100 pb-6">
-            <div className="flex flex-col">
-              <h1 className="text-3xl sm:text-4xl font-black text-[var(--text-primary)] tracking-tight">Mi Trayectoria</h1>
-              <p className="text-[var(--text-muted)] mt-1 font-bold text-xs uppercase tracking-widest flex items-center gap-2">
-                <span className="w-8 h-px bg-[var(--text-primary)]" />
-                Tu legado de innovación en el CDI
-              </p>
-            </div>
-          </div>
 
           {/* Tab Content */}
           <div className="tray-content min-h-[600px]">
@@ -357,7 +353,7 @@ function HistoryTab() {
                 alt={proj.title} 
                 className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" 
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#020b1a] via-[#020b1a]/80 to-transparent" />
+              <div className="absolute inset-0 bg-gradient-to-t from-[var(--color-brand-500)] via-[var(--color-brand-500)]/80 to-transparent" />
             </div>
             
             <div className="relative z-10 p-8">
