@@ -1,10 +1,11 @@
 import { useState, useRef } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { Bell, Menu, LogOut, User, Settings } from 'lucide-react';
 import { Avatar } from '../ui/Avatar.tsx';
 import { useGSAP } from '@gsap/react';
 import { gsap } from '../../lib/gsapConfig.ts';
 import { cn } from '../../lib/utils.ts';
+import { getUserProfile } from '../../lib/roles.ts';
 import { useAuthStore } from '../../store/useAuthStore.ts';
 import * as authApi from '../../features/auth/api/authApi.ts';
 
@@ -14,6 +15,7 @@ interface TopbarProps {
 
 export function Topbar({ onToggleSidebar }: TopbarProps) {
   const navigate = useNavigate();
+  const location = useLocation();
   const session = useAuthStore((state) => state.session);
   const clearSession = useAuthStore((state) => state.clearSession);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -40,6 +42,12 @@ export function Topbar({ onToggleSidebar }: TopbarProps) {
   const notificationsRef = useRef<HTMLDivElement>(null);
 
   const hasUnread = notifications.some(n => !n.isRead);
+  const isAdminProfile = getUserProfile(session?.user.roles ?? []) === 'admin';
+  const sectionTitle = location.pathname.startsWith('/admin/users')
+    ? 'Gestión de usuarios'
+    : isAdminProfile
+      ? 'Dashboard admin'
+      : 'Dashboard';
   const userName = session?.user.fullName ?? 'Usuario CDI';
   const userEmail = session?.user.email ?? 'usuario@cdi.edu';
   const userInitials = userName
@@ -101,7 +109,7 @@ export function Topbar({ onToggleSidebar }: TopbarProps) {
         </button>
         
         <div className="hidden sm:flex items-center text-sm font-medium">
-          <span className="text-[var(--text-primary)] font-bold">Dashboard</span>
+          <span className="text-[var(--text-primary)] font-bold">{sectionTitle}</span>
         </div>
       </div>
       

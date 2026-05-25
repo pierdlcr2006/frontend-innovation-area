@@ -3,8 +3,10 @@ import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-d
 import { LoginPage } from './features/auth/pages/LoginPage.tsx';
 import { OAuthCallbackPage } from './features/auth/pages/OAuthCallbackPage.tsx';
 import { AuthGuard } from './components/auth/AuthGuard.tsx';
+import { RoleDashboard } from './components/auth/RoleDashboard.tsx';
+import { RoleGuard } from './components/auth/RoleGuard.tsx';
 import { AppShell } from './components/layout/AppShell.tsx';
-import { ParticipantDashboard } from './features/participant/pages/ParticipantDashboard.tsx';
+import { AdminUsersPage } from './features/admin/pages/AdminUsersPage.tsx';
 import { ProjectsPage } from './features/participant/pages/ProjectsPage.tsx';
 import { ProjectDetailPage } from './features/participant/pages/ProjectDetailPage.tsx';
 import { DeliverableDetailPage } from './features/participant/pages/DeliverableDetailPage.tsx';
@@ -40,7 +42,8 @@ function App() {
           {/* All authenticated pages share AppShell as layout */}
           <Route element={<AuthGuard />}>
             <Route element={<AppShell />}>
-              <Route path="/dashboard" element={<ParticipantDashboard />} />
+              <Route path="/dashboard" element={<RoleDashboard />} />
+              <Route path="/admin/users" element={<RoleGuard allowedProfiles={['admin']}><AdminUsersPage /></RoleGuard>} />
               <Route path="/plan/cronograma" element={<CronogramaPage />} />
               <Route path="/plan/propuestas" element={<PropuestasPage />} />
               <Route path="/trayectoria" element={<TrayectoriaPage />} />

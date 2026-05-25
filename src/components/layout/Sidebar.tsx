@@ -12,10 +12,12 @@ import {
   PanelLeftClose,
   Activity,
   Trophy,
-  ClipboardList
+  ClipboardList,
+  UserCog
 } from 'lucide-react';
 import { cn } from '../../lib/utils.ts';
 import { MOCK_CONVOCATORIAS } from '../../lib/mockData.ts';
+import { getUserProfile } from '../../lib/roles.ts';
 
 /*
  * Sidebar — CDI Platform
@@ -28,6 +30,7 @@ import { MOCK_CONVOCATORIAS } from '../../lib/mockData.ts';
  */
 
 import { useUIStore } from '../../store/useUIStore.ts';
+import { useAuthStore } from '../../store/useAuthStore.ts';
 
 const W_COLLAPSED = 72;
 const W_EXPANDED  = 260;
@@ -40,6 +43,8 @@ interface SidebarProps extends HTMLAttributes<HTMLDivElement> {
 export function Sidebar({ className, forceOpen = false, onItemClick, ...props }: SidebarProps) {
   const location = useLocation();
   const { sidebarPinned: isPinned, setSidebarPinned: setIsPinned } = useUIStore();
+  const roles = useAuthStore((state) => state.session?.user.roles ?? []);
+  const isAdminProfile = getUserProfile(roles) === 'admin';
 
   const [isHovered, setIsHovered] = useState(false);
 
@@ -115,15 +120,36 @@ export function Sidebar({ className, forceOpen = false, onItemClick, ...props }:
         >
         </div>
 
-        {/* ── Inicio ── */}
-        <NavItem
-          to="/dashboard"
-          icon={<Home size={20} />}
-          label="Inicio"
-          active={location.pathname === '/dashboard' || location.pathname === '/'}
-          isExpanded={isExpanded}
-          onClick={onItemClick}
-        />
+        {isAdminProfile ? (
+          <>
+            <NavItem
+              to="/dashboard"
+              icon={<Home size={20} />}
+              label="Dashboard"
+              active={location.pathname === '/dashboard' || location.pathname === '/'}
+              isExpanded={isExpanded}
+              onClick={onItemClick}
+            />
+            <NavItem
+              to="/admin/users"
+              icon={<UserCog size={20} />}
+              label="Gestión de usuarios"
+              active={location.pathname.startsWith('/admin/users')}
+              isExpanded={isExpanded}
+              onClick={onItemClick}
+            />
+          </>
+        ) : (
+          <>
+            {/* ── Inicio ── */}
+            <NavItem
+              to="/dashboard"
+              icon={<Home size={20} />}
+              label="Inicio"
+              active={location.pathname === '/dashboard' || location.pathname === '/'}
+              isExpanded={isExpanded}
+              onClick={onItemClick}
+            />
 
         {/* ── Mis Proyectos ── */}
         <NavItem
@@ -383,7 +409,9 @@ export function Sidebar({ className, forceOpen = false, onItemClick, ...props }:
           isExpanded={isExpanded} 
           onClick={onItemClick} 
         />
-        <NavItem to="/settings"  icon={<Settings size={20} />}     label="Configuración" isExpanded={isExpanded} onClick={onItemClick} />
+            <NavItem to="/settings"  icon={<Settings size={20} />}     label="Configuración" isExpanded={isExpanded} onClick={onItemClick} />
+          </>
+        )}
       </nav>
 
       {/* ══════════════ PIN BUTTON (base) — Solo Desktop ══════════════ */}
