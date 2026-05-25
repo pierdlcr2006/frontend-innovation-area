@@ -1,71 +1,108 @@
-# User Management: conexion frontend-backend
+# Integración Frontend-Backend: User Management, Profiles, and Roles
 
-## Fuente del contrato
+Este documento detalla el mapeo técnico, flujo de datos y los archivos del frontend que consumen y gestionan los servicios del backend para la administración de usuarios, perfiles personales y la asignación de roles.
 
-- Swagger UI: `http://localhost:8080/api/swagger-ui/index.html?urls.primaryName=User+Management#/`
-- Swagger UI Access: `http://localhost:8080/api/swagger-ui/index.html?urls.primaryName=Auth+%26+Access+Management#/`
-- OpenAPI JSON: `http://localhost:8080/api/v3/api-docs/user-management`
-- Server base: `/api`
-- Cliente Vite: `VITE_API_URL=/api` con proxy local hacia `http://localhost:8080`
-- README backend: `backend-innovation-area-tesis/README.md`, seccion RBAC.
+---
 
-## Contrato RBAC relevante
+## 1. Mapeo de Endpoints de User Management
 
-El backend define roles como agrupadores de permisos y permite que un usuario tenga mas de un rol mediante la tabla `auth.user_roles`.
+### `GET /v1/users` (Search users with pagination)
+*   **Propósito:** Buscar, filtrar y listar de manera paginada el directorio de usuarios institucionales.
+*   **Consumidor API:** `src/features/admin/api/usersApi.ts` -> `searchUsers(accessToken, params, signal)`
+*   **Hook/Control de Estado:**
+    *   `src/features/admin/hooks/useAdminUsers.ts` -> `useAdminUsers(filters)`: Orquesta la búsqueda paginada y reactiva en la vista de administración general de usuarios.
+    *   `src/features/admin/pages/AdminDashboardPage.tsx` -> `loadDashboardData(signal)`: Realiza la consulta directa del listado completo de usuarios en la inicialización del dashboard.
+*   **Componentes de UI:**
+    *   `src/features/admin/pages/AdminUsersPage.tsx`: Renderiza el listado principal de administración a través de `<AdminUsersList />`.
+    *   `src/features/admin/pages/AdminDashboardPage.tsx`: Muestra el resumen cuantitativo de usuarios activos y deshabilitados, distribuyéndolos en las pestañas "Usuarios Activos" y "Usuarios Deshabilitados".
 
-Roles semilla documentados:
+### `GET /v1/users/{userId}` (Get user by id)
+*   **Propósito:** Consultar la información detallada e institucional de un usuario particular mediante su identificador.
+*   **Consumidor API:** `src/features/admin/api/usersApi.ts` -> `getUser(accessToken, userId)`
+*   **Hook/Control de Estado:**
+    *   `src/features/admin/hooks/useAdminUsers.ts` -> Función `selectUser(userId)`: Carga los datos detallados en el estado local `selectedUser` cuando un administrador selecciona un registro.
+*   **Componentes de UI:**
+    *   `src/features/admin/pages/AdminUsersPage.tsx` -> Handler `openEditModal(user)`: Gatilla la consulta del endpoint previo a la apertura del formulario de edición.
+    *   `src/components/admin/AdminUserFormModal.tsx`: Visualiza los campos institucionales del usuario cargado.
 
-```text
-SUPER_ADMIN
-INNOVATION_ADMIN
-INNOVATION_COORDINATOR
-TEACHER
-STUDENT
-GUEST
-```
+### `PATCH /v1/users/{userId}/status` (Change user status)
+*   **Propósito:** Activar, desactivar o suspender temporalmente el acceso de un usuario.
+*   **Consumidor API:** `src/features/admin/api/usersApi.ts` -> `changeUserStatus(accessToken, userId, status)`
+*   **Hook/Control de Estado:**
+    *   `src/features/admin/hooks/useAdminUsers.ts` -> Función `changeStatus(userId, status)`: Ejecuta la mutación del estado en el backend y refresca la lista.
+*   **Componentes de UI:**
+    *   `src/features/admin/pages/AdminUsersPage.tsx` -> Handler `handleStatusChange(userId, status)`: Acción ejecutada al hacer clic sobre el botón "Desactivar/Activar" en la tabla de usuarios.
+    *   `src/features/admin/pages/AdminDashboardPage.tsx` -> Handler `handleStatusChange(userId, nextStatus)`: Acción rápida en el panel "Resumen de Usuarios" para conmutar estados en vivo.
 
-El frontend no hardcodea este catalogo en el formulario. La lista visible de roles se obtiene desde `GET /v1/access/roles` y las asignaciones de cada usuario se sincronizan con los endpoints de User Roles.
+### `POST /v1/users` (Create institutional user)
+*   **Propósito:** Registrar un nuevo usuario institucional en la plataforma (Estudiante, Docente, Coordinador, etc.).
+*   **Consumidor API:** `src/features/admin/api/usersApi.ts` -> `createUser(accessToken, payload)`
+*   **Hook/Control de Estado:**
+    *   `src/features/admin/hooks/useAdminUsers.ts` -> Función `createUser(payload)`: Ejecuta el registro y añade el nuevo usuario a la lista local.
+*   **Componentes de UI:**
+    *   `src/features/admin/pages/AdminUsersPage.tsx` -> Handler `handleSubmit(...)`: Disparador ejecutado al rellenar el formulario de creación dentro de `<AdminUserFormModal />`.
 
-## Endpoints consumidos
+### `PUT /v1/users/{userId}` (Update institutional user)
+*   **Propósito:** Actualizar la información personal e institucional (Nombres, Apellidos, Campus, Carrera) de un usuario en el directorio.
+*   **Consumidor API:** `src/features/admin/api/usersApi.ts` -> `updateUser(accessToken, userId, payload)`
+*   **Hook/Control de Estado:**
+    *   `src/features/admin/hooks/useAdminUsers.ts` -> Función `updateUser(userId, payload)`: Envía el cuerpo de cambios de la ficha de usuario y refresca el estado.
+*   **Componentes de UI:**
+    *   `src/features/admin/pages/AdminUsersPage.tsx` -> Handler `handleSubmit(...)`: Disparador del formulario de edición dentro de `<AdminUserFormModal />`.
 
-| Accion | Metodo | Ruta | Permiso esperado |
-| --- | --- | --- | --- |
-| Buscar usuarios paginados | `GET` | `/v1/users` | `USER_READ` |
-| Obtener usuario por id | `GET` | `/v1/users/{userId}` | `USER_READ` |
-| Crear usuario institucional | `POST` | `/v1/users` | `USER_CREATE` |
-| Actualizar usuario institucional | `PUT` | `/v1/users/{userId}` | `USER_UPDATE` |
-| Cambiar estado | `PATCH` | `/v1/users/{userId}/status` | `USER_UPDATE` o `USER_DISABLE` |
-| Listar roles activos | `GET` | `/v1/access/roles` | `ROLE_READ` |
-| Listar roles del usuario | `GET` | `/v1/users/{userId}/roles` | `USER_READ` o `ROLE_READ` |
-| Asignar rol | `POST` | `/v1/users/{userId}/roles` | `ROLE_ASSIGN` |
-| Remover rol | `DELETE` | `/v1/users/{userId}/roles/{roleCode}` | `ROLE_ASSIGN` |
+---
 
-## Archivos frontend
+## 2. Mapeo de Endpoints de User Profile
 
-- `src/features/admin/api/usersApi.ts`: cliente tipado para el contrato User Management.
-- `src/features/admin/hooks/useAdminUsers.ts`: orquesta filtros, busqueda diferida, catalogo de roles, cancelacion con `AbortController`, permisos y mutaciones.
-- `src/features/admin/pages/AdminUsersPage.tsx`: vista ADM-03 con filtros, tabla/card responsive, paginacion y modal de usuario.
-- `src/components/admin/AdminUserRolePicker.tsx`: selector multirol alimentado por `GET /v1/access/roles`.
-- `src/features/admin/pages/AdminDashboardPage.tsx`: dashboard de entrada para perfil administrador.
-- `src/components/layout/Sidebar.tsx`: sidebar por perfil; admin solo muestra `Dashboard` y `Gestion de usuarios`.
-- `src/components/auth/RoleDashboard.tsx`: decide el dashboard segun roles de la sesion.
-- `src/components/auth/RoleGuard.tsx`: protege vistas por perfil.
-- `src/lib/roles.ts`: constantes de roles/permisos y resolucion de perfil.
+### `GET /v1/users/me/profile` (Get current institutional profile)
+*   **Propósito:** Obtener la información completa del perfil del usuario autenticado (datos institucionales y de contacto).
+*   **Consumidor API:** `src/features/profile/api/profileApi.ts` -> `fetchProfile(accessToken)`
+*   **Hook/Control de Estado:**
+    *   `src/features/profile/hooks/useUserProfile.ts` -> Carga el perfil actual del usuario autenticado y maneja los estados de guardado (`isSaving`, `isLoading`).
+*   **Componentes de UI:**
+    *   `src/features/profile/pages/UserProfilePage.tsx`: Mapea los datos del perfil actual (Nombres, Apellidos, Correo personal, Teléfono, Campus, Carrera, Área) al formulario de edición y a los avatares.
 
-## Patrones aplicados
+### `PUT /v1/users/me/profile` (Update current institutional profile)
+*   **Propósito:** Actualizar la información editable del perfil personal del usuario autenticado (típicamente Teléfono, Correo Personal, Foto).
+*   **Consumidor API:** `src/features/profile/api/profileApi.ts` -> `updateProfile(accessToken, payload)`
+*   **Hook/Control de Estado:**
+    *   `src/features/profile/hooks/useUserProfile.ts` -> Función `saveProfile(payload)`: Envía la carga útil con las modificaciones hechas por el usuario y actualiza la sesión activa.
+*   **Componentes de UI:**
+    *   `src/features/profile/pages/UserProfilePage.tsx`: Disparador al hacer clic en "Guardar Cambios".
 
-- Todas las llamadas pasan por `apiRequest`, que agrega `Authorization: Bearer <token>` y normaliza errores del envelope del backend.
-- La busqueda usa `useDeferredValue` para evitar consultar en cada pulsacion inmediata.
-- La lista se cancela con `AbortController` cuando cambian filtros o se desmonta la vista.
-- Las acciones de UI se habilitan desde los permisos del JWT: `USER_READ`, `USER_CREATE`, `USER_UPDATE`, `USER_DISABLE`, `ROLE_READ` y `ROLE_ASSIGN`.
-- Los campos opcionales vacios se omiten antes de enviar el payload para evitar validaciones innecesarias en backend.
-- El frontend usa `/api/v1/...`; no llama directo a `localhost:8080`, asi se evita CORS en desarrollo.
-- El formulario no permite campus libres: usa los codigos soportados por backend (`LIMA`, `AREQUIPA`, `TRUJILLO`, `CENTRO`) para evitar `USER_INVALID_CAMPUS`.
-- El tipo de usuario (`userType`) y los roles RBAC se tratan como conceptos distintos: `userType` controla campos contextuales del usuario; los roles se asignan con el catalogo activo del backend.
-- El alta de usuario crea primero el registro institucional con `POST /v1/users` y luego sincroniza todos los roles seleccionados con `POST /v1/users/{userId}/roles`.
-- La edicion de usuario actualiza primero los datos institucionales con `PUT /v1/users/{userId}` y despues calcula diferencias entre roles actuales y roles seleccionados: asigna los nuevos y remueve los desmarcados.
-- El formulario soporta multiples roles por usuario y ya no usa un `ROLE_CODE` libre ni un unico `initialRoleCode` hardcodeado.
+---
 
-## Nota de alcance
+## 3. Mapeo de Endpoints de User Roles
 
-No se modifico codigo del backend. Solo se inspecciono el contrato Swagger y los controladores/DTOs para alinear el consumo desde frontend.
+### `POST /v1/users/{userId}/roles` (Assign role to user)
+*   **Propósito:** Asignar un rol de seguridad del sistema a un usuario.
+*   **Consumidor API:** `src/features/admin/api/usersApi.ts` -> `assignUserRole(accessToken, userId, roleCode)`
+*   **Hook/Control de Estado:**
+    *   `src/features/admin/hooks/useAdminUsers.ts` -> Función `syncRoles(userId, currentRoles, selectedRoles)`: Calcula la diferencia de roles agregados y ejecuta este endpoint para cada nuevo rol seleccionado.
+*   **Componentes de UI:**
+    *   `src/components/admin/AdminUserFormModal.tsx`: Controlado mediante el selector de roles `<AdminUserRolePicker />`.
+
+### `DELETE /v1/users/{userId}/roles/{roleCode}` (Remove role from user)
+*   **Propósito:** Remover un rol previamente asignado a un usuario del directorio.
+*   **Consumidor API:** `src/features/admin/api/usersApi.ts` -> `removeUserRole(accessToken, userId, roleCode)`
+*   **Hook/Control de Estado:**
+    *   `src/features/admin/hooks/useAdminUsers.ts` -> Función `syncRoles(userId, currentRoles, selectedRoles)`: Identifica los roles desmarcados por el administrador y realiza la petición DELETE para removerlos.
+*   **Componentes de UI:**
+    *   `src/components/admin/AdminUserFormModal.tsx`: Controlado dinámicamente mediante la deselección en `<AdminUserRolePicker />`.
+
+### `GET /v1/users/{userId}/roles` (List user roles)
+*   **Propósito:** Listar los roles de seguridad de un usuario específico.
+*   **Nota de Implementación:** Las llamadas a este endpoint se minimizan dado que el backend entrega el listado de roles del usuario directamente dentro de los payloads de `GET /v1/users` y `GET /v1/users/{userId}` (dentro del arreglo `roles`), evitando waterfalls de red.
+
+---
+
+## 4. Endpoints de Sesión e Identidad Alternativos
+
+### `GET /v1/auth/me` (Get current user profile / credentials)
+*   **Propósito:** Consultar las credenciales básicas, identificador y permisos JWT del usuario con la sesión activa.
+*   **Consumidor API:** `src/features/auth/api/authApi.ts` -> `getCurrentUser(accessToken)`
+*   **Hook/Control de Estado:**
+    *   `src/store/useAuthStore.ts` -> Estado global de autenticación que almacena la información básica de sesión (`session`).
+*   **Componentes de UI:**
+    *   `src/components/layout/Topbar.tsx`: Obtiene las iniciales y correo institucional del usuario autenticado para renderizar el menú desplegable de perfil.
+    *   `src/components/layout/Sidebar.tsx`: Evalúa los roles del usuario de la sesión para renderizar el menú lateral correcto (Administrador vs Participante).

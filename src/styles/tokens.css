@@ -188,5 +188,10 @@
   --duration-fast:   150ms;
   --duration-base:   250ms;
   --duration-slow:   450ms;
+
+  /* Progress Bar styling */
+  --progress-bg:     var(--surface-subtle);
+  --progress-fill:   var(--color-accent-500);
+  --progress-radius: var(--radius-full);
 }
 
