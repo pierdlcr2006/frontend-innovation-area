@@ -1,5 +1,8 @@
 import { apiRequest } from '../../../lib/api';
 import type {
+  AccessPermissionSummary,
+  AccessRoleDetail,
+  AccessRoleSummary,
   CreateUserPayload,
   PageResponse,
   RoleSummary,
@@ -63,6 +66,42 @@ export function changeUserStatus(accessToken: string, userId: string, status: Us
     method: 'PATCH',
     accessToken,
     body: { status },
+  });
+}
+
+export function listAccessRoles(accessToken: string, signal?: AbortSignal): Promise<AccessRoleSummary[]> {
+  return apiRequest<AccessRoleSummary[]>('/v1/access/roles', {
+    method: 'GET',
+    accessToken,
+    signal,
+  });
+}
+
+export function getAccessRole(accessToken: string, roleCode: string, signal?: AbortSignal): Promise<AccessRoleDetail> {
+  return apiRequest<AccessRoleDetail>(`/v1/access/roles/${roleCode}`, {
+    method: 'GET',
+    accessToken,
+    signal,
+  });
+}
+
+export function listAccessPermissions(accessToken: string, signal?: AbortSignal): Promise<AccessPermissionSummary[]> {
+  return apiRequest<AccessPermissionSummary[]>('/v1/access/permissions', {
+    method: 'GET',
+    accessToken,
+    signal,
+  });
+}
+
+export function updateRolePermissions(
+  accessToken: string,
+  roleCode: string,
+  permissions: string[]
+): Promise<AccessRoleDetail> {
+  return apiRequest<AccessRoleDetail>(`/v1/access/roles/${roleCode}/permissions`, {
+    method: 'PUT',
+    accessToken,
+    body: { permissions },
   });
 }
 

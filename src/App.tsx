@@ -7,6 +7,7 @@ import { RoleDashboard } from './components/auth/RoleDashboard.tsx';
 import { RoleGuard } from './components/auth/RoleGuard.tsx';
 import { AppShell } from './components/layout/AppShell.tsx';
 import { AdminUsersPage } from './features/admin/pages/AdminUsersPage.tsx';
+import { AdminAccessPage } from './features/admin/pages/AdminAccessPage.tsx';
 import { ProjectsPage } from './features/participant/pages/ProjectsPage.tsx';
 import { ProjectDetailPage } from './features/participant/pages/ProjectDetailPage.tsx';
 import { DeliverableDetailPage } from './features/participant/pages/DeliverableDetailPage.tsx';
@@ -21,6 +22,7 @@ import { AsesorSessionsPage } from './features/participant/pages/AsesorSessionsP
 import { PropuestasPage } from './features/participant/pages/PropuestasPage.tsx';
 import { CronogramaPage } from './features/participant/pages/CronogramaPage.tsx';
 import { TrayectoriaPage } from './features/participant/pages/TrayectoriaPage.tsx';
+import { UserProfilePage } from './features/profile/pages/UserProfilePage.tsx';
 
 /**
  * App — Root routing.
@@ -44,6 +46,8 @@ function App() {
             <Route element={<AppShell />}>
               <Route path="/dashboard" element={<RoleDashboard />} />
               <Route path="/admin/users" element={<RoleGuard allowedProfiles={['admin']}><AdminUsersPage /></RoleGuard>} />
+              <Route path="/admin/access" element={<RoleGuard allowedProfiles={['admin']}><AdminAccessPage /></RoleGuard>} />
+              <Route path="/admin/access/:roleCode" element={<RoleGuard allowedProfiles={['admin']}><AdminAccessPage /></RoleGuard>} />
               <Route path="/plan/cronograma" element={<CronogramaPage />} />
               <Route path="/plan/propuestas" element={<PropuestasPage />} />
               <Route path="/trayectoria" element={<TrayectoriaPage />} />
@@ -58,6 +62,7 @@ function App() {
               <Route path="/seguimiento/diarios" element={<DiariosPage />} />
               <Route path="/asesor/chat" element={<AsesorChatPage />} />
               <Route path="/asesor/sesiones" element={<AsesorSessionsPage />} />
+              <Route path="/profile" element={<UserProfilePage />} />
             </Route>
           </Route>
 

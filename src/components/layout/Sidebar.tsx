@@ -1,4 +1,4 @@
-import { type HTMLAttributes, useState } from 'react';
+import { type HTMLAttributes, useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import {
   Home,
@@ -13,11 +13,14 @@ import {
   Activity,
   Trophy,
   ClipboardList,
+  KeyRound,
   UserCog
 } from 'lucide-react';
 import { cn } from '../../lib/utils.ts';
 import { MOCK_CONVOCATORIAS } from '../../lib/mockData.ts';
-import { getUserProfile } from '../../lib/roles.ts';
+import { getUserProfile, USER_MANAGEMENT_PERMISSIONS } from '../../lib/roles.ts';
+import * as usersApi from '../../features/admin/api/usersApi.ts';
+import type { AccessRoleSummary } from '../../features/admin/types.ts';
 
 /*
  * Sidebar — CDI Platform
@@ -43,18 +46,46 @@ interface SidebarProps extends HTMLAttributes<HTMLDivElement> {
 export function Sidebar({ className, forceOpen = false, onItemClick, ...props }: SidebarProps) {
   const location = useLocation();
   const { sidebarPinned: isPinned, setSidebarPinned: setIsPinned } = useUIStore();
-  const roles = useAuthStore((state) => state.session?.user.roles ?? []);
+  const session = useAuthStore((state) => state.session);
+  const roles = session?.user.roles ?? [];
+  const permissions = session?.user.permissions ?? [];
+  const accessToken = session?.accessToken ?? null;
   const isAdminProfile = getUserProfile(roles) === 'admin';
+  const canReadRoles = permissions.includes(USER_MANAGEMENT_PERMISSIONS.readRoles);
 
   const [isHovered, setIsHovered] = useState(false);
+  const [accessRoles, setAccessRoles] = useState<AccessRoleSummary[]>([]);
 
   const [isPlanOpen,           setIsPlanOpen]          = useState(false);
   const [isPostulacionesOpen, setIsPostulacionesOpen] = useState(false);
   const [isEquipoOpen,        setIsEquipoOpen]        = useState(false);
   const [isSeguimientoOpen,   setIsSeguimientoOpen]   = useState(false);
   const [isAsesorOpen,        setIsAsesorOpen]        = useState(false);
+  const [isAccessOpen,        setIsAccessOpen]        = useState(false);
 
   const isExpanded = forceOpen || isPinned || isHovered;
+
+  useEffect(() => {
+    if (!isAdminProfile || !accessToken || !canReadRoles) {
+      setAccessRoles([]);
+      return;
+    }
+
+    const controller = new AbortController();
+    void usersApi.listAccessRoles(accessToken, controller.signal)
+      .then((nextRoles) => setAccessRoles(nextRoles.filter((role) => role.active)))
+      .catch(() => {
+        if (!controller.signal.aborted) setAccessRoles([]);
+      });
+
+    return () => controller.abort();
+  }, [accessToken, canReadRoles, isAdminProfile]);
+
+  useEffect(() => {
+    if (location.pathname.startsWith('/admin/access')) {
+      setIsAccessOpen(true);
+    }
+  }, [location.pathname]);
 
   return (
     <aside
@@ -138,6 +169,67 @@ export function Sidebar({ className, forceOpen = false, onItemClick, ...props }:
               isExpanded={isExpanded}
               onClick={onItemClick}
             />
+            <div className="flex flex-col">
+              <button
+                onClick={(e) => {
+                  e.preventDefault();
+                  if (isExpanded) {
+                    setIsAccessOpen((current) => !current);
+                    return;
+                  }
+                  setIsHovered(true);
+                  setIsAccessOpen(true);
+                }}
+                title={!isExpanded ? 'Roles y permisos' : undefined}
+                className={cn(
+                  'flex items-center rounded-xl text-sm font-medium transition-all w-full mt-0.5 h-10',
+                  isExpanded ? 'px-3 gap-3' : 'justify-center',
+                  location.pathname.startsWith('/admin/access')
+                    ? 'bg-[var(--color-brand-100)] text-[var(--sidebar-item-active-text)]'
+                    : 'text-[var(--sidebar-item-text)] hover:bg-[var(--sidebar-item-hover-bg)] hover:text-[var(--text-primary)]'
+                )}
+              >
+                <span className="shrink-0 flex items-center justify-center" style={{ width: 20 }}>
+                  <KeyRound size={20} />
+                </span>
+                <span
+                  className="flex-1 text-left whitespace-nowrap overflow-hidden"
+                  style={{ opacity: isExpanded ? 1 : 0, maxWidth: isExpanded ? 160 : 0, transition: 'opacity 180ms ease, max-width 280ms ease' }}
+                >
+                  Roles y permisos
+                </span>
+                <ChevronDown
+                  size={14}
+                  className="shrink-0"
+                  style={{
+                    display: isExpanded ? 'block' : 'none',
+                    opacity: isExpanded ? 1 : 0,
+                    transform: isAccessOpen ? 'rotate(180deg)' : 'rotate(0deg)',
+                    transition: 'opacity 180ms ease, transform 280ms ease',
+                  }}
+                />
+              </button>
+
+              <div style={{ maxHeight: (isExpanded && isAccessOpen) ? 360 : 0, overflow: 'hidden', transition: 'max-height 300ms ease' }}>
+                <div className="ml-5.5 pl-4 pt-1 pb-2 space-y-0.5 relative border-l border-[var(--border-subtle)]">
+                  {accessRoles.length === 0 ? (
+                    <div className="px-3 py-2 text-[11px] font-bold uppercase tracking-[var(--tracking-label)] text-[var(--text-muted)]">
+                      Sin roles activos
+                    </div>
+                  ) : (
+                    accessRoles.map((role) => (
+                      <TeamSubItem
+                        key={role.code}
+                        to={`/admin/access/${role.code}`}
+                        label={role.name}
+                        active={location.pathname === `/admin/access/${role.code}`}
+                        onClick={onItemClick}
+                      />
+                    ))
+                  )}
+                </div>
+              </div>
+            </div>
           </>
         ) : (
           <>

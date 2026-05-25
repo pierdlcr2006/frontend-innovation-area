@@ -23,22 +23,6 @@ export const CAMPUS_OPTIONS: SelectOption[] = [
   { value: 'CENTRO', label: 'Centro' },
 ];
 
-export const ROLE_OPTIONS: SelectOption[] = [
-  { value: 'STUDENT', label: 'Participante' },
-  { value: 'TEACHER', label: 'Mentor / docente' },
-  { value: 'INNOVATION_COORDINATOR', label: 'Coordinador de innovación' },
-  { value: 'ADMIN', label: 'Administrador' },
-  { value: 'GUEST', label: 'Invitado / staff' },
-];
-
-export const ROLE_BY_USER_TYPE: Record<UserType, string> = {
-  STUDENT: 'STUDENT',
-  TEACHER: 'TEACHER',
-  COORDINATOR: 'INNOVATION_COORDINATOR',
-  ADMIN: 'ADMIN',
-  STAFF: 'GUEST',
-};
-
 export const USER_TYPE_FIELD_RULES: Record<UserType, { showCampus: boolean; showCareer: boolean; showArea: boolean }> = {
   STUDENT: { showCampus: true, showCareer: true, showArea: false },
   TEACHER: { showCampus: true, showCareer: false, showArea: true },

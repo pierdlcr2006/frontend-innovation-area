@@ -58,6 +58,14 @@
   --text-accent:    #1c9fe8;
   --text-hover:     rgb(50, 68, 116);
 
+  /* Tailwind CSS v4 Color mappings for text variables */
+  --color-text-primary:   var(--text-primary);
+  --color-text-secondary: var(--text-secondary);
+  --color-text-muted:     var(--text-muted);
+  --color-text-disabled:  var(--text-disabled);
+  --color-text-inverse:   var(--text-inverse);
+  --color-text-accent:    var(--text-accent);
+
   --icon-default-color: #1e273f;
 
   /*═══════════════════════════════════════════════════════

@@ -5,6 +5,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '../ui/Select';
+import { cn } from '../../lib/utils';
 import type { SelectOption } from '../../features/admin/userFormConfig';
 
 interface AdminSelectFieldProps<T extends string> {
@@ -12,6 +13,9 @@ interface AdminSelectFieldProps<T extends string> {
   value: T;
   values?: T[];
   options?: SelectOption<T>[];
+  className?: string;
+  labelClassName?: string;
+  triggerClassName?: string;
   onChange: (value: T) => void;
 }
 
@@ -20,17 +24,20 @@ export function AdminSelectField<T extends string>({
   value,
   values = [],
   options,
+  className,
+  labelClassName,
+  triggerClassName,
   onChange,
 }: AdminSelectFieldProps<T>) {
   const items = options ?? values.map((item) => ({ value: item, label: item }));
 
   return (
-    <div className="space-y-1.5">
-      <p className="ml-1 text-[var(--text-xs)] font-black uppercase tracking-[var(--tracking-label)] text-[var(--text-primary)]">
+    <div className={cn("space-y-1.5", className)}>
+      <p className={cn("ml-1 text-[var(--text-xs)] font-black uppercase tracking-[var(--tracking-label)] text-[var(--text-primary)]", labelClassName)}>
         {label}
       </p>
       <Select value={value} onValueChange={(next) => onChange(next as T)}>
-        <SelectTrigger className="h-[50px] bg-[var(--surface-base)] text-[var(--text-primary)]">
+        <SelectTrigger className={cn("h-[50px] bg-[var(--surface-base)] text-[var(--text-primary)]", triggerClassName)}>
           <SelectValue />
         </SelectTrigger>
         <SelectContent>

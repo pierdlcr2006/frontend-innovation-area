@@ -8,6 +8,23 @@ export type RoleSummary = {
   permissions: string[];
 };
 
+export type AccessRoleSummary = {
+  code: string;
+  name: string;
+  description?: string | null;
+  active: boolean;
+};
+
+export type AccessPermissionSummary = {
+  code: string;
+  module: string;
+  description: string;
+};
+
+export type AccessRoleDetail = AccessRoleSummary & {
+  permissions: AccessPermissionSummary[];
+};
+
 export type UserSummary = {
   id: string;
   fullName: string;
@@ -78,5 +95,5 @@ export type CreateUserPayload = {
 export type UpdateUserPayload = Omit<CreateUserPayload, 'institutionalEmail' | 'status' | 'provider'>;
 
 export type AdminUserFormValues = CreateUserPayload & {
-  initialRoleCode: string;
+  roleCodes: string[];
 };

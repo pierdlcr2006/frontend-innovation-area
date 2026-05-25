@@ -45,9 +45,11 @@ export function Topbar({ onToggleSidebar }: TopbarProps) {
   const isAdminProfile = getUserProfile(session?.user.roles ?? []) === 'admin';
   const sectionTitle = location.pathname.startsWith('/admin/users')
     ? 'Gestión de usuarios'
-    : isAdminProfile
-      ? 'Dashboard admin'
-      : 'Dashboard';
+    : location.pathname.startsWith('/admin/access')
+      ? 'Roles y permisos'
+      : isAdminProfile
+        ? 'Dashboard admin'
+        : 'Dashboard';
   const userName = session?.user.fullName ?? 'Usuario CDI';
   const userEmail = session?.user.email ?? 'usuario@cdi.edu';
   const userInitials = userName
@@ -228,11 +230,23 @@ export function Topbar({ onToggleSidebar }: TopbarProps) {
                   <p className="text-[10px] text-[var(--text-muted)] font-medium">{userEmail}</p>
                 </div>
                 
-                <button className="w-full flex items-center gap-3 px-4 py-2 text-sm text-slate-600 hover:bg-slate-50 hover:text-[var(--color-brand-500)] transition-colors">
+                <button 
+                  onClick={() => {
+                    navigate('/profile');
+                    setIsMenuOpen(false);
+                  }}
+                  className="w-full flex items-center gap-3 px-4 py-2 text-sm text-slate-600 hover:bg-slate-50 hover:text-[var(--color-brand-500)] transition-colors text-left"
+                >
                   <User size={16} />
                   Mi Perfil
                 </button>
-                <button className="w-full flex items-center gap-3 px-4 py-2 text-sm text-slate-600 hover:bg-slate-50 hover:text-[var(--color-brand-500)] transition-colors">
+                <button 
+                  onClick={() => {
+                    // Navigate to settings if implemented, or just close the menu
+                    setIsMenuOpen(false);
+                  }}
+                  className="w-full flex items-center gap-3 px-4 py-2 text-sm text-slate-600 hover:bg-slate-50 hover:text-[var(--color-brand-500)] transition-colors text-left"
+                >
                   <Settings size={16} />
                   Configuración
                 </button>

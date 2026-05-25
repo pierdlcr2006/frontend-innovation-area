@@ -9,6 +9,7 @@ export const USER_MANAGEMENT_PERMISSIONS = {
   create: 'USER_CREATE',
   update: 'USER_UPDATE',
   disable: 'USER_DISABLE',
+  readRoles: 'ROLE_READ',
   assignRole: 'ROLE_ASSIGN',
 } as const;
 

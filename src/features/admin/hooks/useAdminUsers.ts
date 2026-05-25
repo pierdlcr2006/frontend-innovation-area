@@ -3,14 +3,17 @@ import { ApiClientError } from '../../../lib/api';
 import { USER_MANAGEMENT_PERMISSIONS } from '../../../lib/roles';
 import { useAuthStore } from '../../../store/useAuthStore';
 import * as usersApi from '../api/usersApi';
-import type { CreateUserPayload, PageResponse, SearchUsersParams, UpdateUserPayload, UserDetail, UserStatus, UserSummary } from '../types';
+import type { AccessRoleSummary, CreateUserPayload, PageResponse, SearchUsersParams, UpdateUserPayload, UserDetail, UserStatus, UserSummary } from '../types';
 
 type UsersState = {
   page: PageResponse<UserSummary> | null;
   selectedUser: UserDetail | null;
+  roles: AccessRoleSummary[];
   isLoading: boolean;
+  isLoadingRoles: boolean;
   isMutating: boolean;
   error: string | null;
+  rolesError: string | null;
 };
 
 const emptyPage: PageResponse<UserSummary> = {
@@ -36,9 +39,12 @@ export function useAdminUsers(filters: SearchUsersParams) {
   const [state, setState] = useState<UsersState>({
     page: null,
     selectedUser: null,
+    roles: [],
     isLoading: true,
+    isLoadingRoles: false,
     isMutating: false,
     error: null,
+    rolesError: null,
   });
 
   const query = useMemo<SearchUsersParams>(() => ({
@@ -55,6 +61,7 @@ export function useAdminUsers(filters: SearchUsersParams) {
       canCreate: grants.has(USER_MANAGEMENT_PERMISSIONS.create),
       canUpdate: grants.has(USER_MANAGEMENT_PERMISSIONS.update),
       canDisable: grants.has(USER_MANAGEMENT_PERMISSIONS.disable),
+      canReadRoles: grants.has(USER_MANAGEMENT_PERMISSIONS.readRoles),
       canAssignRole: grants.has(USER_MANAGEMENT_PERMISSIONS.assignRole),
     };
   }, [permissions]);
@@ -80,6 +87,28 @@ export function useAdminUsers(filters: SearchUsersParams) {
     void loadUsers(controller.signal);
     return () => controller.abort();
   }, [loadUsers]);
+
+  const loadRoles = useCallback((signal?: AbortSignal) => {
+    if (!accessToken || !capabilities.canReadRoles) {
+      setState((current) => ({ ...current, roles: [], isLoadingRoles: false, rolesError: null }));
+      return Promise.resolve();
+    }
+
+    setState((current) => ({ ...current, isLoadingRoles: true, rolesError: null }));
+
+    return usersApi.listAccessRoles(accessToken, signal)
+      .then((roles) => setState((current) => ({ ...current, roles, isLoadingRoles: false })))
+      .catch((error) => {
+        if (signal?.aborted) return;
+        setState((current) => ({ ...current, roles: [], isLoadingRoles: false, rolesError: getErrorMessage(error) }));
+      });
+  }, [accessToken, capabilities.canReadRoles]);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    void loadRoles(controller.signal);
+    return () => controller.abort();
+  }, [loadRoles]);
 
   const runMutation = useCallback(async (task: () => Promise<UserDetail>) => {
     setState((current) => ({ ...current, isMutating: true, error: null }));
@@ -107,14 +136,49 @@ export function useAdminUsers(filters: SearchUsersParams) {
     }
   }, [accessToken]);
 
+  const syncRoles = useCallback(async (userId: string, currentRoleCodes: string[], nextRoleCodes: string[]) => {
+    if (!accessToken) return null;
+
+    const current = new Set(currentRoleCodes);
+    const next = new Set(nextRoleCodes);
+    const toAssign = [...next].filter((roleCode) => !current.has(roleCode));
+    const toRemove = [...current].filter((roleCode) => !next.has(roleCode));
+
+    if (!toAssign.length && !toRemove.length) return state.selectedUser;
+
+    setState((currentState) => ({ ...currentState, isMutating: true, error: null }));
+    try {
+      let updatedUser: UserDetail | null = null;
+
+      for (const roleCode of toRemove) {
+        updatedUser = await usersApi.removeUserRole(accessToken, userId, roleCode);
+      }
+
+      for (const roleCode of toAssign) {
+        updatedUser = await usersApi.assignUserRole(accessToken, userId, roleCode);
+      }
+
+      setState((currentState) => ({ ...currentState, selectedUser: updatedUser ?? currentState.selectedUser, isMutating: false }));
+      await loadUsers();
+      return updatedUser;
+    } catch (error) {
+      setState((currentState) => ({ ...currentState, isMutating: false, error: getErrorMessage(error) }));
+      throw error;
+    }
+  }, [accessToken, loadUsers, state.selectedUser]);
+
   return {
     page: state.page ?? emptyPage,
     selectedUser: state.selectedUser,
+    roles: state.roles,
     isLoading: state.isLoading,
+    isLoadingRoles: state.isLoadingRoles,
     isMutating: state.isMutating,
     error: state.error,
+    rolesError: state.rolesError,
     capabilities,
     reload: () => loadUsers(),
+    reloadRoles: () => loadRoles(),
     selectUser,
     clearSelectedUser: () => setState((current) => ({ ...current, selectedUser: null })),
     createUser: (payload: CreateUserPayload) => runMutation(() => usersApi.createUser(accessToken!, payload)),
@@ -122,5 +186,6 @@ export function useAdminUsers(filters: SearchUsersParams) {
     changeStatus: (userId: string, status: UserStatus) => runMutation(() => usersApi.changeUserStatus(accessToken!, userId, status)),
     assignRole: (userId: string, roleCode: string) => runMutation(() => usersApi.assignUserRole(accessToken!, userId, roleCode)),
     removeRole: (userId: string, roleCode: string) => runMutation(() => usersApi.removeUserRole(accessToken!, userId, roleCode)),
+    syncRoles,
   };
 }

@@ -1,5 +1,5 @@
 import { useNavigate } from 'react-router-dom';
-import { Activity, Gauge, ShieldCheck, UsersRound } from 'lucide-react';
+import { Activity, Gauge, KeyRound, ShieldCheck, UsersRound } from 'lucide-react';
 import { PageWrapper } from '../../../components/layout/PageWrapper';
 import { AdminMetricCard } from '../../../components/admin/AdminMetricCard';
 import { Badge } from '../../../components/ui/Badge';
@@ -27,10 +27,16 @@ export function AdminDashboardPage() {
       subtitle="Control institucional de accesos y usuarios"
       titleIcon={<Gauge size={32} aria-hidden="true" />}
       action={
-        <Button variant="navy" type="button" onClick={() => navigate('/admin/users')}>
-          <UsersRound size={17} aria-hidden="true" />
-          Gestión de usuarios
-        </Button>
+        <div className="flex flex-col gap-[var(--space-3)] sm:flex-row">
+          <Button variant="outlined" type="button" onClick={() => navigate('/admin/access')}>
+            <KeyRound size={17} aria-hidden="true" />
+            Roles y permisos
+          </Button>
+          <Button variant="navy" type="button" onClick={() => navigate('/admin/users')}>
+            <UsersRound size={17} aria-hidden="true" />
+            Gestión de usuarios
+          </Button>
+        </div>
       }
     >
       <section className="grid grid-cols-1 gap-[var(--space-4)] md:grid-cols-2 xl:grid-cols-4">
