@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useMemo, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { 
   LayoutGrid, 
@@ -13,72 +13,28 @@ import { PageWrapper } from '../../../components/layout/PageWrapper.tsx';
 import { Card } from '../../../components/ui/Card.tsx';
 import { Avatar } from '../../../components/ui/Avatar.tsx';
 import { ProgressBar } from '../../../components/ui/ProgressBar.tsx';
+import { Skeleton } from '../../../components/ui/Skeleton.tsx';
 import { cn } from '../../../lib/utils.ts';
 import { gsap } from '../../../lib/gsapConfig.ts';
 import { useGSAP } from '@gsap/react';
 import { useProjectsStore } from '../../../store/useProjectsStore.ts';
+import { useParticipantProjects } from '../hooks/useParticipantProjects.ts';
+import { toProjectCard, type ParticipantProjectCard } from '../lib/projectAdapters.ts';
 
-const MOCK_PROJECTS = [
-  {
-    id: '1',
-    title: 'EcoTech 2024',
-    code: 'EcoTech-24 · PFR L 2026 - 1',
-    image: 'https://images.unsplash.com/photo-1473341304170-971dccb5ac1e?w=800&auto=format&fit=crop',
-    progress: 60,
-    status: 'Informe técnico',
-    statusVariant: 'warning',
-    deadline: 'Vence 9 Abr',
-    tasksCount: 2,
-    messagesCount: 1,
-    team: [
-      { name: 'User 1', avatar: 'https://i.pravatar.cc/150?u=1' },
-      { name: 'User 2', avatar: 'https://i.pravatar.cc/150?u=2' },
-      { name: 'User 3', avatar: 'https://i.pravatar.cc/150?u=3' }
-    ]
-  },
-  {
-    id: '2',
-    title: 'SmartCity IoT',
-    code: 'SmartC-IA · PFR L 2026 - 1',
-    image: 'https://images.unsplash.com/photo-1518770660439-4636190af475?w=800&auto=format&fit=crop',
-    progress: 85,
-    status: 'En revisión',
-    statusVariant: 'info',
-    deadline: 'Entregado 1 Abr',
-    tasksCount: 1,
-    messagesCount: 1,
-    team: [
-      { name: 'User 4', avatar: 'https://i.pravatar.cc/150?u=4' },
-      { name: 'User 5', avatar: 'https://i.pravatar.cc/150?u=5' }
-    ]
-  },
-  {
-    id: '3',
-    title: 'AgroBot Perú',
-    code: 'AgroBot-23 · PFR L 2023 - 2',
-    image: 'https://images.unsplash.com/photo-1523348837708-15d4a09cfac2?w=800&auto=format&fit=crop',
-    progress: 100,
-    status: 'Finalizado',
-    statusVariant: 'success',
-    deadline: 'Dic 2023 · 18/20',
-    tasksCount: 0,
-    messagesCount: 0,
-    team: [
-      { name: 'User 6', avatar: 'https://i.pravatar.cc/150?u=6' },
-      { name: 'User 7', avatar: 'https://i.pravatar.cc/150?u=7' }
-    ]
-  }
-];
-
-const DELIVERABLES = [
-  { id: 'd1', title: 'Informe técnico — Etapa 2', project: 'EcoTech 2024', date: '9 Abr', daysLeft: '5 días', type: 'doc', status: 'pending' },
-  { id: 'd2', title: 'Presentación Demo final', project: 'EcoTech 2024', date: '25 Abr', daysLeft: '21 días', type: 'upload', status: 'upcoming' }
-];
-
-
+type ProjectDeliverableItem = {
+  id: string;
+  title: string;
+  project: string;
+  date: string;
+  daysLeft: string;
+  type: 'doc' | 'upload';
+  status: 'pending' | 'upcoming';
+};
 
 export function ProjectsPage() {
   const { viewMode, setViewMode } = useProjectsStore();
+  const { projects, isLoading, error } = useParticipantProjects({ size: 20 });
+  const projectCards = useMemo(() => projects.map(toProjectCard), [projects]);
   const containerRef = useRef<HTMLDivElement>(null);
 
   useGSAP(() => {
@@ -104,9 +60,15 @@ export function ProjectsPage() {
         {/* Main Content Area */}
         <div className="flex-1 min-w-0">
           <div ref={containerRef} className="min-h-[400px]">
-            {viewMode === 'grid' && <ProjectGrid projects={MOCK_PROJECTS} />}
-            {viewMode === 'list' && <ProjectList projects={MOCK_PROJECTS} />}
-            {viewMode === 'deliverables' && <ProjectDeliverables items={DELIVERABLES} />}
+            {isLoading && <ProjectsSkeleton viewMode={viewMode} />}
+            {!isLoading && error && <ProjectsState message={error} />}
+            {!isLoading && !error && viewMode === 'grid' && (
+              projectCards.length > 0 ? <ProjectGrid projects={projectCards} /> : <ProjectsState message="No hay proyectos asignados." />
+            )}
+            {!isLoading && !error && viewMode === 'list' && (
+              projectCards.length > 0 ? <ProjectList projects={projectCards} /> : <ProjectsState message="No hay proyectos asignados." />
+            )}
+            {!isLoading && !error && viewMode === 'deliverables' && <ProjectDeliverables items={[]} />}
           </div>
         </div>
       </div>
@@ -122,7 +84,7 @@ function ViewButton({ active, onClick, icon }: { active: boolean, onClick: () =>
         "p-2 rounded-lg transition-all",
         active 
           ? "bg-[var(--color-brand-100)] text-[var(--color-brand-700)] shadow-sm" 
-          : "text-[var(--text-muted)] hover:bg-slate-50 hover:text-[var(--text-primary)]"
+          : "text-[var(--text-muted)] hover:bg-[var(--surface-subtle)] hover:text-[var(--text-primary)]"
       )}
     >
       {icon}
@@ -130,7 +92,42 @@ function ViewButton({ active, onClick, icon }: { active: boolean, onClick: () =>
   );
 }
 
-function ProjectGrid({ projects }: { projects: typeof MOCK_PROJECTS }) {
+function ProjectsState({ message }: { message: string }) {
+  return (
+    <Card className="min-h-[320px] flex items-center justify-center border-[var(--border-subtle)]">
+      <p className="text-sm font-bold text-[var(--text-muted)]">{message}</p>
+    </Card>
+  );
+}
+
+function ProjectsSkeleton({ viewMode }: { viewMode: string }) {
+  if (viewMode === 'list') {
+    return (
+      <div className="flex flex-col gap-4">
+        {Array.from({ length: 3 }).map((_, index) => (
+          <Skeleton key={index} className="h-32 rounded-[var(--radius-xl)]" />
+        ))}
+      </div>
+    );
+  }
+
+  return (
+    <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+      {Array.from({ length: 3 }).map((_, index) => (
+        <Skeleton key={index} className="h-80 rounded-[var(--radius-xl)]" />
+      ))}
+    </div>
+  );
+}
+
+function statusToneClass(statusVariant: ParticipantProjectCard['statusVariant']): string {
+  if (statusVariant === 'success') return 'text-[var(--color-success)]';
+  if (statusVariant === 'warning') return 'text-[var(--color-warning)]';
+  if (statusVariant === 'info') return 'text-[var(--color-info)]';
+  return 'text-[var(--text-muted)]';
+}
+
+function ProjectGrid({ projects }: { projects: ParticipantProjectCard[] }) {
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
       {projects.map((project) => (
@@ -151,21 +148,18 @@ function ProjectGrid({ projects }: { projects: typeof MOCK_PROJECTS }) {
                 <div className="flex items-center gap-4">
                   <div className="flex items-center gap-1.5 text-[var(--text-muted)] hover:text-[var(--color-brand-500)] transition-colors">
                     <ClipboardCheck size={18} />
-                    {project.tasksCount > 0 && <span className="text-[10px] font-bold bg-amber-400 text-white w-4 h-4 flex items-center justify-center rounded-full ring-2 ring-white">{project.tasksCount}</span>}
+                    {project.tasksCount > 0 && <span className="text-[10px] font-bold bg-[var(--color-warning)] text-[var(--text-inverse)] w-4 h-4 flex items-center justify-center rounded-full ring-2 ring-[var(--surface-base)]">{project.tasksCount}</span>}
                   </div>
                   <div className="flex items-center gap-1.5 text-[var(--text-muted)] hover:text-[var(--color-brand-500)] transition-colors">
                     <MessageCircle size={18} />
-                    {project.messagesCount > 0 && <span className="text-[10px] font-bold bg-blue-500 text-white w-4 h-4 flex items-center justify-center rounded-full ring-2 ring-white">{project.messagesCount}</span>}
+                    {project.messagesCount > 0 && <span className="text-[10px] font-bold bg-[var(--color-info)] text-[var(--text-inverse)] w-4 h-4 flex items-center justify-center rounded-full ring-2 ring-[var(--surface-base)]">{project.messagesCount}</span>}
                   </div>
                 </div>
                 
                 <div className="flex -space-x-2">
                   {project.team.map((m, i) => (
-                    <Avatar key={i} src={m.avatar} fallback={m.name[0]} size="xs" className="ring-2 ring-white" />
+                    <Avatar key={i} src={m.avatar} fallback={m.name[0]} size="xs" className="ring-2 ring-[var(--surface-base)]" />
                   ))}
-                  {project.id === '1' && (
-                    <div className="w-6 h-6 rounded-full bg-slate-100 border-2 border-white flex items-center justify-center text-[10px] font-bold text-slate-500">+1</div>
-                  )}
                 </div>
               </div>
             </div>
@@ -176,7 +170,7 @@ function ProjectGrid({ projects }: { projects: typeof MOCK_PROJECTS }) {
   );
 }
 
-function ProjectList({ projects }: { projects: typeof MOCK_PROJECTS }) {
+function ProjectList({ projects }: { projects: ParticipantProjectCard[] }) {
   return (
     <div className="flex flex-col gap-4">
       {projects.map((project) => (
@@ -192,11 +186,7 @@ function ProjectList({ projects }: { projects: typeof MOCK_PROJECTS }) {
             </div>
             
             <div className="flex flex-col items-end gap-1 shrink-0">
-              <span className={cn(
-                "text-sm font-bold",
-                project.statusVariant === 'success' ? 'text-emerald-500' : 
-                project.statusVariant === 'warning' ? 'text-amber-500' : 'text-blue-500'
-              )}>
+              <span className={cn("text-sm font-bold", statusToneClass(project.statusVariant))}>
                 {project.status}
               </span>
               <span className="text-[10px] text-[var(--text-muted)] font-medium">{project.deadline}</span>
@@ -211,15 +201,14 @@ function ProjectList({ projects }: { projects: typeof MOCK_PROJECTS }) {
                 height="xs" 
                 className={cn(
                   "[&>div>div]:bg-current",
-                  project.statusVariant === 'success' ? 'text-emerald-500' : 
-                  project.statusVariant === 'warning' ? 'text-amber-500' : 'text-blue-500'
+                  statusToneClass(project.statusVariant)
                 )}
               />
             </div>
             
             <div className="flex -space-x-2 shrink-0">
               {project.team.map((m, i) => (
-                <Avatar key={i} src={m.avatar} fallback={m.name[0]} size="xs" className="ring-2 ring-white" />
+                <Avatar key={i} src={m.avatar} fallback={m.name[0]} size="xs" className="ring-2 ring-[var(--surface-base)]" />
               ))}
             </div>
             
@@ -231,11 +220,15 @@ function ProjectList({ projects }: { projects: typeof MOCK_PROJECTS }) {
   );
 }
 
-function ProjectDeliverables({ items }: { items: typeof DELIVERABLES }) {
+function ProjectDeliverables({ items }: { items: ProjectDeliverableItem[] }) {
   const grouped = {
     'ESTA SEMANA': items.filter(i => i.status === 'pending'),
     'PRÓXIMAMENTE': items.filter(i => i.status === 'upcoming')
   };
+
+  if (items.length === 0) {
+    return <ProjectsState message="No hay entregables pendientes." />;
+  }
 
   return (
     <div className="flex flex-col gap-8">

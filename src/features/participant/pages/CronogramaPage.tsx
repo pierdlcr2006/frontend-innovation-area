@@ -1,17 +1,25 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { PageWrapper } from '../../../components/layout/PageWrapper';
 import { Calendar } from 'lucide-react';
 
-import { MOCK_CRONOGRAMA, MOCK_MY_TEAM_PROJECTS } from '../../../lib/mockData';
 import { GridGanttChart } from '../../../components/ui/GridGanttChart';
+import { Skeleton } from '../../../components/ui/Skeleton';
+import { Card } from '../../../components/ui/Card';
+import { useParticipantProjects } from '../hooks/useParticipantProjects';
+import { useParticipantProject } from '../hooks/useParticipantProject';
+import { toProjectSelection, toSchedulePhases } from '../lib/projectAdapters';
 
 
 
 export function CronogramaPage() {
 
   const [selectedProjectId, setSelectedProjectId] = useState<string | null>(null);
+  const { projects, isLoading: projectsLoading, error: projectsError } = useParticipantProjects({ size: 20 });
+  const projectOptions = useMemo(() => projects.map(toProjectSelection), [projects]);
+  const { project, isLoading: projectLoading, error: projectError } = useParticipantProject(selectedProjectId);
+  const phases = useMemo(() => project ? toSchedulePhases(project) : [], [project]);
 
-  const selectedProject = MOCK_MY_TEAM_PROJECTS.find(p => p.id === selectedProjectId);
+  const selectedProject = projectOptions.find(p => p.id === selectedProjectId);
 
   const handleSelectProject = (id: string) => {
     setSelectedProjectId(id);
@@ -37,8 +45,12 @@ export function CronogramaPage() {
           </div>
         }
       >
-        <div className="cron-content grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 pt-4">
-          {MOCK_MY_TEAM_PROJECTS.map((project) => (
+        {projectsLoading && <CronogramaSkeleton />}
+        {!projectsLoading && projectsError && <CronogramaState message={projectsError} />}
+        {!projectsLoading && !projectsError && projectOptions.length === 0 && <CronogramaState message="No hay cronogramas disponibles." />}
+        {!projectsLoading && !projectsError && projectOptions.length > 0 && (
+          <div className="cron-content grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 pt-4">
+          {projectOptions.map((project) => (
             <button 
               key={project.id}
               onClick={() => handleSelectProject(project.id)}
@@ -66,6 +78,7 @@ export function CronogramaPage() {
             </button>
           ))}
         </div>
+        )}
       </PageWrapper>
     );
   }
@@ -82,8 +95,29 @@ export function CronogramaPage() {
       className="h-full w-full overflow-hidden"
     >
       <div className="flex-1 min-h-0 p-6 lg:p-8 pt-0">
-        <GridGanttChart phases={MOCK_CRONOGRAMA} projectId={selectedProjectId} />
+        {projectLoading && <Skeleton className="h-[520px] rounded-[var(--radius-xl)]" />}
+        {!projectLoading && projectError && <CronogramaState message={projectError} />}
+        {!projectLoading && !projectError && phases.length === 0 && <CronogramaState message="Este proyecto no tiene etapas registradas." />}
+        {!projectLoading && !projectError && phases.length > 0 && <GridGanttChart phases={phases} projectId={selectedProjectId} />}
       </div>
     </PageWrapper>
+  );
+}
+
+function CronogramaSkeleton() {
+  return (
+    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 pt-4">
+      {Array.from({ length: 3 }).map((_, index) => (
+        <Skeleton key={index} className="h-[340px] rounded-[var(--radius-xl)]" />
+      ))}
+    </div>
+  );
+}
+
+function CronogramaState({ message }: { message: string }) {
+  return (
+    <Card className="min-h-[320px] flex items-center justify-center border-[var(--border-subtle)]">
+      <p className="text-sm font-bold text-[var(--text-muted)]">{message}</p>
+    </Card>
   );
 }

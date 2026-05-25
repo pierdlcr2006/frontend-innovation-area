@@ -1,4 +1,4 @@
-import { useState, useRef } from 'react';
+import { useEffect, useMemo, useState, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { 
   ArrowRightLeft, 
@@ -13,45 +13,21 @@ import { Badge } from '../../../components/ui/Badge.tsx';
 import { Avatar } from '../../../components/ui/Avatar.tsx';
 import { Button } from '../../../components/ui/Button.tsx';
 import { ProgressBar } from '../../../components/ui/ProgressBar.tsx';
+import { Skeleton } from '../../../components/ui/Skeleton.tsx';
 import { StaggerList } from '../../../components/animations/StaggerList.tsx';
 import { InfiniteCarousel } from '../../../components/ui/InfiniteCarousel.tsx';
 import { useGSAP } from '@gsap/react';
 import { gsap } from '../../../lib/gsapConfig.ts';
-
-const MOCK_PROJECTS = [
-  {
-    id: 1,
-    title: 'EcoTech 2024',
-    stage: 'Etapa 2',
-    progress: 60,
-    phase: 'Prototipado',
-    image: 'https://images.unsplash.com/photo-1473341304170-971dccb5ac1e?w=1600&auto=format&fit=crop',
-    mentor: {
-      name: 'Dr. José Ramírez',
-      avatar: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=100&h=100&fit=crop',
-      online: true
-    }
-  },
-  {
-    id: 2,
-    title: 'SmartCity IoT',
-    stage: 'Etapa 3',
-    progress: 85,
-    phase: 'Pruebas Beta',
-    image: 'https://images.unsplash.com/photo-1518770660439-4636190af475?w=1600&auto=format&fit=crop',
-    mentor: {
-      name: 'Dra. Elena Solís',
-      avatar: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=100&h=100&fit=crop',
-      online: true
-    }
-  }
-];
+import { useParticipantProjects } from '../hooks/useParticipantProjects.ts';
+import { toDashboardProject } from '../lib/projectAdapters.ts';
 
 export function ParticipantDashboard() {
   const navigate = useNavigate();
   const projectCardRef = useRef<HTMLDivElement>(null);
   const [activeProjectIdx, setActiveProjectIdx] = useState(0);
-  const activeProject = MOCK_PROJECTS[activeProjectIdx];
+  const { projects, isLoading, error } = useParticipantProjects({ size: 5 });
+  const dashboardProjects = useMemo(() => projects.map(toDashboardProject), [projects]);
+  const activeProject = dashboardProjects[activeProjectIdx];
 
     const upcomingCalls = [
     { 
@@ -113,6 +89,7 @@ export function ParticipantDashboard() {
 
 
   const handleSwitchProject = () => {
+    if (dashboardProjects.length <= 1) return;
     if (!projectCardRef.current) return;
     
     gsap.to(projectCardRef.current, {
@@ -121,9 +98,15 @@ export function ParticipantDashboard() {
       duration: 0.25,
       ease: 'power1.in',
       force3D: true,
-      onComplete: () => setActiveProjectIdx((prev) => (prev + 1) % MOCK_PROJECTS.length)
+      onComplete: () => setActiveProjectIdx((prev) => (prev + 1) % dashboardProjects.length)
     });
   };
+
+  useEffect(() => {
+    if (activeProjectIdx >= dashboardProjects.length) {
+      setActiveProjectIdx(0);
+    }
+  }, [activeProjectIdx, dashboardProjects.length]);
 
   useGSAP(() => {
     if (!projectCardRef.current) return;
@@ -156,6 +139,10 @@ export function ParticipantDashboard() {
               ref={projectCardRef} 
               style={{ opacity: 0, willChange: 'transform, opacity' }}
             >
+              {isLoading && <Skeleton className="min-h-[300px] rounded-[var(--radius-xl)]" />}
+              {!isLoading && error && <DashboardProjectState message={error} />}
+              {!isLoading && !error && !activeProject && <DashboardProjectState message="No hay proyectos activos asignados." />}
+              {!isLoading && !error && activeProject && (
                 <Card 
                   onClick={() => navigate(`/projects/${activeProject.id}`)}
                   className="p-6 sm:p-8 relative overflow-hidden border-0 shadow-2xl shadow-slate-200/50 cursor-pointer group min-h-[300px] flex flex-col justify-between"
@@ -193,9 +180,9 @@ export function ParticipantDashboard() {
                   {/* Mentor Row */}
                   <div className="relative z-10 flex flex-col sm:flex-row items-center justify-between gap-6 pt-6 border-t border-white/10 mt-6">
                     <div className="flex items-center gap-4">
-                      <Avatar 
-                        src={activeProject.mentor.avatar} 
-                        fallback={activeProject.mentor.name.substring(0, 2).toUpperCase()}
+                    <Avatar 
+                      src={activeProject.mentor.avatar} 
+                      fallback={activeProject.mentor.name.substring(0, 2).toUpperCase()}
                         className="w-12 h-12 ring-4 ring-white/10"
                       />
                       <div className="flex flex-col">
@@ -208,10 +195,11 @@ export function ParticipantDashboard() {
                     </div>
                     
                     <div className="flex items-center gap-2">
-                      <Badge variant="neutral" className="bg-white/10 text-white border-white/10 backdrop-blur-md font-bold">3 hitos pendientes</Badge>
+                      <Badge variant="neutral" className="bg-white/10 text-white border-white/10 backdrop-blur-md font-bold">{activeProject.phase}</Badge>
                     </div>
                   </div>
                 </Card>
+              )}
               </div>
             </div>
           {/* 2. SECCIÓN: PRÓXIMAS CONVOCATORIAS (INFINITE CAROUSEL) */}
@@ -325,5 +313,13 @@ export function ParticipantDashboard() {
 
         </div>
       </PageWrapper>
+  );
+}
+
+function DashboardProjectState({ message }: { message: string }) {
+  return (
+    <Card className="min-h-[300px] flex items-center justify-center border-[var(--border-subtle)]">
+      <p className="text-sm font-bold text-[var(--text-muted)]">{message}</p>
+    </Card>
   );
 }
