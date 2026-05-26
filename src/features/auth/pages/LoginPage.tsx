@@ -62,10 +62,10 @@ function getOAuthErrorMessage(error: string | null): string | null {
   }
 
   if (error === 'oauth2_exchange_failed') {
-    return 'No pudimos completar el intercambio de credenciales con Google.';
+    return 'No pudimos validar esa cuenta de Google. Intenta nuevamente y selecciona otra cuenta disponible.';
   }
 
-  return 'El acceso con Google fue rechazado o no está disponible.';
+  return 'El acceso con Google fue rechazado. Intenta nuevamente y selecciona otra cuenta disponible.';
 }
 
 export function LoginPage() {
@@ -76,6 +76,8 @@ export function LoginPage() {
   const redirectTo = redirectState?.from ?? '/dashboard';
   const setSession = useAuthStore((state) => state.setSession);
   const [isAuthenticating, setIsAuthenticating] = useState(false);
+  const [isAuthenticationReady, setIsAuthenticationReady] = useState(false);
+  const [isLoaderReady, setIsLoaderReady] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [formValues, setFormValues] = useState<LoginCredentials>({
     email: '',
@@ -111,14 +113,18 @@ export function LoginPage() {
     }
 
     setIsSubmitting(true);
+    setIsAuthenticationReady(false);
+    setIsLoaderReady(false);
     setFormError(null);
 
     try {
       const response = await authApi.login(credentials);
       setSession(response);
       setIsAuthenticating(true);
+      setIsAuthenticationReady(true);
     } catch (error) {
       setFormError(getLoginErrorMessage(error));
+      setIsAuthenticating(false);
     } finally {
       setIsSubmitting(false);
     }
@@ -131,7 +137,10 @@ export function LoginPage() {
   useGSAP(() => {
     if (!isAuthenticating || !leftPanelRef.current || !loaderContainerRef.current) return;
 
-    const tl = gsap.timeline();
+    setIsLoaderReady(false);
+    const tl = gsap.timeline({
+      onComplete: () => setIsLoaderReady(true),
+    });
     const isDesktop = window.innerWidth >= 1024;
 
     // Transition: Desplazar formulario a la izquierda
@@ -325,15 +334,6 @@ export function LoginPage() {
           </div>
 
           {/* Decorative Navigation */}
-          <div className="absolute top-12 right-12 flex items-center gap-8 text-[11px] font-bold text-[var(--text-inverse)]/60 uppercase tracking-[0.2em] z-20">
-            <Button 
-              type="button"
-              variant="outlined"
-              className="px-8 h-10 bg-[var(--surface-base)] text-[var(--color-dark-panel-from)] border-none text-[10px] font-black tracking-[0.25em] hover:bg-[var(--surface-subtle)] transition-all shadow-[var(--shadow-elevated)] active:scale-95 uppercase"
-            >
-              SIGN IN
-            </Button>
-          </div>
         </div>
       </div>
 
@@ -344,7 +344,10 @@ export function LoginPage() {
           className="absolute top-0 bottom-0 z-50 overflow-hidden bg-[var(--color-dark-panel-from)] shadow-[var(--shadow-modal)]"
           style={{ width: '0%', left: '100%' }} // Initial state before animation
         >
-          <OctagonLoader onComplete={() => navigate(redirectTo, { replace: true })} />
+          <OctagonLoader
+            isComplete={isAuthenticationReady && isLoaderReady}
+            onComplete={() => navigate(redirectTo, { replace: true })}
+          />
         </div>
       )}
     </div>

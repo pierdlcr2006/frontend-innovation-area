@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Pencil, Shield } from 'lucide-react';
+import { Eye, Pencil, Shield } from 'lucide-react';
 import { Avatar } from '../ui/Avatar';
 import { Badge } from '../ui/Badge';
 import { Button } from '../ui/Button';
@@ -7,10 +7,10 @@ import { Card } from '../ui/Card';
 import { Skeleton } from '../ui/Skeleton';
 import { Switch } from '../ui/Switch';
 import { AdminStatusBadge, AdminUserTypeBadge } from './AdminStatusBadge';
+import { AdminUserDetailModal } from './AdminUserDetailModal';
 import { useAuthStore } from '../../store/useAuthStore';
 import * as usersApi from '../../features/admin/api/usersApi';
 import type { UserStatus, UserSummary, UserDetail } from '../../features/admin/types';
-import { Modal, ModalContent, ModalHeader, ModalTitle, ModalDescription } from '../ui/Modal';
 
 type Capabilities = {
   canUpdate: boolean;
@@ -63,10 +63,11 @@ function EmptyUsers() {
   );
 }
 
-function RowActions({ user, capabilities, onEdit, onStatusChange }: {
+function RowActions({ user, capabilities, onView, onEdit, onStatusChange }: {
   user: UserSummary;
   capabilities: Capabilities;
   onEdit: (user: UserSummary) => void;
+  onView: (user: UserSummary) => void;
   onStatusChange: (userId: string, status: UserStatus) => Promise<void> | void;
 }) {
   const [visualActive, setVisualActive] = useState(user.status === 'ACTIVE');
@@ -95,6 +96,9 @@ function RowActions({ user, capabilities, onEdit, onStatusChange }: {
 
   return (
     <div className="flex items-center justify-end gap-[var(--space-2)]">
+      <Button type="button" variant="ghost" size="sm" onClick={() => onView(user)} aria-label="Ver detalle de usuario" className="min-h-[44px] min-w-[44px] rounded-full bg-[var(--surface-subtle)] px-[var(--space-3)] text-[var(--text-primary)] shadow-[var(--shadow-xs)] hover:bg-[var(--color-brand-100)]">
+        <Eye size={16} aria-hidden="true" />
+      </Button>
       <Button type="button" variant="ghost" size="sm" disabled={!capabilities.canUpdate} onClick={() => onEdit(user)} aria-label="Editar usuario" className="min-h-[44px] min-w-[44px] rounded-full bg-[var(--surface-subtle)] px-[var(--space-3)] text-[var(--text-primary)] shadow-[var(--shadow-xs)] hover:bg-[var(--color-brand-100)]">
         <Pencil size={16} aria-hidden="true" />
       </Button>
@@ -136,46 +140,25 @@ export function AdminUsersList({
   const [selectedUserId, setSelectedUserId] = useState<string | null>(null);
   const [userDetails, setUserDetails] = useState<Record<string, UserDetail>>({});
   const [loadingUserId, setLoadingUserId] = useState<string | null>(null);
+  const [detailError, setDetailError] = useState<string | null>(null);
 
-  const handleRowClick = async (userId: string) => {
-    setSelectedUserId(userId);
+  const handleViewDetail = async (user: UserSummary) => {
+    setSelectedUserId(user.id);
+    setDetailError(null);
 
-    if (userDetails[userId]) return;
+    if (userDetails[user.id]) return;
 
-    setLoadingUserId(userId);
+    if (!accessToken) {
+      setDetailError('Sesión no disponible para consultar el detalle del usuario.');
+      return;
+    }
+
+    setLoadingUserId(user.id);
     try {
-      let detail: UserDetail;
-      if (!accessToken) {
-        // Synthesize fallback detail for local mock mode
-        const summary = users.find(u => u.id === userId);
-        if (summary) {
-          detail = {
-            id: summary.id,
-            firstName: summary.fullName.split(' ')[0] || '',
-            lastName: summary.fullName.split(' ').slice(1).join(' ') || '',
-            fullName: summary.fullName,
-            institutionalEmail: summary.institutionalEmail,
-            personalEmail: summary.institutionalEmail.replace('@tecsup.edu.pe', '@gmail.com'),
-            phone: '+51 987 654 321',
-            campusCode: summary.campusCode || 'LIMA',
-            careerCode: 'Diseño y Desarrollo de Software',
-            areaCode: 'Área de Innovación Tecnológica',
-            userType: summary.userType,
-            status: summary.status,
-            provider: 'LOCAL',
-            roles: summary.roles.map(code => ({ code, name: code === 'ADMIN' ? 'Administrador' : code === 'COORDINATOR' ? 'Coordinador' : code === 'TEACHER' ? 'Docente' : 'Participante', permissions: [] })),
-            permissions: []
-          };
-        } else {
-          throw new Error('User not found');
-        }
-      } else {
-        detail = await usersApi.getUserById(accessToken, userId);
-      }
-
-      setUserDetails(prev => ({ ...prev, [userId]: detail }));
+      const detail = await usersApi.getUserById(accessToken, user.id);
+      setUserDetails(prev => ({ ...prev, [user.id]: detail }));
     } catch (error) {
-      console.error("Error fetching user details:", error);
+      setDetailError(error instanceof Error ? error.message : 'No se pudo cargar el detalle del usuario.');
     } finally {
       setLoadingUserId(null);
     }
@@ -202,8 +185,7 @@ export function AdminUsersList({
               return (
                 <Card 
                   key={user.id} 
-                  onClick={() => handleRowClick(user.id)}
-                  className={`space-y-[var(--space-4)] border cursor-pointer transition-all duration-200 ${isSelected ? 'border-[var(--text-primary)] shadow-md bg-[var(--surface-subtle)]/20' : 'border-[var(--border-subtle)] bg-[var(--surface-base)]'}`}
+                  className={`space-y-[var(--space-4)] border transition-all duration-200 ${isSelected ? 'border-[var(--text-primary)] shadow-[var(--shadow-card)] bg-[var(--surface-subtle)]/20' : 'border-[var(--border-subtle)] bg-[var(--surface-base)]'}`}
                 >
                   <div className="flex items-start justify-between gap-[var(--space-3)]">
                     <UserIdentity user={user} />
@@ -215,7 +197,7 @@ export function AdminUsersList({
                   </div>
 
                   <div onClick={(e) => e.stopPropagation()}>
-                    <RowActions user={user} capabilities={capabilities} onEdit={onEdit} onStatusChange={onStatusChange} />
+                    <RowActions user={user} capabilities={capabilities} onView={handleViewDetail} onEdit={onEdit} onStatusChange={onStatusChange} />
                   </div>
                 </Card>
               );
@@ -266,8 +248,7 @@ export function AdminUsersList({
               <div key={user.id} className="border-b border-[var(--border-subtle)] last:border-b-0">
                 {/* Grid Row */}
                 <div 
-                  onClick={() => handleRowClick(user.id)}
-                  className={`group grid grid-cols-[minmax(300px,1.35fr)_150px_160px_minmax(190px,1fr)_140px] items-center gap-[var(--space-5)] px-[var(--space-6)] py-[var(--space-5)] cursor-pointer transition-colors duration-[var(--duration-base)] hover:bg-[var(--surface-subtle)] ${isSelected ? 'bg-[var(--surface-subtle)]/70' : ''}`}
+                  className={`group grid grid-cols-[minmax(300px,1.35fr)_150px_160px_minmax(190px,1fr)_180px] items-center gap-[var(--space-5)] px-[var(--space-6)] py-[var(--space-5)] transition-colors duration-[var(--duration-base)] hover:bg-[var(--surface-subtle)] ${isSelected ? 'bg-[var(--surface-subtle)]/70' : ''}`}
                 >
                   <UserIdentity user={user} />
                   <div className="flex justify-center"><AdminUserTypeBadge userType={user.userType} /></div>
@@ -280,7 +261,7 @@ export function AdminUsersList({
                     ))}
                   </div>
                   <div onClick={(e) => e.stopPropagation()}>
-                    <RowActions user={user} capabilities={capabilities} onEdit={onEdit} onStatusChange={onStatusChange} />
+                    <RowActions user={user} capabilities={capabilities} onView={handleViewDetail} onEdit={onEdit} onStatusChange={onStatusChange} />
                   </div>
                 </div>
               </div>
@@ -319,161 +300,19 @@ export function AdminUsersList({
         </Card>
       )}
 
-      {/* User Details Modal Overlay */}
-      <Modal open={selectedUserId !== null} onOpenChange={(open) => { if (!open) setSelectedUserId(null); }}>
-        <ModalContent className="max-w-3xl max-h-[90vh] overflow-y-auto bg-[var(--surface-base)] text-[var(--text-primary)] border border-[var(--border-default)] p-6 rounded-[var(--radius-xl)] shadow-[var(--shadow-modal)]">
-          <ModalHeader className="border-b border-[var(--border-subtle)] pb-4 mb-6">
-            <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 pr-12">
-              <div className="flex items-center gap-4">
-                <Avatar fallback={selectedUser ? initials(selectedUser.fullName) : ''} size="lg" className="h-14 w-14 text-lg font-bold" />
-                <div>
-                  <ModalTitle className="text-xl font-black text-[var(--text-primary)]">
-                    {selectedUser?.fullName || 'Detalle de Usuario'}
-                  </ModalTitle>
-                  <ModalDescription className="text-sm text-[var(--text-muted)] mt-1">
-                    {selectedUser?.institutionalEmail}
-                  </ModalDescription>
-                </div>
-              </div>
-              <div className="flex items-center gap-2">
-                {selectedUser && (
-                  <>
-                    <AdminUserTypeBadge userType={selectedUser.userType} />
-                    <AdminStatusBadge status={selectedUser.status} />
-                  </>
-                )}
-              </div>
-            </div>
-          </ModalHeader>
-
-          {isDetailLoading ? (
-            <div className="space-y-4 py-4">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <Skeleton className="h-4 w-1/3" />
-                  <Skeleton className="h-10 w-full" />
-                </div>
-                <div className="space-y-2">
-                  <Skeleton className="h-4 w-1/3" />
-                  <Skeleton className="h-10 w-full" />
-                </div>
-              </div>
-              <div className="space-y-2">
-                <Skeleton className="h-4 w-1/4" />
-                <Skeleton className="h-20 w-full" />
-              </div>
-            </div>
-          ) : details ? (
-            <div className="space-y-6">
-              {/* Info Grid */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                {/* Card 1: Contact Info */}
-                <div className="bg-[var(--surface-subtle)]/40 border border-[var(--border-subtle)] rounded-[var(--radius-lg)] p-5 space-y-4">
-                  <h3 className="text-xs font-black uppercase tracking-wider text-[var(--text-primary)] border-b border-[var(--border-subtle)] pb-2">
-                    Información de Contacto
-                  </h3>
-                  <div className="grid grid-cols-2 gap-y-3 gap-x-2 text-xs">
-                    <div>
-                      <p className="font-bold text-[var(--text-muted)]">Nombres</p>
-                      <p className="text-[var(--text-secondary)] font-medium mt-0.5">{details.firstName}</p>
-                    </div>
-                    <div>
-                      <p className="font-bold text-[var(--text-muted)]">Apellidos</p>
-                      <p className="text-[var(--text-secondary)] font-medium mt-0.5">{details.lastName}</p>
-                    </div>
-                    <div className="col-span-2">
-                      <p className="font-bold text-[var(--text-muted)]">Correo Personal</p>
-                      <p className="text-[var(--text-secondary)] font-medium mt-0.5 break-all">
-                        {details.personalEmail || <span className="italic text-[var(--text-muted)]">No registrado</span>}
-                      </p>
-                    </div>
-                    <div>
-                      <p className="font-bold text-[var(--text-muted)]">Teléfono</p>
-                      <p className="text-[var(--text-secondary)] font-medium mt-0.5">
-                        {details.phone || <span className="italic text-[var(--text-muted)]">No registrado</span>}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Card 2: Academic Info */}
-                <div className="bg-[var(--surface-subtle)]/40 border border-[var(--border-subtle)] rounded-[var(--radius-lg)] p-5 space-y-4">
-                  <h3 className="text-xs font-black uppercase tracking-wider text-[var(--text-primary)] border-b border-[var(--border-subtle)] pb-2">
-                    Detalle Académico / Laboral
-                  </h3>
-                  <div className="grid grid-cols-2 gap-y-3 gap-x-2 text-xs">
-                    <div>
-                      <p className="font-bold text-[var(--text-muted)]">Sede</p>
-                      <p className="text-[var(--text-secondary)] font-medium mt-0.5">
-                        {details.campusCode || <span className="italic text-[var(--text-muted)]">No asignada</span>}
-                      </p>
-                    </div>
-                    <div>
-                      <p className="font-bold text-[var(--text-muted)]">Proveedor Acceso</p>
-                      <p className="mt-0.5">
-                        <span className="font-mono bg-[var(--surface-base)] border border-[var(--border-default)] px-1.5 py-0.5 rounded text-[10px] text-[var(--text-secondary)] font-semibold">
-                          {details.provider}
-                        </span>
-                      </p>
-                    </div>
-                    <div className="col-span-2">
-                      <p className="font-bold text-[var(--text-muted)]">Carrera</p>
-                      <p className="text-[var(--text-secondary)] font-medium mt-0.5">
-                        {details.careerCode || <span className="italic text-[var(--text-muted)]">No asignada</span>}
-                      </p>
-                    </div>
-                    <div className="col-span-2">
-                      <p className="font-bold text-[var(--text-muted)]">Área / Departamento</p>
-                      <p className="text-[var(--text-secondary)] font-medium mt-0.5">
-                        {details.areaCode || <span className="italic text-[var(--text-muted)]">No asignado</span>}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Card 3: Security & Roles */}
-              <div className="bg-[var(--surface-subtle)]/40 border border-[var(--border-subtle)] rounded-[var(--radius-lg)] p-5 space-y-4">
-                <h3 className="text-xs font-black uppercase tracking-wider text-[var(--text-primary)] border-b border-[var(--border-subtle)] pb-2">
-                  Auditoría de Acceso y Roles
-                </h3>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
-                  <div className="space-y-3">
-                    <div>
-                      <p className="font-bold text-[var(--text-muted)]">ID Único de Base de Datos</p>
-                      <p className="font-mono text-[10px] bg-[var(--surface-base)] border border-[var(--border-default)] px-2 py-1 rounded mt-1 text-[var(--text-secondary)] break-all select-all">
-                        {details.id}
-                      </p>
-                    </div>
-                    <div>
-                      <p className="font-bold text-[var(--text-muted)]">Último Login</p>
-                      <p className="text-[var(--text-secondary)] font-medium mt-0.5">
-                        {details.lastLoginAt ? new Date(details.lastLoginAt).toLocaleString() : <span className="italic text-[var(--text-muted)]">Nunca ha ingresado</span>}
-                      </p>
-                    </div>
-                  </div>
-
-                  <div>
-                    <p className="font-bold text-[var(--text-muted)] mb-2">Roles Asignados</p>
-                    <div className="flex flex-wrap gap-2">
-                      {details.roles?.map((r) => (
-                        <div key={r.code} className="text-[11px] font-semibold bg-[var(--color-brand-500)] text-[var(--color-text-inverse)] px-3 py-1 rounded-[var(--radius-sm)] flex items-center justify-between gap-2 shadow-[var(--shadow-xs)]" title={r.permissions.join(', ')}>
-                          <span>{r.name}</span>
-                          <span className="bg-[var(--surface-base)] text-[var(--text-primary)] px-1.5 py-0.2 rounded-full text-[9px] font-black">
-                            {r.permissions.length} perm.
-                          </span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          ) : (
-            <p className="text-red-500 font-semibold text-center py-6">No se pudo cargar el detalle del usuario.</p>
-          )}
-        </ModalContent>
-      </Modal>
+      <AdminUserDetailModal
+        open={selectedUserId !== null}
+        summary={selectedUser ?? null}
+        detail={details ?? null}
+        isLoading={isDetailLoading}
+        error={detailError}
+        onOpenChange={(open) => {
+          if (!open) {
+            setSelectedUserId(null);
+            setDetailError(null);
+          }
+        }}
+      />
     </>
   );
 }

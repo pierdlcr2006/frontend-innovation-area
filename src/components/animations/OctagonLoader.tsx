@@ -1,5 +1,5 @@
 /* src/components/animations/OctagonLoader.tsx */
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useGSAP } from '@gsap/react';
 import { gsap } from '../../lib/gsapConfig';
 import { 
@@ -40,11 +40,35 @@ interface NodeData {
   isParent: boolean;
 }
 
-export function OctagonLoader({ onComplete }: { onComplete?: () => void }) {
+interface OctagonLoaderProps {
+  isComplete?: boolean;
+  minDurationMs?: number;
+  onComplete?: () => void;
+}
+
+export function OctagonLoader({ isComplete = false, minDurationMs = 0, onComplete }: OctagonLoaderProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const startedAtRef = useRef(Date.now());
   const [nodes, setNodes] = useState<NodeData[]>([]);
   const hexSize = 65;
+
+  useEffect(() => {
+    if (!isComplete) return undefined;
+
+    const elapsed = Date.now() - startedAtRef.current;
+    const remaining = Math.max(minDurationMs - elapsed, 0);
+    const completionTimer = window.setTimeout(() => {
+      gsap.to(containerRef.current, {
+        opacity: 0,
+        duration: 0.45,
+        ease: 'power2.inOut',
+        onComplete: () => onComplete?.(),
+      });
+    }, remaining);
+
+    return () => window.clearTimeout(completionTimer);
+  }, [isComplete, minDurationMs, onComplete]);
 
   useGSAP(() => {
     if (!canvasRef.current || !containerRef.current) return;
@@ -193,22 +217,11 @@ export function OctagonLoader({ onComplete }: { onComplete?: () => void }) {
     window.addEventListener('resize', handleResize);
     document.addEventListener('visibilitychange', handleVisibility);
 
-    // Initial timeout to complete the loader (external)
-    const completionTimer = setTimeout(() => {
-      gsap.to(containerRef.current, {
-        opacity: 0,
-        duration: 1,
-        ease: 'power2.inOut',
-        onComplete: () => onComplete?.()
-      });
-    }, 10000);
-
     return () => {
       isMounted = false;
       gsap.ticker.remove(render);
       window.removeEventListener('resize', handleResize);
       document.removeEventListener('visibilitychange', handleVisibility);
-      clearTimeout(completionTimer);
     };
   }, { scope: containerRef });
 

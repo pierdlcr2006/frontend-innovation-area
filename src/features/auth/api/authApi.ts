@@ -38,5 +38,7 @@ export function getCurrentUser(accessToken: string): Promise<CurrentUser> {
 }
 
 export function getGoogleOAuthUrl(): string {
-  return getApiUrl('/oauth2/authorization/google');
+  const url = new URL(getApiUrl('/oauth2/authorization/google'));
+  url.searchParams.set('prompt', 'select_account');
+  return url.toString();
 }
