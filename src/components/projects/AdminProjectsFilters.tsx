@@ -1,4 +1,3 @@
-import { Filter, Search, MapPin, Tag } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Input } from '../ui/Input';
 import {
@@ -52,12 +51,10 @@ export function AdminProjectsFilters({ filters, onChange, action }: AdminProject
         {/* Search */}
         <Input
           aria-label="Buscar proyectos"
-          icon={<Search size={18} />}
           value={filters.search ?? ''}
           onChange={(event) => onChange({ ...filters, search: event.target.value, page: 0 })}
           placeholder="Buscar por nombre o resumen"
           className="h-[54px] rounded-[var(--radius-lg)] border-[var(--border-default)] bg-[var(--surface-base)] shadow-[var(--shadow-xs)] placeholder:text-[var(--text-muted)]"
-          iconClassName="text-[var(--text-muted)]"
         />
 
         {/* Campus Filter */}
@@ -66,10 +63,7 @@ export function AdminProjectsFilters({ filters, onChange, action }: AdminProject
           onValueChange={(value) => onChange({ ...filters, campusCode: value === 'all' ? undefined : value, page: 0 })}
         >
           <SelectTrigger className="h-[54px] rounded-[var(--radius-lg)] border-[var(--border-default)] bg-[var(--surface-base)] text-[var(--text-primary)] shadow-[var(--shadow-xs)]">
-            <span className="flex items-center gap-[var(--space-2)]">
-              <MapPin size={16} aria-hidden="true" className="text-[var(--text-muted)]" />
-              <SelectValue placeholder="Sede" />
-            </span>
+            <SelectValue placeholder="Sede" />
           </SelectTrigger>
           <SelectContent>
             {campuses.map((camp) => <SelectItem key={camp.value} value={camp.value}>{camp.label}</SelectItem>)}
@@ -82,10 +76,7 @@ export function AdminProjectsFilters({ filters, onChange, action }: AdminProject
           onValueChange={(value) => onChange({ ...filters, innovationLineCode: value === 'all' ? undefined : value, page: 0 })}
         >
           <SelectTrigger className="h-[54px] rounded-[var(--radius-lg)] border-[var(--border-default)] bg-[var(--surface-base)] text-[var(--text-primary)] shadow-[var(--shadow-xs)]">
-            <span className="flex items-center gap-[var(--space-2)]">
-              <Tag size={16} aria-hidden="true" className="text-[var(--text-muted)]" />
-              <SelectValue placeholder="Línea de Innovación" />
-            </span>
+            <SelectValue placeholder="Línea de Innovación" />
           </SelectTrigger>
           <SelectContent>
             {innovationLines.map((line) => <SelectItem key={line.value} value={line.value}>{line.label}</SelectItem>)}
@@ -98,10 +89,7 @@ export function AdminProjectsFilters({ filters, onChange, action }: AdminProject
           onValueChange={(value) => onChange({ ...filters, status: value === 'all' ? undefined : value, page: 0 })}
         >
           <SelectTrigger className="h-[54px] rounded-[var(--radius-lg)] border-[var(--border-default)] bg-[var(--surface-base)] text-[var(--text-primary)] shadow-[var(--shadow-xs)]">
-            <span className="flex items-center gap-[var(--space-2)]">
-              <Filter size={16} aria-hidden="true" className="text-[var(--text-muted)]" />
-              <SelectValue placeholder="Estado" />
-            </span>
+            <SelectValue placeholder="Estado" />
           </SelectTrigger>
           <SelectContent>
             {statuses.map((status) => <SelectItem key={status.value} value={status.value}>{status.label}</SelectItem>)}

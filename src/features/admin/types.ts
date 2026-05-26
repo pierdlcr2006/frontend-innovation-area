@@ -116,12 +116,15 @@ export type AdminProjectSearchParams = {
 export type AdminProjectSummary = {
   id: string;
   name: string;
+  description?: string | null;
   executiveSummary?: string | null;
   innovationLineId?: string | null;
   status: string;
   visibility?: string | null;
   campusCode?: string | null;
   careerCode?: string | null;
+  startDate?: string | null;
+  endDate?: string | null;
   createdBy?: string | null;
   createdAt: string;
   updatedAt: string;
@@ -213,8 +216,13 @@ export type CreateProjectPayload = {
   innovationLineCode: string;
   campusCode: string;
   careerCode: string;
+  startDate: string;
+  endDate: string;
   visibility?: string;
+  tags?: string[];
 };
+
+export type UpdateProjectPayload = CreateProjectPayload;
 
 export type AddMemberPayload = {
   fullName: string;
@@ -235,4 +243,3 @@ export type CreateInnovationLinePayload = {
   name: string;
   description: string;
 };
-

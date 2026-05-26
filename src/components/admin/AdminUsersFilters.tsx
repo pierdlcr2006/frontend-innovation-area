@@ -1,4 +1,3 @@
-import { Filter, Search } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Input } from '../ui/Input';
 import {
@@ -39,12 +38,10 @@ export function AdminUsersFilters({ filters, onChange, action }: AdminUsersFilte
       <div className="grid grid-cols-1 gap-[var(--space-3)] xl:grid-cols-[minmax(320px,1fr)_210px_210px_auto]">
         <Input
           aria-label="Buscar usuarios"
-          icon={<Search size={18} />}
           value={filters.search ?? ''}
           onChange={(event) => onChange({ ...filters, search: event.target.value, page: 0 })}
           placeholder="Buscar por nombre o correo"
           className="h-[54px] rounded-[var(--radius-lg)] border-[var(--border-default)] bg-[var(--surface-base)] shadow-[var(--shadow-xs)] placeholder:text-[var(--text-muted)]"
-          iconClassName="text-[var(--text-muted)]"
         />
 
         <Select
@@ -64,10 +61,7 @@ export function AdminUsersFilters({ filters, onChange, action }: AdminUsersFilte
           onValueChange={(value) => onChange({ ...filters, status: value === 'all' ? undefined : value, page: 0 })}
         >
           <SelectTrigger className="h-[54px] rounded-[var(--radius-lg)] border-[var(--border-default)] bg-[var(--surface-base)] text-[var(--text-primary)] shadow-[var(--shadow-xs)]">
-            <span className="flex items-center gap-[var(--space-2)]">
-              <Filter size={16} aria-hidden="true" />
-              <SelectValue placeholder="Estado" />
-            </span>
+            <SelectValue placeholder="Estado" />
           </SelectTrigger>
           <SelectContent>
             {statuses.map((status) => <SelectItem key={status.value} value={status.value}>{status.label}</SelectItem>)}

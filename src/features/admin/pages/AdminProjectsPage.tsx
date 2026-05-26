@@ -9,7 +9,14 @@ import { CreateProjectModal } from '../../../components/projects/CreateProjectMo
 import { Button } from '../../../components/ui/Button';
 import { FeedbackAlert } from '../../../components/ui/FeedbackAlert';
 import { useAdminProjects } from '../hooks/useAdminProjects';
-import type { AdminProjectSearchParams, CreateProjectPayload } from '../types';
+import { AdminProjectDetailModal } from '../../../components/projects/AdminProjectDetailModal';
+import { EditProjectModal } from '../../../components/projects/EditProjectModal';
+import type { 
+  AdminProjectSearchParams, 
+  CreateProjectPayload, 
+  UpdateProjectPayload, 
+  AdminProjectSummary 
+} from '../types';
 
 type FeedbackState = {
   type: 'success' | 'error';
@@ -23,6 +30,10 @@ export function AdminProjectsPage() {
     sort: 'createdAt,desc'
   });
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
+  const [isDetailModalOpen, setIsDetailModalOpen] = useState(false);
+  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+  const [projectForEdit, setProjectForEdit] = useState<AdminProjectSummary | null>(null);
+  const [projectForDetail, setProjectForDetail] = useState<AdminProjectSummary | null>(null);
   const [feedback, setFeedback] = useState<FeedbackState>(null);
   const isNarrow = useMediaQuery({ query: '(max-width: 1023px)' }) || isMobile || isTablet;
   
@@ -40,9 +51,31 @@ export function AdminProjectsPage() {
     return created;
   };
 
+  const handleUpdateProject = async (projectId: string, payload: UpdateProjectPayload) => {
+    const updated = await projects.updateProject(projectId, payload);
+    setFeedback({ type: 'success', message: 'Proyecto editado correctamente.' });
+    return updated;
+  };
+
   const handleDeleteProject = async (projectId: string) => {
     await projects.deleteProject(projectId);
     setFeedback({ type: 'success', message: 'Proyecto eliminado correctamente.' });
+  };
+
+  const handleStatusChange = async (projectId: string, status: string) => {
+    await projects.changeStatus(projectId, status, `Estado actualizado a ${status} desde la consola de proyectos.`);
+    setFeedback({ type: 'success', message: 'Estado del proyecto actualizado correctamente.' });
+  };
+
+  const handleViewDetail = async (project: AdminProjectSummary) => {
+    setProjectForDetail(project);
+    setIsDetailModalOpen(true);
+    await projects.selectProject(project.id);
+  };
+
+  const handleEditClick = (project: AdminProjectSummary) => {
+    setProjectForEdit(project);
+    setIsEditModalOpen(true);
   };
 
   return (
@@ -85,6 +118,10 @@ export function AdminProjectsPage() {
         pageInfo={projects.page}
         onPageChange={(page) => setFilters((curr) => ({ ...curr, page }))}
         onDelete={handleDeleteProject}
+        onStatusChange={handleStatusChange}
+        onView={handleViewDetail}
+        onEdit={handleEditClick}
+        isMutating={projects.isMutating}
       />
 
       {/* Create Project Modal */}
@@ -92,6 +129,30 @@ export function AdminProjectsPage() {
         open={isCreateModalOpen}
         onOpenChange={setIsCreateModalOpen}
         onCreate={handleCreateProject}
+      />
+
+      {/* Detail Project Modal */}
+      <AdminProjectDetailModal
+        open={isDetailModalOpen}
+        summary={projectForDetail}
+        detail={projects.selectedProject}
+        isLoading={projects.isLoadingDetail}
+        error={projects.detailError}
+        onOpenChange={(open) => {
+          setIsDetailModalOpen(open);
+          if (!open) {
+            projects.clearSelectedProject();
+            setProjectForDetail(null);
+          }
+        }}
+      />
+
+      {/* Edit Project Modal */}
+      <EditProjectModal
+        open={isEditModalOpen}
+        project={projectForEdit}
+        onOpenChange={setIsEditModalOpen}
+        onUpdate={handleUpdateProject}
       />
     </PageWrapper>
   );

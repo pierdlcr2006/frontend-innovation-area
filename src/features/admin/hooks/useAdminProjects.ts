@@ -6,7 +6,8 @@ import type {
   AdminProjectSummary,
   AdminProjectDetail,
   PageResponse,
-  CreateProjectPayload
+  CreateProjectPayload,
+  UpdateProjectPayload
 } from '../types';
 import { ApiClientError } from '../../../lib/api';
 
@@ -83,10 +84,10 @@ export function useAdminProjects(filters: AdminProjectSearchParams) {
     setState((curr) => ({ ...curr, selectedProject: null, detailError: null }));
   }, []);
 
-  const changeStatus = useCallback(async (projectId: string, status: string) => {
+  const changeStatus = useCallback(async (projectId: string, status: string, reason?: string) => {
     setState((curr) => ({ ...curr, isMutating: true }));
     try {
-      const updated = await projectsApi.changeProjectStatus(accessToken, projectId, status);
+      const updated = await projectsApi.changeProjectStatus(accessToken, projectId, status, reason);
       setState((curr) => {
         // Update item in list
         const content = curr.page.content.map(p => p.id === projectId ? { ...p, status: updated.status, updatedAt: updated.updatedAt } : p);
@@ -182,6 +183,29 @@ export function useAdminProjects(filters: AdminProjectSearchParams) {
         };
       });
       return newProj;
+    } catch (err) {
+      setState((curr) => ({ ...curr, isMutating: false }));
+      throw err;
+    }
+  }, [accessToken]);
+
+  const updateProject = useCallback(async (projectId: string, payload: UpdateProjectPayload) => {
+    setState((curr) => ({ ...curr, isMutating: true }));
+    try {
+      const updated = await projectsApi.updateProject(accessToken, projectId, payload);
+      setState((curr) => {
+        const content = curr.page.content.map(p => p.id === projectId ? updated : p);
+        const selectedProject = curr.selectedProject && curr.selectedProject.id === projectId
+          ? { ...curr.selectedProject, ...updated, description: updated.executiveSummary }
+          : curr.selectedProject;
+        return {
+          ...curr,
+          page: { ...curr.page, content },
+          selectedProject,
+          isMutating: false
+        };
+      });
+      return updated;
     } catch (err) {
       setState((curr) => ({ ...curr, isMutating: false }));
       throw err;
@@ -309,6 +333,7 @@ export function useAdminProjects(filters: AdminProjectSearchParams) {
     addComment,
     recordKpi,
     createProject,
+    updateProject,
     deleteProject,
     assignMentor,
     addMember,

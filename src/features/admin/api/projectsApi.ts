@@ -12,6 +12,7 @@ import type {
   ProjectKpi,
   PageResponse,
   CreateProjectPayload,
+  UpdateProjectPayload,
   AddMemberPayload
 } from '../types';
 
@@ -77,7 +78,8 @@ export async function getProjectById(
 export async function changeProjectStatus(
   accessToken: string | null,
   projectId: string,
-  status: string
+  status: string,
+  reason = 'Cambio de estado desde la consola de administración.'
 ): Promise<AdminProjectSummary> {
   if (!accessToken) {
     const summary = mockProjects.find(p => p.id === projectId);
@@ -86,14 +88,14 @@ export async function changeProjectStatus(
     summary.updatedAt = new Date().toISOString();
     
     // Add timeline event
-    addMockTimelineEvent(projectId, 'ESTADO', `Estado del proyecto actualizado a "${status}".`);
+    addMockTimelineEvent(projectId, 'ESTADO', reason);
     
     return { ...summary };
   }
   return apiRequest<AdminProjectSummary>(`/v1/projects/${projectId}/status`, {
     method: 'PATCH',
     accessToken,
-    body: { status },
+    body: { status, reason },
   });
 }
 
@@ -356,12 +358,15 @@ export async function createProject(
     const newProj: AdminProjectSummary = {
       id: `proj-${Date.now()}`,
       name: payload.name,
+      description: payload.description,
       executiveSummary: payload.executiveSummary || payload.description,
       innovationLineId: payload.innovationLineCode,
       status: 'DRAFT',
       visibility: payload.visibility || 'PUBLIC',
       campusCode: payload.campusCode,
       careerCode: payload.careerCode,
+      startDate: payload.startDate,
+      endDate: payload.endDate,
       createdBy: 'admin-1',
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
@@ -372,7 +377,7 @@ export async function createProject(
       { id: `m-mock-${Date.now()}`, userId: 'admin-1', fullName: 'Administrador CDI', email: 'admin.cdi@tecsup.edu.pe', role: 'Líder de Proyecto', active: true, joinedAt: new Date().toISOString() }
     ];
     mockStages[newProj.id] = [
-      { id: `s-mock-1-${Date.now()}`, name: 'Inicio', description: 'Fase inicial del proyecto.', completed: false, orderIndex: 1, startDate: new Date().toISOString(), endDate: new Date(Date.now() + 30 * 86400000).toISOString() }
+      { id: `s-mock-1-${Date.now()}`, name: 'Inicio', description: payload.description, completed: false, orderIndex: 1, startDate: payload.startDate, endDate: payload.endDate }
     ];
     mockTimeline[newProj.id] = [
       { id: `t-mock-${Date.now()}`, projectId: newProj.id, eventType: 'REGISTRO', eventDescription: 'Proyecto creado por el Administrador.', triggeredBy: 'admin-1', triggeredByName: 'Administrador CDI', createdAt: new Date().toISOString() }
@@ -386,6 +391,43 @@ export async function createProject(
   }
   return apiRequest<AdminProjectSummary>('/v1/projects', {
     method: 'POST',
+    accessToken,
+    body: payload,
+  });
+}
+
+export async function updateProject(
+  accessToken: string | null,
+  projectId: string,
+  payload: UpdateProjectPayload
+): Promise<AdminProjectSummary> {
+  if (!accessToken) {
+    const idx = mockProjects.findIndex(p => p.id === projectId);
+    if (idx === -1) throw new Error("Proyecto no encontrado");
+    
+    const updatedProj: AdminProjectSummary = {
+      ...mockProjects[idx],
+      name: payload.name,
+      description: payload.description,
+      executiveSummary: payload.executiveSummary || payload.description,
+      innovationLineId: payload.innovationLineCode,
+      visibility: payload.visibility || 'PUBLIC',
+      campusCode: payload.campusCode,
+      careerCode: payload.careerCode,
+      startDate: payload.startDate,
+      endDate: payload.endDate,
+      updatedAt: new Date().toISOString(),
+    };
+    
+    mockProjects[idx] = updatedProj;
+    
+    // Add timeline event
+    addMockTimelineEvent(projectId, 'EDICION', 'Proyecto editado por el Administrador.');
+    
+    return updatedProj;
+  }
+  return apiRequest<AdminProjectSummary>(`/v1/projects/${projectId}`, {
+    method: 'PUT',
     accessToken,
     body: payload,
   });
@@ -519,6 +561,8 @@ const mockProjects: AdminProjectSummary[] = [
     campusCode: 'LIMA',
     careerCode: 'Diseño y Desarrollo de Software',
     createdBy: 'user-stud-1',
+    startDate: '2026-03-01',
+    endDate: '2026-06-05',
     createdAt: '2026-03-01T10:00:00Z',
     updatedAt: '2026-05-20T15:30:00Z',
   },
@@ -532,6 +576,8 @@ const mockProjects: AdminProjectSummary[] = [
     campusCode: 'AREQUIPA',
     careerCode: 'Tecnología Agrícola',
     createdBy: 'user-stud-2',
+    startDate: '2026-04-10',
+    endDate: '2026-06-05',
     createdAt: '2026-04-10T09:00:00Z',
     updatedAt: '2026-05-24T18:00:00Z',
   },
@@ -545,6 +591,8 @@ const mockProjects: AdminProjectSummary[] = [
     campusCode: 'LIMA',
     careerCode: 'Electricidad Industrial',
     createdBy: 'user-stud-3',
+    startDate: '2026-02-15',
+    endDate: '2026-05-30',
     createdAt: '2026-02-15T08:00:00Z',
     updatedAt: '2026-05-18T12:00:00Z',
   },
@@ -558,6 +606,8 @@ const mockProjects: AdminProjectSummary[] = [
     campusCode: 'LIMA',
     careerCode: 'Diseño y Desarrollo de Software',
     createdBy: 'user-stud-4',
+    startDate: '2026-05-05',
+    endDate: '2026-07-15',
     createdAt: '2026-05-05T14:00:00Z',
     updatedAt: '2026-05-10T16:45:00Z',
   },
@@ -571,6 +621,8 @@ const mockProjects: AdminProjectSummary[] = [
     campusCode: 'TRUJILLO',
     careerCode: 'Mecatrónica Industrial',
     createdBy: 'user-stud-5',
+    startDate: '2026-01-20',
+    endDate: '2026-04-30',
     createdAt: '2026-01-20T11:00:00Z',
     updatedAt: '2026-04-30T10:00:00Z',
   }

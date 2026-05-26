@@ -25,36 +25,52 @@ interface CreateProjectModalProps {
   onCreate: (payload: CreateProjectPayload) => Promise<any>;
 }
 
+function getTodayDate() {
+  return new Date().toISOString().slice(0, 10);
+}
+
 export function CreateProjectModal({ open, onOpenChange, onCreate }: CreateProjectModalProps) {
   const [name, setName] = useState('');
+  const [description, setDescription] = useState('');
   const [executiveSummary, setExecutiveSummary] = useState('');
   const [innovationLineId, setInnovationLineId] = useState('SUSTAINABILITY');
   const [campusCode, setCampusCode] = useState('LIMA');
   const [careerCode, setCareerCode] = useState('Diseño y Desarrollo de Software');
+  const [startDate, setStartDate] = useState(getTodayDate);
+  const [endDate, setEndDate] = useState(getTodayDate);
   const [isPending, setIsPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
  
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name || !executiveSummary || !innovationLineId || !campusCode || !careerCode) return;
+    if (!name || !description || !executiveSummary || !innovationLineId || !campusCode || !careerCode || !startDate || !endDate) return;
+    if (new Date(endDate).getTime() < new Date(startDate).getTime()) {
+      setError('La fecha de fin no puede ser anterior a la fecha de inicio.');
+      return;
+    }
     setIsPending(true);
     setError(null);
     try {
       await onCreate({
         name,
-        description: executiveSummary,
+        description,
         executiveSummary,
         innovationLineCode: innovationLineId,
         campusCode,
         careerCode,
+        startDate,
+        endDate,
         visibility: 'PUBLIC'
       });
       // Reset form
       setName('');
+      setDescription('');
       setExecutiveSummary('');
       setInnovationLineId('SUSTAINABILITY');
       setCampusCode('LIMA');
       setCareerCode('Diseño y Desarrollo de Software');
+      setStartDate(getTodayDate());
+      setEndDate(getTodayDate());
       onOpenChange(false);
     } catch (err: any) {
       setError(err?.message || 'Error al crear el proyecto');
@@ -90,6 +106,17 @@ export function CreateProjectModal({ open, onOpenChange, onCreate }: CreateProje
           </div>
 
           <div data-modal-step className="space-y-1">
+            <label className="mb-1.5 block text-[10px] font-black uppercase tracking-[0.08em] text-[var(--text-muted)]">Descripción</label>
+            <Textarea
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              placeholder="Describe el alcance, contexto y necesidad que atiende el proyecto..."
+              className="min-h-[80px] border-[var(--border-default)] bg-[var(--surface-base)] text-xs placeholder:text-[var(--text-muted)] focus:border-[var(--border-accent)]"
+              required
+            />
+          </div>
+
+          <div data-modal-step className="space-y-1">
             <label className="block text-[10px] font-black uppercase tracking-[0.08em] text-[var(--text-muted)] mb-1.5">Resumen Ejecutivo</label>
             <Textarea
               value={executiveSummary}
@@ -100,7 +127,7 @@ export function CreateProjectModal({ open, onOpenChange, onCreate }: CreateProje
             />
           </div>
 
-          <div data-modal-step className="grid grid-cols-2 gap-3">
+          <div data-modal-step className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div data-modal-step className="space-y-1">
               <label className="block text-[10px] font-black uppercase tracking-[0.08em] text-[var(--text-muted)] mb-1.5">Línea de Innovación</label>
               <Select value={innovationLineId} onValueChange={setInnovationLineId}>
@@ -129,6 +156,31 @@ export function CreateProjectModal({ open, onOpenChange, onCreate }: CreateProje
                   <SelectItem value="TRUJILLO">Trujillo</SelectItem>
                 </SelectContent>
               </Select>
+            </div>
+          </div>
+
+          <div data-modal-step className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div className="space-y-1">
+              <label className="mb-1.5 block text-[10px] font-black uppercase tracking-[0.08em] text-[var(--text-muted)]">Fecha de inicio</label>
+              <Input
+                type="date"
+                value={startDate}
+                onChange={(e) => setStartDate(e.target.value)}
+                className="h-10 border-[var(--border-default)] bg-[var(--surface-base)] text-xs focus:border-[var(--border-accent)]"
+                required
+              />
+            </div>
+
+            <div className="space-y-1">
+              <label className="mb-1.5 block text-[10px] font-black uppercase tracking-[0.08em] text-[var(--text-muted)]">Fecha de fin</label>
+              <Input
+                type="date"
+                value={endDate}
+                onChange={(e) => setEndDate(e.target.value)}
+                min={startDate}
+                className="h-10 border-[var(--border-default)] bg-[var(--surface-base)] text-xs focus:border-[var(--border-accent)]"
+                required
+              />
             </div>
           </div>
 

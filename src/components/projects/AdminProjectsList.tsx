@@ -1,8 +1,17 @@
-import { Calendar, MapPin, FolderKanban, Trash2 } from 'lucide-react';
+import { useState } from 'react';
+import { MapPin, FolderKanban, Trash2, Eye, Pencil } from 'lucide-react';
 import { Card } from '../ui/Card';
 import { Badge } from '../ui/Badge';
 import { Button } from '../ui/Button';
+import { ConfirmationModal } from '../ui/ConfirmationModal';
 import { Skeleton } from '../ui/Skeleton';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '../ui/Select';
 import { getInnovationLineLabel } from '../../lib/utils';
 import type { AdminProjectSummary, PageResponse } from '../../features/admin/types';
 
@@ -13,23 +22,37 @@ interface AdminProjectsListProps {
   pageInfo: PageResponse<AdminProjectSummary>;
   onPageChange: (page: number) => void;
   onDelete?: (projectId: string) => Promise<void> | void;
+  onStatusChange?: (projectId: string, status: string) => Promise<void> | void;
+  onView?: (project: AdminProjectSummary) => void;
+  onEdit?: (project: AdminProjectSummary) => void;
+  isMutating?: boolean;
 }
 
+const projectStatusOptions = [
+  { value: 'DRAFT', label: 'Borrador' },
+  { value: 'SUBMITTED', label: 'Presentado' },
+  { value: 'IN_REVIEW', label: 'En revisión' },
+  { value: 'APPROVED', label: 'Aprobado' },
+  { value: 'REJECTED', label: 'Rechazado' },
+  { value: 'INCUBATION', label: 'En incubación' },
+  { value: 'COMPLETED', label: 'Completado' },
+  { value: 'ARCHIVED', label: 'Archivado' },
+];
 
 const statusColors: Record<string, { label: string; color: string; bg: string }> = {
-  DRAFT: { label: 'Borrador', color: '#64748b', bg: 'var(--surface-subtle)' },
-  SUBMITTED: { label: 'Presentado', color: '#3b82f6', bg: 'rgba(59, 130, 246, 0.1)' },
-  IN_REVIEW: { label: 'En revisión', color: '#f59e0b', bg: 'var(--color-warning-bg)' },
-  APPROVED: { label: 'Aprobado', color: '#10b981', bg: 'var(--color-success-bg)' },
-  REJECTED: { label: 'Rechazado', color: '#ef4444', bg: 'var(--color-danger-bg)' },
-  INCUBATION: { label: 'En incubación', color: '#1c9fe8', bg: 'rgba(28, 159, 232, 0.1)' },
-  COMPLETED: { label: 'Completado', color: '#8b5cf6', bg: '#f5f3ff' },
-  ARCHIVED: { label: 'Archivado', color: '#6b7280', bg: '#f3f4f6' },
+  DRAFT: { label: 'Borrador', color: 'var(--text-muted)', bg: 'var(--surface-subtle)' },
+  SUBMITTED: { label: 'Presentado', color: 'var(--color-accent-600)', bg: 'var(--surface-subtle)' },
+  IN_REVIEW: { label: 'En revisión', color: 'var(--color-warning)', bg: 'var(--color-warning-bg)' },
+  APPROVED: { label: 'Aprobado', color: 'var(--color-success)', bg: 'var(--color-success-bg)' },
+  REJECTED: { label: 'Rechazado', color: 'var(--color-danger)', bg: 'var(--color-danger-bg)' },
+  INCUBATION: { label: 'En incubación', color: 'var(--color-accent-600)', bg: 'var(--surface-subtle)' },
+  COMPLETED: { label: 'Completado', color: 'var(--color-brand-500)', bg: 'var(--color-brand-50)' },
+  ARCHIVED: { label: 'Archivado', color: 'var(--text-muted)', bg: 'var(--surface-subtle)' },
 };
 
 function ProjectStatusBadge({ status }: { status: string }) {
   const norm = String(status).toUpperCase();
-  const config = statusColors[norm] || { label: status, color: '#64748b', bg: 'var(--surface-subtle)' };
+  const config = statusColors[norm] || { label: status, color: 'var(--text-muted)', bg: 'var(--surface-subtle)' };
   
   return (
     <span
@@ -42,11 +65,64 @@ function ProjectStatusBadge({ status }: { status: string }) {
   );
 }
 
+function ProjectStatusSelect({
+  project,
+  onStatusChange,
+  isMutating = false,
+}: {
+  project: AdminProjectSummary;
+  onStatusChange?: (projectId: string, status: string) => Promise<void> | void;
+  isMutating?: boolean;
+}) {
+  if (!onStatusChange) {
+    return <ProjectStatusBadge status={project.status} />;
+  }
+
+  return (
+    <Select
+      value={project.status}
+      disabled={isMutating}
+      onValueChange={(status) => {
+        if (status !== project.status) void onStatusChange(project.id, status);
+      }}
+    >
+      <SelectTrigger
+        aria-label={`Cambiar estado de ${project.name}`}
+        className="h-9 min-w-[132px] rounded-full border border-[var(--border-default)] bg-[var(--surface-base)] px-[var(--space-3)] text-[length:var(--text-xs)] font-black uppercase tracking-[var(--tracking-label)] text-[var(--text-primary)] shadow-[var(--shadow-xs)]"
+      >
+        <SelectValue placeholder="Estado" />
+      </SelectTrigger>
+      <SelectContent>
+        {projectStatusOptions.map((status) => (
+          <SelectItem key={status.value} value={status.value}>
+            {status.label}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
+  );
+}
+
 function formatDate(value: string) {
   if (!value) return 'Sin fecha';
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return 'Sin fecha';
   return new Intl.DateTimeFormat('es-PE', { day: '2-digit', month: 'short', year: 'numeric' }).format(date);
+}
+
+function ProjectDates({ project, align = 'left' }: { project: AdminProjectSummary; align?: 'left' | 'right' }) {
+  return (
+    <div className={`text-xs font-semibold text-[var(--text-muted)] ${align === 'right' ? 'text-right' : 'text-left'}`}>
+      <p>
+        <span className="font-black uppercase tracking-[var(--tracking-label)] text-[var(--text-primary)]">Inicio:</span>{' '}
+        {formatDate(project.startDate ?? project.createdAt)}
+      </p>
+      <p className="mt-0.5">
+        <span className="font-black uppercase tracking-[var(--tracking-label)] text-[var(--text-primary)]">Fin:</span>{' '}
+        {formatDate(project.endDate ?? project.updatedAt)}
+      </p>
+    </div>
+  );
 }
 
 function LoadingRows({ isCompact }: { isCompact: boolean }) {
@@ -79,8 +155,19 @@ export function AdminProjectsList({
   isCompact,
   pageInfo,
   onPageChange,
-  onDelete
+  onDelete,
+  onStatusChange,
+  onView,
+  onEdit,
+  isMutating = false,
 }: AdminProjectsListProps) {
+  const [projectToDelete, setProjectToDelete] = useState<AdminProjectSummary | null>(null);
+
+  const handleConfirmDelete = async () => {
+    if (!projectToDelete) return;
+    await onDelete?.(projectToDelete.id);
+    setProjectToDelete(null);
+  };
 
   if (isLoading) return <LoadingRows isCompact={isCompact} />;
   if (projects.length === 0) return <EmptyProjects />;
@@ -102,21 +189,8 @@ export function AdminProjectsList({
                   <h3 className="font-black text-base text-[var(--text-primary)] leading-tight line-clamp-2">
                     {project.name}
                   </h3>
-                  <div className="flex items-center gap-1.5 shrink-0">
-                    <ProjectStatusBadge status={project.status} />
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        if (window.confirm(`¿Estás seguro de que deseas eliminar el proyecto "${project.name}"?`)) {
-                          onDelete?.(project.id);
-                        }
-                      }}
-                      className="p-1.5 text-[var(--color-danger)] hover:bg-[var(--color-danger-bg)] rounded-full transition-all shrink-0"
-                      title="Eliminar proyecto"
-                    >
-                      <Trash2 size={14} />
-                    </button>
+                  <div className="shrink-0">
+                    <ProjectStatusSelect project={project} onStatusChange={onStatusChange} isMutating={isMutating} />
                   </div>
                 </div>
                 <p className="text-sm text-[var(--text-muted)] mt-1.5 line-clamp-2">
@@ -135,9 +209,59 @@ export function AdminProjectsList({
                     <MapPin size={12} /> {project.campusCode}
                   </span>
                 )}
-                <span className="flex items-center gap-1 text-[var(--text-muted)] text-xs ml-auto">
-                  <Calendar size={12} /> {formatDate(project.createdAt)}
-                </span>
+                <div className="ml-auto">
+                  <ProjectDates project={project} align="right" />
+                </div>
+              </div>
+
+              {/* Action Buttons Row for Compact Mobile Card */}
+              <div className="flex items-center justify-end gap-[var(--space-2)] pt-3 border-t border-[var(--border-subtle)]">
+                {onView && (
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onView(project);
+                    }}
+                    aria-label="Ver detalle de proyecto"
+                    className="h-10 px-[var(--space-3)] rounded-full bg-[var(--surface-subtle)] text-[var(--text-primary)] shadow-[var(--shadow-xs)] hover:bg-[var(--color-brand-100)] flex items-center justify-center gap-1.5 text-xs font-bold shrink-0"
+                  >
+                    <Eye size={14} aria-hidden="true" />
+                    Ver
+                  </Button>
+                )}
+                {onEdit && (
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onEdit(project);
+                    }}
+                    aria-label="Editar proyecto"
+                    className="h-10 px-[var(--space-3)] rounded-full bg-[var(--surface-subtle)] text-[var(--text-primary)] shadow-[var(--shadow-xs)] hover:bg-[var(--color-brand-100)] flex items-center justify-center gap-1.5 text-xs font-bold shrink-0"
+                  >
+                    <Pencil size={14} aria-hidden="true" />
+                    Editar
+                  </Button>
+                )}
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setProjectToDelete(project);
+                  }}
+                  aria-label="Eliminar proyecto"
+                  className="h-10 px-[var(--space-3)] rounded-full bg-[var(--surface-subtle)] text-[var(--color-danger)] shadow-[var(--shadow-xs)] hover:bg-[var(--color-danger-bg)] flex items-center justify-center gap-1.5 text-xs font-bold shrink-0"
+                >
+                  <Trash2 size={14} aria-hidden="true" />
+                  Eliminar
+                </Button>
               </div>
             </Card>
           ))}
@@ -178,19 +302,19 @@ export function AdminProjectsList({
   // Desktop Table View
   return (
     <Card className="overflow-hidden rounded-[var(--radius-xl)] border border-[var(--border-default)] bg-[var(--surface-base)] p-0 shadow-[var(--shadow-card)]">
-      <div className="grid grid-cols-[2fr_1fr_1.2fr_130px_120px_90px] items-center gap-[var(--space-5)] bg-[var(--color-brand-500)] px-[var(--space-6)] py-[var(--space-4)] text-xs font-black uppercase tracking-[var(--tracking-label)] text-[var(--color-text-inverse)]">
+      <div className="grid grid-cols-[2fr_1fr_1.2fr_150px_170px_150px] items-center gap-[var(--space-5)] bg-[var(--color-brand-500)] px-[var(--space-6)] py-[var(--space-4)] text-xs font-black uppercase tracking-[var(--tracking-label)] text-[var(--color-text-inverse)]">
         <span className="text-[var(--color-text-inverse)]">Proyecto</span>
         <span className="text-left text-[var(--color-text-inverse)]">Línea</span>
         <span className="text-left text-[var(--color-text-inverse)]">Sede / Carrera</span>
         <span className="text-center text-[var(--color-text-inverse)]">Estado</span>
-        <span className="text-right text-[var(--color-text-inverse)]">Registro</span>
+        <span className="text-right text-[var(--color-text-inverse)]">Fechas</span>
         <span className="text-center text-[var(--color-text-inverse)]">Acción</span>
       </div>
 
       {projects.map((project) => (
         <div
           key={project.id}
-          className="group grid grid-cols-[2fr_1fr_1.2fr_130px_120px_90px] items-center gap-[var(--space-5)] px-[var(--space-6)] py-[var(--space-5)] border-b border-[var(--border-subtle)] last:border-b-0 transition-colors duration-[var(--duration-base)] hover:bg-[var(--surface-subtle)]"
+          className="group grid grid-cols-[2fr_1fr_1.2fr_150px_170px_150px] items-center gap-[var(--space-5)] px-[var(--space-6)] py-[var(--space-5)] border-b border-[var(--border-subtle)] last:border-b-0 transition-colors duration-[var(--duration-base)] hover:bg-[var(--surface-subtle)]"
         >
           {/* Col 1: Identity */}
           <div className="min-w-0">
@@ -225,29 +349,59 @@ export function AdminProjectsList({
 
           {/* Col 4: Status */}
           <div className="flex justify-center">
-            <ProjectStatusBadge status={project.status} />
+            <ProjectStatusSelect project={project} onStatusChange={onStatusChange} isMutating={isMutating} />
           </div>
 
-          {/* Col 5: Registration Date */}
-          <div className="text-right text-xs text-[var(--text-muted)] font-medium flex items-center justify-end gap-1.5">
-            <Calendar size={13} /> {formatDate(project.createdAt)}
+          {/* Col 5: Project Dates */}
+          <div className="flex justify-end">
+            <ProjectDates project={project} align="right" />
           </div>
 
           {/* Col 6: Actions */}
-          <div className="flex justify-center">
-            <button
+          <div className="flex justify-center items-center gap-[var(--space-2)]">
+            {onView && (
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onView(project);
+                }}
+                aria-label="Ver detalle de proyecto"
+                className="h-9 w-9 p-0 rounded-full bg-[var(--surface-subtle)] text-[var(--text-primary)] shadow-[var(--shadow-xs)] hover:bg-[var(--color-brand-100)] flex items-center justify-center"
+              >
+                <Eye size={15} aria-hidden="true" />
+              </Button>
+            )}
+            {onEdit && (
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onEdit(project);
+                }}
+                aria-label="Editar proyecto"
+                className="h-9 w-9 p-0 rounded-full bg-[var(--surface-subtle)] text-[var(--text-primary)] shadow-[var(--shadow-xs)] hover:bg-[var(--color-brand-100)] flex items-center justify-center"
+              >
+                <Pencil size={15} aria-hidden="true" />
+              </Button>
+            )}
+            <Button
               type="button"
+              variant="ghost"
+              size="sm"
               onClick={(e) => {
                 e.stopPropagation();
-                if (window.confirm(`¿Estás seguro de que deseas eliminar el proyecto "${project.name}"?`)) {
-                  onDelete?.(project.id);
-                }
+                setProjectToDelete(project);
               }}
-              className="p-2 text-[var(--color-danger)] hover:bg-[var(--color-danger-bg)] rounded-lg transition-colors shrink-0"
-              title="Eliminar proyecto"
+              aria-label="Eliminar proyecto"
+              className="h-9 w-9 p-0 rounded-full bg-[var(--surface-subtle)] text-[var(--color-danger)] shadow-[var(--shadow-xs)] hover:bg-[var(--color-danger-bg)] flex items-center justify-center shrink-0"
             >
-              <Trash2 size={16} />
-            </button>
+              <Trash2 size={15} aria-hidden="true" />
+            </Button>
           </div>
         </div>
       ))}
@@ -283,6 +437,17 @@ export function AdminProjectsList({
           </Button>
         </div>
       </div>
+      <ConfirmationModal
+        open={Boolean(projectToDelete)}
+        title="Eliminar proyecto"
+        description={`Esta acción eliminará el proyecto "${projectToDelete?.name ?? ''}". No podrás revertirla después.`}
+        confirmLabel="Eliminar"
+        isConfirming={isMutating}
+        onOpenChange={(open) => {
+          if (!open) setProjectToDelete(null);
+        }}
+        onConfirm={handleConfirmDelete}
+      />
     </Card>
   );
 }
