@@ -38,15 +38,19 @@ export type ParticipantDashboardProject = {
 
 const statusLabels: Record<string, string> = {
   DRAFT: 'Borrador',
-  ACTIVE: 'Activo',
-  IN_PROGRESS: 'En progreso',
-  REVIEW: 'En revisión',
+  SUBMITTED: 'Presentado',
+  IN_REVIEW: 'En revisión',
   APPROVED: 'Aprobado',
-  COMPLETED: 'Finalizado',
-  FINISHED: 'Finalizado',
+  REJECTED: 'Rechazado',
+  INCUBATION: 'En incubación',
+  COMPLETED: 'Completado',
   ARCHIVED: 'Archivado',
-  PAUSED: 'Pausado',
-  CANCELLED: 'Cancelado',
+  
+  // Legacy / fallback compatibility
+  ACTIVE: 'En incubación',
+  REVIEW: 'En revisión',
+  FINISHED: 'Completado',
+  PAUSED: 'En incubación',
 };
 
 const roleLabels: Record<string, string> = {
@@ -71,8 +75,8 @@ function variantFromStatus(status?: string | null): ParticipantProjectCard['stat
   const code = normalizeCode(status);
 
   if (['COMPLETED', 'FINISHED', 'APPROVED'].includes(code)) return 'success';
-  if (['REVIEW', 'PAUSED', 'DRAFT'].includes(code)) return 'warning';
-  if (['ACTIVE', 'IN_PROGRESS'].includes(code)) return 'info';
+  if (['SUBMITTED', 'IN_REVIEW', 'REVIEW', 'REJECTED', 'DRAFT'].includes(code)) return 'warning';
+  if (['INCUBATION', 'ACTIVE'].includes(code)) return 'info';
   return 'neutral';
 }
 
@@ -80,8 +84,8 @@ function progressFromStatus(status?: string | null): number {
   const code = normalizeCode(status);
 
   if (['COMPLETED', 'FINISHED', 'APPROVED'].includes(code)) return 100;
-  if (['ACTIVE', 'IN_PROGRESS'].includes(code)) return 60;
-  if (code === 'REVIEW') return 80;
+  if (['INCUBATION', 'ACTIVE'].includes(code)) return 60;
+  if (['SUBMITTED', 'IN_REVIEW', 'REVIEW'].includes(code)) return 85;
   if (code === 'DRAFT') return 15;
   return 0;
 }

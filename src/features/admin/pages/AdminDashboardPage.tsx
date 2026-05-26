@@ -208,7 +208,7 @@ export function AdminDashboardPage() {
               </div>
             </div>
             <div>
-              <h3 className="text-xs font-black uppercase tracking-wider text-[var(--text-primary)]">Gestión de Usuarios</h3>
+              <h3 className="text-xs font-black uppercase tracking-[var(--tracking-label)] text-[var(--text-primary)]">Gestión de Usuarios</h3>
               <p className="text-[10px] text-[var(--text-muted)] mt-1 truncate">Directorio y roles institucionales</p>
             </div>
           </Card>
@@ -223,7 +223,7 @@ export function AdminDashboardPage() {
               </div>
             </div>
             <div>
-              <h3 className="text-xs font-black uppercase tracking-wider text-[var(--text-primary)]">Roles y Permisos</h3>
+              <h3 className="text-xs font-black uppercase tracking-[var(--tracking-label)] text-[var(--text-primary)]">Roles y Permisos</h3>
               <p className="text-[10px] text-[var(--text-muted)] mt-1 truncate">Auditar privilegios de seguridad</p>
             </div>
           </Card>
@@ -238,7 +238,7 @@ export function AdminDashboardPage() {
               </div>
             </div>
             <div>
-              <h3 className="text-xs font-black uppercase tracking-wider text-[var(--text-primary)]">Mi Configuración</h3>
+              <h3 className="text-xs font-black uppercase tracking-[var(--tracking-label)] text-[var(--text-primary)]">Mi Configuración</h3>
               <p className="text-[10px] text-[var(--text-muted)] mt-1 truncate">Perfil personal y credenciales</p>
             </div>
           </Card>
@@ -254,7 +254,7 @@ export function AdminDashboardPage() {
               <div className="flex flex-col sm:flex-row sm:items-center justify-between border-b border-[var(--border-subtle)] pb-3 gap-3">
                 <div className="flex items-center gap-2">
                   <Activity size={18} className="text-[var(--text-primary)]" />
-                  <h2 className="text-sm font-black uppercase tracking-wider text-[var(--text-primary)]">
+                  <h2 className="text-xs font-black uppercase tracking-[var(--tracking-label)] text-[var(--text-primary)]">
                     Resumen de Usuarios
                   </h2>
                   <button 
@@ -292,7 +292,7 @@ export function AdminDashboardPage() {
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Filtrar por nombre, correo institucional o rol..."
-                  className="w-full h-10 pl-11 pr-4 bg-[var(--surface-base)] border border-[var(--border-default)] rounded-full text-xs outline-none focus:border-[var(--text-primary)] transition-all placeholder:text-[var(--text-muted)]"
+                  className="w-full h-10 pl-11 pr-4 bg-[var(--surface-base)] border border-[var(--border-default)] rounded-full text-sm outline-none focus:border-[var(--text-primary)] transition-all placeholder:text-[var(--text-muted)]"
                 />
               </div>
 
@@ -306,8 +306,8 @@ export function AdminDashboardPage() {
               ) : filteredItems.length === 0 ? (
                 <div className="flex flex-col items-center justify-center p-12 border border-[var(--border-subtle)] border-dashed rounded-[var(--radius-lg)] bg-[var(--surface-base)] text-center">
                   <CheckCircle2 className="text-[var(--color-success)] mb-3" size={24} />
-                  <p className="text-xs font-bold text-[var(--text-primary)]">¡Todo al día!</p>
-                  <p className="text-[11px] text-[var(--text-muted)] mt-1">
+                  <p className="text-sm font-bold text-[var(--text-primary)]">¡Todo al día!</p>
+                  <p className="text-xs text-[var(--text-muted)] mt-1">
                     No hay usuarios {activeTab === 'active' ? 'activos' : 'deshabilitados'} en este momento.
                   </p>
                 </div>
@@ -335,15 +335,15 @@ export function AdminDashboardPage() {
                             />
                             <div className="min-w-0">
                               <div className="flex items-center gap-2 flex-wrap">
-                                <span className="font-bold text-xs text-[var(--text-primary)]">{user.fullName}</span>
-                                <Badge variant="neutral" size="sm" className="text-[8px] font-mono tracking-normal py-0 px-1.5 rounded bg-[var(--surface-subtle)]">
+                                <span className="font-bold text-sm text-[var(--text-primary)]">{user.fullName}</span>
+                                <Badge variant="neutral" size="sm" className="font-mono tracking-normal py-0 px-1.5 rounded bg-[var(--surface-subtle)] text-xs">
                                   {user.userType}
                                 </Badge>
-                                <span className={`text-[9px] font-bold ${user.status === 'ACTIVE' ? 'text-[var(--color-success)]' : 'text-[var(--color-warning)]'}`}>
+                                <span className={`text-xs font-bold ${user.status === 'ACTIVE' ? 'text-[var(--color-success)]' : 'text-[var(--color-warning)]'}`}>
                                   {user.status === 'ACTIVE' ? 'Activo' : user.status === 'PENDING' ? 'Pendiente' : 'Inactivo'}
                                 </span>
                               </div>
-                              <div className="text-[10px] text-[var(--text-muted)] truncate mt-0.5">{user.institutionalEmail}</div>
+                              <div className="text-xs text-[var(--text-muted)] truncate mt-0.5">{user.institutionalEmail}</div>
                             </div>
                           </div>
 
@@ -353,7 +353,7 @@ export function AdminDashboardPage() {
                               <button 
                                 onClick={() => handleStatusChange(user.id, user.status === 'ACTIVE' ? 'DISABLED' : 'ACTIVE')}
                                 disabled={isProcessing}
-                                className={`h-7 px-3 rounded-lg border text-[10px] font-bold uppercase tracking-wider transition-all disabled:opacity-50 ${user.status === 'ACTIVE' ? 'border-[var(--color-danger)] text-[var(--color-danger)] hover:bg-[var(--color-danger-bg)]' : 'border-[var(--color-success)] text-[var(--color-success)] hover:bg-[var(--color-success-bg)]'}`}
+                                className={`h-7 px-3 rounded-lg border text-xs font-bold uppercase tracking-wider transition-all disabled:opacity-50 ${user.status === 'ACTIVE' ? 'border-[var(--color-danger)] text-[var(--color-danger)] hover:bg-[var(--color-danger-bg)]' : 'border-[var(--color-success)] text-[var(--color-success)] hover:bg-[var(--color-success-bg)]'}`}
                               >
                                 {user.status === 'ACTIVE' ? 'Desactivar' : 'Activar'}
                               </button>
@@ -365,10 +365,10 @@ export function AdminDashboardPage() {
 
                         {/* Collapsible details (Progressive Disclosure) */}
                         {isExpanded && (
-                          <div className="px-5 pb-4 border-t border-[var(--border-subtle)] bg-[var(--surface-subtle)]/40 text-[11px] text-[var(--text-secondary)] space-y-2 py-3">
+                          <div className="px-5 pb-4 border-t border-[var(--border-subtle)] bg-[var(--surface-subtle)]/40 text-sm text-[var(--text-secondary)] space-y-2 py-3">
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-1.5 font-medium">
                               <div>
-                                <span className="font-bold text-[var(--text-muted)]">Identificador BD:</span> <span className="font-mono text-[10px]">{user.id}</span>
+                                <span className="font-bold text-[var(--text-muted)]">Identificador BD:</span> <span className="font-mono text-xs">{user.id}</span>
                               </div>
                               <div>
                                 <span className="font-bold text-[var(--text-muted)]">Correo Institucional:</span> {user.institutionalEmail}
@@ -403,7 +403,7 @@ export function AdminDashboardPage() {
               <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-3">
                 <div className="flex items-center gap-2">
                   <Activity size={18} className="text-[var(--text-primary)]" />
-                  <h2 className="text-sm font-black uppercase tracking-wider text-[var(--text-primary)]">
+                  <h2 className="text-xs font-black uppercase tracking-[var(--tracking-label)] text-[var(--text-primary)]">
                     Bitácora de Auditoría
                   </h2>
                 </div>
@@ -430,10 +430,10 @@ export function AdminDashboardPage() {
                         </div>
                         <div className="flex-1 pb-6">
                           <div className="flex items-center justify-between gap-2">
-                            <h4 className="text-[11px] font-black uppercase tracking-wider text-[var(--text-primary)]">Usuario Creado</h4>
-                            <span className="text-[9px] text-[var(--text-muted)] font-mono">ID: {user.id.substring(0, 6)}</span>
+                            <h4 className="text-xs font-black uppercase tracking-[var(--tracking-label)] text-[var(--text-primary)]">Usuario Creado</h4>
+                            <span className="text-xs text-[var(--text-muted)] font-mono">ID: {user.id.substring(0, 6)}</span>
                           </div>
-                          <p className="text-xs text-[var(--text-secondary)] mt-1 leading-relaxed">
+                          <p className="text-sm text-[var(--text-secondary)] mt-1 leading-relaxed">
                             Se cargó el perfil de <strong>{user.fullName}</strong> en el directorio. Tipo de cuenta: <strong className="uppercase">{user.userType}</strong>. Estado: {user.status === 'ACTIVE' ? 'Activo' : 'Pendiente'}.
                           </p>
                         </div>
@@ -453,10 +453,10 @@ export function AdminDashboardPage() {
                         </div>
                         <div className="flex-1 pb-6">
                           <div className="flex items-center justify-between gap-2">
-                            <h4 className="text-[11px] font-black uppercase tracking-wider text-[var(--text-primary)]">Control de Rol</h4>
-                            <span className="text-[9px] text-[var(--text-muted)] font-mono">{role.code}</span>
+                            <h4 className="text-xs font-black uppercase tracking-[var(--tracking-label)] text-[var(--text-primary)]">Control de Rol</h4>
+                            <span className="text-xs text-[var(--text-muted)] font-mono">{role.code}</span>
                           </div>
-                          <p className="text-xs text-[var(--text-secondary)] mt-1 leading-relaxed">
+                          <p className="text-sm text-[var(--text-secondary)] mt-1 leading-relaxed">
                             El rol <strong>{role.name}</strong> está configurado con <strong>{rolePermissionsCount[role.code] ?? 12} permisos</strong> del catálogo de seguridad del CDI.
                           </p>
                         </div>

@@ -77,7 +77,7 @@ function FormSection({
 }) {
   return (
     <section className={`rounded-[var(--radius-xl)] border border-[var(--border-default)] bg-[var(--surface-base)] p-[var(--space-4)] shadow-[var(--shadow-xs)] ${className}`}>
-      <h3 className="mb-[var(--space-4)] text-[var(--text-xs)] font-black uppercase tracking-[var(--tracking-label)] text-[var(--text-primary)]">
+      <h3 className="mb-[var(--space-4)] text-xs font-black uppercase tracking-[var(--tracking-label)] text-[var(--text-primary)]">
         {title}
       </h3>
       {children}
@@ -99,8 +99,8 @@ export function AdminUserFormModal({
   const [values, setValues] = useState<AdminUserFormValues>(initialValues);
   const isEdit = Boolean(user);
   const isCompact = useMediaQuery({ query: '(max-width: 767px)' }) || isMobile;
-  const inputClassName = "h-[48px] rounded-[var(--radius-lg)] border-[var(--border-default)] bg-[var(--surface-base)] px-[var(--space-4)] text-[var(--text-sm)] shadow-[var(--shadow-xs)] placeholder:text-[var(--text-muted)] focus:border-[var(--border-accent)] focus:ring-[var(--border-accent)]/10 disabled:bg-[var(--surface-subtle)] disabled:text-[var(--text-muted)]";
-  const labelClassName = "text-[var(--text-xs)] tracking-[var(--tracking-label)] text-[var(--text-muted)]";
+  const inputClassName = "h-[48px] rounded-[var(--radius-lg)] border-[var(--border-default)] bg-[var(--surface-base)] px-[var(--space-4)] text-sm shadow-[var(--shadow-xs)] placeholder:text-[var(--text-muted)] focus:border-[var(--border-accent)] focus:ring-[var(--border-accent)]/10 disabled:bg-[var(--surface-subtle)] disabled:text-[var(--text-muted)]";
+  const labelClassName = "text-xs tracking-[var(--tracking-label)] text-[var(--text-muted)]";
 
   useEffect(() => {
     if (open) {
@@ -148,10 +148,10 @@ export function AdminUserFormModal({
     <Modal open={open} onOpenChange={onOpenChange}>
       <ModalContent className="w-[calc(100vw_-_var(--space-4))] max-w-[800px] gap-0 overflow-hidden border border-[var(--border-default)] bg-[var(--surface-page)] p-0 shadow-[var(--shadow-modal)] sm:w-[calc(100vw_-_var(--space-8))]">
         <ModalHeader className="border-b border-[var(--border-default)] bg-[var(--surface-base)] px-[var(--space-5)] py-[var(--space-5)] pr-[var(--space-12)] text-left">
-          <ModalTitle className="text-[var(--text-2xl)] font-black tracking-[var(--tracking-tight)]">
+          <ModalTitle className="text-2xl font-black tracking-[var(--tracking-tight)]">
             {modalMode}
           </ModalTitle>
-          <ModalDescription className="max-w-2xl text-[var(--text-sm)] text-[var(--text-muted)]">
+          <ModalDescription className="max-w-2xl text-sm text-[var(--text-muted)]">
             {modalDescription}
           </ModalDescription>
         </ModalHeader>
@@ -191,7 +191,7 @@ export function AdminUserFormModal({
           </div>
 
           {shouldSelectRole && (
-            <p className="border-t border-[var(--border-default)] bg-[var(--color-danger-bg)] px-[var(--space-5)] py-[var(--space-3)] text-[var(--text-xs)] font-bold text-[var(--color-danger)]">
+            <p className="border-t border-[var(--border-default)] bg-[var(--color-danger-bg)] px-[var(--space-5)] py-[var(--space-3)] text-xs font-bold text-[var(--color-danger)]">
               Selecciona al menos un rol para guardar el usuario.
             </p>
           )}

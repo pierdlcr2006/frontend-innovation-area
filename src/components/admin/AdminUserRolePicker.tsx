@@ -46,37 +46,37 @@ export function AdminUserRolePicker({
     <section className="rounded-[var(--radius-xl)] border border-[var(--border-default)] bg-[var(--surface-base)] p-[var(--space-4)] shadow-[var(--shadow-xs)]">
       <div className="flex flex-col gap-[var(--space-2)] sm:flex-row sm:items-start sm:justify-between">
         <div className="space-y-[var(--space-1)]">
-          <p className="text-[var(--text-xs)] font-black uppercase tracking-[var(--tracking-label)] text-[var(--text-primary)]">Roles</p>
-          <p className="text-[var(--text-sm)] text-[var(--text-muted)]">Asigna uno o varios roles activos al usuario.</p>
+          <p className="text-xs font-black uppercase tracking-[var(--tracking-label)] text-[var(--text-primary)]">Roles</p>
+          <p className="text-sm text-[var(--text-muted)]">Asigna uno o varios roles activos al usuario.</p>
         </div>
         {selectedRoleCodes.length > 0 && (
-          <span className="inline-flex w-fit items-center rounded-[var(--radius-full)] bg-[var(--surface-subtle)] px-[var(--space-3)] py-[var(--space-1)] text-[var(--text-xs)] font-black uppercase tracking-[var(--tracking-label)] text-[var(--text-muted)]">
+          <span className="inline-flex w-fit items-center rounded-[var(--radius-full)] bg-[var(--surface-subtle)] px-[var(--space-3)] py-[var(--space-1)] text-xs font-black uppercase tracking-[var(--tracking-label)] text-[var(--text-muted)]">
             {selectedRoleCodes.length} seleccionados
           </span>
         )}
       </div>
 
       {isLoading && (
-        <div className="mt-[var(--space-4)] flex min-h-[64px] items-center gap-[var(--space-2)] text-[var(--text-sm)] font-bold text-[var(--text-muted)]">
+        <div className="mt-[var(--space-4)] flex min-h-[64px] items-center gap-[var(--space-2)] text-sm font-bold text-[var(--text-muted)]">
           <Loader2 size={18} className="animate-spin" aria-hidden="true" />
           Cargando roles institucionales
         </div>
       )}
 
       {!isLoading && error && (
-        <p className="mt-[var(--space-4)] rounded-[var(--radius-md)] border border-[var(--color-danger)] bg-[var(--color-danger-bg)] p-[var(--space-3)] text-[var(--text-xs)] font-bold text-[var(--color-danger)]">
+        <p className="mt-[var(--space-4)] rounded-[var(--radius-md)] border border-[var(--color-danger)] bg-[var(--color-danger-bg)] p-[var(--space-3)] text-xs font-bold text-[var(--color-danger)]">
           {error}
         </p>
       )}
 
       {!isLoading && !error && roles.length === 0 && (
-        <p className="mt-[var(--space-4)] rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--surface-subtle)] p-[var(--space-3)] text-[var(--text-xs)] font-bold text-[var(--text-muted)]">
+        <p className="mt-[var(--space-4)] rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--surface-subtle)] p-[var(--space-3)] text-xs font-bold text-[var(--text-muted)]">
           No hay roles disponibles para asignar.
         </p>
       )}
 
       {!isLoading && !error && roles.length > 0 && activeRoles.length === 0 && (
-        <p className="mt-[var(--space-4)] rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--surface-subtle)] p-[var(--space-3)] text-[var(--text-xs)] font-bold text-[var(--text-muted)]">
+        <p className="mt-[var(--space-4)] rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--surface-subtle)] p-[var(--space-3)] text-xs font-bold text-[var(--text-muted)]">
           No hay roles activos disponibles para asignar.
         </p>
       )}
@@ -102,7 +102,7 @@ export function AdminUserRolePicker({
                 onClick={() => toggleRole(role.code)}
               >
                 <span className="min-w-0">
-                  <span className="block truncate text-[var(--text-sm)] font-black text-[var(--text-primary)]">
+                  <span className="block truncate text-sm font-black text-[var(--text-primary)]">
                     {ROLE_DISPLAY_NAMES[role.code] ?? role.name}
                   </span>
                 </span>

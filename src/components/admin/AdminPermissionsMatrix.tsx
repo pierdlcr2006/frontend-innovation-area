@@ -108,7 +108,7 @@ export function AdminPermissionsMatrix({
 
   if (!groups.length) {
     return (
-      <div className="rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--surface-subtle)] p-[var(--space-5)] text-[var(--text-sm)] font-bold text-[var(--text-muted)]">
+      <div className="rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--surface-subtle)] p-[var(--space-5)] text-sm font-bold text-[var(--text-muted)]">
         {emptyMessage}
       </div>
     );
@@ -136,7 +136,7 @@ export function AdminPermissionsMatrix({
               <span className="flex size-8 shrink-0 items-center justify-center rounded-[var(--radius-sm)] bg-[var(--color-brand-500)] text-[var(--text-inverse)]">
                 <ModuleIcon size={17} aria-hidden="true" />
               </span>
-              <h3 className="truncate text-[var(--text-md)] font-black text-[var(--text-primary)]">
+              <h3 className="truncate text-md font-black text-[var(--text-primary)]">
                 {group.module}
               </h3>
             </div>
@@ -182,8 +182,8 @@ export function AdminPermissionsMatrix({
                       <ModuleIcon size={20} aria-hidden="true" />
                     </span>
                     <span className="min-w-0">
-                      <span className="block truncate text-[var(--text-sm)] font-black text-[var(--text-primary)]">{permission.code}</span>
-                      <span className="mt-[var(--space-1)] block text-[var(--text-xs)] leading-5 text-[var(--text-muted)]">{getPermissionDescription(permission)}</span>
+                      <span className="block truncate text-sm font-black text-[var(--text-primary)]">{permission.code}</span>
+                      <span className="mt-[var(--space-1)] block text-xs leading-5 text-[var(--text-muted)]">{getPermissionDescription(permission)}</span>
                     </span>
                   </span>
                   <span className="ml-[var(--space-3)] shrink-0 text-[var(--text-muted)]">

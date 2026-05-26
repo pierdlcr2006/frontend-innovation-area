@@ -33,7 +33,7 @@ export function AdminSelectField<T extends string>({
 
   return (
     <div className={cn("space-y-1.5", className)}>
-      <p className={cn("ml-1 text-[var(--text-xs)] font-black uppercase tracking-[var(--tracking-label)] text-[var(--text-primary)]", labelClassName)}>
+      <p className={cn("ml-1 text-xs font-black uppercase tracking-[var(--tracking-label)] text-[var(--text-primary)]", labelClassName)}>
         {label}
       </p>
       <Select value={value} onValueChange={(next) => onChange(next as T)}>

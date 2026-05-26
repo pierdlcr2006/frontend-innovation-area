@@ -52,7 +52,7 @@ export function KanbanCard({ card, index, onClick }: KanbanCardProps) {
 
             {/* Title */}
             <h4 className={cn(
-              "text-[var(--text-sm)] font-bold text-[var(--text-primary)] leading-tight tracking-tight",
+              "text-sm font-bold text-[var(--text-primary)] leading-tight tracking-tight",
               card.isCompleted && "line-through text-[var(--text-muted)]"
             )}>
               {card.title}
@@ -67,7 +67,7 @@ export function KanbanCard({ card, index, onClick }: KanbanCardProps) {
 
               {/* Attachments */}
               {card.attachments && card.attachments.length > 0 && (
-                <div className="flex items-center gap-1 text-[var(--text-xs)] font-medium text-[var(--text-muted)]">
+                <div className="flex items-center gap-1 text-xs font-medium text-[var(--text-muted)]">
                   <Paperclip size={14} />
                   <span>{card.attachments.length}</span>
                 </div>
@@ -75,7 +75,7 @@ export function KanbanCard({ card, index, onClick }: KanbanCardProps) {
 
               {/* Comments */}
               {card.comments && card.comments.length > 0 && (
-                <div className="flex items-center gap-1 text-[var(--text-xs)] font-medium text-[var(--text-muted)]">
+                <div className="flex items-center gap-1 text-xs font-medium text-[var(--text-muted)]">
                   <MessageSquare size={14} />
                   <span>{card.comments.length}</span>
                 </div>
@@ -84,7 +84,7 @@ export function KanbanCard({ card, index, onClick }: KanbanCardProps) {
               {/* Checklist Badge */}
               {totalChecklistItems > 0 && (
                 <div className={cn(
-                  "flex items-center gap-1 text-[var(--text-xs)] font-bold px-2 py-0.5 rounded-[var(--radius-sm)] transition-colors",
+                  "flex items-center gap-1 text-xs font-bold px-2 py-0.5 rounded-[var(--radius-sm)] transition-colors",
                   isChecklistComplete 
                     ? "bg-[var(--color-success)] text-[var(--text-inverse)]" 
                     : "text-[var(--text-muted)] hover:bg-[var(--surface-subtle)]"
@@ -97,7 +97,7 @@ export function KanbanCard({ card, index, onClick }: KanbanCardProps) {
               {/* Due Date Badge */}
               {card.dueDate && (
                 <div className={cn(
-                  "flex items-center gap-1 text-[var(--text-xs)] font-bold px-2 py-0.5 rounded-[var(--radius-sm)]",
+                  "flex items-center gap-1 text-xs font-bold px-2 py-0.5 rounded-[var(--radius-sm)]",
                   card.isCompleted ? "bg-[var(--color-success)] text-[var(--text-inverse)]" :
                   card.isOverdue ? "bg-[var(--color-danger)] text-[var(--text-inverse)]" : 
                   "bg-[var(--color-info-bg)] text-[var(--color-info)]"
@@ -125,7 +125,7 @@ export function KanbanCard({ card, index, onClick }: KanbanCardProps) {
                     );
                   })}
                   {card.members.length > 3 && (
-                    <div className="w-7 h-7 rounded-full bg-[var(--surface-subtle)] border-2 border-[var(--surface-base)] flex items-center justify-center text-[var(--text-xs)] font-bold text-[var(--text-muted)]">
+                    <div className="w-7 h-7 rounded-full bg-[var(--surface-subtle)] border-2 border-[var(--surface-base)] flex items-center justify-center text-xs font-bold text-[var(--text-muted)]">
                       +{card.members.length - 3}
                     </div>
                   )}

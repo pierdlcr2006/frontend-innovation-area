@@ -169,6 +169,14 @@ export function Sidebar({ className, forceOpen = false, onItemClick, ...props }:
               isExpanded={isExpanded}
               onClick={onItemClick}
             />
+            <NavItem
+              to="/admin/projects"
+              icon={<FolderKanban size={20} />}
+              label="Gestión de proyectos"
+              active={location.pathname.startsWith('/admin/projects')}
+              isExpanded={isExpanded}
+              onClick={onItemClick}
+            />
             <div className="flex flex-col">
               <button
                 onClick={(e) => {

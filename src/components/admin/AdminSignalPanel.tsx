@@ -14,10 +14,10 @@ export function AdminSignalPanel({ canCreate, canUpdate, canAssignRole, isLoadin
     <Card className="border border-[var(--border-subtle)]">
       <div className="flex items-start justify-between gap-[var(--space-4)]">
         <div>
-          <p className="text-[var(--text-xs)] font-black uppercase tracking-[var(--tracking-label)] text-[var(--text-muted)]">
+          <p className="text-xs font-black uppercase tracking-[var(--tracking-label)] text-[var(--text-muted)]">
             Señales admin
           </p>
-          <h2 className="mt-[var(--space-2)] text-[var(--text-lg)] font-black text-[var(--text-primary)]">
+          <h2 className="mt-[var(--space-2)] text-lg font-black text-[var(--text-primary)]">
             Operación de accesos
           </h2>
         </div>
@@ -42,7 +42,7 @@ export function AdminSignalPanel({ canCreate, canUpdate, canAssignRole, isLoadin
 function Signal({ icon, label, enabled }: { icon: React.ReactNode; label: string; enabled: boolean }) {
   return (
     <div className="flex items-center justify-between gap-[var(--space-3)] rounded-[var(--radius-md)] bg-[var(--surface-subtle)] px-[var(--space-4)] py-[var(--space-3)]">
-      <span className="flex min-w-0 items-center gap-[var(--space-3)] text-[var(--text-sm)] font-bold text-[var(--text-primary)]">
+      <span className="flex min-w-0 items-center gap-[var(--space-3)] text-sm font-bold text-[var(--text-primary)]">
         <span className="text-[var(--text-muted)]">{icon}</span>
         <span className="truncate">{label}</span>
       </span>

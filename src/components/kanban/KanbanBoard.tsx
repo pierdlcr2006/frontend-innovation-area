@@ -160,7 +160,7 @@ export function KanbanBoard({ initialBoard, onCardClick }: KanbanBoardProps) {
                     <Button 
                       variant="ghost"
                       onClick={() => setIsAddingList(true)}
-                      className="w-full flex items-center justify-start gap-3 p-4 h-auto rounded-[var(--radius-lg)] border-2 border-dashed border-white/20 text-white/50 font-black text-[var(--text-sm)] hover:border-white/40 hover:text-white/80 hover:bg-white/5 transition-all group"
+                      className="w-full flex items-center justify-start gap-3 p-4 h-auto rounded-[var(--radius-lg)] border-2 border-dashed border-white/20 text-white/50 font-black text-sm hover:border-white/40 hover:text-white/80 hover:bg-white/5 transition-all group"
                     >
                       <div className="p-1 rounded-[var(--radius-sm)] bg-white/10 group-hover:bg-white/20 transition-colors">
                         <Plus size={18} />

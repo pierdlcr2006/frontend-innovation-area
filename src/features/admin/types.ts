@@ -97,3 +97,129 @@ export type UpdateUserPayload = Omit<CreateUserPayload, 'institutionalEmail' | '
 export type AdminUserFormValues = CreateUserPayload & {
   roleCodes: string[];
 };
+
+// ═══════════════════════════════════════════════════════
+// INNOVATION PROJECTS TYPE DEFINITIONS
+// ═══════════════════════════════════════════════════════
+
+export type AdminProjectSearchParams = {
+  search?: string;
+  status?: string;
+  innovationLineCode?: string;
+  campusCode?: string;
+  careerCode?: string;
+  page?: number;
+  size?: number;
+  sort?: string;
+};
+
+export type AdminProjectSummary = {
+  id: string;
+  name: string;
+  executiveSummary?: string | null;
+  innovationLineId?: string | null;
+  status: string;
+  visibility?: string | null;
+  campusCode?: string | null;
+  careerCode?: string | null;
+  createdBy?: string | null;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type AdminProjectMember = {
+  id: string;
+  userId: string;
+  fullName: string;
+  email: string;
+  role: string;
+  active: boolean;
+  joinedAt: string;
+};
+
+export type AdminProjectStage = {
+  id: string;
+  name: string;
+  description?: string | null;
+  startDate?: string | null;
+  endDate?: string | null;
+  completed: boolean;
+  orderIndex: number;
+  completedAt?: string | null;
+};
+
+export type AdminProjectDetail = AdminProjectSummary & {
+  description?: string | null;
+  members: AdminProjectMember[];
+  stages: AdminProjectStage[];
+};
+
+export type ProjectComment = {
+  id: string;
+  projectId: string;
+  content: string;
+  createdBy: string;
+  createdByName: string;
+  createdAt: string;
+};
+
+export type ProjectDocument = {
+  id: string;
+  projectId: string;
+  name: string;
+  fileUrl: string;
+  fileType: string;
+  uploadedBy: string;
+  uploadedByName: string;
+  uploadedAt: string;
+};
+
+export type ProjectEvaluation = {
+  id: string;
+  projectId: string;
+  score: number;
+  feedback: string;
+  evaluatedBy: string;
+  evaluatedByName: string;
+  evaluatedAt: string;
+};
+
+export type ProjectTimelineEvent = {
+  id: string;
+  projectId: string;
+  eventType: string;
+  eventDescription: string;
+  metadata?: string | null;
+  triggeredBy: string;
+  triggeredByName: string;
+  createdAt: string;
+};
+
+export type ProjectKpi = {
+  id: string;
+  projectId: string;
+  name: string;
+  targetValue: number;
+  currentValue: number;
+  recordedBy: string;
+  recordedByName: string;
+  recordedAt: string;
+};
+
+export type CreateProjectPayload = {
+  name: string;
+  description: string;
+  executiveSummary?: string;
+  innovationLineCode: string;
+  campusCode: string;
+  careerCode: string;
+  visibility?: string;
+};
+
+export type AddMemberPayload = {
+  fullName: string;
+  email: string;
+  role: string;
+};
+
+

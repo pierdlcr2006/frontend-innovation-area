@@ -16,9 +16,9 @@ interface AdminUserContextFieldsProps {
 
 export function AdminUserContextFields({ values, setField }: AdminUserContextFieldsProps) {
   const rules = USER_TYPE_FIELD_RULES[values.userType];
-  const labelClassName = "text-[var(--text-xs)] tracking-[var(--tracking-label)] text-[var(--text-muted)]";
-  const inputClassName = "h-[48px] rounded-[var(--radius-lg)] border-[var(--border-default)] bg-[var(--surface-base)] px-[var(--space-4)] text-[var(--text-sm)] shadow-[var(--shadow-xs)] placeholder:text-[var(--text-muted)] focus:border-[var(--border-accent)] focus:ring-[var(--border-accent)]/10";
-  const triggerClassName = "h-[48px] rounded-[var(--radius-lg)] border-[var(--border-default)] bg-[var(--surface-base)] px-[var(--space-4)] text-[var(--text-sm)] shadow-[var(--shadow-xs)] hover:bg-[var(--surface-subtle)]";
+  const labelClassName = "text-xs tracking-[var(--tracking-label)] text-[var(--text-muted)]";
+  const inputClassName = "h-[48px] rounded-[var(--radius-lg)] border-[var(--border-default)] bg-[var(--surface-base)] px-[var(--space-4)] text-sm shadow-[var(--shadow-xs)] placeholder:text-[var(--text-muted)] focus:border-[var(--border-accent)] focus:ring-[var(--border-accent)]/10";
+  const triggerClassName = "h-[48px] rounded-[var(--radius-lg)] border-[var(--border-default)] bg-[var(--surface-base)] px-[var(--space-4)] text-sm shadow-[var(--shadow-xs)] hover:bg-[var(--surface-subtle)]";
 
   const handleUserTypeChange = (userType: UserType) => {
     setField('userType', userType);

@@ -20,7 +20,7 @@ export function KanbanList({ list, onCardClick, onAddCard, dragHandleProps }: Ka
         {...dragHandleProps}
         className="flex items-center justify-between px-2 py-3 shrink-0 cursor-grab active:cursor-grabbing"
       >
-        <h3 className="font-extrabold text-[var(--text-primary)] text-[var(--text-sm)] px-2">
+        <h3 className="font-extrabold text-[var(--text-primary)] text-sm px-2">
           {list.title} 
           <span className="text-[var(--text-muted)] font-medium ml-2">{list.cards.length}</span>
         </h3>
@@ -58,7 +58,7 @@ export function KanbanList({ list, onCardClick, onAddCard, dragHandleProps }: Ka
         <Button 
           variant="ghost"
           onClick={() => onAddCard(list.id)}
-          className="w-full flex items-center justify-start gap-2 px-3 py-2 h-auto text-[var(--text-sm)] font-bold text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-subtle)] rounded-[var(--radius-md)] group"
+          className="w-full flex items-center justify-start gap-2 px-3 py-2 h-auto text-sm font-bold text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-subtle)] rounded-[var(--radius-md)] group"
         >
           <div className="p-0.5 rounded-[var(--radius-xs)] group-hover:bg-[var(--surface-base)] transition-colors">
             <Plus size={16} />

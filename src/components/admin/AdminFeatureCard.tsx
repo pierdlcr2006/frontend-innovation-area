@@ -19,14 +19,14 @@ export function AdminFeatureCard({ label, title, description, icon, actionLabel,
         <div className="rounded-[var(--radius-lg)] bg-[var(--surface-subtle)] p-[var(--space-4)] text-[var(--text-primary)]">
           {icon}
         </div>
-        <span className="text-[var(--text-xs)] font-black uppercase tracking-[var(--tracking-label)] text-[var(--text-muted)]">
+        <span className="text-xs font-black uppercase tracking-[var(--tracking-label)] text-[var(--text-muted)]">
           {label}
         </span>
       </div>
-      <h2 className="mt-[var(--space-5)] text-[var(--text-xl)] font-black text-[var(--text-primary)]">
+      <h2 className="mt-[var(--space-5)] text-xl font-black text-[var(--text-primary)]">
         {title}
       </h2>
-      <p className="mt-[var(--space-3)] text-[var(--text-sm)] leading-relaxed text-[var(--text-secondary)]">
+      <p className="mt-[var(--space-3)] text-sm leading-relaxed text-[var(--text-secondary)]">
         {description}
       </p>
       <Button type="button" variant="ghost" className="mt-[var(--space-5)] px-0" onClick={onAction}>

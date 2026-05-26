@@ -16,7 +16,7 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
       <div className="w-full space-y-1.5">
         {label && (
           <label className={cn(
-            "text-[var(--text-xs)] font-black text-[var(--text-primary)] uppercase tracking-[var(--tracking-label)] ml-1",
+            "text-xs font-black text-[var(--text-primary)] uppercase tracking-[var(--tracking-label)] ml-1",
             labelClassName
           )}>
             {label}

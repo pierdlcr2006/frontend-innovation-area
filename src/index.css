@@ -1,11 +1,27 @@
 @import "tailwindcss";
 @import "./styles/tokens.css";
 
-/* 
-  Tailwind v4 automatically detects variables defined in :root 
-  as theme values. We don't need the @theme block if the variables 
-  already follow the standard naming in tokens.css.
-*/
+@theme {
+  --font-size-xs: var(--text-xs);
+  --font-size-sm: var(--text-sm);
+  --font-size-base: var(--text-base);
+  --font-size-md: var(--text-md);
+  --font-size-lg: var(--text-lg);
+  --font-size-xl: var(--text-xl);
+  --font-size-2xl: var(--text-2xl);
+  --font-size-3xl: var(--text-3xl);
+  --font-size-4xl: var(--text-4xl);
+  --font-size-hero: var(--text-hero);
+  
+  --font-weight-regular: var(--fw-regular);
+  --font-weight-medium: var(--fw-medium);
+  --font-weight-semibold: var(--fw-semibold);
+  --font-weight-bold: var(--fw-bold);
+  --font-weight-extrabold: var(--fw-extrabold);
+
+  --letter-spacing-label: var(--tracking-label);
+  --letter-spacing-tight: var(--tracking-tight);
+}
 
 html, body {
   height: 100vh;
@@ -20,6 +36,7 @@ html, body {
     background-color: var(--surface-page);
     color: var(--text-primary);
     font-family: var(--font-display);
+    font-size: var(--text-base);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
