@@ -43,7 +43,7 @@ export function AdminUserRolePicker({
   };
 
   return (
-    <section className="rounded-[var(--radius-xl)] border border-[var(--border-default)] bg-[var(--surface-base)] p-[var(--space-4)] shadow-[var(--shadow-xs)]">
+    <section data-modal-step className="rounded-[var(--radius-xl)] border border-[var(--border-default)] bg-[var(--surface-base)] p-[var(--space-4)] shadow-[var(--shadow-xs)]">
       <div className="flex flex-col gap-[var(--space-2)] sm:flex-row sm:items-start sm:justify-between">
         <div className="space-y-[var(--space-1)]">
           <p className="text-xs font-black uppercase tracking-[var(--tracking-label)] text-[var(--text-primary)]">Roles</p>

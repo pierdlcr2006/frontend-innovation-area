@@ -47,9 +47,13 @@ export function Topbar({ onToggleSidebar }: TopbarProps) {
     ? 'Gestión de usuarios'
     : location.pathname.startsWith('/admin/access')
       ? 'Roles y permisos'
-      : isAdminProfile
-        ? 'Dashboard admin'
-        : 'Dashboard';
+      : location.pathname.startsWith('/admin/projects')
+        ? 'Gestión de proyectos'
+        : location.pathname.startsWith('/admin/innovation-lines')
+          ? 'Líneas de innovación'
+          : isAdminProfile
+            ? 'Dashboard admin'
+            : 'Dashboard';
   const userName = session?.user.fullName ?? 'Usuario CDI';
   const userEmail = session?.user.email ?? 'usuario@cdi.edu';
   const userInitials = userName

@@ -7,6 +7,7 @@ import {
   ModalDescription 
 } from '../ui/Modal';
 import { Button } from '../ui/Button';
+import { FeedbackAlert } from '../ui/FeedbackAlert';
 import { Input } from '../ui/Input';
 import { Textarea } from '../ui/Textarea';
 import { 
@@ -64,20 +65,20 @@ export function CreateProjectModal({ open, onOpenChange, onCreate }: CreateProje
 
   return (
     <Modal open={open} onOpenChange={onOpenChange}>
-      <ModalContent className="max-w-xl p-6 bg-[var(--surface-base)] border border-[var(--border-default)] rounded-[var(--radius-xl)] shadow-[var(--shadow-modal)] focus:outline-none">
-        <ModalHeader className="border-b border-[var(--border-subtle)] pb-4 mb-5">
-          <ModalTitle className="text-xl font-black text-[var(--text-primary)] uppercase tracking-tight">Registrar Nuevo Proyecto</ModalTitle>
-          <ModalDescription className="text-xs text-[var(--text-muted)] font-medium">Inicia un nuevo proyecto de innovación en la plataforma del CDI.</ModalDescription>
+      <ModalContent className="max-w-xl rounded-[var(--radius-xl)] border border-[var(--border-default)] bg-[var(--surface-base)] p-[var(--space-6)] shadow-[var(--shadow-modal)] focus:outline-none">
+        <ModalHeader data-modal-step className="mb-[var(--space-5)] border-b border-[var(--border-subtle)] pb-[var(--space-4)]">
+          <ModalTitle className="text-[length:var(--text-xl)] font-black uppercase tracking-tight text-[var(--text-primary)]">Registrar nuevo proyecto</ModalTitle>
+          <ModalDescription className="text-[length:var(--text-xs)] font-medium text-[var(--text-muted)]">Inicia un nuevo proyecto de innovación en la plataforma del CDI.</ModalDescription>
         </ModalHeader>
 
         {error && (
-          <div className="bg-[var(--color-danger-bg)] border border-[var(--color-danger)] text-[var(--color-danger)] px-4 py-2.5 rounded-[var(--radius-md)] text-xs font-bold mb-4 animate-in fade-in slide-in-from-top-1">
-            {error}
+          <div data-modal-step>
+            <FeedbackAlert type="error" message={error} className="mb-[var(--space-4)]" />
           </div>
         )}
 
         <form onSubmit={handleSubmit} className="space-y-4 text-xs">
-          <div className="space-y-1">
+          <div data-modal-step className="space-y-1">
             <label className="block text-[10px] font-black uppercase tracking-[0.08em] text-[var(--text-muted)] mb-1.5">Nombre del Proyecto</label>
             <Input
               value={name}
@@ -88,7 +89,7 @@ export function CreateProjectModal({ open, onOpenChange, onCreate }: CreateProje
             />
           </div>
 
-          <div className="space-y-1">
+          <div data-modal-step className="space-y-1">
             <label className="block text-[10px] font-black uppercase tracking-[0.08em] text-[var(--text-muted)] mb-1.5">Resumen Ejecutivo</label>
             <Textarea
               value={executiveSummary}
@@ -99,8 +100,8 @@ export function CreateProjectModal({ open, onOpenChange, onCreate }: CreateProje
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
-            <div className="space-y-1">
+          <div data-modal-step className="grid grid-cols-2 gap-3">
+            <div data-modal-step className="space-y-1">
               <label className="block text-[10px] font-black uppercase tracking-[0.08em] text-[var(--text-muted)] mb-1.5">Línea de Innovación</label>
               <Select value={innovationLineId} onValueChange={setInnovationLineId}>
                 <SelectTrigger className="h-10 text-xs border-[var(--border-default)] bg-[var(--surface-base)]">
@@ -116,7 +117,7 @@ export function CreateProjectModal({ open, onOpenChange, onCreate }: CreateProje
               </Select>
             </div>
 
-            <div className="space-y-1">
+            <div data-modal-step className="space-y-1">
               <label className="block text-[10px] font-black uppercase tracking-[0.08em] text-[var(--text-muted)] mb-1.5">Sede</label>
               <Select value={campusCode} onValueChange={setCampusCode}>
                 <SelectTrigger className="h-10 text-xs border-[var(--border-default)] bg-[var(--surface-base)]">
@@ -131,7 +132,7 @@ export function CreateProjectModal({ open, onOpenChange, onCreate }: CreateProje
             </div>
           </div>
 
-          <div className="space-y-1">
+          <div data-modal-step className="space-y-1">
             <label className="block text-[10px] font-black uppercase tracking-[0.08em] text-[var(--text-muted)] mb-1.5">Carrera Académica</label>
             <Select value={careerCode} onValueChange={setCareerCode}>
               <SelectTrigger className="h-10 text-xs border-[var(--border-default)] bg-[var(--surface-base)]">
@@ -146,7 +147,7 @@ export function CreateProjectModal({ open, onOpenChange, onCreate }: CreateProje
             </Select>
           </div>
 
-          <div className="flex gap-2 justify-end pt-3 border-t border-[var(--border-subtle)]">
+          <div data-modal-step className="flex gap-2 justify-end pt-3 border-t border-[var(--border-subtle)]">
             <Button
               type="button"
               variant="outlined"
@@ -159,7 +160,7 @@ export function CreateProjectModal({ open, onOpenChange, onCreate }: CreateProje
             <Button
               type="submit"
               variant="navy"
-              className="h-9 px-4 text-xs font-bold"
+              className="h-9 border border-[var(--border-brand)] px-4 text-xs font-bold"
               disabled={isPending}
             >
               {isPending ? 'Registrando...' : 'Registrar Proyecto'}

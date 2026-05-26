@@ -1,9 +1,9 @@
 import * as React from "react"
 import * as DialogPrimitive from "@radix-ui/react-dialog"
-import { X } from "lucide-react"
-import { cn } from "../../lib/utils"
-import { gsap } from "../../lib/gsapConfig"
 import { useGSAP } from "@gsap/react"
+import { X } from "lucide-react"
+import { gsap } from "../../lib/gsapConfig"
+import { cn } from "../../lib/utils"
 
 const Modal = DialogPrimitive.Root
 
@@ -18,7 +18,7 @@ const ModalOverlay = React.forwardRef<
   <DialogPrimitive.Overlay
     ref={ref}
     className={cn(
-      "fixed inset-0 z-50 bg-[var(--surface-overlay)] backdrop-blur-md data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0",
+      "fixed inset-0 z-50 bg-[var(--surface-overlay)] opacity-0 backdrop-blur-md transition-opacity duration-200 data-[state=open]:opacity-100 data-[state=closed]:opacity-0 motion-reduce:opacity-100 motion-reduce:transition-none",
       className
     )}
     {...props}
@@ -30,42 +30,73 @@ const ModalContent = React.forwardRef<
   React.ElementRef<typeof DialogPrimitive.Content>,
   React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content>
 >(({ className, children, ...props }, ref) => {
-  const innerRef = React.useRef<HTMLDivElement>(null)
+  const contentRef = React.useRef<React.ElementRef<typeof DialogPrimitive.Content> | null>(null)
+
+  React.useImperativeHandle(ref, () => contentRef.current as React.ElementRef<typeof DialogPrimitive.Content>, [])
 
   useGSAP(() => {
-    if (innerRef.current) {
-      gsap.fromTo(innerRef.current,
-        { 
-          opacity: 0, 
-          scale: 0.9,
-          y: 40,
-          filter: "blur(10px)"
+    const content = contentRef.current
+
+    if (!content) return
+
+    const reducedMotion = typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    const shell = content.querySelector<HTMLElement>("[data-modal-shell]")
+    const steps = Array.from(content.querySelectorAll<HTMLElement>("[data-modal-step]"))
+
+    if (reducedMotion) {
+      gsap.set([shell, ...steps].filter(Boolean), { autoAlpha: 1, y: 0, scale: 1, clearProps: "all" })
+      return
+    }
+
+    gsap.set(shell, { autoAlpha: 1 })
+    gsap.set(steps, { autoAlpha: 0, y: 16, scale: 0.985 })
+
+    const tl = gsap.timeline({ defaults: { ease: "power2.out" } })
+
+    if (steps.length > 0) {
+      tl.to(
+        steps,
+        {
+          autoAlpha: 1,
+          y: 0,
+          scale: 1,
+          duration: 0.3,
+          stagger: 0.065,
+          clearProps: "opacity,visibility,transform",
         },
-        { 
-          opacity: 1, 
-          scale: 1, 
-          y: 0, 
-          filter: "blur(0px)",
-          duration: 0.5, 
-          ease: "expo.out",
-          clearProps: "filter"
-        }
+        0.04
       )
     }
-  }, { scope: innerRef })
+
+    if (steps.length === 0) {
+      tl.fromTo(content, {
+        autoAlpha: 0,
+      }, {
+        autoAlpha: 1,
+        duration: 0.2,
+      })
+    }
+
+    return () => {
+      tl.kill()
+    }
+  }, { scope: contentRef })
 
   return (
     <ModalPortal>
       <ModalOverlay />
       <DialogPrimitive.Content
-        ref={ref}
+        ref={contentRef}
         className={cn(
-          "fixed left-[50%] top-[50%] z-50 grid w-full max-w-lg translate-x-[-50%] translate-y-[-50%] gap-4 border border-[var(--border-default)] bg-[var(--surface-base)] p-6 shadow-[var(--shadow-modal)] sm:rounded-[var(--radius-xl)] md:max-w-2xl lg:max-w-4xl focus:outline-none max-h-[95vh] overflow-hidden flex flex-col",
+          "fixed left-[50%] top-[50%] z-50 grid w-full max-w-lg translate-x-[-50%] translate-y-[-50%] gap-4 border border-[var(--border-default)] bg-[var(--surface-base)] p-6 shadow-[var(--shadow-modal)] sm:rounded-[var(--radius-xl)] md:max-w-2xl lg:max-w-4xl focus:outline-none max-h-[95vh] overflow-hidden flex flex-col will-change-opacity origin-top motion-reduce:opacity-100",
           className
         )}
         {...props}
       >
-        <div ref={innerRef} className="w-full h-full outline-none flex flex-col overflow-hidden">
+        <div
+          data-modal-shell
+          className="w-full h-full outline-none flex flex-col overflow-hidden"
+        >
           {children}
         </div>
         <DialogPrimitive.Close className="absolute right-6 top-6 rounded-full p-2 text-[var(--text-muted)] opacity-70 ring-offset-[var(--surface-base)] transition-all hover:bg-[var(--surface-subtle)] hover:text-[var(--text-primary)] hover:opacity-100 focus:outline-none disabled:pointer-events-none data-[state=open]:bg-[var(--surface-subtle)] data-[state=open]:text-[var(--text-primary)]">

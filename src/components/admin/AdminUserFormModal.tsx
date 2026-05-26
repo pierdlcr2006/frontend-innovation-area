@@ -76,7 +76,7 @@ function FormSection({
   className?: string;
 }) {
   return (
-    <section className={`rounded-[var(--radius-xl)] border border-[var(--border-default)] bg-[var(--surface-base)] p-[var(--space-4)] shadow-[var(--shadow-xs)] ${className}`}>
+    <section data-modal-step className={`rounded-[var(--radius-xl)] border border-[var(--border-default)] bg-[var(--surface-base)] p-[var(--space-4)] shadow-[var(--shadow-xs)] ${className}`}>
       <h3 className="mb-[var(--space-4)] text-xs font-black uppercase tracking-[var(--tracking-label)] text-[var(--text-primary)]">
         {title}
       </h3>
@@ -147,7 +147,7 @@ export function AdminUserFormModal({
   return (
     <Modal open={open} onOpenChange={onOpenChange}>
       <ModalContent className="w-[calc(100vw_-_var(--space-4))] max-w-[800px] gap-0 overflow-hidden border border-[var(--border-default)] bg-[var(--surface-page)] p-0 shadow-[var(--shadow-modal)] sm:w-[calc(100vw_-_var(--space-8))]">
-        <ModalHeader className="border-b border-[var(--border-default)] bg-[var(--surface-base)] px-[var(--space-5)] py-[var(--space-5)] pr-[var(--space-12)] text-left">
+        <ModalHeader data-modal-step className="border-b border-[var(--border-default)] bg-[var(--surface-base)] px-[var(--space-5)] py-[var(--space-5)] pr-[var(--space-12)] text-left">
           <ModalTitle className="text-2xl font-black tracking-[var(--tracking-tight)]">
             {modalMode}
           </ModalTitle>
@@ -172,31 +172,33 @@ export function AdminUserFormModal({
               </FormSection>
 
               <FormSection title="Acceso institucional">
-                <div className="grid grid-cols-1 gap-[var(--space-4)] sm:grid-cols-2">
+                <div data-modal-step className="grid grid-cols-1 gap-[var(--space-4)] sm:grid-cols-2">
                   <AdminUserContextFields values={values} setField={setField} />
                 </div>
               </FormSection>
 
               {canAssignRole && (
-                <AdminUserRolePicker
-                  roles={roles}
-                  selectedRoleCodes={values.roleCodes}
-                  isLoading={isLoadingRoles}
-                  disabled={isSaving}
-                  error={rolesError}
-                  onChange={(roleCodes) => setField('roleCodes', roleCodes)}
-                />
+                <div data-modal-step>
+                  <AdminUserRolePicker
+                    roles={roles}
+                    selectedRoleCodes={values.roleCodes}
+                    isLoading={isLoadingRoles}
+                    disabled={isSaving}
+                    error={rolesError}
+                    onChange={(roleCodes) => setField('roleCodes', roleCodes)}
+                  />
+                </div>
               )}
             </div>
           </div>
 
           {shouldSelectRole && (
-            <p className="border-t border-[var(--border-default)] bg-[var(--color-danger-bg)] px-[var(--space-5)] py-[var(--space-3)] text-xs font-bold text-[var(--color-danger)]">
+            <p data-modal-step className="border-t border-[var(--border-default)] bg-[var(--color-danger-bg)] px-[var(--space-5)] py-[var(--space-3)] text-xs font-bold text-[var(--color-danger)]">
               Selecciona al menos un rol para guardar el usuario.
             </p>
           )}
 
-          <div className="flex flex-col-reverse gap-[var(--space-3)] border-t border-[var(--border-default)] bg-[var(--surface-base)] px-[var(--space-5)] py-[var(--space-4)] sm:flex-row sm:items-center sm:justify-end">
+          <div data-modal-step className="flex flex-col-reverse gap-[var(--space-3)] border-t border-[var(--border-default)] bg-[var(--surface-base)] px-[var(--space-5)] py-[var(--space-4)] sm:flex-row sm:items-center sm:justify-end">
             <Button type="button" variant="ghost" onClick={() => onOpenChange(false)} className="shadow-none">
               Cancelar
             </Button>

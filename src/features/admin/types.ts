@@ -222,4 +222,17 @@ export type AddMemberPayload = {
   role: string;
 };
 
+export type InnovationLine = {
+  id: string;
+  code: string;
+  name: string;
+  description?: string | null;
+  active: boolean;
+};
+
+export type CreateInnovationLinePayload = {
+  code: string;
+  name: string;
+  description: string;
+};
 

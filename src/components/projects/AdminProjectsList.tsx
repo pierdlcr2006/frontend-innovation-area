@@ -12,7 +12,6 @@ interface AdminProjectsListProps {
   isCompact: boolean;
   pageInfo: PageResponse<AdminProjectSummary>;
   onPageChange: (page: number) => void;
-  onSelect: (projectId: string) => void;
   onDelete?: (projectId: string) => Promise<void> | void;
 }
 
@@ -80,7 +79,6 @@ export function AdminProjectsList({
   isCompact,
   pageInfo,
   onPageChange,
-  onSelect,
   onDelete
 }: AdminProjectsListProps) {
 
@@ -97,8 +95,7 @@ export function AdminProjectsList({
           {projects.map((project) => (
             <Card
               key={project.id}
-              onClick={() => onSelect(project.id)}
-              className="border border-[var(--border-subtle)] bg-[var(--surface-base)] p-5 hover:shadow-md cursor-pointer transition-all duration-200 space-y-4"
+              className="border border-[var(--border-subtle)] bg-[var(--surface-base)] p-5 hover:shadow-md transition-all duration-200 space-y-4"
             >
               <div>
                 <div className="flex justify-between items-start gap-2">
@@ -193,10 +190,10 @@ export function AdminProjectsList({
       {projects.map((project) => (
         <div
           key={project.id}
-          className="group grid grid-cols-[2fr_1fr_1.2fr_130px_120px_90px] items-center gap-[var(--space-5)] px-[var(--space-6)] py-[var(--space-5)] cursor-pointer border-b border-[var(--border-subtle)] last:border-b-0 transition-colors duration-[var(--duration-base)] hover:bg-[var(--surface-subtle)]"
+          className="group grid grid-cols-[2fr_1fr_1.2fr_130px_120px_90px] items-center gap-[var(--space-5)] px-[var(--space-6)] py-[var(--space-5)] border-b border-[var(--border-subtle)] last:border-b-0 transition-colors duration-[var(--duration-base)] hover:bg-[var(--surface-subtle)]"
         >
           {/* Col 1: Identity */}
-          <div className="min-w-0" onClick={() => onSelect(project.id)}>
+          <div className="min-w-0">
             <p className="truncate text-sm font-black text-[var(--text-primary)] group-hover:text-[var(--color-accent-600)] transition-colors duration-200">
               {project.name}
             </p>
@@ -206,7 +203,7 @@ export function AdminProjectsList({
           </div>
 
           {/* Col 2: Line */}
-          <div className="flex justify-start min-w-0" onClick={() => onSelect(project.id)}>
+          <div className="flex justify-start min-w-0">
             {project.innovationLineId ? (
               <Badge variant="neutral" className="bg-[var(--surface-subtle)] border border-[var(--border-default)] font-bold text-xs group-hover:bg-[var(--surface-base)] truncate max-w-full">
                 {getInnovationLineLabel(project.innovationLineId)}
@@ -217,7 +214,7 @@ export function AdminProjectsList({
           </div>
 
           {/* Col 3: Campus & Career */}
-          <div className="text-left text-xs text-[var(--text-secondary)] min-w-0" onClick={() => onSelect(project.id)}>
+          <div className="text-left text-xs text-[var(--text-secondary)] min-w-0">
             <p className="font-bold flex items-center justify-start gap-1">
               <MapPin size={11} className="text-[var(--text-muted)]" /> {project.campusCode || 'LIMA'}
             </p>
@@ -227,12 +224,12 @@ export function AdminProjectsList({
           </div>
 
           {/* Col 4: Status */}
-          <div className="flex justify-center" onClick={() => onSelect(project.id)}>
+          <div className="flex justify-center">
             <ProjectStatusBadge status={project.status} />
           </div>
 
           {/* Col 5: Registration Date */}
-          <div className="text-right text-xs text-[var(--text-muted)] font-medium flex items-center justify-end gap-1.5" onClick={() => onSelect(project.id)}>
+          <div className="text-right text-xs text-[var(--text-muted)] font-medium flex items-center justify-end gap-1.5">
             <Calendar size={13} /> {formatDate(project.createdAt)}
           </div>
 

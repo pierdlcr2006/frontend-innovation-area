@@ -14,7 +14,8 @@ import {
   Trophy,
   ClipboardList,
   KeyRound,
-  UserCog
+  UserCog,
+  Layers3
 } from 'lucide-react';
 import { cn } from '../../lib/utils.ts';
 import { MOCK_CONVOCATORIAS } from '../../lib/mockData.ts';
@@ -145,6 +146,14 @@ export function Sidebar({ className, forceOpen = false, onItemClick, ...props }:
               icon={<FolderKanban size={20} />}
               label="Gestión de proyectos"
               active={location.pathname.startsWith('/admin/projects')}
+              isExpanded={isExpanded}
+              onClick={onItemClick}
+            />
+            <NavItem
+              to="/admin/innovation-lines"
+              icon={<Layers3 size={20} />}
+              label="Líneas de innovación"
+              active={location.pathname.startsWith('/admin/innovation-lines')}
               isExpanded={isExpanded}
               onClick={onItemClick}
             />
