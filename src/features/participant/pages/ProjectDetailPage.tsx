@@ -8,20 +8,15 @@ import { TodoCard } from '../../../components/projects/TodoCard.tsx';
 import { MentorMessagesCard } from '../../../components/projects/MentorMessagesCard.tsx';
 import { TeamMembersCard } from '../../../components/projects/TeamMembersCard.tsx';
 import { Card } from '../../../components/ui/Card.tsx';
-import { Skeleton } from '../../../components/ui/Skeleton.tsx';
 import { gsap } from '../../../lib/gsapConfig.ts';
 import { useGSAP } from '@gsap/react';
-import { useAuthStore } from '../../../store/useAuthStore.ts';
-import { useParticipantProject } from '../hooks/useParticipantProject.ts';
-import { toProjectDetail } from '../lib/projectAdapters.ts';
+import { MOCK_PROJECTS_DETAIL } from '../../../lib/mockData.ts';
 
 
 
 export function ProjectDetailPage() {
   const { id } = useParams<{ id: string }>();
-  const currentUser = useAuthStore((state) => state.session?.user ?? null);
-  const { project, isLoading, error } = useParticipantProject(id);
-  const projectDetail = project ? toProjectDetail(project, currentUser) : null;
+  const projectDetail = id ? MOCK_PROJECTS_DETAIL[id] ?? null : null;
   const containerRef = useRef<HTMLDivElement>(null);
 
   useGSAP(() => {
@@ -41,7 +36,7 @@ export function ProjectDetailPage() {
         duration: 0.6, 
         ease: 'power2.out' 
       }, '-=0.2');
-  }, { scope: containerRef, dependencies: [id, isLoading] });
+  }, { scope: containerRef, dependencies: [id] });
 
   return (
     <PageWrapper 
@@ -51,10 +46,8 @@ export function ProjectDetailPage() {
       ]}
       className="pb-20"
     >
-      {isLoading && <ProjectDetailSkeleton />}
-      {!isLoading && error && <ProjectDetailState message={error} />}
-      {!isLoading && !error && !projectDetail && <ProjectDetailState message="Proyecto no disponible." />}
-      {!isLoading && !error && projectDetail && (
+      {!projectDetail && <ProjectDetailState message="Proyecto no disponible." />}
+      {projectDetail && (
         <div ref={containerRef}>
 
           <div className="flex flex-col lg:flex-row gap-8">
@@ -91,21 +84,6 @@ export function ProjectDetailPage() {
         </div>
       )}
       </PageWrapper>
-  );
-}
-
-function ProjectDetailSkeleton() {
-  return (
-    <div className="flex flex-col lg:flex-row gap-8">
-      <div className="flex-1 flex flex-col gap-6">
-        <Skeleton className="h-[250px] rounded-[var(--radius-xl)]" />
-        <Skeleton className="h-80 rounded-[var(--radius-xl)]" />
-      </div>
-      <aside className="w-full lg:w-80 shrink-0 flex flex-col gap-6">
-        <Skeleton className="h-64 rounded-[var(--radius-xl)]" />
-        <Skeleton className="h-64 rounded-[var(--radius-xl)]" />
-      </aside>
-    </div>
   );
 }
 

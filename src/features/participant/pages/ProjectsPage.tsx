@@ -13,13 +13,11 @@ import { PageWrapper } from '../../../components/layout/PageWrapper.tsx';
 import { Card } from '../../../components/ui/Card.tsx';
 import { Avatar } from '../../../components/ui/Avatar.tsx';
 import { ProgressBar } from '../../../components/ui/ProgressBar.tsx';
-import { Skeleton } from '../../../components/ui/Skeleton.tsx';
 import { cn } from '../../../lib/utils.ts';
 import { gsap } from '../../../lib/gsapConfig.ts';
 import { useGSAP } from '@gsap/react';
 import { useProjectsStore } from '../../../store/useProjectsStore.ts';
-import { useParticipantProjects } from '../hooks/useParticipantProjects.ts';
-import { toProjectCard, type ParticipantProjectCard } from '../lib/projectAdapters.ts';
+import { MOCK_PROJECTS_DETAIL, type ProjectData } from '../../../lib/mockData.ts';
 
 type ProjectDeliverableItem = {
   id: string;
@@ -33,8 +31,7 @@ type ProjectDeliverableItem = {
 
 export function ProjectsPage() {
   const { viewMode, setViewMode } = useProjectsStore();
-  const { projects, isLoading, error } = useParticipantProjects({ size: 20 });
-  const projectCards = useMemo(() => projects.map(toProjectCard), [projects]);
+  const projectCards = useMemo(() => Object.values(MOCK_PROJECTS_DETAIL).map(toMockProjectCard), []);
   const containerRef = useRef<HTMLDivElement>(null);
 
   useGSAP(() => {
@@ -60,20 +57,51 @@ export function ProjectsPage() {
         {/* Main Content Area */}
         <div className="flex-1 min-w-0">
           <div ref={containerRef} className="min-h-[400px]">
-            {isLoading && <ProjectsSkeleton viewMode={viewMode} />}
-            {!isLoading && error && <ProjectsState message={error} />}
-            {!isLoading && !error && viewMode === 'grid' && (
+            {viewMode === 'grid' && (
               projectCards.length > 0 ? <ProjectGrid projects={projectCards} /> : <ProjectsState message="No hay proyectos asignados." />
             )}
-            {!isLoading && !error && viewMode === 'list' && (
+            {viewMode === 'list' && (
               projectCards.length > 0 ? <ProjectList projects={projectCards} /> : <ProjectsState message="No hay proyectos asignados." />
             )}
-            {!isLoading && !error && viewMode === 'deliverables' && <ProjectDeliverables items={[]} />}
+            {viewMode === 'deliverables' && <ProjectDeliverables items={[]} />}
           </div>
         </div>
       </div>
     </PageWrapper>
   );
+}
+
+type ParticipantProjectCard = {
+  id: string;
+  title: string;
+  code: string;
+  image: string;
+  progress: number;
+  status: string;
+  statusVariant: 'success' | 'warning' | 'info' | 'neutral';
+  deadline: string;
+  tasksCount: number;
+  messagesCount: number;
+  team: Array<{ name: string; avatar: string }>;
+};
+
+function toMockProjectCard(project: ProjectData): ParticipantProjectCard {
+  return {
+    id: project.id,
+    title: project.title,
+    code: project.subtitle,
+    image: project.image,
+    progress: project.progress,
+    status: project.progress >= 100 ? 'Completado' : 'En curso',
+    statusVariant: project.progress >= 100 ? 'success' : 'info',
+    deadline: project.milestones.find((milestone) => milestone.status === 'current')?.date ?? 'Cronograma activo',
+    tasksCount: project.deliverables.filter((deliverable) => deliverable.status === 'pending').length,
+    messagesCount: 2,
+    team: project.team.map((member) => ({
+      name: member.name,
+      avatar: member.avatar,
+    })),
+  };
 }
 
 function ViewButton({ active, onClick, icon }: { active: boolean, onClick: () => void, icon: React.ReactNode }) {
@@ -97,26 +125,6 @@ function ProjectsState({ message }: { message: string }) {
     <Card className="min-h-[320px] flex items-center justify-center border-[var(--border-subtle)]">
       <p className="text-sm font-bold text-[var(--text-muted)]">{message}</p>
     </Card>
-  );
-}
-
-function ProjectsSkeleton({ viewMode }: { viewMode: string }) {
-  if (viewMode === 'list') {
-    return (
-      <div className="flex flex-col gap-4">
-        {Array.from({ length: 3 }).map((_, index) => (
-          <Skeleton key={index} className="h-32 rounded-[var(--radius-xl)]" />
-        ))}
-      </div>
-    );
-  }
-
-  return (
-    <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
-      {Array.from({ length: 3 }).map((_, index) => (
-        <Skeleton key={index} className="h-80 rounded-[var(--radius-xl)]" />
-      ))}
-    </div>
   );
 }
 

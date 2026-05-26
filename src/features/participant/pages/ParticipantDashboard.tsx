@@ -13,20 +13,29 @@ import { Badge } from '../../../components/ui/Badge.tsx';
 import { Avatar } from '../../../components/ui/Avatar.tsx';
 import { Button } from '../../../components/ui/Button.tsx';
 import { ProgressBar } from '../../../components/ui/ProgressBar.tsx';
-import { Skeleton } from '../../../components/ui/Skeleton.tsx';
 import { StaggerList } from '../../../components/animations/StaggerList.tsx';
 import { InfiniteCarousel } from '../../../components/ui/InfiniteCarousel.tsx';
 import { useGSAP } from '@gsap/react';
 import { gsap } from '../../../lib/gsapConfig.ts';
-import { useParticipantProjects } from '../hooks/useParticipantProjects.ts';
-import { toDashboardProject } from '../lib/projectAdapters.ts';
+import { MOCK_PROJECTS_DETAIL } from '../../../lib/mockData.ts';
 
 export function ParticipantDashboard() {
   const navigate = useNavigate();
   const projectCardRef = useRef<HTMLDivElement>(null);
   const [activeProjectIdx, setActiveProjectIdx] = useState(0);
-  const { projects, isLoading, error } = useParticipantProjects({ size: 5 });
-  const dashboardProjects = useMemo(() => projects.map(toDashboardProject), [projects]);
+  const dashboardProjects = useMemo(() => Object.values(MOCK_PROJECTS_DETAIL).map((project) => ({
+    id: project.id,
+    title: project.title,
+    stage: project.milestones.find((milestone) => milestone.status === 'current')?.label ?? 'Proyecto activo',
+    progress: project.progress,
+    phase: project.subtitle.split('·')[0]?.trim() || 'Innovación',
+    image: project.image,
+    mentor: {
+      name: project.deliverables[0]?.advisor.name ?? 'Asesor CDI',
+      avatar: project.deliverables[0]?.advisor.avatar ?? '',
+      online: true,
+    },
+  })), []);
   const activeProject = dashboardProjects[activeProjectIdx];
 
     const upcomingCalls = [
@@ -139,10 +148,8 @@ export function ParticipantDashboard() {
               ref={projectCardRef} 
               style={{ opacity: 0, willChange: 'transform, opacity' }}
             >
-              {isLoading && <Skeleton className="min-h-[300px] rounded-[var(--radius-xl)]" />}
-              {!isLoading && error && <DashboardProjectState message={error} />}
-              {!isLoading && !error && !activeProject && <DashboardProjectState message="No hay proyectos activos asignados." />}
-              {!isLoading && !error && activeProject && (
+              {!activeProject && <DashboardProjectState message="No hay proyectos activos asignados." />}
+              {activeProject && (
                 <Card 
                   onClick={() => navigate(`/projects/${activeProject.id}`)}
                   className="p-6 sm:p-8 relative overflow-hidden border-0 shadow-2xl shadow-slate-200/50 cursor-pointer group min-h-[300px] flex flex-col justify-between"

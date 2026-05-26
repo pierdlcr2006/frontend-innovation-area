@@ -5,8 +5,7 @@ import { DeliverableContent } from '../../../components/projects/DeliverableCont
 import { DeliverableSidebar } from '../../../components/projects/DeliverableSidebar.tsx';
 import { RocketUploadModal } from '../../../components/projects/RocketUploadModal.tsx';
 import { Card } from '../../../components/ui/Card.tsx';
-import { Skeleton } from '../../../components/ui/Skeleton.tsx';
-import type { DeliverableDetail } from '../../../lib/mockData.ts';
+import { MOCK_PROJECTS_DETAIL, type DeliverableDetail } from '../../../lib/mockData.ts';
 import { gsap } from '../../../lib/gsapConfig.ts';
 import { useGSAP } from '@gsap/react';
 
@@ -15,15 +14,10 @@ import { Textarea } from '../../../components/ui/Textarea.tsx';
 import { Button } from '../../../components/ui/Button.tsx';
 import { Send, FileSearch, RefreshCcw } from 'lucide-react';
 import { Avatar } from '../../../components/ui/Avatar.tsx';
-import { useAuthStore } from '../../../store/useAuthStore.ts';
-import { useParticipantProject } from '../hooks/useParticipantProject.ts';
-import { toProjectDetail } from '../lib/projectAdapters.ts';
 
 export function DeliverableDetailPage() {
   const { projectId, deliverableId } = useParams<{ projectId: string; deliverableId: string }>();
-  const currentUser = useAuthStore((state) => state.session?.user ?? null);
-  const { project, isLoading, error } = useParticipantProject(projectId);
-  const projectDetail = useMemo(() => project ? toProjectDetail(project, currentUser) : null, [currentUser, project]);
+  const projectDetail = projectId ? MOCK_PROJECTS_DETAIL[projectId] ?? null : null;
   const initialDeliverable = useMemo(
     () => projectDetail?.deliverables.find(d => d.id === deliverableId) ?? projectDetail?.deliverables[0] ?? null,
     [deliverableId, projectDetail]
@@ -64,7 +58,7 @@ export function DeliverableDetailPage() {
     tl.from('.header-anim', { opacity: 0, x: -20, duration: 0.6, ease: 'power2.out' })
       .from('.content-anim', { opacity: 0, y: 30, duration: 0.7, ease: 'power3.out' }, '-=0.3')
       .from('.sidebar-anim', { opacity: 0, x: 30, duration: 0.7, ease: 'power3.out' }, '-=0.5');
-  }, { scope: containerRef, dependencies: [projectId, deliverableId, isLoading] });
+  }, { scope: containerRef, dependencies: [projectId, deliverableId] });
 
   return (
     <PageWrapper 
@@ -75,10 +69,8 @@ export function DeliverableDetailPage() {
       ]}
       className="pb-20"
     >
-        {isLoading && <DeliverableDetailSkeleton />}
-        {!isLoading && error && <DeliverableDetailState message={error} />}
-        {!isLoading && !error && !deliverable && <DeliverableDetailState message="Entregable no disponible." />}
-        {!isLoading && !error && deliverable && (
+        {!deliverable && <DeliverableDetailState message="Entregable no disponible." />}
+        {deliverable && (
         <div ref={containerRef}>
 
           <div className="flex flex-col md:grid md:grid-cols-12 gap-6 md:gap-8">
@@ -179,15 +171,6 @@ export function DeliverableDetailPage() {
           </>
         )}
       </PageWrapper>
-  );
-}
-
-function DeliverableDetailSkeleton() {
-  return (
-    <div className="flex flex-col md:grid md:grid-cols-12 gap-6 md:gap-8">
-      <Skeleton className="h-[520px] md:col-span-7 lg:col-span-8 rounded-[var(--radius-xl)]" />
-      <Skeleton className="h-[520px] md:col-span-5 lg:col-span-4 rounded-[var(--radius-xl)]" />
-    </div>
   );
 }
 
