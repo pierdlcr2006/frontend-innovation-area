@@ -122,6 +122,7 @@ export function AdminInnovationLinesPage() {
           <div data-modal-step className="mt-[var(--space-2)] overflow-y-auto pr-[var(--space-1)]">
             <AdminInnovationLineForm
               isSaving={innovationLines.isMutating}
+              onCancel={() => setIsCreateModalOpen(false)}
               onSubmit={handleCreateLine}
               onSuccess={() => setIsCreateModalOpen(false)}
             />

@@ -7,6 +7,7 @@ import type { CreateInnovationLinePayload } from '../../features/admin/types';
 
 type AdminInnovationLineFormProps = {
   isSaving: boolean;
+  onCancel?: () => void;
   onSubmit: (payload: CreateInnovationLinePayload) => Promise<unknown>;
   onSuccess?: () => void;
 };
@@ -17,7 +18,7 @@ const initialForm: CreateInnovationLinePayload = {
   description: '',
 };
 
-export function AdminInnovationLineForm({ isSaving, onSubmit, onSuccess }: AdminInnovationLineFormProps) {
+export function AdminInnovationLineForm({ isSaving, onCancel, onSubmit, onSuccess }: AdminInnovationLineFormProps) {
   const [form, setForm] = useState<CreateInnovationLinePayload>(initialForm);
   const [submitted, setSubmitted] = useState(false);
 
@@ -89,13 +90,21 @@ export function AdminInnovationLineForm({ isSaving, onSubmit, onSuccess }: Admin
         />
       </div>
 
-      <div data-modal-step>
+      <div data-modal-step className="flex flex-col-reverse gap-[var(--space-3)] border-t border-[var(--border-subtle)] pt-[var(--space-3)] sm:flex-row sm:justify-end">
+        <Button
+          type="button"
+          variant="outlined"
+          onClick={onCancel}
+          disabled={isSaving}
+          className="h-9 px-4 text-xs font-bold"
+        >
+          Cancelar
+        </Button>
         <Button
           type="submit"
           variant="navy"
           disabled={isSaving}
-          fullWidth
-          className="mt-[var(--space-2)] h-[48px] rounded-[var(--radius-md)] border border-[var(--border-brand)] px-[var(--space-5)] text-[length:var(--text-xs)] text-[var(--text-inverse)] shadow-[var(--shadow-card)]"
+          className="h-9 border border-[var(--border-brand)] px-4 text-xs font-bold text-[var(--text-inverse)] shadow-[var(--shadow-card)]"
         >
           {isSaving ? <Save size={16} aria-hidden="true" /> : <Plus size={16} aria-hidden="true" />}
           Crear línea

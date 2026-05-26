@@ -71,7 +71,13 @@ export function AdminUsersPage() {
   };
 
   return (
-    <PageWrapper>
+    <PageWrapper
+      breadcrumbs={[
+        { label: 'Consola de Control', href: '/dashboard' },
+        { label: 'Gestión de usuarios', active: true },
+      ]}
+      className="pb-20"
+    >
       {(feedback || users.error) && (
         <FeedbackAlert
           type={feedback?.type ?? 'error'}

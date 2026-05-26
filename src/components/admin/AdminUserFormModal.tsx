@@ -1,7 +1,7 @@
 import { type FormEvent, type ReactNode, useEffect, useState } from 'react';
 import { useMediaQuery } from 'react-responsive';
 import { isMobile } from 'react-device-detect';
-import { Save } from 'lucide-react';
+import { Save, UserPlus } from 'lucide-react';
 import { Button } from '../ui/Button';
 import { Input } from '../ui/Input';
 import {
@@ -143,6 +143,8 @@ export function AdminUserFormModal({
   const modalDescription = isEdit
     ? 'Actualiza los datos institucionales y roles asignados sin cambiar el correo de acceso.'
     : 'Registra el perfil institucional y asigna sus roles activos para habilitar accesos.';
+  const submitLabel = isEdit ? 'Guardar cambios' : 'Crear usuario';
+  const SubmitIcon = isEdit ? Save : UserPlus;
 
   return (
     <Modal open={open} onOpenChange={onOpenChange}>
@@ -199,11 +201,22 @@ export function AdminUserFormModal({
           )}
 
           <div data-modal-step className="flex flex-col-reverse gap-[var(--space-3)] border-t border-[var(--border-default)] bg-[var(--surface-base)] px-[var(--space-5)] py-[var(--space-4)] sm:flex-row sm:items-center sm:justify-end">
-            <Button type="button" variant="ghost" onClick={() => onOpenChange(false)} className="shadow-none">
+            <Button
+              type="button"
+              variant="outlined"
+              onClick={() => onOpenChange(false)}
+              className="h-9 px-4 text-xs font-bold shadow-none"
+            >
               Cancelar
             </Button>
-            <Button type="submit" variant="navy" disabled={isSaving || isRoleSelectionPending || shouldSelectRole} className="shadow-[var(--shadow-card)]">
-              <Save size={16} aria-hidden="true" /> Guardar
+            <Button
+              type="submit"
+              variant="navy"
+              disabled={isSaving || isRoleSelectionPending || shouldSelectRole}
+              className="h-9 border border-[var(--border-brand)] px-4 text-xs font-bold shadow-[var(--shadow-card)]"
+            >
+              <SubmitIcon size={16} aria-hidden="true" />
+              {isSaving ? 'Guardando...' : submitLabel}
             </Button>
           </div>
         </form>

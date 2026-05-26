@@ -1,11 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useMediaQuery } from 'react-responsive';
-import { isMobile, isTablet } from 'react-device-detect';
 import { ChevronUp, Save, Search, ShieldCheck } from 'lucide-react';
 import { AdminPermissionsMatrix } from '../../../components/admin/AdminPermissionsMatrix';
 import { PageWrapper } from '../../../components/layout/PageWrapper';
 import { Button } from '../../../components/ui/Button';
-import { Card } from '../../../components/ui/Card';
+import { FeedbackAlert } from '../../../components/ui/FeedbackAlert';
 import { Input } from '../../../components/ui/Input';
 import {
   Select,
@@ -55,12 +53,12 @@ function groupPermissions(permissions: AccessPermissionSummary[]) {
 
 export function AdminAccessPage() {
   const { roleCode } = useParams<{ roleCode: string }>();
-  const isNarrow = useMediaQuery({ query: '(max-width: 1023px)' }) || isMobile || isTablet;
   const access = useAccessManagement();
   const [searchQuery, setSearchQuery] = useState('');
   const [categoryFilter, setCategoryFilter] = useState(ALL_CATEGORIES);
   const [openRoleCode, setOpenRoleCode] = useState<string | null>(null);
   const [hasInitializedRole, setHasInitializedRole] = useState(false);
+  const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
   const selectedRoleCode = access.selectedRole?.code;
   const isSuperAdmin = selectedRoleCode === 'SUPER_ADMIN';
   const canEditSelectedRole = access.capabilities.canAssignRole && !isSuperAdmin;
@@ -86,7 +84,12 @@ export function AdminAccessPage() {
   const permissionGroups = useMemo(() => groupPermissions(filteredPermissions), [filteredPermissions]);
 
   const handleSave = async () => {
-    await access.saveSelectedRole();
+    try {
+      await access.saveSelectedRole();
+      setFeedback({ type: 'success', message: 'Permisos del rol actualizados correctamente.' });
+    } catch {
+      setFeedback({ type: 'error', message: access.error ?? 'No se pudieron guardar los permisos del rol.' });
+    }
   };
 
   const handleRoleToggle = (nextRoleCode: string) => {
@@ -100,6 +103,12 @@ export function AdminAccessPage() {
       void access.selectRole(nextRoleCode);
     }
   };
+
+  useEffect(() => {
+    if (!feedback) return undefined;
+    const timer = window.setTimeout(() => setFeedback(null), 4200);
+    return () => window.clearTimeout(timer);
+  }, [feedback]);
 
   useEffect(() => {
     if (access.isLoading || hasInitializedRole || !activeRoles.length) return;
@@ -125,11 +134,19 @@ export function AdminAccessPage() {
   ]);
 
   return (
-    <PageWrapper fullWidth>
-      {access.error && (
-        <Card className="border border-[var(--color-danger)] bg-[var(--color-danger-bg)]">
-          <p className="text-[var(--text-sm)] font-bold text-[var(--color-danger)]">{access.error}</p>
-        </Card>
+    <PageWrapper
+      breadcrumbs={[
+        { label: 'Consola de Control', href: '/dashboard' },
+        { label: 'Roles y permisos', active: true },
+      ]}
+      className="pb-20"
+    >
+      {(feedback || access.error) && (
+        <FeedbackAlert
+          type={feedback?.type ?? 'error'}
+          message={feedback?.message ?? access.error ?? 'No pudimos completar la operación.'}
+          onDismiss={() => setFeedback(null)}
+        />
       )}
 
       <section className="min-w-0 rounded-[var(--radius-xl)] border border-[var(--border-subtle)] bg-[var(--surface-raised)] p-[var(--space-4)] shadow-[var(--shadow-card)] md:p-[var(--space-5)]">
@@ -138,13 +155,6 @@ export function AdminAccessPage() {
               <h2 className="text-[var(--text-3xl)] font-black text-[var(--text-primary)]">
                 Roles y permisos
               </h2>
-            </div>
-
-            <div className={isNarrow ? 'flex flex-col gap-[var(--space-3)]' : 'flex shrink-0 items-center gap-[var(--space-3)]'}>
-              <Button type="button" variant="navy" disabled={saveDisabled} onClick={handleSave}>
-                <Save size={16} aria-hidden="true" />
-                Guardar permisos
-              </Button>
             </div>
           </div>
 
@@ -212,7 +222,7 @@ export function AdminAccessPage() {
                           Este rol es solo de consulta desde esta sesión.
                         </div>
                       )}
-                      <div className="mb-[var(--space-5)] grid gap-[var(--space-3)] xl:grid-cols-[minmax(0,1fr)_280px] xl:items-center">
+                      <div className="mb-[var(--space-5)] grid gap-[var(--space-3)] xl:grid-cols-[minmax(0,1fr)_280px_auto] xl:items-center">
                         <Input
                           value={searchQuery}
                           icon={<Search size={18} aria-hidden="true" />}
@@ -234,6 +244,17 @@ export function AdminAccessPage() {
                             ))}
                           </SelectContent>
                         </Select>
+
+                        <Button
+                          type="button"
+                          variant="navy"
+                          disabled={!isSelectedRole || saveDisabled}
+                          onClick={handleSave}
+                          className="h-[52px] w-full border border-[var(--surface-base)] px-[var(--space-5)] text-[length:var(--text-xs)] shadow-[var(--shadow-card)] ring-1 ring-[var(--border-default)] xl:w-auto"
+                        >
+                          <Save size={16} aria-hidden="true" />
+                          Guardar permisos
+                        </Button>
                       </div>
                       <AdminPermissionsMatrix
                         groups={isSelectedRole ? permissionGroups : []}
