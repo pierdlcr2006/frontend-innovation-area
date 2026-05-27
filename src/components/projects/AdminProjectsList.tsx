@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { MapPin, FolderKanban, Trash2, Eye, Pencil } from 'lucide-react';
+import { AdminDataTable, type AdminDataTableColumn } from '../ui/AdminDataTable';
 import { Card } from '../ui/Card';
 import { Badge } from '../ui/Badge';
 import { Button } from '../ui/Button';
@@ -177,266 +178,294 @@ export function AdminProjectsList({
 
   if (isCompact) {
     return (
-      <div className="flex flex-col gap-[var(--space-4)]">
-        <div className="grid grid-cols-1 gap-[var(--space-4)]">
-          {projects.map((project) => (
-            <Card
-              key={project.id}
-              className="border border-[var(--border-subtle)] bg-[var(--surface-base)] p-5 hover:shadow-md transition-all duration-200 space-y-4"
-            >
-              <div>
-                <div className="flex justify-between items-start gap-2">
-                  <h3 className="font-black text-base text-[var(--text-primary)] leading-tight line-clamp-2">
-                    {project.name}
-                  </h3>
-                  <div className="shrink-0">
-                    <ProjectStatusSelect project={project} onStatusChange={onStatusChange} isMutating={isMutating} />
+      <>
+        <div className="flex flex-col gap-[var(--space-4)]">
+          <div className="grid grid-cols-1 gap-[var(--space-4)]">
+            {projects.map((project) => (
+              <Card
+                key={project.id}
+                className="space-y-4 border border-[var(--border-subtle)] bg-[var(--surface-base)] p-5 transition-all duration-200 hover:shadow-[var(--shadow-card)]"
+              >
+                <div>
+                  <div className="flex items-start justify-between gap-2">
+                    <h3 className="line-clamp-2 text-base font-black leading-tight text-[var(--text-primary)]">
+                      {project.name}
+                    </h3>
+                    <div className="shrink-0">
+                      <ProjectStatusSelect project={project} onStatusChange={onStatusChange} isMutating={isMutating} />
+                    </div>
+                  </div>
+                  <p className="mt-1.5 line-clamp-2 text-sm text-[var(--text-muted)]">
+                    {project.executiveSummary || 'Sin resumen ejecutivo registrado.'}
+                  </p>
+                </div>
+
+                <div className="flex flex-wrap gap-2 border-t border-[var(--border-subtle)] pt-2 text-sm">
+                  {project.innovationLineId && (
+                    <Badge variant="neutral" className="bg-[var(--surface-subtle)] text-xs font-bold">
+                      {getInnovationLineLabel(project.innovationLineId)}
+                    </Badge>
+                  )}
+                  {project.campusCode && (
+                    <span className="flex items-center gap-1 text-xs text-[var(--text-muted)]">
+                      <MapPin size={12} /> {project.campusCode}
+                    </span>
+                  )}
+                  <div className="ml-auto">
+                    <ProjectDates project={project} align="right" />
                   </div>
                 </div>
-                <p className="text-sm text-[var(--text-muted)] mt-1.5 line-clamp-2">
-                  {project.executiveSummary || 'Sin resumen ejecutivo registrado.'}
-                </p>
-              </div>
 
-              <div className="flex flex-wrap gap-2 pt-2 border-t border-[var(--border-subtle)] text-sm">
-                {project.innovationLineId && (
-                  <Badge variant="neutral" className="bg-[var(--surface-subtle)] font-bold text-xs">
-                    {getInnovationLineLabel(project.innovationLineId)}
-                  </Badge>
-                )}
-                {project.campusCode && (
-                  <span className="flex items-center gap-1 text-[var(--text-muted)] text-xs">
-                    <MapPin size={12} /> {project.campusCode}
-                  </span>
-                )}
-                <div className="ml-auto">
-                  <ProjectDates project={project} align="right" />
+                <div className="flex items-center justify-end gap-[var(--space-2)] border-t border-[var(--border-subtle)] pt-3">
+                  {onView && (
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onView(project);
+                      }}
+                      aria-label="Ver detalle de proyecto"
+                      className="flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-full bg-[var(--surface-subtle)] px-[var(--space-3)] text-xs font-bold text-[var(--text-primary)] shadow-[var(--shadow-xs)] hover:bg-[var(--color-brand-100)]"
+                    >
+                      <Eye size={14} aria-hidden="true" />
+                      Ver
+                    </Button>
+                  )}
+                  {onEdit && (
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onEdit(project);
+                      }}
+                      aria-label="Editar proyecto"
+                      className="flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-full bg-[var(--surface-subtle)] px-[var(--space-3)] text-xs font-bold text-[var(--text-primary)] shadow-[var(--shadow-xs)] hover:bg-[var(--color-brand-100)]"
+                    >
+                      <Pencil size={14} aria-hidden="true" />
+                      Editar
+                    </Button>
+                  )}
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setProjectToDelete(project);
+                    }}
+                    aria-label="Eliminar proyecto"
+                    className="flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-full bg-[var(--surface-subtle)] px-[var(--space-3)] text-xs font-bold text-[var(--color-danger)] shadow-[var(--shadow-xs)] hover:bg-[var(--color-danger-bg)]"
+                  >
+                    <Trash2 size={14} aria-hidden="true" />
+                    Eliminar
+                  </Button>
                 </div>
-              </div>
+              </Card>
+            ))}
+          </div>
 
-              {/* Action Buttons Row for Compact Mobile Card */}
-              <div className="flex items-center justify-end gap-[var(--space-2)] pt-3 border-t border-[var(--border-subtle)]">
-                {onView && (
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      onView(project);
-                    }}
-                    aria-label="Ver detalle de proyecto"
-                    className="h-10 px-[var(--space-3)] rounded-full bg-[var(--surface-subtle)] text-[var(--text-primary)] shadow-[var(--shadow-xs)] hover:bg-[var(--color-brand-100)] flex items-center justify-center gap-1.5 text-xs font-bold shrink-0"
-                  >
-                    <Eye size={14} aria-hidden="true" />
-                    Ver
-                  </Button>
-                )}
-                {onEdit && (
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      onEdit(project);
-                    }}
-                    aria-label="Editar proyecto"
-                    className="h-10 px-[var(--space-3)] rounded-full bg-[var(--surface-subtle)] text-[var(--text-primary)] shadow-[var(--shadow-xs)] hover:bg-[var(--color-brand-100)] flex items-center justify-center gap-1.5 text-xs font-bold shrink-0"
-                  >
-                    <Pencil size={14} aria-hidden="true" />
-                    Editar
-                  </Button>
-                )}
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setProjectToDelete(project);
-                  }}
-                  aria-label="Eliminar proyecto"
-                  className="h-10 px-[var(--space-3)] rounded-full bg-[var(--surface-subtle)] text-[var(--color-danger)] shadow-[var(--shadow-xs)] hover:bg-[var(--color-danger-bg)] flex items-center justify-center gap-1.5 text-xs font-bold shrink-0"
-                >
-                  <Trash2 size={14} aria-hidden="true" />
-                  Eliminar
-                </Button>
-              </div>
-            </Card>
-          ))}
+          <Card className="flex flex-col gap-[var(--space-3)] rounded-[var(--radius-xl)] border border-[var(--border-default)] bg-[var(--surface-base)] p-[var(--space-4)] shadow-[var(--shadow-card)] sm:flex-row sm:items-center sm:justify-between">
+            <div className="text-center text-xs font-bold text-[var(--text-muted)] sm:text-left">
+              {pageInfo.totalElements} proyectos · Página {pageInfo.page + 1} de {pageInfo.totalPages}
+            </div>
+            <div className="flex justify-center gap-[var(--space-2)] sm:justify-end">
+              <Button
+                type="button"
+                variant="outlined"
+                size="sm"
+                disabled={pageInfo.first || isLoading}
+                onClick={() => onPageChange(pageInfo.page - 1)}
+                className="h-[38px] border-transparent bg-[var(--surface-base)] shadow-[var(--shadow-xs)] hover:bg-[var(--surface-subtle)]"
+              >
+                Anterior
+              </Button>
+              <Button
+                type="button"
+                variant="outlined"
+                size="sm"
+                disabled={pageInfo.last || isLoading}
+                onClick={() => onPageChange(pageInfo.page + 1)}
+                className="h-[38px] border-transparent bg-[var(--surface-base)] shadow-[var(--shadow-xs)] hover:bg-[var(--surface-subtle)]"
+              >
+                Siguiente
+              </Button>
+            </div>
+          </Card>
         </div>
-
-        {/* Compact Pagination */}
-        <Card className="flex flex-col gap-[var(--space-3)] rounded-[var(--radius-xl)] border border-[var(--border-default)] bg-[var(--surface-base)] p-[var(--space-4)] shadow-[var(--shadow-card)] sm:flex-row sm:items-center sm:justify-between">
-          <div className="text-xs font-bold text-[var(--text-muted)] text-center sm:text-left">
-            {pageInfo.totalElements} proyectos · Página {pageInfo.page + 1} de {pageInfo.totalPages}
-          </div>
-          <div className="flex gap-[var(--space-2)] justify-center sm:justify-end">
-            <Button
-              type="button"
-              variant="outlined"
-              size="sm"
-              disabled={pageInfo.first || isLoading}
-              onClick={() => onPageChange(pageInfo.page - 1)}
-              className="h-[38px] border-transparent bg-[var(--surface-base)] shadow-[var(--shadow-xs)] hover:bg-[var(--surface-subtle)]"
-            >
-              Anterior
-            </Button>
-            <Button
-              type="button"
-              variant="outlined"
-              size="sm"
-              disabled={pageInfo.last || isLoading}
-              onClick={() => onPageChange(pageInfo.page + 1)}
-              className="h-[38px] border-transparent bg-[var(--surface-base)] shadow-[var(--shadow-xs)] hover:bg-[var(--surface-subtle)]"
-            >
-              Siguiente
-            </Button>
-          </div>
-        </Card>
-      </div>
+        <ConfirmationModal
+          open={Boolean(projectToDelete)}
+          title="Eliminar proyecto"
+          description={`Esta acción eliminará el proyecto "${projectToDelete?.name ?? ''}". No podrás revertirla después.`}
+          confirmLabel="Eliminar"
+          isConfirming={isMutating}
+          onOpenChange={(open) => {
+            if (!open) setProjectToDelete(null);
+          }}
+          onConfirm={handleConfirmDelete}
+        />
+      </>
     );
   }
 
-  // Desktop Table View
-  return (
-    <Card className="overflow-hidden rounded-[var(--radius-xl)] border border-[var(--border-default)] bg-[var(--surface-base)] p-0 shadow-[var(--shadow-card)]">
-      <div className="grid grid-cols-[2fr_1fr_1.2fr_150px_170px_150px] items-center gap-[var(--space-5)] bg-[var(--color-brand-500)] px-[var(--space-6)] py-[var(--space-4)] text-xs font-black uppercase tracking-[var(--tracking-label)] text-[var(--color-text-inverse)]">
-        <span className="text-[var(--color-text-inverse)]">Proyecto</span>
-        <span className="text-left text-[var(--color-text-inverse)]">Línea</span>
-        <span className="text-left text-[var(--color-text-inverse)]">Sede / Carrera</span>
-        <span className="text-center text-[var(--color-text-inverse)]">Estado</span>
-        <span className="text-right text-[var(--color-text-inverse)]">Fechas</span>
-        <span className="text-center text-[var(--color-text-inverse)]">Acción</span>
-      </div>
-
-      {projects.map((project) => (
-        <div
-          key={project.id}
-          className="group grid grid-cols-[2fr_1fr_1.2fr_150px_170px_150px] items-center gap-[var(--space-5)] px-[var(--space-6)] py-[var(--space-5)] border-b border-[var(--border-subtle)] last:border-b-0 transition-colors duration-[var(--duration-base)] hover:bg-[var(--surface-subtle)]"
-        >
-          {/* Col 1: Identity */}
-          <div className="min-w-0">
-            <p className="truncate text-sm font-black text-[var(--text-primary)] group-hover:text-[var(--color-accent-600)] transition-colors duration-200">
-              {project.name}
-            </p>
-            <p className="truncate text-xs text-[var(--text-muted)] mt-1">
-              {project.executiveSummary || 'Sin resumen ejecutivo registrado.'}
-            </p>
-          </div>
-
-          {/* Col 2: Line */}
-          <div className="flex justify-start min-w-0">
-            {project.innovationLineId ? (
-              <Badge variant="neutral" className="bg-[var(--surface-subtle)] border border-[var(--border-default)] font-bold text-xs group-hover:bg-[var(--surface-base)] truncate max-w-full">
-                {getInnovationLineLabel(project.innovationLineId)}
-              </Badge>
-            ) : (
-              <span className="text-xs text-[var(--text-muted)] italic">Ninguna</span>
-            )}
-          </div>
-
-          {/* Col 3: Campus & Career */}
-          <div className="text-left text-xs text-[var(--text-secondary)] min-w-0">
-            <p className="font-bold flex items-center justify-start gap-1">
-              <MapPin size={11} className="text-[var(--text-muted)]" /> {project.campusCode || 'LIMA'}
-            </p>
-            <p className="truncate text-[10px] text-[var(--text-muted)] mt-0.5" title={project.careerCode || ''}>
-              {project.careerCode || 'No asignada'}
-            </p>
-          </div>
-
-          {/* Col 4: Status */}
-          <div className="flex justify-center">
-            <ProjectStatusSelect project={project} onStatusChange={onStatusChange} isMutating={isMutating} />
-          </div>
-
-          {/* Col 5: Project Dates */}
-          <div className="flex justify-end">
-            <ProjectDates project={project} align="right" />
-          </div>
-
-          {/* Col 6: Actions */}
-          <div className="flex justify-center items-center gap-[var(--space-2)]">
-            {onView && (
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onView(project);
-                }}
-                aria-label="Ver detalle de proyecto"
-                className="h-9 w-9 p-0 rounded-full bg-[var(--surface-subtle)] text-[var(--text-primary)] shadow-[var(--shadow-xs)] hover:bg-[var(--color-brand-100)] flex items-center justify-center"
-              >
-                <Eye size={15} aria-hidden="true" />
-              </Button>
-            )}
-            {onEdit && (
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onEdit(project);
-                }}
-                aria-label="Editar proyecto"
-                className="h-9 w-9 p-0 rounded-full bg-[var(--surface-subtle)] text-[var(--text-primary)] shadow-[var(--shadow-xs)] hover:bg-[var(--color-brand-100)] flex items-center justify-center"
-              >
-                <Pencil size={15} aria-hidden="true" />
-              </Button>
-            )}
+  const columns: AdminDataTableColumn<AdminProjectSummary>[] = [
+    {
+      key: 'project',
+      header: 'Proyecto',
+      render: (project) => (
+        <div className="min-w-0">
+          <p className="truncate text-sm font-black text-[var(--text-primary)] transition-colors duration-200 group-hover:text-[var(--color-accent-600)]">
+            {project.name}
+          </p>
+          <p className="mt-1 truncate text-xs text-[var(--text-muted)]">
+            {project.executiveSummary || 'Sin resumen ejecutivo registrado.'}
+          </p>
+        </div>
+      ),
+    },
+    {
+      key: 'line',
+      header: 'Línea',
+      render: (project) => (
+        <div className="flex min-w-0 justify-start">
+          {project.innovationLineId ? (
+            <Badge variant="neutral" className="max-w-full truncate border border-[var(--border-default)] bg-[var(--surface-subtle)] text-xs font-bold group-hover:bg-[var(--surface-base)]">
+              {getInnovationLineLabel(project.innovationLineId)}
+            </Badge>
+          ) : (
+            <span className="text-xs italic text-[var(--text-muted)]">Ninguna</span>
+          )}
+        </div>
+      ),
+    },
+    {
+      key: 'campus',
+      header: 'Sede / Carrera',
+      render: (project) => (
+        <div className="min-w-0 text-left text-xs text-[var(--text-secondary)]">
+          <p className="flex items-center justify-start gap-1 font-bold">
+            <MapPin size={11} className="text-[var(--text-muted)]" /> {project.campusCode || 'LIMA'}
+          </p>
+          <p className="mt-0.5 truncate text-[10px] text-[var(--text-muted)]" title={project.careerCode || ''}>
+            {project.careerCode || 'No asignada'}
+          </p>
+        </div>
+      ),
+    },
+    {
+      key: 'status',
+      header: 'Estado',
+      headerClassName: 'text-center',
+      cellClassName: 'flex justify-center',
+      render: (project) => <ProjectStatusSelect project={project} onStatusChange={onStatusChange} isMutating={isMutating} />,
+    },
+    {
+      key: 'dates',
+      header: 'Fechas',
+      headerClassName: 'text-right',
+      cellClassName: 'flex justify-end',
+      render: (project) => <ProjectDates project={project} align="right" />,
+    },
+    {
+      key: 'actions',
+      header: 'Acción',
+      headerClassName: 'text-center',
+      cellClassName: 'flex justify-center',
+      render: (project) => (
+        <div className="flex items-center justify-center gap-[var(--space-2)]">
+          {onView && (
             <Button
               type="button"
               variant="ghost"
               size="sm"
               onClick={(e) => {
                 e.stopPropagation();
-                setProjectToDelete(project);
+                onView(project);
               }}
-              aria-label="Eliminar proyecto"
-              className="h-9 w-9 p-0 rounded-full bg-[var(--surface-subtle)] text-[var(--color-danger)] shadow-[var(--shadow-xs)] hover:bg-[var(--color-danger-bg)] flex items-center justify-center shrink-0"
+              aria-label="Ver detalle de proyecto"
+              className="flex h-9 w-9 items-center justify-center rounded-full bg-[var(--surface-subtle)] p-0 text-[var(--text-primary)] shadow-[var(--shadow-xs)] hover:bg-[var(--color-brand-100)]"
             >
-              <Trash2 size={15} aria-hidden="true" />
+              <Eye size={15} aria-hidden="true" />
             </Button>
-          </div>
-        </div>
-      ))}
-
-      {/* Pagination Footer */}
-      <div className="flex flex-col gap-[var(--space-3)] border-t border-[var(--border-default)] px-[var(--space-6)] py-[var(--space-4)] sm:flex-row sm:items-center sm:justify-between bg-[var(--surface-subtle)]/30">
-        <div className="text-xs font-bold text-[var(--text-muted)]">
-          Mostrando <span className="font-black text-[var(--text-primary)]">{startRange}</span> - <span className="font-black text-[var(--text-primary)]">{endRange}</span> de <span className="font-black text-[var(--text-primary)]">{pageInfo.totalElements}</span> proyectos
-          {pageInfo.totalPages > 1 && (
-            <> · Página <span className="font-black text-[var(--text-primary)]">{pageInfo.page + 1}</span> de <span className="font-black text-[var(--text-primary)]">{pageInfo.totalPages}</span></>
           )}
-        </div>
-        <div className="flex gap-[var(--space-2)] sm:justify-end">
+          {onEdit && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={(e) => {
+                e.stopPropagation();
+                onEdit(project);
+              }}
+              aria-label="Editar proyecto"
+              className="flex h-9 w-9 items-center justify-center rounded-full bg-[var(--surface-subtle)] p-0 text-[var(--text-primary)] shadow-[var(--shadow-xs)] hover:bg-[var(--color-brand-100)]"
+            >
+              <Pencil size={15} aria-hidden="true" />
+            </Button>
+          )}
           <Button
             type="button"
-            variant="outlined"
+            variant="ghost"
             size="sm"
-            disabled={pageInfo.first || isLoading}
-            onClick={() => onPageChange(pageInfo.page - 1)}
-            className="h-[38px] border-transparent bg-[var(--surface-base)] shadow-[var(--shadow-xs)] hover:bg-[var(--surface-subtle)]"
+            onClick={(e) => {
+              e.stopPropagation();
+              setProjectToDelete(project);
+            }}
+            aria-label="Eliminar proyecto"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--surface-subtle)] p-0 text-[var(--color-danger)] shadow-[var(--shadow-xs)] hover:bg-[var(--color-danger-bg)]"
           >
-            Anterior
-          </Button>
-          <Button
-            type="button"
-            variant="outlined"
-            size="sm"
-            disabled={pageInfo.last || isLoading}
-            onClick={() => onPageChange(pageInfo.page + 1)}
-            className="h-[38px] border-transparent bg-[var(--surface-base)] shadow-[var(--shadow-xs)] hover:bg-[var(--surface-subtle)]"
-          >
-            Siguiente
+            <Trash2 size={15} aria-hidden="true" />
           </Button>
         </div>
+      ),
+    },
+  ];
+
+  const footer = (
+    <div className="flex flex-col gap-[var(--space-3)] border-t border-[var(--border-default)] bg-[var(--surface-subtle)]/30 px-[var(--space-6)] py-[var(--space-4)] sm:flex-row sm:items-center sm:justify-between">
+      <div className="text-xs font-bold text-[var(--text-muted)]">
+        Mostrando <span className="font-black text-[var(--text-primary)]">{startRange}</span> - <span className="font-black text-[var(--text-primary)]">{endRange}</span> de <span className="font-black text-[var(--text-primary)]">{pageInfo.totalElements}</span> proyectos
+        {pageInfo.totalPages > 1 && (
+          <> · Página <span className="font-black text-[var(--text-primary)]">{pageInfo.page + 1}</span> de <span className="font-black text-[var(--text-primary)]">{pageInfo.totalPages}</span></>
+        )}
       </div>
+      <div className="flex gap-[var(--space-2)] sm:justify-end">
+        <Button
+          type="button"
+          variant="outlined"
+          size="sm"
+          disabled={pageInfo.first || isLoading}
+          onClick={() => onPageChange(pageInfo.page - 1)}
+          className="h-[38px] border-transparent bg-[var(--surface-base)] shadow-[var(--shadow-xs)] hover:bg-[var(--surface-subtle)]"
+        >
+          Anterior
+        </Button>
+        <Button
+          type="button"
+          variant="outlined"
+          size="sm"
+          disabled={pageInfo.last || isLoading}
+          onClick={() => onPageChange(pageInfo.page + 1)}
+          className="h-[38px] border-transparent bg-[var(--surface-base)] shadow-[var(--shadow-xs)] hover:bg-[var(--surface-subtle)]"
+        >
+          Siguiente
+        </Button>
+      </div>
+    </div>
+  );
+
+  return (
+    <>
+      <AdminDataTable
+        items={projects}
+        columns={columns}
+        getRowKey={(project) => project.id}
+        gridTemplateColumns="2fr 1fr 1.2fr 150px 170px 150px"
+        footer={footer}
+      />
       <ConfirmationModal
         open={Boolean(projectToDelete)}
         title="Eliminar proyecto"
@@ -448,6 +477,6 @@ export function AdminProjectsList({
         }}
         onConfirm={handleConfirmDelete}
       />
-    </Card>
+    </>
   );
 }

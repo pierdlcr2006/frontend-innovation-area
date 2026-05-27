@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Eye, Pencil, Shield } from 'lucide-react';
 import { Avatar } from '../ui/Avatar';
+import { AdminDataTable, type AdminDataTableColumn } from '../ui/AdminDataTable';
 import { Badge } from '../ui/Badge';
 import { Button } from '../ui/Button';
 import { Card } from '../ui/Card';
@@ -173,6 +174,82 @@ export function AdminUsersList({
 
   const startRange = pageInfo.totalElements === 0 ? 0 : pageInfo.page * pageInfo.size + 1;
   const endRange = Math.min((pageInfo.page + 1) * pageInfo.size, pageInfo.totalElements);
+  const desktopColumns: AdminDataTableColumn<UserSummary>[] = [
+    {
+      key: 'user',
+      header: 'Usuario',
+      render: (user) => <UserIdentity user={user} />,
+    },
+    {
+      key: 'type',
+      header: 'Tipo',
+      headerClassName: 'text-center',
+      cellClassName: 'flex justify-center',
+      render: (user) => <AdminUserTypeBadge userType={user.userType} />,
+    },
+    {
+      key: 'status',
+      header: 'Estado',
+      headerClassName: 'text-center',
+      cellClassName: 'flex justify-center',
+      render: (user) => <AdminStatusBadge status={user.status} />,
+    },
+    {
+      key: 'roles',
+      header: 'Roles',
+      render: (user) => (
+        <div className="flex flex-wrap gap-[var(--space-2)]">
+          {user.roles.map((role) => (
+            <Badge key={role} variant="neutral" className="bg-[var(--surface-subtle)] shadow-[var(--shadow-xs)] group-hover:bg-[var(--surface-base)]">
+              {role}
+            </Badge>
+          ))}
+        </div>
+      ),
+    },
+    {
+      key: 'actions',
+      header: 'Acciones',
+      headerClassName: 'text-right',
+      render: (user) => (
+        <div onClick={(e) => e.stopPropagation()}>
+          <RowActions user={user} capabilities={capabilities} onView={handleViewDetail} onEdit={onEdit} onStatusChange={onStatusChange} />
+        </div>
+      ),
+    },
+  ];
+  const desktopFooter = (
+    <div className="flex flex-col gap-[var(--space-3)] border-t border-[var(--border-default)] bg-[var(--surface-subtle)]/30 px-[var(--space-6)] py-[var(--space-4)] sm:flex-row sm:items-center sm:justify-between">
+      <div className="text-xs font-bold text-[var(--text-muted)]">
+        Mostrando <span className="font-black text-[var(--text-primary)]">{startRange}</span> - <span className="font-black text-[var(--text-primary)]">{endRange}</span> de <span className="font-black text-[var(--text-primary)]">{pageInfo.totalElements}</span> registros
+        {pageInfo.totalPages > 1 && (
+          <> · Página <span className="font-black text-[var(--text-primary)]">{pageInfo.page + 1}</span> de <span className="font-black text-[var(--text-primary)]">{pageInfo.totalPages}</span></>
+        )}
+      </div>
+      <div className="flex gap-[var(--space-2)] sm:justify-end">
+        <Button
+          type="button"
+          variant="outlined"
+          size="sm"
+          disabled={pageInfo.first || isLoading}
+          onClick={() => onPageChange(pageInfo.page - 1)}
+          className="h-[38px] border-transparent bg-[var(--surface-base)] shadow-[var(--shadow-xs)] hover:bg-[var(--surface-subtle)]"
+        >
+          Anterior
+        </Button>
+        <Button
+          type="button"
+          variant="outlined"
+          size="sm"
+          disabled={pageInfo.last || isLoading}
+          onClick={() => onPageChange(pageInfo.page + 1)}
+          className="h-[38px] border-transparent bg-[var(--surface-base)] shadow-[var(--shadow-xs)] hover:bg-[var(--surface-subtle)]"
+        >
+          Siguiente
+        </Button>
+      </div>
+    </div>
+  );
 
   return (
     <>
@@ -233,71 +310,14 @@ export function AdminUsersList({
           </Card>
         </div>
       ) : (
-        <Card className="overflow-hidden rounded-[var(--radius-xl)] border border-[var(--border-default)] bg-[var(--surface-base)] p-0 shadow-[var(--shadow-card)]">
-          <div className="grid grid-cols-[minmax(300px,1.35fr)_150px_160px_minmax(190px,1fr)_140px] items-center gap-[var(--space-5)] bg-[var(--color-brand-500)] px-[var(--space-6)] py-[var(--space-4)] text-xs font-black uppercase tracking-[var(--tracking-label)] text-[var(--color-text-inverse)]" style={{ color: 'var(--text-inverse)' }}>
-            <span className="text-[var(--color-text-inverse)]" style={{ color: 'var(--text-inverse)' }}>Usuario</span>
-            <span className="text-center text-[var(--color-text-inverse)]" style={{ color: 'var(--text-inverse)' }}>Tipo</span>
-            <span className="text-center text-[var(--color-text-inverse)]" style={{ color: 'var(--text-inverse)' }}>Estado</span>
-            <span className="text-[var(--color-text-inverse)]" style={{ color: 'var(--text-inverse)' }}>Roles</span>
-            <span className="text-right text-[var(--color-text-inverse)]" style={{ color: 'var(--text-inverse)' }}>Acciones</span>
-          </div>
-          {users.map((user) => {
-            const isSelected = selectedUserId === user.id;
-
-            return (
-              <div key={user.id} className="border-b border-[var(--border-subtle)] last:border-b-0">
-                {/* Grid Row */}
-                <div 
-                  className={`group grid grid-cols-[minmax(300px,1.35fr)_150px_160px_minmax(190px,1fr)_180px] items-center gap-[var(--space-5)] px-[var(--space-6)] py-[var(--space-5)] transition-colors duration-[var(--duration-base)] hover:bg-[var(--surface-subtle)] ${isSelected ? 'bg-[var(--surface-subtle)]/70' : ''}`}
-                >
-                  <UserIdentity user={user} />
-                  <div className="flex justify-center"><AdminUserTypeBadge userType={user.userType} /></div>
-                  <div className="flex justify-center"><AdminStatusBadge status={user.status} /></div>
-                  <div className="flex flex-wrap gap-[var(--space-2)]">
-                    {user.roles.map((role) => (
-                      <Badge key={role} variant="neutral" className="bg-[var(--surface-subtle)] shadow-[var(--shadow-xs)] group-hover:bg-[var(--surface-base)]">
-                        {role}
-                      </Badge>
-                    ))}
-                  </div>
-                  <div onClick={(e) => e.stopPropagation()}>
-                    <RowActions user={user} capabilities={capabilities} onView={handleViewDetail} onEdit={onEdit} onStatusChange={onStatusChange} />
-                  </div>
-                </div>
-              </div>
-            );
-          })}
-          <div className="flex flex-col gap-[var(--space-3)] border-t border-[var(--border-default)] px-[var(--space-6)] py-[var(--space-4)] sm:flex-row sm:items-center sm:justify-between bg-[var(--surface-subtle)]/30">
-            <div className="text-xs font-bold text-[var(--text-muted)]">
-              Mostrando <span className="font-black text-[var(--text-primary)]">{startRange}</span> - <span className="font-black text-[var(--text-primary)]">{endRange}</span> de <span className="font-black text-[var(--text-primary)]">{pageInfo.totalElements}</span> registros
-              {pageInfo.totalPages > 1 && (
-                <> · Página <span className="font-black text-[var(--text-primary)]">{pageInfo.page + 1}</span> de <span className="font-black text-[var(--text-primary)]">{pageInfo.totalPages}</span></>
-              )}
-            </div>
-            <div className="flex gap-[var(--space-2)] sm:justify-end">
-              <Button
-                type="button"
-                variant="outlined"
-                size="sm"
-                disabled={pageInfo.first || isLoading}
-                onClick={() => onPageChange(pageInfo.page - 1)}
-                className="h-[38px] border-transparent bg-[var(--surface-base)] shadow-[var(--shadow-xs)] hover:bg-[var(--surface-subtle)]"
-              >
-                Anterior
-              </Button>
-              <Button
-                type="button"
-                variant="outlined"
-                size="sm"
-                disabled={pageInfo.last || isLoading}
-                onClick={() => onPageChange(pageInfo.page + 1)}
-                className="h-[38px] border-transparent bg-[var(--surface-base)] shadow-[var(--shadow-xs)] hover:bg-[var(--surface-subtle)]"
-              >
-                Siguiente
-              </Button>
-            </div>
-          </div>
-        </Card>
+        <AdminDataTable
+          items={users}
+          columns={desktopColumns}
+          getRowKey={(user) => user.id}
+          gridTemplateColumns="minmax(300px,1.35fr) 150px 160px minmax(190px,1fr) 180px"
+          footer={desktopFooter}
+          rowClassName={(user) => selectedUserId === user.id ? 'bg-[var(--surface-subtle)]/70' : ''}
+        />
       )}
 
       <AdminUserDetailModal
