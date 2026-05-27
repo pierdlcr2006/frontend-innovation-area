@@ -30,6 +30,36 @@ function getTodayDate() {
   return new Date().toISOString().slice(0, 10);
 }
 
+function mapIdToCode(idOrCode: string | null | undefined): string {
+  if (!idOrCode) return 'SUSTAINABILITY';
+  const upper = idOrCode.trim().toUpperCase();
+  if (upper.endsWith('000000000001') || upper === 'EDTECH') return 'EDTECH';
+  if (upper.endsWith('000000000002') || upper === 'INDUSTRY_4_0') return 'INDUSTRY_4_0';
+  if (upper.endsWith('000000000003') || upper === 'SUSTAINABILITY') return 'SUSTAINABILITY';
+  if (upper.endsWith('000000000004') || upper === 'ENTREPRENEURSHIP') return 'ENTREPRENEURSHIP';
+  if (upper.endsWith('000000000005') || upper === 'SOCIAL_INNOVATION') return 'SOCIAL_INNOVATION';
+  return idOrCode;
+}
+
+function mapCareerCode(career: string | null | undefined): string {
+  if (!career) return 'Diseño y Desarrollo de Software';
+  const c = career.trim().toUpperCase();
+  if (c.includes('SOFTWARE') || c.includes('DISEÑO') || c.includes('DISENO')) return 'Diseño y Desarrollo de Software';
+  if (c.includes('ELECTRICIDAD')) return 'Electricidad Industrial';
+  if (c.includes('AGRÍCOLA') || c.includes('AGRICOLA')) return 'Tecnología Agrícola';
+  if (c.includes('MECATRÓNICA') || c.includes('MECATRONICA')) return 'Mecatrónica Industrial';
+  return career;
+}
+
+function mapCampusCode(campus: string | null | undefined): string {
+  if (!campus) return 'LIMA';
+  const c = campus.trim().toUpperCase();
+  if (c === 'LIMA') return 'LIMA';
+  if (c === 'AREQUIPA') return 'AREQUIPA';
+  if (c === 'TRUJILLO') return 'TRUJILLO';
+  return campus;
+}
+
 export function EditProjectModal({ open, project, onOpenChange, onUpdate }: EditProjectModalProps) {
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
@@ -47,9 +77,9 @@ export function EditProjectModal({ open, project, onOpenChange, onUpdate }: Edit
       setName(project.name || '');
       setDescription(project.description || project.executiveSummary || '');
       setExecutiveSummary(project.executiveSummary || '');
-      setInnovationLineId(project.innovationLineId || 'SUSTAINABILITY');
-      setCampusCode(project.campusCode || 'LIMA');
-      setCareerCode(project.careerCode || 'Diseño y Desarrollo de Software');
+      setInnovationLineId(mapIdToCode(project.innovationLineId));
+      setCampusCode(mapCampusCode(project.campusCode));
+      setCareerCode(mapCareerCode(project.careerCode));
       setStartDate(project.startDate ? project.startDate.slice(0, 10) : getTodayDate());
       setEndDate(project.endDate ? project.endDate.slice(0, 10) : getTodayDate());
       setError(null);
