@@ -4,13 +4,12 @@ import { isMobile, isTablet } from 'react-device-detect';
 import { Plus } from 'lucide-react';
 import { PageWrapper } from '../../../components/layout/PageWrapper';
 import { AdminProjectsFilters } from '../../../components/projects/AdminProjectsFilters';
-import { AdminProjectsList } from '../../../components/projects/AdminProjectsList';
-import { CreateProjectModal } from '../../../components/projects/CreateProjectModal';
+import { AdminTable } from '../../../components/admin/AdminTable';
+import { AdminDetailModal } from '../../../components/admin/AdminDetailModal';
+import { AdminFormModal } from '../../../components/admin/AdminFormModal';
 import { Button } from '../../../components/ui/Button';
 import { FeedbackAlert } from '../../../components/ui/FeedbackAlert';
 import { useAdminProjects } from '../hooks/useAdminProjects';
-import { AdminProjectDetailModal } from '../../../components/projects/AdminProjectDetailModal';
-import { EditProjectModal } from '../../../components/projects/EditProjectModal';
 import type { 
   AdminProjectSearchParams, 
   CreateProjectPayload, 
@@ -110,9 +109,9 @@ export function AdminProjectsPage() {
         }
       />
 
-      {/* Projects list */}
-      <AdminProjectsList
-        projects={projects.page.content}
+      <AdminTable
+        type="projects"
+        items={projects.page.content}
         isLoading={projects.isLoading}
         isCompact={isNarrow}
         pageInfo={projects.page}
@@ -125,19 +124,17 @@ export function AdminProjectsPage() {
       />
 
       {/* Create Project Modal */}
-      <CreateProjectModal
+      <AdminFormModal
         open={isCreateModalOpen}
         onOpenChange={setIsCreateModalOpen}
-        onCreate={handleCreateProject}
+        type="project"
+        isSaving={projects.isMutating}
+        onSubmit={(payload) => handleCreateProject(payload)}
       />
 
       {/* Detail Project Modal */}
-      <AdminProjectDetailModal
+      <AdminDetailModal
         open={isDetailModalOpen}
-        summary={projectForDetail}
-        detail={projects.selectedProject}
-        isLoading={projects.isLoadingDetail}
-        error={projects.detailError}
         onOpenChange={(open) => {
           setIsDetailModalOpen(open);
           if (!open) {
@@ -145,14 +142,21 @@ export function AdminProjectsPage() {
             setProjectForDetail(null);
           }
         }}
+        type="project"
+        isLoading={projects.isLoadingDetail}
+        error={projects.detailError}
+        summary={projectForDetail}
+        detail={projects.selectedProject}
       />
 
       {/* Edit Project Modal */}
-      <EditProjectModal
+      <AdminFormModal
         open={isEditModalOpen}
-        project={projectForEdit}
         onOpenChange={setIsEditModalOpen}
-        onUpdate={handleUpdateProject}
+        type="project"
+        initialData={projectForEdit}
+        isSaving={projects.isMutating}
+        onSubmit={(payload) => handleUpdateProject(projectForEdit!.id, payload)}
       />
     </PageWrapper>
   );

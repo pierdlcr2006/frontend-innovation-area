@@ -19,7 +19,7 @@ const SelectTrigger = React.forwardRef<
   <SelectPrimitive.Trigger
     ref={ref}
     className={cn(
-      "flex w-full items-center justify-between bg-[var(--surface-base)] text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-brand-500)] disabled:cursor-not-allowed disabled:opacity-50 [&>span]:line-clamp-1 transition-all",
+      "flex w-full cursor-pointer items-center justify-between bg-[var(--surface-base)] text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-brand-500)] disabled:cursor-not-allowed disabled:opacity-50 [&>span]:line-clamp-1 transition-all",
       // Variants
       variant === "outline" && "rounded-xl border border-[var(--border-default)] hover:bg-[var(--surface-subtle)]",
       variant === "pill" && "rounded-full border-2 border-[var(--color-brand-500)] font-bold text-[var(--color-brand-500)] hover:bg-[var(--surface-subtle)]",
@@ -126,7 +126,7 @@ const SelectItem = React.forwardRef<
   <SelectPrimitive.Item
     ref={ref}
     className={cn(
-      "relative flex w-full cursor-default select-none items-center rounded-lg py-2.5 pl-8 pr-2 text-sm font-medium outline-none focus:bg-[var(--surface-subtle)] focus:text-[var(--color-brand-700)] data-[disabled]:pointer-events-none data-[disabled]:opacity-50 transition-colors",
+      "relative flex w-full cursor-pointer select-none items-center rounded-lg py-2.5 pl-8 pr-2 text-sm font-medium outline-none focus:bg-[var(--surface-subtle)] focus:text-[var(--color-brand-700)] data-[disabled]:pointer-events-none data-[disabled]:opacity-50 transition-colors",
       className
     )}
     {...props}

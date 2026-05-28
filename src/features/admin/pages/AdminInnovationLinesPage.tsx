@@ -1,14 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
-import { AdminInnovationLineForm } from '../../../components/admin/AdminInnovationLineForm';
-import { AdminInnovationLinesList } from '../../../components/admin/AdminInnovationLinesList';
+import { AdminTable } from '../../../components/admin/AdminTable';
+import { AdminFormModal } from '../../../components/admin/AdminFormModal';
 import {
   AdminInnovationLinesToolbar,
   type InnovationLineStatusFilter,
 } from '../../../components/admin/AdminInnovationLinesToolbar';
 import { PageWrapper } from '../../../components/layout/PageWrapper';
 import { FeedbackAlert } from '../../../components/ui/FeedbackAlert';
-import { FormModalShell } from '../../../components/ui/FormModalShell';
-import { Modal } from '../../../components/ui/Modal';
 import { useInnovationLines } from '../hooks/useInnovationLines';
 import type { CreateInnovationLinePayload } from '../types';
 
@@ -87,26 +85,21 @@ export function AdminInnovationLinesPage() {
         disabled={innovationLines.isMutating}
       />
 
-      <AdminInnovationLinesList
-        lines={filteredLines}
+      <AdminTable
+        type="innovation_lines"
+        items={filteredLines}
         isLoading={innovationLines.isLoading}
+        isCompact={false}
       />
       </PageWrapper>
 
-      <Modal open={isCreateModalOpen} onOpenChange={setIsCreateModalOpen}>
-        <FormModalShell
-          title="Crear línea de innovación"
-          description="Registra el código, nombre y descripción que usarán los proyectos para su clasificación."
-          className="max-w-[620px]"
-        >
-          <AdminInnovationLineForm
-            isSaving={innovationLines.isMutating}
-            onCancel={() => setIsCreateModalOpen(false)}
-            onSubmit={handleCreateLine}
-            onSuccess={() => setIsCreateModalOpen(false)}
-          />
-        </FormModalShell>
-      </Modal>
+      <AdminFormModal
+        open={isCreateModalOpen}
+        onOpenChange={setIsCreateModalOpen}
+        type="innovation_line"
+        isSaving={innovationLines.isMutating}
+        onSubmit={handleCreateLine}
+      />
     </>
   );
 }

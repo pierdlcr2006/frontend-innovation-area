@@ -75,9 +75,9 @@ export function AdminRowActions({
             onClick={(event) => handleAction(event, action)}
             aria-label={action.tooltip ?? action.label}
             className={cn(
-              'min-h-[44px] shrink-0 cursor-pointer rounded-full bg-[var(--surface-subtle)] text-[var(--text-primary)] shadow-[var(--shadow-xs)] hover:bg-[var(--color-brand-100)] disabled:cursor-not-allowed',
+              'min-h-[44px] shrink-0 cursor-pointer rounded-full border border-transparent bg-[var(--surface-subtle)] text-[var(--text-primary)] shadow-[var(--shadow-xs)] group-hover:bg-[var(--surface-base)] group-hover:border-[var(--border-subtle)] group-hover:shadow-[var(--shadow-card)] hover:bg-[var(--color-brand-100)] group-hover:hover:bg-[var(--color-brand-100)] disabled:cursor-not-allowed',
               showLabels ? 'gap-1.5 px-[var(--space-3)] text-xs font-bold' : 'min-w-[44px] px-[var(--space-3)]',
-              action.tone === 'danger' && 'text-[var(--color-danger)] hover:bg-[var(--color-danger-bg)]',
+              action.tone === 'danger' && 'text-[var(--color-danger)] hover:bg-[var(--color-danger-bg)] group-hover:hover:bg-[var(--color-danger-bg)]',
             )}
           >
             {action.icon}

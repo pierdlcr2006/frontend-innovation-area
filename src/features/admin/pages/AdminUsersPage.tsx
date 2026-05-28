@@ -3,9 +3,9 @@ import { useMediaQuery } from 'react-responsive';
 import { isMobile, isTablet } from 'react-device-detect';
 import { Plus } from 'lucide-react';
 import { PageWrapper } from '../../../components/layout/PageWrapper';
-import { AdminUserFormModal } from '../../../components/admin/AdminUserFormModal';
+import { AdminFormModal } from '../../../components/admin/AdminFormModal';
 import { AdminUsersFilters } from '../../../components/admin/AdminUsersFilters';
-import { AdminUsersList } from '../../../components/admin/AdminUsersList';
+import { AdminTable } from '../../../components/admin/AdminTable';
 import { Button } from '../../../components/ui/Button';
 import { FeedbackAlert } from '../../../components/ui/FeedbackAlert';
 import { useAdminUsers } from '../hooks/useAdminUsers';
@@ -97,8 +97,9 @@ export function AdminUsersPage() {
         )}
       />
 
-      <AdminUsersList
-        users={users.page.content}
+      <AdminTable
+        type="users"
+        items={users.page.content}
         isLoading={users.isLoading}
         isCompact={isNarrow}
         capabilities={{ canUpdate: users.capabilities.canUpdate, canDisable: users.capabilities.canDisable }}
@@ -108,15 +109,16 @@ export function AdminUsersPage() {
         onPageChange={(page) => setFilters((current) => ({ ...current, page }))}
       />
 
-      <AdminUserFormModal
+      <AdminFormModal
         open={isModalOpen}
-        user={users.selectedUser}
-        roles={users.roles}
+        onOpenChange={closeModal}
+        type="user"
+        initialData={users.selectedUser}
         isSaving={users.isMutating}
+        roles={users.roles}
         isLoadingRoles={users.isLoadingRoles}
         canAssignRole={users.capabilities.canAssignRole}
         rolesError={users.rolesError}
-        onOpenChange={closeModal}
         onSubmit={handleSubmit}
       />
     </PageWrapper>

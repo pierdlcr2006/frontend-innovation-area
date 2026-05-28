@@ -2,17 +2,15 @@ import { useEffect, useState } from 'react';
 import { useMediaQuery } from 'react-responsive';
 import { isMobile, isTablet } from 'react-device-detect';
 import { Plus } from 'lucide-react';
-import { AdminTeamDetailModal } from '../../../components/admin/AdminTeamDetailModal';
-import { AdminTeamForm } from '../../../components/admin/AdminTeamForm';
+import { AdminDetailModal } from '../../../components/admin/AdminDetailModal';
+import { AdminFormModal } from '../../../components/admin/AdminFormModal';
 import { AdminTeamProjectAssignmentModal } from '../../../components/admin/AdminTeamProjectAssignmentModal';
-import { AdminTeamsList } from '../../../components/admin/AdminTeamsList';
+import { AdminTable } from '../../../components/admin/AdminTable';
 import { AdminTeamsToolbar } from '../../../components/admin/AdminTeamsToolbar';
 import { PageWrapper } from '../../../components/layout/PageWrapper';
 import { Button } from '../../../components/ui/Button';
 import { ConfirmationModal } from '../../../components/ui/ConfirmationModal';
 import { FeedbackAlert } from '../../../components/ui/FeedbackAlert';
-import { FormModalShell } from '../../../components/ui/FormModalShell';
-import { Modal } from '../../../components/ui/Modal';
 import { useAdminTeams } from '../hooks/useAdminTeams';
 import type { AdminProjectSummary, AdminTeamSearchParams, AdminTeamSummary, CreateTeamPayload } from '../types';
 
@@ -171,8 +169,9 @@ export function AdminTeamsPage() {
         )}
       />
 
-      <AdminTeamsList
-        teams={teams.page.content}
+      <AdminTable
+        type="teams"
+        items={teams.page.content}
         pageInfo={teams.page}
         isLoading={teams.isLoading}
         isCompact={isNarrow}
@@ -185,32 +184,27 @@ export function AdminTeamsPage() {
         getAssignedProject={getAssignedProject}
       />
 
-      <AdminTeamDetailModal
+      <AdminDetailModal
         open={isDetailOpen}
-        team={teams.selectedTeam}
-        isLoading={teams.isMutating}
-        error={teams.error}
         onOpenChange={(open) => {
           setIsDetailOpen(open);
           if (!open) teams.clearSelectedTeam();
         }}
+        type="team"
+        isLoading={teams.isMutating}
+        error={teams.error}
+        summary={null}
+        detail={teams.selectedTeam}
       />
 
-      <Modal open={isModalOpen} onOpenChange={closeModal}>
-        <FormModalShell
-          title={teams.selectedTeam ? 'Editar team' : 'Crear team'}
-          description="Administra los datos base del team de colaboración institucional."
-          className="max-w-[680px]"
-        >
-          <AdminTeamForm
-            team={teams.selectedTeam}
-            isSaving={teams.isMutating}
-            onCancel={() => closeModal(false)}
-            onSubmit={handleSubmit}
-            onSuccess={() => closeModal(false)}
-          />
-        </FormModalShell>
-      </Modal>
+      <AdminFormModal
+        open={isModalOpen}
+        onOpenChange={closeModal}
+        type="team"
+        initialData={teams.selectedTeam}
+        isSaving={teams.isMutating}
+        onSubmit={handleSubmit}
+      />
 
       <ConfirmationModal
         open={Boolean(teamToDelete)}
