@@ -3,13 +3,14 @@ import { useMediaQuery } from 'react-responsive';
 import { isMobile, isTablet } from 'react-device-detect';
 import { Plus } from 'lucide-react';
 import { PageWrapper } from '../../../components/layout/PageWrapper';
-import { AdminProjectsFilters } from '../../../components/projects/AdminProjectsFilters';
+import { AdminToolbar } from '../../../components/admin/AdminToolbar';
 import { AdminTable } from '../../../components/admin/AdminTable';
 import { AdminDetailModal } from '../../../components/admin/AdminDetailModal';
 import { AdminFormModal } from '../../../components/admin/AdminFormModal';
 import { Button } from '../../../components/ui/Button';
 import { FeedbackAlert } from '../../../components/ui/FeedbackAlert';
 import { useAdminProjects } from '../hooks/useAdminProjects';
+import { translateProjectError } from '../../../lib/errorMessages';
 import type { 
   AdminProjectSearchParams, 
   CreateProjectPayload, 
@@ -21,6 +22,34 @@ type FeedbackState = {
   type: 'success' | 'error';
   message: string;
 } | null;
+
+const CAMPUSES = [
+  { value: 'all', label: 'Todas las sedes' },
+  { value: 'LIMA', label: 'Lima' },
+  { value: 'AREQUIPA', label: 'Arequipa' },
+  { value: 'TRUJILLO', label: 'Trujillo' },
+];
+
+const INNOVATION_LINES = [
+  { value: 'all', label: 'Todas las líneas' },
+  { value: 'SUSTAINABILITY', label: 'Sostenibilidad' },
+  { value: 'INDUSTRY_4_0', label: 'Industria 4.0' },
+  { value: 'EDTECH', label: 'Tecnología Educativa' },
+  { value: 'ENTREPRENEURSHIP', label: 'Emprendimiento' },
+  { value: 'SOCIAL_INNOVATION', label: 'Innovación Social' },
+];
+
+const PROJECT_STATUSES = [
+  { value: 'all', label: 'Todos los estados' },
+  { value: 'DRAFT', label: 'Borrador' },
+  { value: 'SUBMITTED', label: 'Presentado' },
+  { value: 'IN_REVIEW', label: 'En revisión' },
+  { value: 'APPROVED', label: 'Aprobado' },
+  { value: 'REJECTED', label: 'Rechazado' },
+  { value: 'INCUBATION', label: 'En incubación' },
+  { value: 'COMPLETED', label: 'Completado' },
+  { value: 'ARCHIVED', label: 'Archivado' },
+];
 
 export function AdminProjectsPage() {
   const [filters, setFilters] = useState<AdminProjectSearchParams>({
@@ -45,25 +74,45 @@ export function AdminProjectsPage() {
   }, [feedback]);
 
   const handleCreateProject = async (payload: CreateProjectPayload) => {
-    const created = await projects.createProject(payload);
-    setFeedback({ type: 'success', message: 'Proyecto registrado correctamente.' });
-    return created;
+    try {
+      const created = await projects.createProject(payload);
+      setFeedback({ type: 'success', message: 'Proyecto registrado correctamente.' });
+      return created;
+    } catch (error) {
+      setIsCreateModalOpen(false);
+      setFeedback({ type: 'error', message: translateProjectError(error, 'create') });
+      return null;
+    }
   };
 
   const handleUpdateProject = async (projectId: string, payload: UpdateProjectPayload) => {
-    const updated = await projects.updateProject(projectId, payload);
-    setFeedback({ type: 'success', message: 'Proyecto editado correctamente.' });
-    return updated;
+    try {
+      const updated = await projects.updateProject(projectId, payload);
+      setFeedback({ type: 'success', message: 'Proyecto editado correctamente.' });
+      return updated;
+    } catch (error) {
+      setIsEditModalOpen(false);
+      setFeedback({ type: 'error', message: translateProjectError(error, 'update') });
+      return null;
+    }
   };
 
   const handleDeleteProject = async (projectId: string) => {
-    await projects.deleteProject(projectId);
-    setFeedback({ type: 'success', message: 'Proyecto eliminado correctamente.' });
+    try {
+      await projects.deleteProject(projectId);
+      setFeedback({ type: 'success', message: 'Proyecto eliminado correctamente.' });
+    } catch (error) {
+      setFeedback({ type: 'error', message: translateProjectError(error, 'delete') });
+    }
   };
 
   const handleStatusChange = async (projectId: string, status: string) => {
-    await projects.changeStatus(projectId, status, `Estado actualizado a ${status} desde la consola de proyectos.`);
-    setFeedback({ type: 'success', message: 'Estado del proyecto actualizado correctamente.' });
+    try {
+      await projects.changeStatus(projectId, status, `Estado actualizado a ${status} desde la consola de proyectos.`);
+      setFeedback({ type: 'success', message: 'Estado del proyecto actualizado correctamente.' });
+    } catch (error) {
+      setFeedback({ type: 'error', message: translateProjectError(error, 'status') });
+    }
   };
 
   const handleViewDetail = async (project: AdminProjectSummary) => {
@@ -85,18 +134,45 @@ export function AdminProjectsPage() {
       ]}
       className="pb-20 space-y-6"
     >
-      {(feedback || projects.error) && (
+      {feedback && (
         <FeedbackAlert
-          type={feedback?.type ?? 'error'}
-          message={feedback?.message ?? projects.error ?? 'No pudimos completar la operación.'}
+          type={feedback.type}
+          message={feedback.message}
           onDismiss={() => setFeedback(null)}
         />
       )}
 
       {/* Filters bar */}
-      <AdminProjectsFilters
-        filters={filters}
-        onChange={setFilters}
+      <AdminToolbar
+        search={{
+          ariaLabel: 'Buscar proyectos',
+          value: filters.search ?? '',
+          placeholder: 'Buscar por nombre o resumen',
+          onChange: (search) => setFilters((current) => ({ ...current, search, page: 0 })),
+        }}
+        filters={[
+          {
+            ariaLabel: 'Filtrar proyectos por sede',
+            value: filters.campusCode || 'all',
+            placeholder: 'Sede',
+            options: CAMPUSES,
+            onChange: (value) => setFilters((current) => ({ ...current, campusCode: value === 'all' ? undefined : value, page: 0 })),
+          },
+          {
+            ariaLabel: 'Filtrar proyectos por línea',
+            value: filters.innovationLineCode || 'all',
+            placeholder: 'Línea de innovación',
+            options: INNOVATION_LINES,
+            onChange: (value) => setFilters((current) => ({ ...current, innovationLineCode: value === 'all' ? undefined : value, page: 0 })),
+          },
+          {
+            ariaLabel: 'Filtrar proyectos por estado',
+            value: filters.status || 'all',
+            placeholder: 'Estado',
+            options: PROJECT_STATUSES,
+            onChange: (value) => setFilters((current) => ({ ...current, status: value === 'all' ? undefined : (value as any), page: 0 })),
+          },
+        ]}
         action={
           <Button
             type="button"

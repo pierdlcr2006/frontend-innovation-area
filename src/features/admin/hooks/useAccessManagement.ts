@@ -140,5 +140,6 @@ export function useAccessManagement() {
     selectRole: selectRoleByCode,
     togglePermission,
     saveSelectedRole,
+    clearError: () => setState((current) => ({ ...current, error: null })),
   };
 }

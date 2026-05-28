@@ -4,17 +4,35 @@ import { isMobile, isTablet } from 'react-device-detect';
 import { Plus } from 'lucide-react';
 import { PageWrapper } from '../../../components/layout/PageWrapper';
 import { AdminFormModal } from '../../../components/admin/AdminFormModal';
-import { AdminUsersFilters } from '../../../components/admin/AdminUsersFilters';
+import { AdminToolbar } from '../../../components/admin/AdminToolbar';
 import { AdminTable } from '../../../components/admin/AdminTable';
 import { Button } from '../../../components/ui/Button';
 import { FeedbackAlert } from '../../../components/ui/FeedbackAlert';
 import { useAdminUsers } from '../hooks/useAdminUsers';
-import type { CreateUserPayload, SearchUsersParams, UpdateUserPayload, UserStatus, UserSummary } from '../types';
+import { translateUserError } from '../../../lib/errorMessages';
+import type { CreateUserPayload, SearchUsersParams, UpdateUserPayload, UserStatus, UserSummary, UserType } from '../types';
 
 type FeedbackState = {
   type: 'success' | 'error';
   message: string;
 } | null;
+
+const USER_TYPES: Array<{ value: UserType | 'all'; label: string }> = [
+  { value: 'all', label: 'Todos los tipos' },
+  { value: 'ADMIN', label: 'Admin' },
+  { value: 'COORDINATOR', label: 'Coordinador' },
+  { value: 'TEACHER', label: 'Docente' },
+  { value: 'STUDENT', label: 'Estudiante' },
+  { value: 'STAFF', label: 'Staff' },
+];
+
+const USER_STATUSES: Array<{ value: UserStatus | 'all'; label: string }> = [
+  { value: 'all', label: 'Todos los estados' },
+  { value: 'ACTIVE', label: 'Activo' },
+  { value: 'INACTIVE', label: 'Inactivo' },
+  { value: 'DISABLED', label: 'Deshabilitado' },
+  { value: 'PENDING', label: 'Pendiente' },
+];
 
 export function AdminUsersPage() {
   const [filters, setFilters] = useState<SearchUsersParams>({ page: 0, size: 5, sort: 'lastName,asc' });
@@ -45,29 +63,43 @@ export function AdminUsersPage() {
   };
 
   const handleSubmit = async (payload: CreateUserPayload | UpdateUserPayload, userId?: string, roleCodes?: string[]) => {
-    if (userId) {
-      const { status, ...updatePayload } = payload as any;
-      const updated = await users.updateUser(userId, updatePayload as UpdateUserPayload);
-      if (users.selectedUser && users.selectedUser.status !== status) {
-        await users.changeStatus(userId, status);
+    try {
+      if (userId) {
+        const { status, ...updatePayload } = payload as any;
+        const updated = await users.updateUser(userId, updatePayload as UpdateUserPayload);
+        if (users.selectedUser && users.selectedUser.status !== status) {
+          await users.changeStatus(userId, status);
+        }
+        if (users.capabilities.canAssignRole && roleCodes) {
+          await users.syncRoles(userId, updated.roles.map((role) => role.code), roleCodes);
+        }
+        setFeedback({ type: 'success', message: 'Usuario actualizado correctamente.' });
+      } else {
+        const created = await users.createUser(payload as CreateUserPayload);
+        if (users.capabilities.canAssignRole && roleCodes) {
+          await users.syncRoles(created.id, created.roles.map((role) => role.code), roleCodes);
+        }
+        setFeedback({ type: 'success', message: 'Usuario creado correctamente.' });
       }
-      if (users.capabilities.canAssignRole && roleCodes) {
-        await users.syncRoles(userId, updated.roles.map((role) => role.code), roleCodes);
-      }
-      setFeedback({ type: 'success', message: 'Usuario actualizado correctamente.' });
-    } else {
-      const created = await users.createUser(payload as CreateUserPayload);
-      if (users.capabilities.canAssignRole && roleCodes) {
-        await users.syncRoles(created.id, created.roles.map((role) => role.code), roleCodes);
-      }
-      setFeedback({ type: 'success', message: 'Usuario creado correctamente.' });
+      closeModal(false);
+    } catch (error) {
+      // Close modal so the FeedbackAlert is visible
+      closeModal(false);
+      setFeedback({
+        type: 'error',
+        message: translateUserError(error, userId ? 'update' : 'create'),
+      });
+      return null;
     }
-    closeModal(false);
   };
 
   const handleStatusChange = async (userId: string, status: UserStatus) => {
-    await users.changeStatus(userId, status);
-    setFeedback({ type: 'success', message: 'Estado del usuario actualizado correctamente.' });
+    try {
+      await users.changeStatus(userId, status);
+      setFeedback({ type: 'success', message: 'Estado del usuario actualizado correctamente.' });
+    } catch (error) {
+      setFeedback({ type: 'error', message: translateUserError(error, 'status') });
+    }
   };
 
   return (
@@ -78,17 +110,37 @@ export function AdminUsersPage() {
       ]}
       className="pb-20"
     >
-      {(feedback || users.error) && (
+      {feedback && (
         <FeedbackAlert
-          type={feedback?.type ?? 'error'}
-          message={feedback?.message ?? users.error ?? 'No pudimos completar la operación.'}
+          type={feedback.type}
+          message={feedback.message}
           onDismiss={() => setFeedback(null)}
         />
       )}
 
-      <AdminUsersFilters
-        filters={filters}
-        onChange={setFilters}
+      <AdminToolbar
+        search={{
+          ariaLabel: 'Buscar usuarios',
+          value: filters.search ?? '',
+          placeholder: 'Buscar por nombre o correo',
+          onChange: (search) => setFilters((current) => ({ ...current, search, page: 0 })),
+        }}
+        filters={[
+          {
+            ariaLabel: 'Filtrar usuarios por tipo',
+            value: filters.userType || 'all',
+            placeholder: 'Tipo',
+            options: USER_TYPES,
+            onChange: (value) => setFilters((current) => ({ ...current, userType: value === 'all' ? undefined : (value as any), page: 0 })),
+          },
+          {
+            ariaLabel: 'Filtrar usuarios por estado',
+            value: filters.status || 'all',
+            placeholder: 'Estado',
+            options: USER_STATUSES,
+            onChange: (value) => setFilters((current) => ({ ...current, status: value === 'all' ? undefined : (value as any), page: 0 })),
+          },
+        ]}
         action={(
           <Button type="button" variant="navy" fullWidth disabled={!users.capabilities.canCreate || users.isMutating} onClick={openCreateModal} className="h-[54px] min-w-full border border-[var(--surface-base)] shadow-[var(--shadow-card)] ring-1 ring-[var(--border-default)] xl:min-w-[210px]">
             <Plus size={17} aria-hidden="true" />

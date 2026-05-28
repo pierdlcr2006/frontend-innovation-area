@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { CalendarDays, Check, FolderKanban, Link2Off } from 'lucide-react';
 import { useAdminProjects } from '../../features/admin/hooks/useAdminProjects';
 import type { AdminProjectSearchParams, AdminProjectSummary, AdminTeamSummary } from '../../features/admin/types';
@@ -8,7 +8,7 @@ import { FormModalShell } from '../ui/FormModalShell';
 import { Modal } from '../ui/Modal';
 import { SearchInput } from '../ui/SearchInput';
 import { Skeleton } from '../ui/Skeleton';
-import { cn } from '../../lib/utils';
+import { cn, getInnovationLineLabel } from '../../lib/utils';
 
 type AdminTeamProjectAssignmentModalProps = {
   open: boolean;
@@ -51,7 +51,7 @@ function ProjectRowCard({
       <div className="min-w-0">
         <p className="truncate text-sm font-black text-[var(--text-primary)]">{project.name}</p>
         <p className="mt-1 text-xs font-bold uppercase tracking-[var(--tracking-label)] text-[var(--text-muted)]">
-          {project.innovationLineId || 'Sin línea de innovación'}
+          {getInnovationLineLabel(project.innovationLineId)}
         </p>
       </div>
 
@@ -98,6 +98,25 @@ export function AdminTeamProjectAssignmentModal({
 
   const projects = useAdminProjects(filters);
 
+  // ── Stable content: only refreshes when loading finishes (isLoading false→true→false).
+  // This prevents the results area from flickering to empty during each search request.
+  const wasLoadingRef = useRef(false);
+  const [stableContent, setStableContent] = useState<AdminProjectSummary[]>([]);
+  const [stableEmpty, setStableEmpty] = useState(false);
+
+  useEffect(() => {
+    if (projects.isLoading) {
+      wasLoadingRef.current = true;
+      return;
+    }
+    // Only commit when transitioning FROM loading
+    if (wasLoadingRef.current) {
+      wasLoadingRef.current = false;
+      setStableContent(projects.page.content);
+      setStableEmpty(projects.page.content.length === 0);
+    }
+  }, [projects.isLoading, projects.page.content]);
+
   useEffect(() => {
     if (!open) return;
     setSelectedProject(currentProject);
@@ -141,17 +160,20 @@ export function AdminTeamProjectAssignmentModal({
             >
               Cancelar
             </Button>
-            <div className="flex flex-col gap-[var(--space-3)] sm:flex-row sm:items-center">
-              <Button
-                type="button"
-                variant="outlined"
-                disabled={isSaving || !selectedProject}
-                onClick={() => setSelectedProject(null)}
-                className="h-9 px-4 text-xs font-bold shadow-none"
-              >
-                <Link2Off size={16} aria-hidden="true" />
-                Desasignar
-              </Button>
+          <div className="flex flex-col gap-[var(--space-3)] sm:flex-row sm:items-center">
+              {/* Only render Desasignar when there is an active selection to remove */}
+              {selectedProject !== null && (
+                <Button
+                  type="button"
+                  variant="outlined"
+                  disabled={isSaving}
+                  onClick={() => setSelectedProject(null)}
+                  className="h-9 px-4 text-xs font-bold shadow-none"
+                >
+                  <Link2Off size={16} aria-hidden="true" />
+                  Desasignar
+                </Button>
+              )}
               <Button
                 type="button"
                 variant="navy"
@@ -184,7 +206,11 @@ export function AdminTeamProjectAssignmentModal({
                 {selectedProject?.name ?? 'Sin proyecto asignado'}
               </p>
             </div>
-            {selectedProject && <Badge variant="info" size="sm">{selectedProject.innovationLineId ?? 'Proyecto'}</Badge>}
+            {selectedProject && (
+              <Badge variant="info" size="sm">
+                {getInnovationLineLabel(selectedProject.innovationLineId)}
+              </Badge>
+            )}
           </div>
           <SearchInput
             value={search}
@@ -196,30 +222,41 @@ export function AdminTeamProjectAssignmentModal({
           />
         </div>
 
-        <div className="max-h-[42vh] min-h-[280px] space-y-[var(--space-3)] overflow-y-auto pr-[var(--space-1)]">
+        {/* Fixed-height results area: skeleton overlays the previous list so the modal
+            height stays stable and does not flicker during search requests. */}
+        <div className="relative max-h-[42vh] min-h-[280px] overflow-y-auto pr-[var(--space-1)]">
+          {/* Stable list: shows last committed results — never clears during a new search */}
+          <div
+            aria-hidden={projects.isLoading}
+            className={cn(
+              'space-y-[var(--space-3)] transition-opacity duration-150',
+              projects.isLoading ? 'opacity-0 pointer-events-none select-none' : 'opacity-100',
+            )}
+          >
+            {stableEmpty && (
+              <div className="rounded-[var(--radius-xl)] border border-[var(--border-subtle)] bg-[var(--surface-base)] p-[var(--space-6)] text-center">
+                <p className="text-sm font-black text-[var(--text-primary)]">No hay proyectos disponibles</p>
+                <p className="mt-1 text-xs font-bold text-[var(--text-muted)]">Ajusta la búsqueda para encontrar otro proyecto.</p>
+              </div>
+            )}
+            {stableContent.map((project) => (
+              <ProjectRowCard
+                key={project.id}
+                project={project}
+                selected={selectedProjectId === project.id}
+                onSelect={setSelectedProject}
+              />
+            ))}
+          </div>
+
+          {/* Skeleton overlay: sits on top of the previous list while loading */}
           {projects.isLoading && (
-            <div className="space-y-[var(--space-3)]">
+            <div className="absolute inset-0 space-y-[var(--space-3)]">
               {Array.from({ length: 4 }, (_, index) => (
                 <Skeleton key={index} className="h-[86px] rounded-[var(--radius-xl)]" />
               ))}
             </div>
           )}
-
-          {!projects.isLoading && projects.page.content.length === 0 && (
-            <div className="rounded-[var(--radius-xl)] border border-[var(--border-subtle)] bg-[var(--surface-base)] p-[var(--space-6)] text-center">
-              <p className="text-sm font-black text-[var(--text-primary)]">No hay proyectos disponibles</p>
-              <p className="mt-1 text-xs font-bold text-[var(--text-muted)]">Ajusta la búsqueda para encontrar otro proyecto.</p>
-            </div>
-          )}
-
-          {!projects.isLoading && projects.page.content.map((project) => (
-            <ProjectRowCard
-              key={project.id}
-              project={project}
-              selected={selectedProjectId === project.id}
-              onSelect={setSelectedProject}
-            />
-          ))}
         </div>
       </FormModalShell>
     </Modal>

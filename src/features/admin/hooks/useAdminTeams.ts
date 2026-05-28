@@ -113,6 +113,7 @@ export function useAdminTeams(filters: AdminTeamSearchParams) {
     reload: () => loadTeams(),
     selectTeam,
     clearSelectedTeam: () => setState((current) => ({ ...current, selectedTeam: null })),
+    clearError: () => setState((current) => ({ ...current, error: null })),
     createTeam: (payload: CreateTeamPayload) => runMutation(() => teamsApi.createTeam(accessToken!, payload)),
     updateTeam: (teamId: string, payload: UpdateTeamPayload) => runMutation(() => teamsApi.updateTeam(accessToken!, teamId, payload)),
     deleteTeam: (teamId: string) => runMutation(() => teamsApi.deleteTeam(accessToken!, teamId)),

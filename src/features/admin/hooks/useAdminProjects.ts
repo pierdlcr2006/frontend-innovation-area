@@ -343,6 +343,7 @@ export function useAdminProjects(filters: AdminProjectSearchParams) {
     fetchEvaluations,
     fetchTimeline,
     fetchKpis,
+    clearError: () => setState((curr) => ({ ...curr, error: null })),
     reload: () => loadProjects()
   };
 }

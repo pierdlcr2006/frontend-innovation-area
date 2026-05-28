@@ -663,7 +663,7 @@ export function AdminFormModal({
         <form onSubmit={handleSubmit} className="flex min-h-0 flex-1 flex-col">
           {error && (
             <div data-modal-step className="px-[var(--space-5)] pt-[var(--space-4)]">
-              <FeedbackAlert type="error" message={error} />
+              <FeedbackAlert type="error" message={error} onDismiss={() => setError(null)} />
             </div>
           )}
 

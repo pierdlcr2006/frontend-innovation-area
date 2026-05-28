@@ -83,12 +83,14 @@ export function useInnovationLines() {
       }));
       return line;
     } catch (error) {
+      const message = getErrorMessage(error);
       setState((current) => ({
         ...current,
         isMutating: false,
-        error: getErrorMessage(error),
+        error: message,
       }));
-      return null;
+      // Re-throw so callers can catch the exact backend message
+      throw error instanceof Error ? error : new Error(message);
     }
   }, [accessToken]);
 
@@ -100,5 +102,6 @@ export function useInnovationLines() {
     error: state.error,
     reload: () => loadLines(),
     createLine,
+    clearError: () => setState((current) => ({ ...current, error: null })),
   };
 }

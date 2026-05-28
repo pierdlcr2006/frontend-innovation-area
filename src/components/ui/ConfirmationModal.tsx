@@ -1,4 +1,3 @@
-import { AlertTriangle } from 'lucide-react';
 import { Button } from './Button';
 import {
   Modal,
@@ -15,6 +14,7 @@ type ConfirmationModalProps = {
   confirmLabel?: string;
   cancelLabel?: string;
   isConfirming?: boolean;
+  variant?: 'danger' | 'navy' | 'primary';
   onOpenChange: (open: boolean) => void;
   onConfirm: () => Promise<void> | void;
 };
@@ -26,6 +26,7 @@ export function ConfirmationModal({
   confirmLabel = 'Confirmar',
   cancelLabel = 'Cancelar',
   isConfirming = false,
+  variant = 'danger',
   onOpenChange,
   onConfirm,
 }: ConfirmationModalProps) {
@@ -33,20 +34,17 @@ export function ConfirmationModal({
     <Modal open={open} onOpenChange={onOpenChange}>
       <ModalContent className="max-w-[460px] p-[var(--space-6)]">
         <ModalHeader data-modal-step className="pr-[var(--space-8)]">
-          <div className="mb-[var(--space-3)] flex h-12 w-12 items-center justify-center rounded-full bg-[var(--color-danger-bg)] text-[var(--color-danger)]">
-            <AlertTriangle size={22} aria-hidden="true" />
-          </div>
-          <ModalTitle className="text-[length:var(--text-xl)] font-black">
+          <ModalTitle className="text-[length:var(--text-xl)] font-black text-[var(--text-primary)]">
             {title}
           </ModalTitle>
-          <ModalDescription className="text-[length:var(--text-sm)] leading-relaxed">
+          <ModalDescription className="mt-[var(--space-2)] text-[length:var(--text-sm)] leading-relaxed text-[var(--text-secondary)]">
             {description}
           </ModalDescription>
         </ModalHeader>
 
         <div
           data-modal-step
-          className="flex flex-col-reverse gap-[var(--space-3)] pt-[var(--space-2)] sm:flex-row sm:justify-end"
+          className="mt-[var(--space-5)] flex flex-col-reverse gap-[var(--space-3)] sm:flex-row sm:justify-end"
         >
           <Button
             type="button"
@@ -60,7 +58,7 @@ export function ConfirmationModal({
           </Button>
           <Button
             type="button"
-            variant="danger"
+            variant={variant}
             size="sm"
             disabled={isConfirming}
             onClick={() => void onConfirm()}

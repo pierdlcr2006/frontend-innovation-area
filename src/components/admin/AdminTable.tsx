@@ -6,10 +6,8 @@ import {
   Layers3, 
   Eye, 
   Pencil, 
-  Trash2, 
-  MapPin 
+  Trash2 
 } from 'lucide-react';
-import { Avatar } from '../ui/Avatar';
 import { Badge } from '../ui/Badge';
 import { Switch } from '../ui/Switch';
 import { Card } from '../ui/Card';
@@ -238,9 +236,6 @@ export function AdminDataTableFooter({
 }
 
 // Helper functions
-function initials(name: string) {
-  return name.split(' ').filter(Boolean).slice(0, 2).map((part) => part[0]).join('');
-}
 
 function formatDate(value: string | null | undefined) {
   if (!value) return 'Sin fecha';
@@ -259,23 +254,29 @@ function UserRowActions({ user, capabilities, onView, onEdit, onStatusChange }: 
 }) {
   const [visualActive, setVisualActive] = useState(user.status === 'ACTIVE');
   const [isPending, setIsPending] = useState(false);
+  const [isConfirmOpen, setIsConfirmOpen] = useState(false);
 
   useEffect(() => {
     setVisualActive(user.status === 'ACTIVE');
   }, [user.status]);
 
-  const handleToggle = async () => {
+  const handleToggle = () => {
     if (isPending || !onStatusChange) return;
 
-    const previous = visualActive;
-    const target = previous ? 'DISABLED' : 'ACTIVE';
-    setVisualActive(!previous);
-    setIsPending(true);
+    if (visualActive) {
+      setIsConfirmOpen(true);
+    } else {
+      void executeStatusChange('ACTIVE');
+    }
+  };
 
+  const executeStatusChange = async (targetStatus: 'ACTIVE' | 'DISABLED') => {
+    setIsPending(true);
     try {
-      await onStatusChange(user.id, target);
+      await onStatusChange!(user.id, targetStatus);
+      setVisualActive(targetStatus === 'ACTIVE');
     } catch {
-      setVisualActive(previous);
+      // Keep visual state in sync with previous state
     } finally {
       setIsPending(false);
     }
@@ -297,6 +298,21 @@ function UserRowActions({ user, capabilities, onView, onEdit, onStatusChange }: 
           id={`user-status-${user.id}`}
         />
       </div>
+
+      <ConfirmationModal
+        open={isConfirmOpen}
+        title="Desactivar usuario"
+        description={`¿Estás seguro de que deseas desactivar a ${user.fullName}? Esto suspenderá temporalmente sus accesos a la plataforma.`}
+        confirmLabel="Desactivar"
+        cancelLabel="Cancelar"
+        variant="danger"
+        isConfirming={isPending}
+        onOpenChange={setIsConfirmOpen}
+        onConfirm={async () => {
+          await executeStatusChange('DISABLED');
+          setIsConfirmOpen(false);
+        }}
+      />
     </div>
   );
 }
@@ -453,13 +469,18 @@ export function AdminTable({
             key: 'user',
             header: 'Usuario',
             render: (user) => (
-              <div className="flex min-w-0 items-center gap-[var(--space-4)]">
-                <Avatar fallback={initials(user.fullName)} size="md" />
-                <div className="min-w-0">
-                  <p className="truncate text-sm font-black text-[var(--text-primary)]">{user.fullName}</p>
-                  <p className="truncate text-xs text-[var(--text-muted)]">{user.institutionalEmail}</p>
-                </div>
+              <div className="min-w-0">
+                <p className="text-sm font-black text-[var(--text-primary)] break-words">{user.fullName}</p>
               </div>
+            ),
+          },
+          {
+            key: 'email',
+            header: 'Correo',
+            render: (user) => (
+              <span className="text-xs font-semibold text-[var(--text-secondary)] break-all">
+                {user.institutionalEmail}
+              </span>
             ),
           },
           {
@@ -514,8 +535,7 @@ export function AdminTable({
             header: 'Team',
             render: (team) => (
               <div className="min-w-0">
-                <p className="truncate text-sm font-black text-[var(--text-primary)]">{team.name}</p>
-                <p className="mt-1 line-clamp-2 text-xs text-[var(--text-muted)]">{team.description || 'Sin descripción registrada.'}</p>
+                <p className="text-sm font-black text-[var(--text-primary)] break-words">{team.name}</p>
               </div>
             ),
           },
@@ -583,11 +603,8 @@ export function AdminTable({
             header: 'Proyecto',
             render: (project) => (
               <div className="min-w-0">
-                <p className="truncate text-sm font-black text-[var(--text-primary)]">
+                <p className="text-sm font-black text-[var(--text-primary)] break-words">
                   {project.name}
-                </p>
-                <p className="mt-1 truncate text-xs text-[var(--text-muted)]">
-                  {project.executiveSummary || 'Sin resumen ejecutivo registrado.'}
                 </p>
               </div>
             ),
@@ -598,26 +615,12 @@ export function AdminTable({
             render: (project) => (
               <div className="flex min-w-0 justify-start">
                 {project.innovationLineId ? (
-                  <Badge variant="neutral" className="max-w-full truncate border border-[var(--border-default)] bg-[var(--surface-subtle)] text-xs font-bold group-hover:bg-[var(--surface-base)]">
+                  <Badge variant="neutral" className="max-w-full break-words whitespace-normal text-left border border-[var(--border-default)] bg-[var(--surface-subtle)] text-xs font-bold group-hover:bg-[var(--surface-base)]">
                     {getInnovationLineLabel(project.innovationLineId)}
                   </Badge>
                 ) : (
                   <span className="text-xs italic text-[var(--text-muted)]">Ninguna</span>
                 )}
-              </div>
-            ),
-          },
-          {
-            key: 'campus',
-            header: 'Sede / Carrera',
-            render: (project) => (
-              <div className="min-w-0 text-left text-xs text-[var(--text-secondary)]">
-                <p className="flex items-center justify-start gap-1 font-bold">
-                  <MapPin size={11} className="text-[var(--text-muted)]" /> {project.campusCode || 'LIMA'}
-                </p>
-                <p className="mt-0.5 truncate text-[10px] text-[var(--text-muted)]" title={project.careerCode || ''}>
-                  {project.careerCode || 'No asignada'}
-                </p>
               </div>
             ),
           },
@@ -635,11 +638,22 @@ export function AdminTable({
             ),
           },
           {
-            key: 'dates',
-            header: 'Fechas',
-            headerClassName: 'text-right',
-            cellClassName: 'flex justify-end',
-            render: (project) => <ProjectDates project={project} align="right" />,
+            key: 'startDate',
+            header: 'Fecha inicio',
+            render: (project) => (
+              <span className="text-xs font-semibold text-[var(--text-secondary)]">
+                {formatDate(project.startDate ?? project.createdAt)}
+              </span>
+            ),
+          },
+          {
+            key: 'endDate',
+            header: 'Fecha fin',
+            render: (project) => (
+              <span className="text-xs font-semibold text-[var(--text-secondary)]">
+                {formatDate(project.endDate ?? project.updatedAt)}
+              </span>
+            ),
           },
           {
             key: 'actions',
@@ -662,17 +676,21 @@ export function AdminTable({
       case 'innovation_lines':
         return [
           {
-            key: 'line',
-            header: 'Línea',
+            key: 'code',
+            header: 'Código',
             render: (line) => (
-              <div className="min-w-0">
-                <p className="truncate text-[length:var(--text-sm)] font-semibold text-[var(--text-primary)]">
-                  {line.name}
-                </p>
-                <p className="mt-1 truncate text-[length:var(--text-xs)] font-semibold uppercase tracking-[var(--tracking-label)] text-[var(--text-muted)]">
-                  {line.code}
-                </p>
-              </div>
+              <span className="font-mono text-[length:var(--text-xs)] font-black uppercase tracking-[var(--tracking-label)] text-[var(--text-primary)] break-all">
+                {line.code}
+              </span>
+            ),
+          },
+          {
+            key: 'line',
+            header: 'Nombre',
+            render: (line) => (
+              <p className="text-[length:var(--text-sm)] font-semibold text-[var(--text-primary)] break-words">
+                {line.name}
+              </p>
             ),
           },
           {
@@ -699,13 +717,13 @@ export function AdminTable({
   const gridTemplateColumns = useMemo(() => {
     switch (type) {
       case 'users':
-        return 'minmax(300px,1.35fr) 150px 160px minmax(190px,1fr) 180px';
+        return 'minmax(180px,1fr) minmax(220px,1.2fr) 140px 140px minmax(180px,1fr) 180px';
       case 'teams':
         return 'minmax(240px,1.5fr) 120px 130px minmax(180px,1fr) 220px';
       case 'projects':
-        return '2fr 1fr 1.2fr 150px 170px 150px';
+        return '2fr 1fr 130px 130px 130px 140px';
       case 'innovation_lines':
-        return '1.2fr 1.8fr 110px';
+        return '140px minmax(180px,1fr) minmax(220px,1.5fr) 110px';
     }
   }, [type]);
 
@@ -788,12 +806,9 @@ export function AdminTable({
           className={`space-y-[var(--space-4)] border transition-all duration-200 ${isSelected ? 'border-[var(--text-primary)] bg-[var(--surface-subtle)]/20 shadow-[var(--shadow-card)]' : 'border-[var(--border-subtle)] bg-[var(--surface-base)]'}`}
         >
           <div className="flex items-start justify-between gap-[var(--space-3)]">
-            <div className="flex min-w-0 items-center gap-[var(--space-4)]">
-              <Avatar fallback={initials(item.fullName)} size="md" />
-              <div className="min-w-0">
-                <p className="truncate text-sm font-black text-[var(--text-primary)]">{item.fullName}</p>
-                <p className="truncate text-xs text-[var(--text-muted)]">{item.institutionalEmail}</p>
-              </div>
+            <div className="min-w-0">
+              <p className="text-sm font-black text-[var(--text-primary)] break-words">{item.fullName}</p>
+              <p className="text-xs text-[var(--text-muted)] break-all">{item.institutionalEmail}</p>
             </div>
             <AdminStatusBadge status={item.status} />
           </div>
@@ -825,8 +840,7 @@ export function AdminTable({
         <Card className="space-y-[var(--space-4)] border border-[var(--border-subtle)] bg-[var(--surface-base)] p-[var(--space-5)]">
           <div className="flex items-start justify-between gap-[var(--space-3)]">
             <div className="min-w-0">
-              <p className="truncate text-base font-black text-[var(--text-primary)]">{item.name}</p>
-              <p className="mt-1 line-clamp-2 text-sm text-[var(--text-muted)]">{item.description || 'Sin descripción registrada.'}</p>
+              <p className="text-base font-black text-[var(--text-primary)] break-words">{item.name}</p>
             </div>
             <Badge variant={statusVariant} size="sm">{normalizedStatus}</Badge>
           </div>
@@ -860,16 +874,13 @@ export function AdminTable({
         <Card className="space-y-4 border border-[var(--border-subtle)] bg-[var(--surface-base)] p-5 transition-all duration-200 hover:shadow-[var(--shadow-card)]">
           <div>
             <div className="flex items-start justify-between gap-2">
-              <h3 className="line-clamp-2 text-base font-black leading-tight text-[var(--text-primary)]">
+              <h3 className="text-base font-black leading-tight text-[var(--text-primary)] break-words">
                 {item.name}
               </h3>
               <div className="shrink-0">
                 <ProjectStatusSelect project={item} onStatusChange={onStatusChange} isMutating={isMutating} />
               </div>
             </div>
-            <p className="mt-1.5 line-clamp-2 text-sm text-[var(--text-muted)]">
-              {item.executiveSummary || 'Sin resumen ejecutivo registrado.'}
-            </p>
           </div>
 
           <div className="flex flex-wrap gap-2 border-t border-[var(--border-subtle)] pt-2 text-sm">
@@ -877,11 +888,6 @@ export function AdminTable({
               <Badge variant="neutral" className="bg-[var(--surface-subtle)] text-xs font-bold">
                 {getInnovationLineLabel(item.innovationLineId)}
               </Badge>
-            )}
-            {item.campusCode && (
-              <span className="flex items-center gap-1 text-xs text-[var(--text-muted)]">
-                <MapPin size={12} /> {item.campusCode}
-              </span>
             )}
             <div className="ml-auto">
               <ProjectDates project={item} align="right" />
@@ -898,6 +904,29 @@ export function AdminTable({
               ]}
             />
           </div>
+        </Card>
+      );
+    }
+
+    if (type === 'innovation_lines') {
+      return (
+        <Card className="space-y-[var(--space-3)] border border-[var(--border-subtle)] bg-[var(--surface-base)] p-[var(--space-4)]">
+          <div className="flex items-start justify-between gap-[var(--space-3)]">
+            <div className="min-w-0 flex-1">
+              <span className="font-mono text-[length:var(--text-xs)] font-black uppercase tracking-[var(--tracking-label)] text-[var(--color-accent-600)] break-all">
+                {item.code}
+              </span>
+              <p className="mt-0.5 text-[length:var(--text-sm)] font-bold text-[var(--text-primary)] break-words">
+                {item.name}
+              </p>
+            </div>
+            <InnovationLineStatusBadge active={item.active} />
+          </div>
+          {item.description && (
+            <p className="text-[length:var(--text-xs)] leading-relaxed text-[var(--text-secondary)] border-t border-[var(--border-subtle)] pt-[var(--space-3)]">
+              {item.description}
+            </p>
+          )}
         </Card>
       );
     }

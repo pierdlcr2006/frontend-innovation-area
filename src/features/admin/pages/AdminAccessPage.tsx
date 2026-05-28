@@ -35,7 +35,10 @@ export function AdminAccessPage() {
         <FeedbackAlert
           type={feedback?.type ?? 'error'}
           message={feedback?.message ?? access.error ?? 'No pudimos completar la operación.'}
-          onDismiss={() => setFeedback(null)}
+          onDismiss={() => {
+            setFeedback(null);
+            access.clearError?.();
+          }}
         />
       )}
 

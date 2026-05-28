@@ -181,6 +181,7 @@ export function useAdminUsers(filters: SearchUsersParams) {
     reloadRoles: () => loadRoles(),
     selectUser,
     clearSelectedUser: () => setState((current) => ({ ...current, selectedUser: null })),
+    clearError: () => setState((current) => ({ ...current, error: null })),
     createUser: (payload: CreateUserPayload) => runMutation(() => usersApi.createUser(accessToken!, payload)),
     updateUser: (userId: string, payload: UpdateUserPayload) => runMutation(() => usersApi.updateUser(accessToken!, userId, payload)),
     changeStatus: (userId: string, status: UserStatus) => runMutation(() => usersApi.changeUserStatus(accessToken!, userId, status)),
