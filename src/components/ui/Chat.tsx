@@ -48,14 +48,14 @@ export function Chat({
   };
 
   return (
-    <div className={cn("flex flex-col h-full bg-white overflow-hidden", className)}>
+    <div className={cn("flex flex-col h-full bg-[var(--surface-base)] overflow-hidden", className)}>
       {/* Optional Header */}
       {header}
 
       {/* Messages Area */}
       <div 
         ref={scrollRef}
-        className="flex-1 overflow-y-auto p-4 md:p-6 lg:p-8 flex flex-col gap-4 md:gap-5 custom-scrollbar-minimal bg-slate-50/40"
+        className="flex-1 overflow-y-auto p-4 md:p-6 lg:p-8 flex flex-col gap-4 md:gap-5 custom-scrollbar-minimal bg-[var(--surface-subtle)]/40"
       >
         {messages.length > 0 ? (
           messages.map((msg) => {
@@ -72,25 +72,25 @@ export function Chat({
                     "px-4 py-3 rounded-[18px] text-sm font-medium shadow-sm",
                     isMe 
                       ? "bg-[var(--color-brand-700)] text-white rounded-br-sm" 
-                      : "bg-white text-[var(--text-primary)] rounded-bl-sm border border-slate-100"
+                      : "bg-[var(--surface-base)] text-[var(--text-primary)] rounded-bl-sm border border-[var(--border-subtle)]"
                   )}>
                     {msg.content}
                   </div>
-                  <span className="text-[9px] font-bold text-slate-400 mt-0.5 px-1">{msg.timestamp}</span>
+                  <span className="text-[9px] font-bold text-[var(--text-muted)] mt-0.5 px-1">{msg.timestamp}</span>
                 </div>
               </div>
             );
           })
         ) : (
-          <div className="flex-1 flex flex-col items-center justify-center text-slate-400 gap-3">
-             <Circle size={40} className="text-slate-100" fill="currentColor" />
+          <div className="flex-1 flex flex-col items-center justify-center text-[var(--text-muted)] gap-3">
+             <Circle size={40} className="text-[var(--border-subtle)]" fill="currentColor" />
              <p className="text-sm font-semibold">No hay mensajes en este chat todavía.</p>
           </div>
         )}
       </div>
 
       {/* Input Area */}
-      <div className="p-3 md:p-5 border-t border-slate-100 bg-white shrink-0">
+      <div className="p-3 md:p-5 border-t border-[var(--border-subtle)] bg-[var(--surface-base)] shrink-0">
         <div className="flex items-center gap-2 md:gap-3">
           <ChatAttachment onSelect={(type) => console.log('Selected attachment type:', type)} />
           
@@ -100,9 +100,9 @@ export function Chat({
               onChange={(e) => setMessageInput(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && handleSend()}
               placeholder={placeholder} 
-              className="pr-12 h-11 md:h-12 rounded-2xl bg-slate-50 border-slate-200 shadow-sm focus:bg-white transition-all"
+              className="pr-12 h-11 md:h-12 rounded-2xl bg-[var(--surface-subtle)] border-[var(--border-default)] shadow-sm focus:bg-[var(--surface-base)] transition-all"
             />
-            <div className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 cursor-pointer hover:text-[var(--color-brand-600)] transition-colors">
+            <div className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)] cursor-pointer hover:text-[var(--color-brand-600)] transition-colors">
               <Smile size={20} />
             </div>
           </div>
@@ -115,7 +115,7 @@ export function Chat({
               "w-11 h-11 md:w-12 md:h-12 p-0 rounded-2xl shadow-lg transition-all transform active:scale-95 shrink-0",
               messageInput.trim() 
                 ? "bg-[var(--color-brand-700)] hover:bg-[var(--color-brand-800)] text-white" 
-                : "bg-slate-100 text-slate-300"
+                : "bg-[var(--surface-subtle)] text-[var(--text-disabled)]"
             )}
           >
             <Send size={18} />

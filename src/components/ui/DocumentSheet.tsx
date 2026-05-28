@@ -36,15 +36,15 @@ export function DocumentSheet({
 }: DocumentSheetProps) {
   return (
     <Card className={cn(
-      "bg-white border-none shadow-2xl shadow-slate-200/60 overflow-hidden flex flex-col min-h-[800px] max-w-4xl mx-auto",
+      "bg-[var(--surface-base)] border-none shadow-[var(--shadow-elevated)] overflow-hidden flex flex-col min-h-[800px] max-w-4xl mx-auto",
       className
     )}>
       {/* Paper Header */}
-      <div className="p-8 md:p-12 pb-8 border-b border-slate-100 bg-slate-50/30">
+      <div className="p-8 md:p-12 pb-8 border-b border-[var(--border-subtle)] bg-[var(--surface-subtle)]/30">
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 mb-8">
           <div className="flex-1">
             {subtitle && (
-              <span className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-400 mb-2 block">
+              <span className="text-[10px] font-black uppercase tracking-[0.3em] text-[var(--text-muted)] mb-2 block">
                 {subtitle}
               </span>
             )}
@@ -63,10 +63,10 @@ export function DocumentSheet({
           <div className="grid grid-cols-2 md:grid-cols-4 gap-6 md:gap-8">
             {metadata.map((item, i) => (
               <div key={i} className="space-y-1">
-                <span className="text-[9px] font-black uppercase text-slate-400 tracking-wider">
+                <span className="text-[9px] font-black uppercase text-[var(--text-muted)] tracking-wider">
                   {item.label}
                 </span>
-                <p className="text-xs font-bold text-slate-700">
+                <p className="text-xs font-bold text-[var(--text-secondary)]">
                   {item.value}
                 </p>
               </div>
@@ -92,7 +92,7 @@ export function DocumentSheet({
 
       {/* Paper Footer */}
       {footer && (
-        <div className="mt-auto p-8 md:p-12 pt-8 border-t border-slate-100 bg-slate-50/50">
+        <div className="mt-auto p-8 md:p-12 pt-8 border-t border-[var(--border-subtle)] bg-[var(--surface-subtle)]/50">
           {footer}
         </div>
       )}

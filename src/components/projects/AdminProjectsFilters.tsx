@@ -1,12 +1,5 @@
 import type { ReactNode } from 'react';
-import { Input } from '../ui/Input';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '../ui/Select';
+import { AdminResourceToolbar } from '../admin/AdminResourceToolbar';
 import type { AdminProjectSearchParams } from '../../features/admin/types';
 
 const campuses = [
@@ -45,60 +38,37 @@ interface AdminProjectsFiltersProps {
 
 export function AdminProjectsFilters({ filters, onChange, action }: AdminProjectsFiltersProps) {
   return (
-    <section className="rounded-[var(--radius-xl)] border border-[var(--border-default)] bg-[var(--surface-base)] p-[var(--space-3)] shadow-[var(--shadow-card)]">
-      <div className="grid grid-cols-1 gap-[var(--space-3)] md:grid-cols-2 xl:grid-cols-[minmax(280px,1.2fr)_180px_180px_180px_auto]">
-        
-        {/* Search */}
-        <Input
-          aria-label="Buscar proyectos"
-          value={filters.search ?? ''}
-          onChange={(event) => onChange({ ...filters, search: event.target.value, page: 0 })}
-          placeholder="Buscar por nombre o resumen"
-          className="h-[54px] rounded-[var(--radius-lg)] border-[var(--border-default)] bg-[var(--surface-base)] shadow-[var(--shadow-xs)] placeholder:text-[var(--text-muted)]"
-        />
-
-        {/* Campus Filter */}
-        <Select
-          value={filters.campusCode || 'all'}
-          onValueChange={(value) => onChange({ ...filters, campusCode: value === 'all' ? undefined : value, page: 0 })}
-        >
-          <SelectTrigger className="h-[54px] rounded-[var(--radius-lg)] border-[var(--border-default)] bg-[var(--surface-base)] text-[var(--text-primary)] shadow-[var(--shadow-xs)]">
-            <SelectValue placeholder="Sede" />
-          </SelectTrigger>
-          <SelectContent>
-            {campuses.map((camp) => <SelectItem key={camp.value} value={camp.value}>{camp.label}</SelectItem>)}
-          </SelectContent>
-        </Select>
-
-        {/* Line Filter */}
-        <Select
-          value={filters.innovationLineCode || 'all'}
-          onValueChange={(value) => onChange({ ...filters, innovationLineCode: value === 'all' ? undefined : value, page: 0 })}
-        >
-          <SelectTrigger className="h-[54px] rounded-[var(--radius-lg)] border-[var(--border-default)] bg-[var(--surface-base)] text-[var(--text-primary)] shadow-[var(--shadow-xs)]">
-            <SelectValue placeholder="Línea de Innovación" />
-          </SelectTrigger>
-          <SelectContent>
-            {innovationLines.map((line) => <SelectItem key={line.value} value={line.value}>{line.label}</SelectItem>)}
-          </SelectContent>
-        </Select>
-
-        {/* Status Filter */}
-        <Select
-          value={filters.status || 'all'}
-          onValueChange={(value) => onChange({ ...filters, status: value === 'all' ? undefined : value, page: 0 })}
-        >
-          <SelectTrigger className="h-[54px] rounded-[var(--radius-lg)] border-[var(--border-default)] bg-[var(--surface-base)] text-[var(--text-primary)] shadow-[var(--shadow-xs)]">
-            <SelectValue placeholder="Estado" />
-          </SelectTrigger>
-          <SelectContent>
-            {statuses.map((status) => <SelectItem key={status.value} value={status.value}>{status.label}</SelectItem>)}
-          </SelectContent>
-        </Select>
-
-        {/* Action Button Container */}
-        {action && <div className="flex justify-start md:justify-end col-span-1 md:col-span-2 xl:col-span-1">{action}</div>}
-      </div>
-    </section>
+    <AdminResourceToolbar
+      search={{
+        ariaLabel: 'Buscar proyectos',
+        value: filters.search ?? '',
+        placeholder: 'Buscar por nombre o resumen',
+        onChange: (search) => onChange({ ...filters, search, page: 0 }),
+      }}
+      filters={[
+        {
+          ariaLabel: 'Filtrar proyectos por sede',
+          value: filters.campusCode || 'all',
+          placeholder: 'Sede',
+          options: campuses,
+          onChange: (value) => onChange({ ...filters, campusCode: value === 'all' ? undefined : value, page: 0 }),
+        },
+        {
+          ariaLabel: 'Filtrar proyectos por línea',
+          value: filters.innovationLineCode || 'all',
+          placeholder: 'Línea de innovación',
+          options: innovationLines,
+          onChange: (value) => onChange({ ...filters, innovationLineCode: value === 'all' ? undefined : value, page: 0 }),
+        },
+        {
+          ariaLabel: 'Filtrar proyectos por estado',
+          value: filters.status || 'all',
+          placeholder: 'Estado',
+          options: statuses,
+          onChange: (value) => onChange({ ...filters, status: value === 'all' ? undefined : value, page: 0 }),
+        },
+      ]}
+      action={action}
+    />
   );
 }

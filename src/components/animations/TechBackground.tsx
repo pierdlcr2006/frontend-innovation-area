@@ -22,6 +22,7 @@ export function TechBackground() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const [activeIcons, setActiveIcons] = useState<any[]>([]);
+  const [prefersReduced, setPrefersReduced] = useState(false);
 
   useGSAP(() => {
     const container = containerRef.current;
@@ -30,6 +31,9 @@ export function TechBackground() {
 
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
+
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    setPrefersReduced(prefersReducedMotion);
 
     // Obtener dimensiones exactas del contenedor
     const rect = container.getBoundingClientRect();
@@ -76,7 +80,7 @@ export function TechBackground() {
           id: `hex-${Math.floor(posX)}-${Math.floor(posY)}`,
           x: posX,
           y: posY,
-          opacity: Math.random() * 0.08,
+          opacity: prefersReducedMotion ? 0.04 : Math.random() * 0.08,
           pulse: 0,
           IconComponent: hasIcon ? techIcons[Math.floor(Math.random() * techIcons.length)] : null
         });
@@ -114,11 +118,47 @@ export function TechBackground() {
     }
 
     function animate() {
-      if (document.hidden) return; // Pause drawing if tab is hidden
+      if (!prefersReducedMotion && document.hidden) return; // Pause drawing if tab is hidden
       ctx!.clearRect(0, 0, width, height);
       ctx!.fillStyle = 'var(--text-primary)';
       ctx!.fillRect(0, 0, width, height);
       hexes.forEach(drawHex);
+    }
+
+    if (prefersReducedMotion) {
+      animate();
+      const handleResize = () => {
+        const newRect = container.getBoundingClientRect();
+        width = canvas.width = newRect.width;
+        height = canvas.height = newRect.height;
+        
+        hexes.length = 0;
+        for (let y = 0; y < height + hexHeight; y += hexHeight * 0.75) {
+          for (let x = 0; x < width + hexWidth; x += hexWidth) {
+            const offset = (Math.floor(y / (hexHeight * 0.75)) % 2) * (hexWidth / 2);
+            const posX = x + offset;
+            const posY = y;
+            const dist = Math.sqrt(Math.pow(posX - textCenterX, 2) + Math.pow(posY - textCenterY, 2));
+            const inSafeZone = dist > safeZoneInner && dist < safeZoneOuter;
+            const hasIcon = inSafeZone && Math.random() > 0.8;
+            hexes.push({
+              id: `hex-${Math.floor(posX)}-${Math.floor(posY)}`,
+              x: posX,
+              y: posY,
+              opacity: 0.04,
+              pulse: 0,
+              IconComponent: hasIcon ? techIcons[Math.floor(Math.random() * techIcons.length)] : null
+            });
+          }
+        }
+        const newIconHexes = hexes.filter(h => h.IconComponent);
+        setActiveIcons(newIconHexes);
+        animate();
+      };
+      window.addEventListener('resize', handleResize);
+      return () => {
+        window.removeEventListener('resize', handleResize);
+      };
     }
 
     gsap.ticker.add(animate);
@@ -228,7 +268,11 @@ export function TechBackground() {
                 marginLeft: '-30px', // Centrado manual perfecto
                 marginTop: '-30px',
                 color: 'rgba(255, 255, 255, 0.98)',
-                filter: 'drop-shadow(0 0 20px rgba(34, 211, 238, 1))'
+                filter: 'drop-shadow(0 0 20px rgba(34, 211, 238, 1))',
+                ...(prefersReduced && {
+                  opacity: 0.25,
+                  transform: 'scale(0.8)'
+                })
               }}
             >
               <Icon size={40} strokeWidth={1.8} />

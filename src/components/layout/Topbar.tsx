@@ -107,7 +107,7 @@ export function Topbar({ onToggleSidebar }: TopbarProps) {
       {/* Mobile Menu & Breadcrumbs */}
       <div className="flex items-center gap-4">
         <button 
-          className="lg:hidden text-[var(--text-secondary)] hover:text-[var(--text-primary)] p-2 -ml-2 rounded-xl hover:bg-slate-100 transition-colors active:scale-95"
+          className="lg:hidden text-[var(--text-secondary)] hover:text-[var(--text-primary)] p-2 -ml-2 rounded-xl hover:bg-[var(--surface-subtle)] transition-colors active:scale-95"
           onClick={onToggleSidebar}
           aria-label="Abrir menú de navegación"
         >
@@ -125,11 +125,11 @@ export function Topbar({ onToggleSidebar }: TopbarProps) {
         <div className="relative">
           <button 
             onClick={() => setIsNotificationsOpen(!isNotificationsOpen)}
-            className="relative text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors p-2 rounded-full hover:bg-slate-100"
+            className="relative text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors p-2 rounded-full hover:bg-[var(--surface-subtle)]"
           >
             <Bell size={20} />
             {hasUnread && (
-              <span className="absolute top-2 right-2 w-2 h-2 bg-[var(--color-danger)] rounded-full border-2 border-white" />
+              <span className="absolute top-2 right-2 w-2 h-2 bg-[var(--color-danger)] rounded-full border-2 border-[var(--surface-base)]" />
             )}
           </button>
 
@@ -141,12 +141,12 @@ export function Topbar({ onToggleSidebar }: TopbarProps) {
               />
               <div 
                 ref={notificationsRef}
-                className="absolute right-0 mt-3 w-80 bg-white rounded-3xl shadow-2xl border border-slate-100 z-50 overflow-hidden"
+                className="absolute right-0 mt-3 w-80 bg-[var(--surface-base)] rounded-3xl shadow-[var(--shadow-elevated)] border border-[var(--border-subtle)] z-50 overflow-hidden"
               >
-                <div className="px-6 py-4 border-b border-slate-50 flex items-center justify-between bg-slate-50/50">
+                <div className="px-6 py-4 border-b border-[var(--border-subtle)] flex items-center justify-between bg-[var(--surface-subtle)]/50">
                   <h3 className="text-sm font-black text-[var(--text-primary)] uppercase tracking-widest">Notificaciones</h3>
                   {hasUnread && (
-                    <span className="text-[10px] font-bold bg-blue-50 px-2 py-0.5 rounded-full">NUEVAS</span>
+                    <span className="text-[10px] font-bold bg-[var(--color-brand-50)] px-2 py-0.5 rounded-full">NUEVAS</span>
                   )}
                 </div>
                 
@@ -160,8 +160,8 @@ export function Topbar({ onToggleSidebar }: TopbarProps) {
                       <div 
                         key={notif.id}
                         className={cn(
-                          "px-6 py-4 hover:bg-slate-50 cursor-pointer transition-colors border-b border-slate-50 last:border-0",
-                          !notif.isRead && "bg-blue-50/30"
+                          "px-6 py-4 hover:bg-[var(--surface-subtle)] cursor-pointer transition-colors border-b border-[var(--border-subtle)] last:border-0",
+                          !notif.isRead && "bg-[var(--color-brand-50)]/30"
                         )}
                         onClick={() => {
                           setNotifications(prev => prev.map(n => n.id === notif.id ? { ...n, isRead: true } : n));
@@ -186,7 +186,7 @@ export function Topbar({ onToggleSidebar }: TopbarProps) {
                             )}>
                               {notif.message}
                             </p>
-                            <span className="text-[9px] font-medium text-slate-400 mt-1">{notif.time}</span>
+                            <span className="text-[9px] font-medium text-[var(--text-muted)] mt-1">{notif.time}</span>
                           </div>
                         </div>
                       </div>
@@ -197,7 +197,7 @@ export function Topbar({ onToggleSidebar }: TopbarProps) {
                 <button 
                   onClick={markAllAsRead}
                   disabled={!hasUnread}
-                  className="w-full py-3 text-[10px] font-black text-center var(--text-primary) uppercase tracking-[0.2em] hover:bg-slate-50 transition-colors border-t border-slate-50 disabled:opacity-30 disabled:cursor-not-allowed"
+                  className="w-full py-3 text-[10px] font-black text-center text-[var(--text-primary)] uppercase tracking-[0.2em] hover:bg-[var(--surface-subtle)] transition-colors border-t border-[var(--border-subtle)] disabled:opacity-30 disabled:cursor-not-allowed"
                 >
                   {hasUnread ? 'Marcar todas como leídas' : 'Todo leído'}
                 </button>
@@ -227,9 +227,9 @@ export function Topbar({ onToggleSidebar }: TopbarProps) {
               />
               <div 
                 ref={menuRef}
-                className="absolute right-0 mt-3 w-56 bg-white rounded-2xl shadow-2xl border border-slate-100 py-2 z-50 overflow-hidden"
+                className="absolute right-0 mt-3 w-56 bg-[var(--surface-base)] rounded-2xl shadow-[var(--shadow-elevated)] border border-[var(--border-subtle)] py-2 z-50 overflow-hidden"
               >
-                <div className="px-4 py-3 border-b border-slate-50 mb-1">
+                <div className="px-4 py-3 border-b border-[var(--border-subtle)] mb-1">
                   <p className="text-sm font-bold text-[var(--text-primary)]">{userName}</p>
                   <p className="text-[10px] text-[var(--text-muted)] font-medium">{userEmail}</p>
                 </div>
@@ -239,7 +239,7 @@ export function Topbar({ onToggleSidebar }: TopbarProps) {
                     navigate('/profile');
                     setIsMenuOpen(false);
                   }}
-                  className="w-full flex items-center gap-3 px-4 py-2 text-sm text-slate-600 hover:bg-slate-50 hover:text-[var(--color-brand-500)] transition-colors text-left"
+                  className="w-full flex items-center gap-3 px-4 py-2 text-sm text-[var(--text-secondary)] hover:bg-[var(--surface-subtle)] hover:text-[var(--color-brand-700)] transition-colors text-left"
                 >
                   <User size={16} />
                   Mi Perfil
@@ -249,17 +249,17 @@ export function Topbar({ onToggleSidebar }: TopbarProps) {
                     // Navigate to settings if implemented, or just close the menu
                     setIsMenuOpen(false);
                   }}
-                  className="w-full flex items-center gap-3 px-4 py-2 text-sm text-slate-600 hover:bg-slate-50 hover:text-[var(--color-brand-500)] transition-colors text-left"
+                  className="w-full flex items-center gap-3 px-4 py-2 text-sm text-[var(--text-secondary)] hover:bg-[var(--surface-subtle)] hover:text-[var(--color-brand-700)] transition-colors text-left"
                 >
                   <Settings size={16} />
                   Configuración
                 </button>
                 
-                <div className="h-px bg-slate-50 my-1" />
+                <div className="h-px bg-[var(--border-subtle)] my-1" />
                 
                 <button 
                   onClick={handleLogout}
-                  className="w-full flex items-center gap-3 px-4 py-2 text-sm text-rose-600 hover:bg-rose-50 transition-colors font-bold"
+                  className="w-full flex items-center gap-3 px-4 py-2 text-sm text-[var(--color-danger)] hover:bg-[var(--color-danger-bg)] transition-colors font-bold"
                 >
                   <LogOut size={16} />
                   Cerrar sesión

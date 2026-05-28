@@ -12,6 +12,7 @@ import {
 import { PageWrapper } from '../../../components/layout/PageWrapper.tsx';
 import { Card } from '../../../components/ui/Card.tsx';
 import { Avatar } from '../../../components/ui/Avatar.tsx';
+import { Button } from '../../../components/ui/Button.tsx';
 import { ProgressBar } from '../../../components/ui/ProgressBar.tsx';
 import { cn } from '../../../lib/utils.ts';
 import { gsap } from '../../../lib/gsapConfig.ts';
@@ -45,7 +46,7 @@ export function ProjectsPage() {
     <PageWrapper
       breadcrumbs={[{ label: 'Mis Proyectos', active: true }]}
       action={
-        <div className="flex items-center bg-white rounded-xl border border-[var(--border-subtle)] p-1 shadow-sm">
+        <div className="flex items-center bg-[var(--surface-base)] rounded-[var(--radius-md)] border border-[var(--border-subtle)] p-1 shadow-[var(--shadow-xs)]">
           <ViewButton active={viewMode === 'grid'} onClick={() => setViewMode('grid')} icon={<LayoutGrid size={18} />} />
           <ViewButton active={viewMode === 'list'} onClick={() => setViewMode('list')} icon={<List size={18} />} />
           <ViewButton active={viewMode === 'deliverables'} onClick={() => setViewMode('deliverables')} icon={<Calendar size={18} />} />
@@ -106,17 +107,20 @@ function toMockProjectCard(project: ProjectData): ParticipantProjectCard {
 
 function ViewButton({ active, onClick, icon }: { active: boolean, onClick: () => void, icon: React.ReactNode }) {
   return (
-    <button 
+    <Button
+      type="button"
+      variant="ghost"
+      size="sm"
       onClick={onClick}
       className={cn(
-        "p-2 rounded-lg transition-all",
+        "h-9 w-9 p-0 rounded-[var(--radius-sm)]",
         active 
           ? "bg-[var(--color-brand-100)] text-[var(--color-brand-700)] shadow-sm" 
           : "text-[var(--text-muted)] hover:bg-[var(--surface-subtle)] hover:text-[var(--text-primary)]"
       )}
     >
       {icon}
-    </button>
+    </Button>
   );
 }
 

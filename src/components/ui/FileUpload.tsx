@@ -30,8 +30,8 @@ export function FileUpload({ label, description, accept, required, type = 'pdf',
       <div className={cn(
         "relative border-2 border-dashed rounded-[24px] p-8 flex flex-col items-center justify-center gap-4 transition-all group cursor-pointer overflow-hidden",
         fileName 
-          ? "border-emerald-200 bg-emerald-50/30" 
-          : "border-slate-200 bg-white hover:border-[var(--color-brand-400)] hover:bg-blue-50/30"
+          ? "border-[var(--color-success)]/40 bg-[var(--color-success-bg)]" 
+          : "border-[var(--border-default)] bg-[var(--surface-base)] hover:border-[var(--color-brand-500)] hover:bg-[var(--color-brand-50)]/50"
       )}>
         <input 
           type="file" 
@@ -42,12 +42,12 @@ export function FileUpload({ label, description, accept, required, type = 'pdf',
         
         {fileName ? (
           <div className="flex flex-col items-center gap-4 animate-in fade-in zoom-in-95">
-            <div className="p-4 bg-white rounded-2xl text-emerald-500 shadow-sm border border-emerald-100">
+            <div className="p-4 bg-[var(--surface-base)] rounded-2xl text-[var(--color-success)] shadow-sm border border-[var(--color-success)]/20">
                <FileText size={32} />
             </div>
             <div className="text-center">
-              <p className="text-sm font-black text-emerald-600 mb-1">{fileName}</p>
-              <div className="flex items-center justify-center gap-1.5 text-[10px] font-bold text-emerald-500 uppercase tracking-widest">
+              <p className="text-sm font-black text-[var(--color-success)] mb-1">{fileName}</p>
+              <div className="flex items-center justify-center gap-1.5 text-[10px] font-bold text-[var(--color-success)] uppercase tracking-widest">
                 <CheckCircle2 size={12} />
                 <span>Archivo listo</span>
               </div>
@@ -55,7 +55,7 @@ export function FileUpload({ label, description, accept, required, type = 'pdf',
           </div>
         ) : (
           <>
-            <div className="p-4 bg-slate-50 rounded-full text-slate-400 group-hover:text-[var(--color-brand-500)] group-hover:bg-blue-50 transition-all">
+            <div className="p-4 bg-[var(--surface-subtle)] rounded-full text-[var(--text-muted)] group-hover:text-[var(--color-brand-700)] group-hover:bg-[var(--color-brand-100)] transition-all">
               {type === 'pdf' ? <Upload size={24} /> : <FileSpreadsheet size={24} />}
             </div>
             
@@ -63,7 +63,7 @@ export function FileUpload({ label, description, accept, required, type = 'pdf',
               <p className="text-sm font-bold text-[var(--color-brand-600)] mb-1">
                 {type === 'pdf' ? 'Haz clic para subir o arrastra tu archivo aquí' : 'Subir hoja de cálculo'}
               </p>
-              <p className="text-xs text-slate-400 font-medium">
+              <p className="text-xs text-[var(--text-muted)] font-medium">
                 {description}
               </p>
             </div>

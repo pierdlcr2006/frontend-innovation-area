@@ -114,10 +114,10 @@ export function DiariosPage() {
   }, [currentView, activeBoard]);
 
   return (
-    <div className="flex h-full w-full overflow-hidden bg-white">
+    <div className="flex h-full w-full overflow-hidden bg-[var(--surface-base)]">
       {/* ─── MAIN AREA ─── */}
       <main className={cn(
-        "flex-1 flex flex-col min-w-0 bg-slate-50/30 overflow-x-hidden",
+        "flex-1 flex flex-col min-w-0 bg-[var(--surface-page)] overflow-x-hidden",
         currentView === 'grid' ? "overflow-y-auto custom-scrollbar" : "overflow-y-hidden"
       )}>
         <PageWrapper
@@ -128,10 +128,10 @@ export function DiariosPage() {
             currentView === 'grid' ? (
               <Button 
                 onClick={() => setIsCreateModalOpen(true)}
-                className="rounded-xl shadow-lg bg-[var(--text-primary)] hover:bg-[var(--btn-primary-hover)] text-white flex items-center gap-2 px-4 h-10 border-none transition-all active:scale-95"
+                className="rounded-[var(--radius-md)] shadow-[var(--shadow-card)] bg-[var(--text-primary)] hover:bg-[var(--btn-primary-hover)] text-[var(--text-inverse)] flex items-center gap-2 px-4 h-10 border-none transition-all active:scale-95"
               >
-                <Plus size={18} className="text-white" />
-                <span className="font-bold text-white">Crear Tablero</span>
+                <Plus size={18} className="text-[var(--text-inverse)]" />
+                <span className="font-bold text-[var(--text-inverse)]">Crear Tablero</span>
               </Button>
             ) : null
           }
@@ -139,7 +139,7 @@ export function DiariosPage() {
           {currentView === 'grid' ? (
             <div className="h-full flex flex-col">
               {/* Horizontal Filter Bar */}
-              <div className="bg-white border border-slate-100 rounded-[24px] p-4 mb-8 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-sm shadow-slate-100/50">
+              <div className="bg-[var(--surface-base)] border border-[var(--border-subtle)] rounded-[var(--radius-xl)] p-4 mb-8 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-[var(--shadow-xs)]">
                 <div className="flex flex-col sm:flex-row sm:items-center gap-4 flex-1">
                   {/* Project Selector Dropdown */}
                   <div className="w-full sm:w-72 shrink-0">
@@ -161,31 +161,37 @@ export function DiariosPage() {
                   </div>
 
                   {/* Filter Pills (Todos / Marcados) */}
-                  <div className="flex bg-slate-100/80 p-1 rounded-xl shrink-0 self-start sm:self-auto">
-                    <button
+                  <div className="flex bg-[var(--surface-subtle)] p-1 rounded-[var(--radius-md)] shrink-0 self-start sm:self-auto">
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
                       onClick={() => setSidebarFilter('todos')}
                       className={cn(
-                        "flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-bold transition-all",
+                        "h-9 flex items-center gap-2 px-4 rounded-[var(--radius-sm)] text-sm normal-case tracking-normal",
                         sidebarFilter === 'todos'
-                          ? "bg-white text-[var(--text-primary)] shadow-sm"
-                          : "text-slate-500 hover:text-slate-700"
+                          ? "bg-[var(--surface-base)] text-[var(--text-primary)] shadow-[var(--shadow-xs)]"
+                          : "text-[var(--text-muted)] hover:text-[var(--text-secondary)]"
                       )}
                     >
                       <LayoutTemplate size={14} />
                       <span>Todos</span>
-                    </button>
-                    <button
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
                       onClick={() => setSidebarFilter('marcados')}
                       className={cn(
-                        "flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-bold transition-all",
+                        "h-9 flex items-center gap-2 px-4 rounded-[var(--radius-sm)] text-sm normal-case tracking-normal",
                         sidebarFilter === 'marcados'
-                          ? "bg-white text-[var(--text-primary)] shadow-sm"
-                          : "text-slate-500 hover:text-slate-700"
+                          ? "bg-[var(--surface-base)] text-[var(--text-primary)] shadow-[var(--shadow-xs)]"
+                          : "text-[var(--text-muted)] hover:text-[var(--text-secondary)]"
                       )}
                     >
-                      <Star size={14} fill={sidebarFilter === 'marcados' ? "currentColor" : "none"} className={cn(sidebarFilter === 'marcados' ? "text-yellow-500" : "")} />
+                      <Star size={14} fill={sidebarFilter === 'marcados' ? "currentColor" : "none"} className={cn(sidebarFilter === 'marcados' ? "text-[var(--color-warning)]" : "")} />
                       <span>Marcados</span>
-                    </button>
+                    </Button>
                   </div>
                 </div>
 

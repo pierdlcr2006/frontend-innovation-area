@@ -1,7 +1,7 @@
 import { Circle, ChevronLeft, Search } from 'lucide-react';
 import { Button } from '../../../components/ui/Button.tsx';
 import { SearchInput } from '../../../components/ui/SearchInput.tsx';
-import { ProjectSelectionCard } from '../../../components/ui/ProjectSelectionCard.tsx';
+import { OptionImageCard } from '../../../components/ui/OptionImageCard.tsx';
 import { Breadcrumbs } from '../../../components/ui/Breadcrumbs.tsx';
 import { Chat, type ChatMessage } from '../../../components/ui/Chat.tsx';
 import { 
@@ -108,14 +108,17 @@ export function TeamChatPage() {
           <div className="flex-1 overflow-y-auto px-4 pb-4 custom-scrollbar-minimal flex flex-col gap-3 p-1">
             {filteredProjects.length > 0 ? (
               filteredProjects.map((project) => (
-                <ProjectSelectionCard 
+                <OptionImageCard 
                   key={project.id}
-                  project={project}
+                  title={project.title}
+                  subtitle={project.area}
+                  image={project.image}
                   isActive={selectedProjectId === project.id}
                   onClick={() => {
                     setSelectedProjectId(project.id);
                     if (isMobile) setShowProjectList(false);
                   }}
+                  activeIndicatorColor="emerald"
                 />
               ))
             ) : (

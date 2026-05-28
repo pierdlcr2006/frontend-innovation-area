@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ProjectSelectionCard } from '../ui/ProjectSelectionCard';
+import { OptionImageCard } from '../ui/OptionImageCard';
 import { SearchInput } from '../ui/SearchInput';
 import type { MyTeamProject } from '../../lib/mockData';
 
@@ -28,11 +28,14 @@ export function ProjectSelector({ projects, selectedId, onSelect }: ProjectSelec
 
       <div className="flex flex-col gap-4 overflow-y-auto pr-2 custom-scrollbar">
         {filteredProjects.map((project) => (
-          <ProjectSelectionCard
+          <OptionImageCard
             key={project.id}
-            project={project}
+            title={project.title}
+            subtitle={project.area}
+            image={project.image}
             isActive={selectedId === project.id}
             onClick={() => onSelect(project.id)}
+            activeIndicatorColor="emerald"
           />
         ))}
 

@@ -38,7 +38,7 @@ export function AppShell({ children }: AppShellProps) {
       {/* Mobile Sidebar Drawer - overlay */}
       {isSidebarOpen && (
         <div 
-          className="fixed inset-0 bg-black/40 z-[60] lg:hidden backdrop-blur-sm"
+          className="fixed inset-0 bg-[var(--surface-overlay)] z-[60] lg:hidden backdrop-blur-sm"
           onClick={closeSidebar}
         />
       )}

@@ -13,8 +13,8 @@ import {
 } from 'lucide-react';
 
 import { Button } from '../../../components/ui/Button.tsx';
-import { ContextSidebarSection } from '../../../components/ui/ContextSidebar.tsx';
-import { ProjectSelectionCard } from '../../../components/ui/ProjectSelectionCard.tsx';
+import { ContextSidebarSection } from '../../../components/layout/ContextSidebar.tsx';
+import { OptionImageCard } from '../../../components/ui/OptionImageCard.tsx';
 import { Avatar } from '../../../components/ui/Avatar.tsx';
 import { Modal, ModalContent, ModalHeader, ModalTitle } from '../../../components/ui/Modal.tsx';
 import { Input } from '../../../components/ui/Input.tsx';
@@ -407,11 +407,14 @@ export function BitacoraPage() {
           <ContextSidebarSection title="PROYECTOS ACTIVOS">
             <div className="flex flex-col gap-2">
               {MOCK_MY_TEAM_PROJECTS.map((project) => (
-                <ProjectSelectionCard
+                <OptionImageCard
                   key={project.id}
-                  project={project}
+                  title={project.title}
+                  subtitle={project.area}
+                  image={project.image}
                   isActive={selectedProjectId === project.id}
                   onClick={() => handleSelectProject(project.id)}
+                  activeIndicatorColor="emerald"
                   className="h-20"
                 />
               ))}

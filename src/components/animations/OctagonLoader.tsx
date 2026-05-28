@@ -88,12 +88,13 @@ export function OctagonLoader({ isComplete = false, minDurationMs = 0, onComplet
       return { x: centerX + x, y: centerY + y };
     };
 
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let step = 0;
     let localNodes: NodeData[] = [];
     let isMounted = true;
 
     const render = () => {
-      if (!isMounted || document.hidden) return;
+      if (!isMounted || (!prefersReducedMotion && document.hidden)) return;
       ctx.clearRect(0, 0, width, height);
       
       // Draw Lines from center
@@ -141,6 +142,44 @@ export function OctagonLoader({ isComplete = false, minDurationMs = 0, onComplet
         }
       });
     };
+
+    if (prefersReducedMotion) {
+      localNodes = HEX_DIRECTIONS.map((dir, i) => {
+        const { x, y } = getPixelCoords(dir.q, dir.r);
+        const family = ICON_FAMILIES[i % ICON_FAMILIES.length];
+        return {
+          q: dir.q, r: dir.r, x, y,
+          icon: family.parent,
+          color: family.color,
+          isParent: i === 0,
+          opacity: 1, scale: 1
+        };
+      });
+      setNodes(localNodes);
+      render();
+
+      const handleResize = () => {
+        width = canvas.width = window.innerWidth;
+        height = canvas.height = window.innerHeight;
+        const newCenterX = width / 2;
+        const newCenterY = height / 2;
+        localNodes.forEach((node, idx) => {
+          const dir = HEX_DIRECTIONS[idx];
+          const x = hexSize * Math.sqrt(3) * (dir.q + dir.r / 2);
+          const y = hexSize * 3/2 * dir.r;
+          node.x = newCenterX + x;
+          node.y = newCenterY + y;
+        });
+        setNodes([...localNodes]);
+        render();
+      };
+
+      window.addEventListener('resize', handleResize);
+      return () => {
+        isMounted = false;
+        window.removeEventListener('resize', handleResize);
+      };
+    }
 
     gsap.ticker.add(render);
 

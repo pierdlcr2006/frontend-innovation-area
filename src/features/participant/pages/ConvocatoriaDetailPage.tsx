@@ -63,20 +63,23 @@ export function ConvocatoriaDetailPage() {
           </div>
 
           {/* Tabs Section */}
-          <div className="flex items-center border-b border-slate-200 mb-6 sm:mb-10 overflow-x-auto no-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0">
+          <div className="flex items-center border-b border-[var(--border-subtle)] mb-6 sm:mb-10 overflow-x-auto no-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0">
             {TABS.map((tab) => (
-              <button
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
                 key={tab}
                 onClick={() => setActiveTab(tab)}
                 className={cn(
-                  "conv-tab px-4 sm:px-8 py-3 sm:py-4 text-xs sm:text-sm font-bold transition-all border-b-2 relative whitespace-nowrap",
+                  "conv-tab h-auto rounded-none px-4 sm:px-8 py-3 sm:py-4 text-xs sm:text-sm border-b-2 relative whitespace-nowrap",
                   activeTab === tab 
                     ? "text-[var(--color-brand-700)] border-[var(--color-brand-700)]" 
-                    : "text-slate-400 border-transparent hover:text-slate-600"
+                    : "text-[var(--text-muted)] border-transparent hover:text-[var(--text-secondary)]"
                 )}
               >
                 {tab}
-              </button>
+              </Button>
             ))}
           </div>
 

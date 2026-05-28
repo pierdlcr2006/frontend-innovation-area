@@ -3,14 +3,9 @@ import { useMediaQuery } from 'react-responsive';
 import { isMobile } from 'react-device-detect';
 import { Save, UserPlus } from 'lucide-react';
 import { Button } from '../ui/Button';
+import { FormModalShell } from '../ui/FormModalShell';
 import { Input } from '../ui/Input';
-import {
-  Modal,
-  ModalContent,
-  ModalDescription,
-  ModalHeader,
-  ModalTitle,
-} from '../ui/Modal';
+import { Modal } from '../ui/Modal';
 import { AdminUserContextFields } from './AdminUserContextFields';
 import { AdminUserRolePicker } from './AdminUserRolePicker';
 import type { AccessRoleSummary, AdminUserFormValues, CreateUserPayload, UpdateUserPayload, UserDetail } from '../../features/admin/types';
@@ -148,16 +143,12 @@ export function AdminUserFormModal({
 
   return (
     <Modal open={open} onOpenChange={onOpenChange}>
-      <ModalContent className="w-[calc(100vw_-_var(--space-4))] max-w-[800px] gap-0 overflow-hidden border border-[var(--border-default)] bg-[var(--surface-page)] p-0 shadow-[var(--shadow-modal)] sm:w-[calc(100vw_-_var(--space-8))]">
-        <ModalHeader data-modal-step className="border-b border-[var(--border-default)] bg-[var(--surface-base)] px-[var(--space-5)] py-[var(--space-5)] pr-[var(--space-12)] text-left">
-          <ModalTitle className="text-2xl font-black tracking-[var(--tracking-tight)]">
-            {modalMode}
-          </ModalTitle>
-          <ModalDescription className="max-w-2xl text-sm text-[var(--text-muted)]">
-            {modalDescription}
-          </ModalDescription>
-        </ModalHeader>
-
+      <FormModalShell
+        title={modalMode}
+        description={modalDescription}
+        className="max-w-[800px]"
+        bodyClassName="p-0"
+      >
         <form onSubmit={handleSubmit} className="flex min-h-0 flex-1 flex-col">
           <div className={`min-h-0 flex-1 overflow-y-auto ${isCompact ? 'p-[var(--space-4)]' : 'p-[var(--space-5)]'}`}>
             <div className="flex flex-col gap-[var(--space-5)]">
@@ -220,7 +211,7 @@ export function AdminUserFormModal({
             </Button>
           </div>
         </form>
-      </ModalContent>
+      </FormModalShell>
     </Modal>
   );
 }

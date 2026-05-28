@@ -23,11 +23,11 @@ import {
 } from 'lucide-react';
 import { useGSAP } from '@gsap/react';
 import { gsap } from '../../../lib/gsapConfig.ts';
-import { OptionCard } from '../../../components/ui/OptionCard.tsx';
+import { OptionImageCard } from '../../../components/ui/OptionImageCard.tsx';
 import { MOCK_EVALUATIONS, type Evaluation } from '../../../lib/mockData.ts';
 import { RubricTable } from '../../../components/projects/RubricTable.tsx';
 import { SearchInput } from '../../../components/ui/SearchInput.tsx';
-import { CertificatePreview } from '../../../components/ui/CertificatePreview.tsx';
+import { CertificatePreview } from '../components/CertificatePreview.tsx';
 
 const TABS = [
   { 
@@ -97,13 +97,14 @@ export function TrayectoriaPage() {
               <h3 className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">Seleccionar Sección</h3>
               <div className="flex flex-col gap-5">
                 {TABS.map((tab) => (
-                  <OptionCard
+                  <OptionImageCard
                     key={tab.id}
-                    label={tab.label}
-                    description={tab.description}
+                    title={tab.label}
+                    subtitle={tab.description}
                     image={tab.image}
                     isActive={activeTab === tab.id}
                     onClick={() => setActiveTab(tab.id)}
+                    activeIndicatorColor="white"
                   />
                 ))}
               </div>

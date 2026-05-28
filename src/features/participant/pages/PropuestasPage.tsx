@@ -253,36 +253,39 @@ export function PropuestasPage() {
                 {
                   id: 'team',
                   title: 'Célula de Trabajo',
-                  className: 'pt-12 border-t border-slate-50',
+                  className: 'pt-12 border-t border-[var(--border-subtle)]',
                   content: (
                     <div className="grid md:grid-cols-2 gap-8">
                       <div className="flex flex-col gap-4">
-                        <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Buscar Integrantes</label>
+                        <label className="text-[10px] font-black text-[var(--text-muted)] uppercase tracking-widest ml-1">Buscar Integrantes</label>
                         <div className="relative group/search">
                           <Input 
                             placeholder="Nombre o correo..." 
-                            className="pr-12 bg-slate-50/50" 
+                            className="pr-12 bg-[var(--surface-subtle)]" 
                             value={searchTerm}
                             onChange={(e) => handleSearch(e.target.value)}
                           />
-                          <button className="absolute right-3 top-1/2 -translate-y-1/2 w-8 h-8 rounded-lg bg-blue-50 flex items-center justify-center hover:bg-blue-100 transition-colors">
+                          <Button type="button" variant="ghost" size="sm" className="absolute right-3 top-1/2 -translate-y-1/2 w-8 h-8 p-0 rounded-[var(--radius-sm)] bg-[var(--surface-subtle)] flex items-center justify-center hover:bg-[var(--color-brand-100)]">
                             <UserPlus size={16} />
-                          </button>
+                          </Button>
 
                           {/* Search Results Dropdown */}
                           {searchTerm.length > 1 && (
-                            <div className="absolute top-full left-0 right-0 mt-2 bg-white rounded-2xl border border-slate-100 shadow-xl z-50 overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+                            <div className="absolute top-full left-0 right-0 mt-2 bg-[var(--surface-base)] rounded-[var(--radius-lg)] border border-[var(--border-subtle)] shadow-[var(--shadow-elevated)] z-50 overflow-hidden animate-in fade-in zoom-in-95 duration-200">
                               {searchResults.length > 0 ? (
                                 searchResults.map(user => (
-                                  <button 
+                                  <Button
+                                    type="button"
+                                    variant="ghost"
+                                    size="sm"
                                     key={user.id}
                                     onClick={() => addMember(user)}
-                                    className="w-full flex items-center gap-3 p-3 hover:bg-slate-50 transition-colors border-b border-slate-50 last:border-none"
+                                    className="w-full h-auto justify-start rounded-none flex items-center gap-3 p-3 hover:bg-[var(--surface-subtle)] transition-colors border-b border-[var(--border-subtle)] last:border-none normal-case tracking-normal"
                                   >
                                     <Avatar src={user.avatar} fallback={user.name[0]} size="sm" />
-                                    <span className="text-sm font-medium text-slate-700">{user.name}</span>
-                                    <Plus size={14} className="ml-auto text-slate-400" />
-                                  </button>
+                                    <span className="text-sm font-medium text-[var(--text-secondary)]">{user.name}</span>
+                                    <Plus size={14} className="ml-auto text-[var(--text-muted)]" />
+                                  </Button>
                                 ))
                               ) : (
                                 <div className="p-4 text-center">

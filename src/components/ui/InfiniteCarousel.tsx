@@ -55,7 +55,7 @@ export function InfiniteCarousel({
     <div 
       ref={containerRef}
       className={cn(
-        "relative overflow-hidden w-full rounded-[2.5rem] bg-white shadow-[inset_0_2px_15px_rgba(0,0,0,0.07)] p-6", 
+        "relative overflow-hidden w-full rounded-[2.5rem] bg-[var(--surface-base)] border border-[var(--border-subtle)] shadow-[var(--shadow-xs)] p-6", 
         className
       )}
       onMouseEnter={handleMouseEnter}

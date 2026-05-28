@@ -1,13 +1,8 @@
 import { useState } from 'react';
-import { 
-  Modal, 
-  ModalContent, 
-  ModalHeader, 
-  ModalTitle, 
-  ModalDescription 
-} from '../ui/Modal';
+import { Modal } from '../ui/Modal';
 import { Button } from '../ui/Button';
 import { FeedbackAlert } from '../ui/FeedbackAlert';
+import { FormModalShell } from '../ui/FormModalShell';
 import { Input } from '../ui/Input';
 import { Textarea } from '../ui/Textarea';
 import { 
@@ -81,12 +76,11 @@ export function CreateProjectModal({ open, onOpenChange, onCreate }: CreateProje
 
   return (
     <Modal open={open} onOpenChange={onOpenChange}>
-      <ModalContent className="max-w-xl rounded-[var(--radius-xl)] border border-[var(--border-default)] bg-[var(--surface-base)] p-[var(--space-6)] shadow-[var(--shadow-modal)] focus:outline-none">
-        <ModalHeader data-modal-step className="mb-[var(--space-5)] border-b border-[var(--border-subtle)] pb-[var(--space-4)]">
-          <ModalTitle className="text-[length:var(--text-xl)] font-black uppercase tracking-tight text-[var(--text-primary)]">Registrar nuevo proyecto</ModalTitle>
-          <ModalDescription className="text-[length:var(--text-xs)] font-medium text-[var(--text-muted)]">Inicia un nuevo proyecto de innovación en la plataforma del CDI.</ModalDescription>
-        </ModalHeader>
-
+      <FormModalShell
+        title="Registrar nuevo proyecto"
+        description="Inicia un nuevo proyecto de innovación en la plataforma del CDI."
+        className="max-w-xl"
+      >
         {error && (
           <div data-modal-step>
             <FeedbackAlert type="error" message={error} className="mb-[var(--space-4)]" />
@@ -219,7 +213,7 @@ export function CreateProjectModal({ open, onOpenChange, onCreate }: CreateProje
             </Button>
           </div>
         </form>
-      </ModalContent>
+      </FormModalShell>
     </Modal>
   );
 }

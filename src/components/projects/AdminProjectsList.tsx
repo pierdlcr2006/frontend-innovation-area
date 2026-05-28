@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { MapPin, FolderKanban, Trash2, Eye, Pencil } from 'lucide-react';
 import { AdminDataTable, type AdminDataTableColumn } from '../ui/AdminDataTable';
+import { AdminDataTableFooter } from '../ui/AdminDataTableFooter';
 import { Card } from '../ui/Card';
 import { Badge } from '../ui/Badge';
 import { Button } from '../ui/Button';
@@ -13,6 +14,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '../ui/Select';
+import { PROJECT_STATUS_OPTIONS, ProjectStatusBadge } from '../admin/AdminStatusBadge';
 import { getInnovationLineLabel } from '../../lib/utils';
 import type { AdminProjectSummary, PageResponse } from '../../features/admin/types';
 
@@ -27,43 +29,6 @@ interface AdminProjectsListProps {
   onView?: (project: AdminProjectSummary) => void;
   onEdit?: (project: AdminProjectSummary) => void;
   isMutating?: boolean;
-}
-
-const projectStatusOptions = [
-  { value: 'DRAFT', label: 'Borrador' },
-  { value: 'SUBMITTED', label: 'Presentado' },
-  { value: 'IN_REVIEW', label: 'En revisión' },
-  { value: 'APPROVED', label: 'Aprobado' },
-  { value: 'REJECTED', label: 'Rechazado' },
-  { value: 'INCUBATION', label: 'En incubación' },
-  { value: 'COMPLETED', label: 'Completado' },
-  { value: 'ARCHIVED', label: 'Archivado' },
-];
-
-const statusColors: Record<string, { label: string; color: string; bg: string }> = {
-  DRAFT: { label: 'Borrador', color: 'var(--text-muted)', bg: 'var(--surface-subtle)' },
-  SUBMITTED: { label: 'Presentado', color: 'var(--color-accent-600)', bg: 'var(--surface-subtle)' },
-  IN_REVIEW: { label: 'En revisión', color: 'var(--color-warning)', bg: 'var(--color-warning-bg)' },
-  APPROVED: { label: 'Aprobado', color: 'var(--color-success)', bg: 'var(--color-success-bg)' },
-  REJECTED: { label: 'Rechazado', color: 'var(--color-danger)', bg: 'var(--color-danger-bg)' },
-  INCUBATION: { label: 'En incubación', color: 'var(--color-accent-600)', bg: 'var(--surface-subtle)' },
-  COMPLETED: { label: 'Completado', color: 'var(--color-brand-500)', bg: 'var(--color-brand-50)' },
-  ARCHIVED: { label: 'Archivado', color: 'var(--text-muted)', bg: 'var(--surface-subtle)' },
-};
-
-function ProjectStatusBadge({ status }: { status: string }) {
-  const norm = String(status).toUpperCase();
-  const config = statusColors[norm] || { label: status, color: 'var(--text-muted)', bg: 'var(--surface-subtle)' };
-  
-  return (
-    <span
-      style={{ color: config.color, backgroundColor: config.bg }}
-      className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-black uppercase tracking-[var(--tracking-label)]"
-    >
-      <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: config.color }} />
-      {config.label}
-    </span>
-  );
 }
 
 function ProjectStatusSelect({
@@ -94,7 +59,7 @@ function ProjectStatusSelect({
         <SelectValue placeholder="Estado" />
       </SelectTrigger>
       <SelectContent>
-        {projectStatusOptions.map((status) => (
+        {PROJECT_STATUS_OPTIONS.map((status) => (
           <SelectItem key={status.value} value={status.value}>
             {status.label}
           </SelectItem>
@@ -170,11 +135,8 @@ export function AdminProjectsList({
     setProjectToDelete(null);
   };
 
-  if (isLoading) return <LoadingRows isCompact={isCompact} />;
-  if (projects.length === 0) return <EmptyProjects />;
-
-  const startRange = pageInfo.totalElements === 0 ? 0 : pageInfo.page * pageInfo.size + 1;
-  const endRange = Math.min((pageInfo.page + 1) * pageInfo.size, pageInfo.totalElements);
+  if (isCompact && isLoading) return <LoadingRows isCompact={isCompact} />;
+  if (isCompact && projects.length === 0) return <EmptyProjects />;
 
   if (isCompact) {
     return (
@@ -425,36 +387,17 @@ export function AdminProjectsList({
   ];
 
   const footer = (
-    <div className="flex flex-col gap-[var(--space-3)] border-t border-[var(--border-default)] bg-[var(--surface-subtle)]/30 px-[var(--space-6)] py-[var(--space-4)] sm:flex-row sm:items-center sm:justify-between">
-      <div className="text-xs font-bold text-[var(--text-muted)]">
-        Mostrando <span className="font-black text-[var(--text-primary)]">{startRange}</span> - <span className="font-black text-[var(--text-primary)]">{endRange}</span> de <span className="font-black text-[var(--text-primary)]">{pageInfo.totalElements}</span> proyectos
-        {pageInfo.totalPages > 1 && (
-          <> · Página <span className="font-black text-[var(--text-primary)]">{pageInfo.page + 1}</span> de <span className="font-black text-[var(--text-primary)]">{pageInfo.totalPages}</span></>
-        )}
-      </div>
-      <div className="flex gap-[var(--space-2)] sm:justify-end">
-        <Button
-          type="button"
-          variant="outlined"
-          size="sm"
-          disabled={pageInfo.first || isLoading}
-          onClick={() => onPageChange(pageInfo.page - 1)}
-          className="h-[38px] border-transparent bg-[var(--surface-base)] shadow-[var(--shadow-xs)] hover:bg-[var(--surface-subtle)]"
-        >
-          Anterior
-        </Button>
-        <Button
-          type="button"
-          variant="outlined"
-          size="sm"
-          disabled={pageInfo.last || isLoading}
-          onClick={() => onPageChange(pageInfo.page + 1)}
-          className="h-[38px] border-transparent bg-[var(--surface-base)] shadow-[var(--shadow-xs)] hover:bg-[var(--surface-subtle)]"
-        >
-          Siguiente
-        </Button>
-      </div>
-    </div>
+    <AdminDataTableFooter
+      label="proyectos"
+      totalItems={pageInfo.totalElements}
+      page={pageInfo.page}
+      size={pageInfo.size}
+      totalPages={pageInfo.totalPages}
+      first={pageInfo.first}
+      last={pageInfo.last}
+      isLoading={isLoading}
+      onPageChange={onPageChange}
+    />
   );
 
   return (
@@ -465,6 +408,9 @@ export function AdminProjectsList({
         getRowKey={(project) => project.id}
         gridTemplateColumns="2fr 1fr 1.2fr 150px 170px 150px"
         footer={footer}
+        isLoading={isLoading}
+        loadingRows={pageInfo.size}
+        emptyState={<EmptyProjects />}
       />
       <ConfirmationModal
         open={Boolean(projectToDelete)}

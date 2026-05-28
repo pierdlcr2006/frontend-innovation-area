@@ -1,3 +1,16 @@
+/**
+ * GanttChart
+ * 
+ * Structural Approach: Continuous, Date-Based Timeline
+ * 
+ * - Calculates exact difference in days using date-fns between the minimum start date and maximum end date of all phases.
+ * - Positions elements (today marker, phases, and milestones) using continuous percentage values (e.g. `left: getLeft(date)`).
+ * - Ideal for day-level precision and tracking real calendar dates.
+ * 
+ * Difference from GridGanttChart:
+ * - GanttChart represents a fluid/continuous calendar timeline based on actual timestamps.
+ * - GridGanttChart uses a fixed column-based grid system (24 columns per semester, representing weeks/months) which elements snap to.
+ */
 import { useRef, useMemo } from 'react';
 import { useGSAP } from '@gsap/react';
 import { gsap } from '../../lib/gsapConfig.ts';

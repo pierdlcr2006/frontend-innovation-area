@@ -44,14 +44,23 @@ const ModalContent = React.forwardRef<
     const steps = Array.from(content.querySelectorAll<HTMLElement>("[data-modal-step]"))
 
     if (reducedMotion) {
-      gsap.set([shell, ...steps].filter(Boolean), { autoAlpha: 1, y: 0, scale: 1, clearProps: "all" })
+      gsap.set([content, shell, ...steps].filter(Boolean), { autoAlpha: 1, y: 0, scale: 1, clearProps: "all" })
       return
     }
 
+    gsap.set(content, { autoAlpha: 0, y: 12, scale: 0.985 })
     gsap.set(shell, { autoAlpha: 1 })
     gsap.set(steps, { autoAlpha: 0, y: 16, scale: 0.985 })
 
     const tl = gsap.timeline({ defaults: { ease: "power2.out" } })
+
+    tl.to(content, {
+      autoAlpha: 1,
+      y: 0,
+      scale: 1,
+      duration: 0.22,
+      clearProps: "opacity,visibility,transform",
+    })
 
     if (steps.length > 0) {
       tl.to(
@@ -64,17 +73,12 @@ const ModalContent = React.forwardRef<
           stagger: 0.065,
           clearProps: "opacity,visibility,transform",
         },
-        0.04
+        0.08
       )
     }
 
     if (steps.length === 0) {
-      tl.fromTo(content, {
-        autoAlpha: 0,
-      }, {
-        autoAlpha: 1,
-        duration: 0.2,
-      })
+      tl.set(content, { clearProps: "opacity,visibility,transform" })
     }
 
     return () => {

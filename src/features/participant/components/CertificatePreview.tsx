@@ -1,7 +1,7 @@
 import { Download, CheckCircle2, QrCode } from 'lucide-react';
-import { Card } from './Card.tsx';
-import { Button } from './Button.tsx';
-import { Badge } from './Badge.tsx';
+import { Card } from '../../../components/ui/Card.tsx';
+import { Button } from '../../../components/ui/Button.tsx';
+import { Badge } from '../../../components/ui/Badge.tsx';
 
 // ─── COMPONENTE: PREVISUALIZACIÓN DE CERTIFICADO ───
 interface CertificatePreviewProps {

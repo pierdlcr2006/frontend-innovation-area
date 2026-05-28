@@ -227,7 +227,7 @@ export function Sidebar({ className, forceOpen = false, onItemClick, ...props }:
 
           {/* Sub-options for Plan de Proyecto */}
           <div style={{ maxHeight: (isExpanded && isPlanOpen) ? 200 : 0, overflow: 'hidden', transition: 'max-height 300ms ease' }}>
-            <div className="ml-5.5 pl-4 pt-1 pb-2 space-y-0.5 relative border-l border-slate-200">
+            <div className="ml-5.5 pl-4 pt-1 pb-2 space-y-0.5 relative border-l border-[var(--border-default)]">
               <TeamSubItem to="/plan/cronograma" label="Cronograma" active={location.pathname === '/plan/cronograma'} onClick={onItemClick} />
               <TeamSubItem to="/plan/propuestas" label="Propuestas" active={location.pathname === '/plan/propuestas'} onClick={onItemClick} />
             </div>
@@ -272,7 +272,7 @@ export function Sidebar({ className, forceOpen = false, onItemClick, ...props }:
           </button>
 
           <div style={{ maxHeight: (isExpanded && isPostulacionesOpen) ? 500 : 0, overflow: 'hidden', transition: 'max-height 300ms ease' }}>
-            <div className="ml-5.5 pl-4 pt-1 pb-1 space-y-0.5 relative border-l border-slate-200">
+            <div className="ml-5.5 pl-4 pt-1 pb-1 space-y-0.5 relative border-l border-[var(--border-default)]">
               {MOCK_CONVOCATORIAS.map((conv) => (
                 <Link
                   key={conv.id}
@@ -329,7 +329,7 @@ export function Sidebar({ className, forceOpen = false, onItemClick, ...props }:
 
           {/* Sub-options directly under Mi Equipo */}
           <div style={{ maxHeight: (isExpanded && isEquipoOpen) ? 200 : 0, overflow: 'hidden', transition: 'max-height 300ms ease' }}>
-            <div className="ml-5.5 pl-4 pt-1 pb-2 space-y-0.5 relative border-l border-slate-200">
+            <div className="ml-5.5 pl-4 pt-1 pb-2 space-y-0.5 relative border-l border-[var(--border-default)]">
               <TeamSubItem to="/team/chat"    label="Comunicación"        active={location.pathname === '/team/chat'}    onClick={onItemClick} />
               <TeamSubItem to="/team/files"   label="Archivos del equipo" active={location.pathname === '/team/files'}   onClick={onItemClick} />
             </div>
@@ -375,7 +375,7 @@ export function Sidebar({ className, forceOpen = false, onItemClick, ...props }:
 
           {/* Sub-options directly under Seguimiento */}
           <div style={{ maxHeight: (isExpanded && isSeguimientoOpen) ? 200 : 0, overflow: 'hidden', transition: 'max-height 300ms ease' }}>
-            <div className="ml-5.5 pl-4 pt-1 pb-2 space-y-0.5 relative border-l border-slate-200">
+            <div className="ml-5.5 pl-4 pt-1 pb-2 space-y-0.5 relative border-l border-[var(--border-default)]">
               <TeamSubItem to="/seguimiento/bitacora" label="Bitácora"            active={location.pathname === '/seguimiento/bitacora'} onClick={onItemClick} />
               <TeamSubItem to="/seguimiento/diarios"  label="Diarios de progreso" active={location.pathname === '/seguimiento/diarios'}  onClick={onItemClick} />
             </div>
@@ -422,7 +422,7 @@ export function Sidebar({ className, forceOpen = false, onItemClick, ...props }:
 
           {/* Sub-options for Mi Asesor */}
           <div style={{ maxHeight: (isExpanded && isAsesorOpen) ? 200 : 0, overflow: 'hidden', transition: 'max-height 300ms ease' }}>
-            <div className="ml-5.5 pl-4 pt-1 pb-2 space-y-0.5 relative border-l border-slate-200">
+            <div className="ml-5.5 pl-4 pt-1 pb-2 space-y-0.5 relative border-l border-[var(--border-default)]">
               <TeamSubItem to="/asesor/chat"     label="Comunicación"             active={location.pathname === '/asesor/chat'}     onClick={onItemClick} />
               <TeamSubItem to="/asesor/sesiones" label="Sesiones y actas"         active={location.pathname === '/asesor/sesiones'} onClick={onItemClick} />
             </div>

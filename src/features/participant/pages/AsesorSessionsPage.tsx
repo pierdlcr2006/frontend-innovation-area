@@ -16,7 +16,7 @@ import { Badge } from '../../../components/ui/Badge.tsx';
 import { Card } from '../../../components/ui/Card.tsx';
 import { Avatar } from '../../../components/ui/Avatar.tsx';
 import { DocumentSheet } from '../../../components/ui/DocumentSheet.tsx';
-import { ProjectSelectionCard } from '../../../components/ui/ProjectSelectionCard.tsx';
+import { OptionImageCard } from '../../../components/ui/OptionImageCard.tsx';
 import { 
   MOCK_MY_TEAM_PROJECTS, 
   MOCK_SESSIONS_AND_ACTAS,
@@ -51,11 +51,11 @@ export function AsesorSessionsPage() {
   }, [selectedActaId]);
 
   return (
-    <div className="flex flex-col md:flex-row h-full overflow-hidden bg-white">
+    <div className="flex flex-col md:flex-row h-full overflow-hidden bg-[var(--surface-base)]">
       
       {/* ─── MAIN AREA ─── */}
       <main className={cn(
-        "flex-1 flex flex-col min-w-0 bg-slate-50/30 overflow-y-auto custom-scrollbar transition-all",
+        "flex-1 flex flex-col min-w-0 bg-[var(--surface-page)] overflow-y-auto custom-scrollbar transition-all",
         isMobile && showProjectList ? "hidden" : "flex"
       )}>
         <PageWrapper
@@ -69,7 +69,7 @@ export function AsesorSessionsPage() {
           className="flex-1 flex flex-col"
           action={
             isMobile && (
-              <Button variant="ghost" size="sm" onClick={() => setShowProjectList(true)} className="bg-white border border-slate-200">
+              <Button variant="ghost" size="sm" onClick={() => setShowProjectList(true)} className="bg-[var(--surface-base)] border border-[var(--border-subtle)]">
                 <Search size={16} className="mr-1" />
                 Proyectos
               </Button>
@@ -81,36 +81,42 @@ export function AsesorSessionsPage() {
             {!selectedActaId ? (
               <>
                 {/* Tabs */}
-                <div className="flex p-1 bg-slate-100 rounded-2xl w-fit mb-8">
-                  <button
+                <div className="flex p-1 bg-[var(--surface-subtle)] rounded-[var(--radius-lg)] w-fit mb-8">
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
                     onClick={() => setActiveTab('sessions')}
                     className={cn(
-                      "px-6 py-2.5 rounded-xl text-sm font-bold transition-all flex items-center gap-2",
+                      "h-10 px-6 rounded-[var(--radius-md)] text-sm normal-case tracking-normal flex items-center gap-2",
                       activeTab === 'sessions' 
-                        ? "bg-white text-[var(--text-primary)] shadow-sm" 
-                        : "text-slate-500 hover:text-slate-700"
+                        ? "bg-[var(--surface-base)] text-[var(--text-primary)] shadow-[var(--shadow-xs)]" 
+                        : "text-[var(--text-muted)] hover:text-[var(--text-secondary)]"
                     )}
                   >
                     <Calendar size={18} />
                     Próximas Sesiones
                     {projectSessions.length > 0 && (
-                      <span className="w-5 h-5 rounded-full bg-[var(--color-brand-500)] text-white text-[10px] flex items-center justify-center ml-1">
+                      <span className="w-5 h-5 rounded-full bg-[var(--color-brand-500)] text-[var(--text-inverse)] text-[10px] flex items-center justify-center ml-1">
                         {projectSessions.length}
                       </span>
                     )}
-                  </button>
-                  <button
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
                     onClick={() => setActiveTab('actas')}
                     className={cn(
-                      "px-6 py-2.5 rounded-xl text-sm font-bold transition-all flex items-center gap-2",
+                      "h-10 px-6 rounded-[var(--radius-md)] text-sm normal-case tracking-normal flex items-center gap-2",
                       activeTab === 'actas' 
-                        ? "bg-white text-[var(--text-primary)] shadow-sm" 
-                        : "text-slate-500 hover:text-slate-700"
+                        ? "bg-[var(--surface-base)] text-[var(--text-primary)] shadow-[var(--shadow-xs)]" 
+                        : "text-[var(--text-muted)] hover:text-[var(--text-secondary)]"
                     )}
                   >
                     <FileText size={18} />
                     Historial de Actas
-                  </button>
+                  </Button>
                 </div>
 
                 {/* Tab Content */}
@@ -176,15 +182,18 @@ export function AsesorSessionsPage() {
         <div className="flex-1 overflow-y-auto px-4 py-6 custom-scrollbar-minimal flex flex-col gap-3">
           <h3 className="px-2 text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-1">Mis Proyectos</h3>
           {MOCK_MY_TEAM_PROJECTS.map((project) => (
-            <ProjectSelectionCard 
+            <OptionImageCard 
               key={project.id}
-              project={project}
+              title={project.title}
+              subtitle={project.area}
+              image={project.image}
               isActive={selectedProjectId === project.id}
               onClick={() => {
                 setSelectedProjectId(project.id);
                 setSelectedActaId(null);
                 if (isMobile) setShowProjectList(false);
               }}
+              activeIndicatorColor="emerald"
             />
           ))}
         </div>

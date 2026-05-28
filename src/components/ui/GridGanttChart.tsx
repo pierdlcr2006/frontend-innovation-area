@@ -1,3 +1,16 @@
+/**
+ * GridGanttChart
+ * 
+ * Structural Approach: Discrete, Week-Based Semester Grid
+ * 
+ * - Divides the calendar into semesters (6 months each, 4 weeks per month, totaling 24 discrete columns per semester).
+ * - Elements are represented as tasks that occupy a discrete column span (e.g. `gridColumnStart`, `gridColumnEnd`) instead of calendar dates.
+ * - Ideal for semester-level planning and visual alignment of academic cycles.
+ * 
+ * Difference from GanttChart:
+ * - GridGanttChart aligns activities into fixed columns corresponding to academic weeks and months.
+ * - GanttChart represents a fluid/continuous date scale that places items dynamically using percentage-based calculations.
+ */
 import { useRef, useMemo } from 'react';
 import { useGSAP } from '@gsap/react';
 import { gsap } from '../../lib/gsapConfig';

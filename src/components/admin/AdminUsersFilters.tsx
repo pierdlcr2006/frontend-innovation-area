@@ -1,12 +1,5 @@
 import type { ReactNode } from 'react';
-import { Input } from '../ui/Input';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '../ui/Select';
+import { AdminResourceToolbar } from './AdminResourceToolbar';
 import type { SearchUsersParams, UserStatus, UserType } from '../../features/admin/types';
 
 const userTypes: Array<{ value: UserType | 'all'; label: string }> = [
@@ -34,42 +27,30 @@ interface AdminUsersFiltersProps {
 
 export function AdminUsersFilters({ filters, onChange, action }: AdminUsersFiltersProps) {
   return (
-    <section className="rounded-[var(--radius-xl)] border border-[var(--border-default)] bg-[var(--surface-base)] p-[var(--space-3)] shadow-[var(--shadow-card)]">
-      <div className="grid grid-cols-1 gap-[var(--space-3)] xl:grid-cols-[minmax(320px,1fr)_210px_210px_auto]">
-        <Input
-          aria-label="Buscar usuarios"
-          value={filters.search ?? ''}
-          onChange={(event) => onChange({ ...filters, search: event.target.value, page: 0 })}
-          placeholder="Buscar por nombre o correo"
-          className="h-[54px] rounded-[var(--radius-lg)] border-[var(--border-default)] bg-[var(--surface-base)] shadow-[var(--shadow-xs)] placeholder:text-[var(--text-muted)]"
-        />
-
-        <Select
-          value={filters.userType || 'all'}
-          onValueChange={(value) => onChange({ ...filters, userType: value === 'all' ? undefined : value, page: 0 })}
-        >
-          <SelectTrigger className="h-[54px] rounded-[var(--radius-lg)] border-[var(--border-default)] bg-[var(--surface-base)] text-[var(--text-primary)] shadow-[var(--shadow-xs)]">
-            <SelectValue placeholder="Tipo" />
-          </SelectTrigger>
-          <SelectContent>
-            {userTypes.map((type) => <SelectItem key={type.value} value={type.value}>{type.label}</SelectItem>)}
-          </SelectContent>
-        </Select>
-
-        <Select
-          value={filters.status || 'all'}
-          onValueChange={(value) => onChange({ ...filters, status: value === 'all' ? undefined : value, page: 0 })}
-        >
-          <SelectTrigger className="h-[54px] rounded-[var(--radius-lg)] border-[var(--border-default)] bg-[var(--surface-base)] text-[var(--text-primary)] shadow-[var(--shadow-xs)]">
-            <SelectValue placeholder="Estado" />
-          </SelectTrigger>
-          <SelectContent>
-            {statuses.map((status) => <SelectItem key={status.value} value={status.value}>{status.label}</SelectItem>)}
-          </SelectContent>
-        </Select>
-
-        {action && <div className="flex xl:justify-end">{action}</div>}
-      </div>
-    </section>
+    <AdminResourceToolbar
+      search={{
+        ariaLabel: 'Buscar usuarios',
+        value: filters.search ?? '',
+        placeholder: 'Buscar por nombre o correo',
+        onChange: (search) => onChange({ ...filters, search, page: 0 }),
+      }}
+      filters={[
+        {
+          ariaLabel: 'Filtrar usuarios por tipo',
+          value: filters.userType || 'all',
+          placeholder: 'Tipo',
+          options: userTypes,
+          onChange: (value) => onChange({ ...filters, userType: value === 'all' ? undefined : value, page: 0 }),
+        },
+        {
+          ariaLabel: 'Filtrar usuarios por estado',
+          value: filters.status || 'all',
+          placeholder: 'Estado',
+          options: statuses,
+          onChange: (value) => onChange({ ...filters, status: value === 'all' ? undefined : value, page: 0 }),
+        },
+      ]}
+      action={action}
+    />
   );
 }

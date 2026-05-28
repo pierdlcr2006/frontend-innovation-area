@@ -21,7 +21,7 @@ export function SearchInput({
 }: SearchInputProps) {
   return (
     <div className={cn("relative w-full group", containerClassName)}>
-      <div className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-[var(--color-brand-600)] transition-colors">
+      <div className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--text-muted)] group-focus-within:text-[var(--color-brand-700)] transition-colors">
         <Search size={18} />
       </div>
       
@@ -29,9 +29,9 @@ export function SearchInput({
         value={value}
         onChange={onChange}
         className={cn(
-          "w-full h-11 bg-slate-50 border border-slate-200 rounded-2xl text-sm text-slate-700",
-          "placeholder:text-slate-400 pl-11 pr-10 outline-none transition-all",
-          "focus:border-[var(--color-brand-300)] focus:bg-white focus:ring-4 focus:ring-[var(--color-brand-100)]/30",
+          "w-full h-11 bg-[var(--surface-subtle)] border border-[var(--border-default)] rounded-2xl text-sm text-[var(--text-secondary)]",
+          "placeholder:text-[var(--text-muted)] pl-11 pr-10 outline-none transition-all",
+          "focus:border-[var(--border-accent)] focus:bg-[var(--surface-base)] focus:ring-4 focus:ring-[var(--color-brand-100)]/30",
           className
         )}
         {...props}
@@ -40,7 +40,7 @@ export function SearchInput({
       {value && (
         <button
           onClick={onClear}
-          className="absolute right-3 top-1/2 -translate-y-1/2 p-1 rounded-full text-slate-300 hover:text-slate-500 hover:bg-slate-200/50 transition-all"
+          className="absolute right-3 top-1/2 -translate-y-1/2 p-1 rounded-full text-[var(--text-disabled)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-subtle)] transition-all"
           type="button"
         >
           <X size={14} />

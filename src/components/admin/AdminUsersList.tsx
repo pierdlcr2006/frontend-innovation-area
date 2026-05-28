@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Eye, Pencil, Shield } from 'lucide-react';
 import { Avatar } from '../ui/Avatar';
 import { AdminDataTable, type AdminDataTableColumn } from '../ui/AdminDataTable';
+import { AdminDataTableFooter } from '../ui/AdminDataTableFooter';
 import { Badge } from '../ui/Badge';
 import { Button } from '../ui/Button';
 import { Card } from '../ui/Card';
@@ -165,15 +166,13 @@ export function AdminUsersList({
     }
   };
 
-  if (isLoading) return <LoadingRows isCompact={isCompact} />;
-  if (users.length === 0) return <EmptyUsers />;
+  if (isCompact && isLoading) return <LoadingRows isCompact={isCompact} />;
+  if (isCompact && users.length === 0) return <EmptyUsers />;
 
   const selectedUser = users.find(u => u.id === selectedUserId);
   const details = selectedUserId ? userDetails[selectedUserId] : null;
   const isDetailLoading = selectedUserId ? loadingUserId === selectedUserId : false;
 
-  const startRange = pageInfo.totalElements === 0 ? 0 : pageInfo.page * pageInfo.size + 1;
-  const endRange = Math.min((pageInfo.page + 1) * pageInfo.size, pageInfo.totalElements);
   const desktopColumns: AdminDataTableColumn<UserSummary>[] = [
     {
       key: 'user',
@@ -219,36 +218,17 @@ export function AdminUsersList({
     },
   ];
   const desktopFooter = (
-    <div className="flex flex-col gap-[var(--space-3)] border-t border-[var(--border-default)] bg-[var(--surface-subtle)]/30 px-[var(--space-6)] py-[var(--space-4)] sm:flex-row sm:items-center sm:justify-between">
-      <div className="text-xs font-bold text-[var(--text-muted)]">
-        Mostrando <span className="font-black text-[var(--text-primary)]">{startRange}</span> - <span className="font-black text-[var(--text-primary)]">{endRange}</span> de <span className="font-black text-[var(--text-primary)]">{pageInfo.totalElements}</span> registros
-        {pageInfo.totalPages > 1 && (
-          <> · Página <span className="font-black text-[var(--text-primary)]">{pageInfo.page + 1}</span> de <span className="font-black text-[var(--text-primary)]">{pageInfo.totalPages}</span></>
-        )}
-      </div>
-      <div className="flex gap-[var(--space-2)] sm:justify-end">
-        <Button
-          type="button"
-          variant="outlined"
-          size="sm"
-          disabled={pageInfo.first || isLoading}
-          onClick={() => onPageChange(pageInfo.page - 1)}
-          className="h-[38px] border-transparent bg-[var(--surface-base)] shadow-[var(--shadow-xs)] hover:bg-[var(--surface-subtle)]"
-        >
-          Anterior
-        </Button>
-        <Button
-          type="button"
-          variant="outlined"
-          size="sm"
-          disabled={pageInfo.last || isLoading}
-          onClick={() => onPageChange(pageInfo.page + 1)}
-          className="h-[38px] border-transparent bg-[var(--surface-base)] shadow-[var(--shadow-xs)] hover:bg-[var(--surface-subtle)]"
-        >
-          Siguiente
-        </Button>
-      </div>
-    </div>
+    <AdminDataTableFooter
+      label="registros"
+      totalItems={pageInfo.totalElements}
+      page={pageInfo.page}
+      size={pageInfo.size}
+      totalPages={pageInfo.totalPages}
+      first={pageInfo.first}
+      last={pageInfo.last}
+      isLoading={isLoading}
+      onPageChange={onPageChange}
+    />
   );
 
   return (
@@ -316,6 +296,9 @@ export function AdminUsersList({
           getRowKey={(user) => user.id}
           gridTemplateColumns="minmax(300px,1.35fr) 150px 160px minmax(190px,1fr) 180px"
           footer={desktopFooter}
+          isLoading={isLoading}
+          loadingRows={pageInfo.size}
+          emptyState={<EmptyUsers />}
           rowClassName={(user) => selectedUserId === user.id ? 'bg-[var(--surface-subtle)]/70' : ''}
         />
       )}

@@ -15,7 +15,9 @@ import {
 } from 'lucide-react';
 import { PageWrapper } from '../../../components/layout/PageWrapper';
 import { Badge } from '../../../components/ui/Badge';
+import { Button } from '../../../components/ui/Button';
 import { Card } from '../../../components/ui/Card';
+import { Input } from '../../../components/ui/Input';
 import { StaggerList } from '../../../components/animations/StaggerList';
 import { useAuthStore } from '../../../store/useAuthStore';
 import { Avatar } from '../../../components/ui/Avatar';
@@ -257,44 +259,52 @@ export function AdminDashboardPage() {
                   <h2 className="text-xs font-black uppercase tracking-[var(--tracking-label)] text-[var(--text-primary)]">
                     Resumen de Usuarios
                   </h2>
-                  <button 
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
                     onClick={() => loadDashboardData()}
                     disabled={isLoading}
-                    className="p-1 text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors rounded-lg hover:bg-[var(--surface-subtle)] ml-1 flex items-center justify-center h-6 w-6"
+                    className="p-0 text-[var(--text-muted)] hover:text-[var(--text-primary)] rounded-lg ml-1 h-6 w-6"
                     title="Actualizar Consola"
                   >
                     <RefreshCw size={13} className={isLoading ? "animate-spin" : ""} />
-                  </button>
+                  </Button>
                 </div>
                 
                 {/* Tabs switcher */}
                 <div className="flex items-center bg-[var(--surface-subtle)] p-0.5 rounded-full text-xs self-start sm:self-auto">
-                  <button 
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
                     onClick={() => { setActiveTab('active'); setExpandedItemId(null); }}
-                    className={`px-3 py-1 rounded-full font-bold transition-all ${activeTab === 'active' ? 'bg-white text-[var(--text-primary)] shadow-sm' : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'}`}
+                    className={`h-7 px-3 rounded-full normal-case tracking-normal ${activeTab === 'active' ? 'bg-[var(--surface-base)] text-[var(--text-primary)] shadow-sm' : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'}`}
                   >
                     Usuarios Activos ({activeUsers.length})
-                  </button>
-                  <button 
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
                     onClick={() => { setActiveTab('disabled'); setExpandedItemId(null); }}
-                    className={`px-3 py-1 rounded-full font-bold transition-all ${activeTab === 'disabled' ? 'bg-white text-[var(--text-primary)] shadow-sm' : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'}`}
+                    className={`h-7 px-3 rounded-full normal-case tracking-normal ${activeTab === 'disabled' ? 'bg-[var(--surface-base)] text-[var(--text-primary)] shadow-sm' : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'}`}
                   >
                     Usuarios Deshabilitados ({disabledUsers.length})
-                  </button>
+                  </Button>
                 </div>
               </div>
 
               {/* Search filter */}
-              <div className="relative">
-                <Search size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-[var(--text-muted)]" />
-                <input 
-                  type="text" 
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Filtrar por nombre, correo institucional o rol..."
-                  className="w-full h-10 pl-11 pr-4 bg-[var(--surface-base)] border border-[var(--border-default)] rounded-full text-sm outline-none focus:border-[var(--text-primary)] transition-all placeholder:text-[var(--text-muted)]"
-                />
-              </div>
+              <Input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Filtrar por nombre, correo institucional o rol..."
+                icon={<Search size={16} />}
+                iconClassName="text-[var(--text-muted)]"
+                className="h-10 border-[var(--border-default)] bg-[var(--surface-base)] text-sm placeholder:text-[var(--text-muted)]"
+              />
 
               {/* Table / List View */}
               {isLoading ? (
@@ -350,13 +360,16 @@ export function AdminDashboardPage() {
                           <div className="flex items-center gap-3 shrink-0">
                             {/* Action Buttons */}
                             <div className="flex items-center gap-1.5" onClick={(e) => e.stopPropagation()}>
-                              <button 
+                              <Button
+                                type="button"
+                                variant="outlined"
+                                size="sm"
                                 onClick={() => handleStatusChange(user.id, user.status === 'ACTIVE' ? 'DISABLED' : 'ACTIVE')}
                                 disabled={isProcessing}
-                                className={`h-7 px-3 rounded-lg border text-xs font-bold uppercase tracking-wider transition-all disabled:opacity-50 ${user.status === 'ACTIVE' ? 'border-[var(--color-danger)] text-[var(--color-danger)] hover:bg-[var(--color-danger-bg)]' : 'border-[var(--color-success)] text-[var(--color-success)] hover:bg-[var(--color-success-bg)]'}`}
+                                className={`h-7 px-3 rounded-lg text-xs ${user.status === 'ACTIVE' ? 'border-[var(--color-danger)] text-[var(--color-danger)] hover:bg-[var(--color-danger-bg)]' : 'border-[var(--color-success)] text-[var(--color-success)] hover:bg-[var(--color-success-bg)]'}`}
                               >
                                 {user.status === 'ACTIVE' ? 'Desactivar' : 'Activar'}
-                              </button>
+                              </Button>
                             </div>
 
                             {isExpanded ? <ChevronUp size={14} className="text-[var(--text-muted)]" /> : <ChevronDown size={14} className="text-[var(--text-muted)]" />}

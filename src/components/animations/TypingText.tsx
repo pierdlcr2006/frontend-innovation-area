@@ -30,9 +30,22 @@ export function TypingText({
   const chunkRefs = useRef<(HTMLElement | null)[]>([]);
   const cursorRef = useRef<HTMLSpanElement>(null);
   const [activeChunk, setActiveChunk] = useState(0);
+  const [prefersReduced, setPrefersReduced] = useState(false);
 
   useGSAP(() => {
     if (!containerRef.current || !cursorRef.current) return;
+
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    setPrefersReduced(prefersReducedMotion);
+
+    if (prefersReducedMotion) {
+      chunks.forEach((chunk, index) => {
+        const el = chunkRefs.current[index];
+        if (el) gsap.set(el, { text: chunk.text });
+      });
+      setActiveChunk(chunks.length - 1);
+      return;
+    }
 
     const tl = gsap.timeline();
 
@@ -87,7 +100,8 @@ export function TypingText({
               <span
                 ref={cursorRef}
                 className={cn(
-                  "inline-block w-[3px] ml-1 bg-current animate-typing-cursor",
+                  "inline-block w-[3px] ml-1 bg-current",
+                  !prefersReduced && "animate-typing-cursor",
                   // Dynamically adjust cursor height based on tag
                   chunk.tagName === 'h1' ? 'h-[0.9em]' : 'h-[1.1em]'
                 )}

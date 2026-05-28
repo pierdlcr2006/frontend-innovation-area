@@ -1,6 +1,6 @@
 import type { LucideIcon } from 'lucide-react';
 import { cn } from '../../lib/utils.ts';
-import { SearchInput } from './SearchInput.tsx';
+import { SearchInput } from '../ui/SearchInput.tsx';
 
 interface ContextSidebarProps {
   title: string;
@@ -32,12 +32,12 @@ export function ContextSidebar({
       {/* Header Area */}
       <div className="flex flex-col gap-5">
         <div className="flex items-center gap-4">
-          <div className="w-12 h-12 rounded-full bg-slate-100 border border-slate-200 flex items-center justify-center text-[var(--color-brand-600)] shadow-sm">
+          <div className="w-12 h-12 rounded-full bg-[var(--surface-subtle)] border border-[var(--border-default)] flex items-center justify-center text-[var(--color-brand-700)] shadow-sm">
             <Icon size={24} />
           </div>
           <div className="flex flex-col min-w-0">
-            <h2 className="text-base font-bold text-slate-800 tracking-tight truncate">{title}</h2>
-            {subtitle && <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider truncate">{subtitle}</p>}
+            <h2 className="text-base font-bold text-[var(--text-primary)] tracking-tight truncate">{title}</h2>
+            {subtitle && <p className="text-[10px] font-bold text-[var(--text-muted)] uppercase tracking-wider truncate">{subtitle}</p>}
           </div>
         </div>
 
@@ -46,7 +46,7 @@ export function ContextSidebar({
           placeholder={searchPlaceholder}
           value={searchValue}
           onChange={(e) => onSearchChange?.(e.target.value)}
-          className="bg-slate-50 border-slate-200 focus:bg-white focus:border-[var(--color-brand-300)] text-slate-700 placeholder:text-slate-400 h-10 rounded-xl"
+          className="h-10 rounded-xl"
           containerClassName="group"
         />
       </div>
@@ -65,7 +65,7 @@ export function ContextSidebar({
 export function ContextSidebarSection({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div className="flex flex-col gap-3">
-      <h3 className="px-2 text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">{title}</h3>
+      <h3 className="px-2 text-[10px] font-black text-[var(--text-muted)] uppercase tracking-[0.2em]">{title}</h3>
       <div className="flex flex-col gap-1">
         {children}
       </div>
@@ -97,22 +97,22 @@ export function ContextSidebarItem({
       className={cn(
         "w-full flex items-center justify-between gap-3 px-3 py-3 rounded-2xl transition-all duration-300 group text-left border",
         active 
-          ? "bg-slate-50 border-slate-200 shadow-sm" 
-          : "bg-transparent border-transparent hover:bg-slate-50/50"
+          ? "bg-[var(--surface-subtle)] border-[var(--border-default)] shadow-sm" 
+          : "bg-transparent border-transparent hover:bg-[var(--surface-subtle)]/50"
       )}
     >
       <div className="flex items-center gap-3 min-w-0">
         {icon && (
           <div className={cn(
             "w-9 h-9 rounded-xl flex items-center justify-center shrink-0 transition-all",
-            active ? "bg-[var(--color-brand-600)] text-white shadow-md shadow-brand-500/20" : "bg-slate-100 text-slate-400 group-hover:text-slate-600"
+            active ? "bg-[var(--color-brand-700)] text-white shadow-md shadow-brand-500/20" : "bg-[var(--surface-subtle)] text-[var(--text-muted)] group-hover:text-[var(--text-secondary)]"
           )}>
             {icon}
           </div>
         )}
         <span className={cn(
           "text-sm font-bold truncate transition-colors",
-          active ? "text-slate-800" : "text-slate-500 group-hover:text-slate-800"
+          active ? "text-[var(--text-primary)]" : "text-[var(--text-secondary)] group-hover:text-[var(--text-primary)]"
         )}>
           {label}
         </span>
@@ -120,7 +120,7 @@ export function ContextSidebarItem({
       {badge !== undefined && (
         <span className={cn(
           "px-1.5 py-0.5 rounded-md text-[10px] font-black min-w-[20px] text-center transition-colors",
-          active ? "bg-slate-200 text-slate-600" : "bg-slate-100 text-slate-400 group-hover:text-slate-500"
+          active ? "bg-[var(--border-strong)] text-[var(--text-secondary)]" : "bg-[var(--surface-subtle)] text-[var(--text-muted)] group-hover:text-[var(--text-secondary)]"
         )}>
           {badge}
         </span>

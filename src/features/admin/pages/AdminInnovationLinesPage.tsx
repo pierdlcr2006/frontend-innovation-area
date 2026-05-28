@@ -7,13 +7,8 @@ import {
 } from '../../../components/admin/AdminInnovationLinesToolbar';
 import { PageWrapper } from '../../../components/layout/PageWrapper';
 import { FeedbackAlert } from '../../../components/ui/FeedbackAlert';
-import {
-  Modal,
-  ModalContent,
-  ModalDescription,
-  ModalHeader,
-  ModalTitle,
-} from '../../../components/ui/Modal';
+import { FormModalShell } from '../../../components/ui/FormModalShell';
+import { Modal } from '../../../components/ui/Modal';
 import { useInnovationLines } from '../hooks/useInnovationLines';
 import type { CreateInnovationLinePayload } from '../types';
 
@@ -110,24 +105,18 @@ export function AdminInnovationLinesPage() {
       </PageWrapper>
 
       <Modal open={isCreateModalOpen} onOpenChange={setIsCreateModalOpen}>
-        <ModalContent className="max-w-[620px]">
-          <ModalHeader data-modal-step className="pr-[var(--space-8)]">
-            <ModalTitle className="text-[length:var(--text-xl)] font-black">
-              Crear línea de innovación
-            </ModalTitle>
-            <ModalDescription>
-              Registra el código, nombre y descripción que usarán los proyectos para su clasificación.
-            </ModalDescription>
-          </ModalHeader>
-          <div data-modal-step className="mt-[var(--space-2)] overflow-y-auto pr-[var(--space-1)]">
-            <AdminInnovationLineForm
-              isSaving={innovationLines.isMutating}
-              onCancel={() => setIsCreateModalOpen(false)}
-              onSubmit={handleCreateLine}
-              onSuccess={() => setIsCreateModalOpen(false)}
-            />
-          </div>
-        </ModalContent>
+        <FormModalShell
+          title="Crear línea de innovación"
+          description="Registra el código, nombre y descripción que usarán los proyectos para su clasificación."
+          className="max-w-[620px]"
+        >
+          <AdminInnovationLineForm
+            isSaving={innovationLines.isMutating}
+            onCancel={() => setIsCreateModalOpen(false)}
+            onSubmit={handleCreateLine}
+            onSuccess={() => setIsCreateModalOpen(false)}
+          />
+        </FormModalShell>
       </Modal>
     </>
   );
