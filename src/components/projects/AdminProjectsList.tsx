@@ -4,7 +4,6 @@ import { AdminDataTable, type AdminDataTableColumn } from '../ui/AdminDataTable'
 import { AdminDataTableFooter } from '../ui/AdminDataTableFooter';
 import { Card } from '../ui/Card';
 import { Badge } from '../ui/Badge';
-import { Button } from '../ui/Button';
 import { ConfirmationModal } from '../ui/ConfirmationModal';
 import {
   Select,
@@ -14,6 +13,7 @@ import {
   SelectValue,
 } from '../ui/Select';
 import { PROJECT_STATUS_OPTIONS, ProjectStatusBadge } from '../admin/AdminStatusBadge';
+import { AdminRowActions } from '../admin/AdminRowActions';
 import { getInnovationLineLabel } from '../../lib/utils';
 import type { AdminProjectSummary, PageResponse } from '../../features/admin/types';
 
@@ -188,51 +188,14 @@ export function AdminProjectsList({
       headerClassName: 'text-center',
       cellClassName: 'flex justify-center',
       render: (project) => (
-        <div className="flex items-center justify-center gap-[var(--space-2)]">
-          {onView && (
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              onClick={(e) => {
-                e.stopPropagation();
-                onView(project);
-              }}
-              aria-label="Ver detalle de proyecto"
-              className="flex h-9 w-9 items-center justify-center rounded-full bg-[var(--surface-subtle)] p-0 text-[var(--text-primary)] shadow-[var(--shadow-xs)] hover:bg-[var(--color-brand-100)]"
-            >
-              <Eye size={15} aria-hidden="true" />
-            </Button>
-          )}
-          {onEdit && (
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              onClick={(e) => {
-                e.stopPropagation();
-                onEdit(project);
-              }}
-              aria-label="Editar proyecto"
-              className="flex h-9 w-9 items-center justify-center rounded-full bg-[var(--surface-subtle)] p-0 text-[var(--text-primary)] shadow-[var(--shadow-xs)] hover:bg-[var(--color-brand-100)]"
-            >
-              <Pencil size={15} aria-hidden="true" />
-            </Button>
-          )}
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            onClick={(e) => {
-              e.stopPropagation();
-              setProjectToDelete(project);
-            }}
-            aria-label="Eliminar proyecto"
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--surface-subtle)] p-0 text-[var(--color-danger)] shadow-[var(--shadow-xs)] hover:bg-[var(--color-danger-bg)]"
-          >
-            <Trash2 size={15} aria-hidden="true" />
-          </Button>
-        </div>
+        <AdminRowActions
+          align="center"
+          actions={[
+            ...(onView ? [{ key: 'view', label: 'Ver detalle de proyecto', icon: <Eye size={15} aria-hidden="true" />, onClick: () => onView(project) }] : []),
+            ...(onEdit ? [{ key: 'edit', label: 'Editar proyecto', icon: <Pencil size={15} aria-hidden="true" />, onClick: () => onEdit(project) }] : []),
+            { key: 'delete', label: 'Eliminar proyecto', icon: <Trash2 size={15} aria-hidden="true" />, tone: 'danger', onClick: () => setProjectToDelete(project) },
+          ]}
+        />
       ),
     },
   ];
@@ -293,53 +256,15 @@ export function AdminProjectsList({
               </div>
             </div>
 
-            <div className="flex items-center justify-end gap-[var(--space-2)] border-t border-[var(--border-subtle)] pt-3">
-              {onView && (
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    onView(project);
-                  }}
-                  aria-label="Ver detalle de proyecto"
-                  className="flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-full bg-[var(--surface-subtle)] px-[var(--space-3)] text-xs font-bold text-[var(--text-primary)] shadow-[var(--shadow-xs)] hover:bg-[var(--color-brand-100)]"
-                >
-                  <Eye size={14} aria-hidden="true" />
-                  Ver
-                </Button>
-              )}
-              {onEdit && (
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    onEdit(project);
-                  }}
-                  aria-label="Editar proyecto"
-                  className="flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-full bg-[var(--surface-subtle)] px-[var(--space-3)] text-xs font-bold text-[var(--text-primary)] shadow-[var(--shadow-xs)] hover:bg-[var(--color-brand-100)]"
-                >
-                  <Pencil size={14} aria-hidden="true" />
-                  Editar
-                </Button>
-              )}
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setProjectToDelete(project);
-                }}
-                aria-label="Eliminar proyecto"
-                className="flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-full bg-[var(--surface-subtle)] px-[var(--space-3)] text-xs font-bold text-[var(--color-danger)] shadow-[var(--shadow-xs)] hover:bg-[var(--color-danger-bg)]"
-              >
-                <Trash2 size={14} aria-hidden="true" />
-                Eliminar
-              </Button>
+            <div className="border-t border-[var(--border-subtle)] pt-3">
+              <AdminRowActions
+                showLabels
+                actions={[
+                  ...(onView ? [{ key: 'view', label: 'Ver', icon: <Eye size={14} aria-hidden="true" />, onClick: () => onView(project) }] : []),
+                  ...(onEdit ? [{ key: 'edit', label: 'Editar', icon: <Pencil size={14} aria-hidden="true" />, onClick: () => onEdit(project) }] : []),
+                  { key: 'delete', label: 'Eliminar', icon: <Trash2 size={14} aria-hidden="true" />, tone: 'danger', onClick: () => setProjectToDelete(project) },
+                ]}
+              />
             </div>
           </Card>
         )}

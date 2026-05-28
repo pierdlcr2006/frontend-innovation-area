@@ -4,11 +4,11 @@ import { Avatar } from '../ui/Avatar';
 import { AdminDataTable, type AdminDataTableColumn } from '../ui/AdminDataTable';
 import { AdminDataTableFooter } from '../ui/AdminDataTableFooter';
 import { Badge } from '../ui/Badge';
-import { Button } from '../ui/Button';
 import { Card } from '../ui/Card';
 import { Switch } from '../ui/Switch';
 import { AdminStatusBadge, AdminUserTypeBadge } from './AdminStatusBadge';
 import { AdminUserDetailModal } from './AdminUserDetailModal';
+import { AdminRowActions } from './AdminRowActions';
 import { useAuthStore } from '../../store/useAuthStore';
 import * as usersApi from '../../features/admin/api/usersApi';
 import type { UserStatus, UserSummary, UserDetail } from '../../features/admin/types';
@@ -87,12 +87,12 @@ function RowActions({ user, capabilities, onView, onEdit, onStatusChange }: {
 
   return (
     <div className="flex items-center justify-end gap-[var(--space-2)]">
-      <Button type="button" variant="ghost" size="sm" onClick={() => onView(user)} aria-label="Ver detalle de usuario" className="min-h-[44px] min-w-[44px] rounded-full bg-[var(--surface-subtle)] px-[var(--space-3)] text-[var(--text-primary)] shadow-[var(--shadow-xs)] hover:bg-[var(--color-brand-100)]">
-        <Eye size={16} aria-hidden="true" />
-      </Button>
-      <Button type="button" variant="ghost" size="sm" disabled={!capabilities.canUpdate} onClick={() => onEdit(user)} aria-label="Editar usuario" className="min-h-[44px] min-w-[44px] rounded-full bg-[var(--surface-subtle)] px-[var(--space-3)] text-[var(--text-primary)] shadow-[var(--shadow-xs)] hover:bg-[var(--color-brand-100)]">
-        <Pencil size={16} aria-hidden="true" />
-      </Button>
+      <AdminRowActions
+        actions={[
+          { key: 'view', label: 'Ver detalle de usuario', icon: <Eye size={16} aria-hidden="true" />, onClick: () => onView(user) },
+          { key: 'edit', label: 'Editar usuario', icon: <Pencil size={16} aria-hidden="true" />, disabled: !capabilities.canUpdate, onClick: () => onEdit(user) },
+        ]}
+      />
       <div className="flex min-h-[44px] items-center px-1">
         <Switch
           checked={visualActive}

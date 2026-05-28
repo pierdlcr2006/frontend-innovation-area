@@ -150,6 +150,14 @@ export function Sidebar({ className, forceOpen = false, onItemClick, ...props }:
               onClick={onItemClick}
             />
             <NavItem
+              to="/admin/teams"
+              icon={<Users size={20} />}
+              label="Teams & Collaboration"
+              active={location.pathname.startsWith('/admin/teams')}
+              isExpanded={isExpanded}
+              onClick={onItemClick}
+            />
+            <NavItem
               to="/admin/innovation-lines"
               icon={<Layers3 size={20} />}
               label="Líneas de innovación"

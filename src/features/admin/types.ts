@@ -243,3 +243,41 @@ export type CreateInnovationLinePayload = {
   name: string;
   description: string;
 };
+
+export type TeamStatus = 'ACTIVE' | 'INACTIVE' | 'ARCHIVED' | 'DELETED' | string;
+
+export type AdminTeamSearchParams = {
+  search?: string;
+  campusCode?: string;
+  status?: string;
+  memberId?: string;
+  projectId?: string;
+  tag?: string;
+  page?: number;
+  size?: number;
+  sort?: string;
+};
+
+export type AdminTeamSummary = {
+  id: string;
+  name: string;
+  description?: string | null;
+  campusCode?: string | null;
+  status?: TeamStatus | null;
+  version?: number | null;
+  tags?: string[];
+  createdBy?: string | null;
+  createdAt?: string | null;
+  updatedAt?: string | null;
+};
+
+export type AdminTeamDetail = AdminTeamSummary;
+
+export type CreateTeamPayload = {
+  name: string;
+  description: string;
+  campusCode: string;
+  tags: string[];
+};
+
+export type UpdateTeamPayload = CreateTeamPayload;
