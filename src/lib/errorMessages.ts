@@ -202,6 +202,15 @@ export function translateUserError(error: ApiErrorInput, action: 'create' | 'upd
 export function translateTeamError(error: ApiErrorInput, action: 'create' | 'update' | 'delete' | 'project' = 'create'): string {
   if (error instanceof ApiClientError) {
     if (
+      action === 'project' &&
+      (
+        error.code?.toUpperCase().includes('TEAM_PROJECT_ALREADY_LINKED') ||
+        error.message.toLowerCase().includes('already linked')
+      )
+    ) {
+      return 'Ese proyecto ya está asignado al team. La relación se mantuvo activa.';
+    }
+    if (
       error.status === 409 ||
       error.code?.toUpperCase().includes('DUPLICATE') ||
       error.code?.toUpperCase().includes('EXISTS')

@@ -49,11 +49,15 @@ export function Topbar({ onToggleSidebar }: TopbarProps) {
       ? 'Roles y permisos'
       : location.pathname.startsWith('/admin/projects')
         ? 'Gestión de proyectos'
-        : location.pathname.startsWith('/admin/innovation-lines')
-          ? 'Líneas de innovación'
-          : isAdminProfile
-            ? 'Dashboard admin'
-            : 'Dashboard';
+        : location.pathname.startsWith('/admin/teams/participants')
+          ? 'Participantes'
+          : location.pathname.startsWith('/admin/teams')
+            ? 'Equipos'
+            : location.pathname.startsWith('/admin/innovation-lines')
+              ? 'Líneas de innovación'
+              : isAdminProfile
+                ? 'Dashboard admin'
+                : 'Dashboard';
   const userName = session?.user.fullName ?? 'Usuario CDI';
   const userEmail = session?.user.email ?? 'usuario@cdi.edu';
   const userInitials = userName

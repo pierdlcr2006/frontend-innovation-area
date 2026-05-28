@@ -71,6 +71,9 @@ export type SearchUsersParams = {
   search?: string;
   userType?: string;
   status?: string;
+  campusCode?: string;
+  careerCode?: string;
+  areaCode?: string;
   roleCode?: string;
   page?: number;
   size?: number;
@@ -275,6 +278,37 @@ export type AdminTeamSummary = {
 };
 
 export type AdminTeamDetail = AdminTeamSummary;
+
+export type AdminTeamProjectLink = {
+  id: string;
+  projectId: string;
+  linkedBy?: string | null;
+  linkedAt?: string | null;
+  active: boolean;
+  unlinkedAt?: string | null;
+};
+
+export type TeamInvitationStatus = 'PENDING' | 'ACCEPTED' | 'REJECTED' | 'CANCELLED' | 'EXPIRED' | string;
+export type TeamInvitationRole = 'OWNER' | 'CO_OWNER' | 'MEMBER' | 'MENTOR' | 'REVIEWER' | 'OBSERVER' | string;
+
+export type TeamInvitation = {
+  id: string;
+  invitedUserId: string;
+  invitedBy?: string | null;
+  role: TeamInvitationRole;
+  status: TeamInvitationStatus;
+  message?: string | null;
+  expiresAt?: string | null;
+  respondedAt?: string | null;
+  createdAt?: string | null;
+};
+
+export type InviteTeamMemberPayload = {
+  invitedUserId: string;
+  role?: TeamInvitationRole;
+  message?: string;
+  expiresInDays?: number;
+};
 
 export type CreateTeamPayload = {
   name: string;

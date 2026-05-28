@@ -168,7 +168,8 @@ export function AdminTeamsPage() {
     <PageWrapper
       breadcrumbs={[
         { label: 'Consola de Control', href: '/dashboard' },
-        { label: 'Teams & Collaboration', active: true },
+        { label: 'Teams & Collaboration' },
+        { label: 'Equipos', active: true },
       ]}
       className="pb-20"
     >

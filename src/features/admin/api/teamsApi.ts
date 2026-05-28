@@ -1,10 +1,13 @@
 import { apiRequest } from '../../../lib/api';
 import type {
   AdminTeamDetail,
+  AdminTeamProjectLink,
   AdminTeamSearchParams,
   AdminTeamSummary,
   CreateTeamPayload,
+  InviteTeamMemberPayload,
   PageResponse,
+  TeamInvitation,
   UpdateTeamPayload,
 } from '../types';
 
@@ -72,17 +75,64 @@ export function deleteTeam(accessToken: string, teamId: string): Promise<void> {
   });
 }
 
-export function linkTeamProject(accessToken: string, teamId: string, projectId: string): Promise<void> {
-  return apiRequest<void>(`/v1/teams/${teamId}/projects`, {
+export function listTeamProjects(
+  accessToken: string,
+  teamId: string,
+  signal?: AbortSignal
+): Promise<AdminTeamProjectLink[]> {
+  return apiRequest<AdminTeamProjectLink[]>(`/v1/teams/${teamId}/projects`, {
+    method: 'GET',
+    accessToken,
+    signal,
+  });
+}
+
+export function linkTeamProject(accessToken: string, teamId: string, projectId: string): Promise<AdminTeamDetail> {
+  return apiRequest<AdminTeamDetail>(`/v1/teams/${teamId}/projects`, {
     method: 'POST',
     accessToken,
     body: { projectId },
   });
 }
 
-export function unlinkTeamProject(accessToken: string, teamId: string, projectId: string): Promise<void> {
-  return apiRequest<void>(`/v1/teams/${teamId}/projects/${projectId}`, {
+export function unlinkTeamProject(accessToken: string, teamId: string, projectId: string): Promise<AdminTeamDetail> {
+  return apiRequest<AdminTeamDetail>(`/v1/teams/${teamId}/projects/${projectId}`, {
     method: 'DELETE',
+    accessToken,
+  });
+}
+
+export function listTeamInvitations(
+  accessToken: string,
+  teamId: string,
+  signal?: AbortSignal
+): Promise<TeamInvitation[]> {
+  return apiRequest<TeamInvitation[]>(`/v1/teams/${teamId}/invitations`, {
+    method: 'GET',
+    accessToken,
+    signal,
+  });
+}
+
+export function inviteTeamMember(
+  accessToken: string,
+  teamId: string,
+  payload: InviteTeamMemberPayload
+): Promise<AdminTeamDetail> {
+  return apiRequest<AdminTeamDetail>(`/v1/teams/${teamId}/invitations`, {
+    method: 'POST',
+    accessToken,
+    body: payload,
+  });
+}
+
+export function cancelTeamInvitation(
+  accessToken: string,
+  teamId: string,
+  invitationId: string
+): Promise<AdminTeamDetail> {
+  return apiRequest<AdminTeamDetail>(`/v1/teams/${teamId}/invitations/${invitationId}/cancel`, {
+    method: 'POST',
     accessToken,
   });
 }

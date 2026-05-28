@@ -1,8 +1,10 @@
 import { useCallback, useDeferredValue, useEffect, useMemo, useState } from 'react';
 import { ApiClientError } from '../../../lib/api';
 import { useAuthStore } from '../../../store/useAuthStore';
+import * as projectsApi from '../api/projectsApi';
 import * as teamsApi from '../api/teamsApi';
 import type {
+  AdminProjectSummary,
   AdminTeamDetail,
   AdminTeamSearchParams,
   AdminTeamSummary,
@@ -35,6 +37,19 @@ function getErrorMessage(error: unknown): string {
   return 'No pudimos completar la operación.';
 }
 
+function createProjectFallback(projectId: string): AdminProjectSummary {
+  return {
+    id: projectId,
+    name: 'Proyecto asignado',
+    innovationLineId: null,
+    status: 'ACTIVE',
+    startDate: null,
+    endDate: null,
+    createdAt: '',
+    updatedAt: '',
+  };
+}
+
 export function useAdminTeams(filters: AdminTeamSearchParams) {
   const accessToken = useAuthStore((state) => state.session?.accessToken ?? null);
   const deferredSearch = useDeferredValue(filters.search ?? '');
@@ -62,7 +77,40 @@ export function useAdminTeams(filters: AdminTeamSearchParams) {
     setState((current) => ({ ...current, isLoading: true, error: null }));
 
     return teamsApi.searchTeams(accessToken, query, signal)
-      .then((page) => setState((current) => ({ ...current, page, isLoading: false })))
+      .then(async (page) => {
+        const content = await Promise.all(page.content.map(async (team) => {
+          try {
+            const links = await teamsApi.listTeamProjects(accessToken, team.id, signal);
+            const activeProjectIds = links
+              .filter((link) => link.active && !link.unlinkedAt)
+              .map((link) => link.projectId);
+
+            if (activeProjectIds.length === 0) {
+              return { ...team, projectId: null, project: null, projects: [] };
+            }
+
+            const projectSummaries = await Promise.all(activeProjectIds.map(async (projectId) => {
+              try {
+                return await projectsApi.getProjectById(accessToken, projectId, signal);
+              } catch {
+                return createProjectFallback(projectId);
+              }
+            }));
+
+            return {
+              ...team,
+              projectId: projectSummaries[0]?.id ?? null,
+              project: projectSummaries[0] ?? null,
+              projects: projectSummaries,
+            };
+          } catch {
+            return team;
+          }
+        }));
+
+        if (signal?.aborted) return;
+        setState((current) => ({ ...current, page: { ...page, content }, isLoading: false }));
+      })
       .catch((error) => {
         if (signal?.aborted) return;
         setState((current) => ({ ...current, page: emptyPage, isLoading: false, error: getErrorMessage(error) }));
