@@ -1,4 +1,4 @@
-import { Eye, Pencil, Trash2, UsersRound } from 'lucide-react';
+import { UsersRound } from 'lucide-react';
 import { AdminDataTable, type AdminDataTableColumn } from '../ui/AdminDataTable';
 import { AdminDataTableFooter } from '../ui/AdminDataTableFooter';
 import { Badge } from '../ui/Badge';
@@ -53,11 +53,10 @@ function TeamActions({ team, onView, onEdit, onDelete }: {
 }) {
   return (
     <AdminRowActions
-      actions={[
-        { key: 'view', label: 'Ver detalle de team', icon: <Eye size={15} aria-hidden="true" />, onClick: () => onView(team) },
-        { key: 'edit', label: 'Editar team', icon: <Pencil size={15} aria-hidden="true" />, onClick: () => onEdit(team) },
-        { key: 'delete', label: 'Eliminar team', icon: <Trash2 size={15} aria-hidden="true" />, tone: 'danger', onClick: () => onDelete(team) },
-      ]}
+      onView={() => onView(team)}
+      onEdit={() => onEdit(team)}
+      onDelete={() => onDelete(team)}
+      showManageProjects
     />
   );
 }
@@ -115,6 +114,7 @@ export function AdminTeamsList({
       key: 'actions',
       header: 'Acción',
       headerClassName: 'text-right',
+      cellClassName: 'flex justify-end',
       render: (team) => <TeamActions team={team} onView={onView} onEdit={onEdit} onDelete={onDelete} />,
     },
   ];
@@ -124,7 +124,8 @@ export function AdminTeamsList({
       items={teams}
       columns={columns}
       getRowKey={(team) => team.id}
-      gridTemplateColumns="minmax(240px,1.5fr) 120px 130px minmax(180px,1fr) 170px"
+      gridTemplateColumns="minmax(240px,1.5fr) 120px 130px minmax(180px,1fr) 220px"
+      cardClassName="overflow-visible"
       footer={(
         <AdminDataTableFooter
           label="teams"

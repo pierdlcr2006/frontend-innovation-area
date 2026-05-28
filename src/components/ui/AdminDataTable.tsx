@@ -83,7 +83,7 @@ export function AdminDataTable<T>({
   return (
     <Card className={cn('overflow-hidden rounded-[var(--radius-xl)] border border-[var(--border-default)] bg-[var(--surface-base)] p-0 shadow-[var(--shadow-card)]', cardClassName)}>
       <div
-        className="grid items-center gap-[var(--space-5)] bg-[var(--color-brand-500)] px-[var(--space-6)] py-[var(--space-4)] text-[length:var(--text-xs)] font-black uppercase tracking-[var(--tracking-label)] text-[var(--text-inverse)]"
+        className="grid items-center gap-[var(--space-5)] rounded-t-[var(--radius-xl)] bg-[var(--color-brand-500)] px-[var(--space-6)] py-[var(--space-4)] text-[length:var(--text-xs)] font-black uppercase tracking-[var(--tracking-label)] text-[var(--text-inverse)]"
         style={gridStyle}
       >
         {columns.map((column) => (
