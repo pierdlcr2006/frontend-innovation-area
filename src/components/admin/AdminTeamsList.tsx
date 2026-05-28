@@ -5,7 +5,7 @@ import { Badge } from '../ui/Badge';
 import { Card } from '../ui/Card';
 import { AdminEmptyState } from './AdminEmptyState';
 import { AdminRowActions } from './AdminRowActions';
-import type { AdminTeamSummary, PageResponse } from '../../features/admin/types';
+import type { AdminProjectSummary, AdminTeamSummary, PageResponse } from '../../features/admin/types';
 
 type AdminTeamsListProps = {
   teams: AdminTeamSummary[];
@@ -17,6 +17,8 @@ type AdminTeamsListProps = {
   onView: (team: AdminTeamSummary) => void;
   onEdit: (team: AdminTeamSummary) => void;
   onDelete: (team: AdminTeamSummary) => void;
+  onManageProject: (team: AdminTeamSummary, currentProject: AdminProjectSummary | null) => void;
+  getAssignedProject: (team: AdminTeamSummary) => AdminProjectSummary | null;
 };
 
 function TeamStatusBadge({ status }: { status?: string | null }) {
@@ -45,18 +47,25 @@ function TeamTags({ tags = [] }: { tags?: string[] }) {
   );
 }
 
-function TeamActions({ team, onView, onEdit, onDelete }: {
+function TeamActions({ team, assignedProject, onView, onEdit, onDelete, onManageProject }: {
   team: AdminTeamSummary;
+  assignedProject: AdminProjectSummary | null;
   onView: (team: AdminTeamSummary) => void;
   onEdit: (team: AdminTeamSummary) => void;
   onDelete: (team: AdminTeamSummary) => void;
+  onManageProject: (team: AdminTeamSummary, currentProject: AdminProjectSummary | null) => void;
 }) {
+  const projectActionLabel = assignedProject ? 'Gestionar proyecto' : 'Asignar proyecto';
+
   return (
     <AdminRowActions
       onView={() => onView(team)}
       onEdit={() => onEdit(team)}
       onDelete={() => onDelete(team)}
       showManageProjects
+      onManageProjects={() => onManageProject(team, assignedProject)}
+      manageProjectsLabel={projectActionLabel}
+      manageProjectsTooltip={projectActionLabel}
     />
   );
 }
@@ -81,6 +90,8 @@ export function AdminTeamsList({
   onView,
   onEdit,
   onDelete,
+  onManageProject,
+  getAssignedProject,
 }: AdminTeamsListProps) {
   const columns: AdminDataTableColumn<AdminTeamSummary>[] = [
     {
@@ -115,7 +126,16 @@ export function AdminTeamsList({
       header: 'Acción',
       headerClassName: 'text-right',
       cellClassName: 'flex justify-end',
-      render: (team) => <TeamActions team={team} onView={onView} onEdit={onEdit} onDelete={onDelete} />,
+      render: (team) => (
+        <TeamActions
+          team={team}
+          assignedProject={getAssignedProject(team)}
+          onView={onView}
+          onEdit={onEdit}
+          onDelete={onDelete}
+          onManageProject={onManageProject}
+        />
+      ),
     },
   ];
 
@@ -155,7 +175,14 @@ export function AdminTeamsList({
           </div>
           <TeamTags tags={team.tags} />
           <div className="border-t border-[var(--border-subtle)] pt-[var(--space-3)]">
-            <TeamActions team={team} onView={onView} onEdit={onEdit} onDelete={onDelete} />
+            <TeamActions
+              team={team}
+              assignedProject={getAssignedProject(team)}
+              onView={onView}
+              onEdit={onEdit}
+              onDelete={onDelete}
+              onManageProject={onManageProject}
+            />
           </div>
         </Card>
       )}

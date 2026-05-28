@@ -22,6 +22,8 @@ type AdminRowActionsProps = {
   onDelete?: () => void;
   onManageProjects?: () => void;
   showManageProjects?: boolean;
+  manageProjectsLabel?: string;
+  manageProjectsTooltip?: string;
   align?: 'end' | 'center';
   showLabels?: boolean;
   className?: string;
@@ -34,6 +36,8 @@ export function AdminRowActions({
   onDelete,
   onManageProjects,
   showManageProjects = false,
+  manageProjectsLabel = 'Proyectos',
+  manageProjectsTooltip = 'Gestionar proyectos',
   align = 'end',
   showLabels = false,
   className,
@@ -49,8 +53,8 @@ export function AdminRowActions({
     ...(onDelete ? [{ key: 'delete', label: 'Eliminar', tooltip: 'Eliminar registro', icon: <Trash2 size={15} aria-hidden="true" />, tone: 'danger' as const, onClick: onDelete }] : []),
     ...(showManageProjects ? [{
       key: 'manage-projects',
-      label: 'Proyectos',
-      tooltip: 'Gestionar proyectos',
+      label: manageProjectsLabel,
+      tooltip: manageProjectsTooltip,
       icon: <FolderKanban size={15} aria-hidden="true" />,
       onClick: onManageProjects,
     }] : []),

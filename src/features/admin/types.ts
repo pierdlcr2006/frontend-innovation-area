@@ -264,6 +264,9 @@ export type AdminTeamSummary = {
   description?: string | null;
   campusCode?: string | null;
   status?: TeamStatus | null;
+  projectId?: string | null;
+  project?: AdminProjectSummary | null;
+  projects?: AdminProjectSummary[];
   version?: number | null;
   tags?: string[];
   createdBy?: string | null;

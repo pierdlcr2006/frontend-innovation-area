@@ -71,3 +71,18 @@ export function deleteTeam(accessToken: string, teamId: string): Promise<void> {
     accessToken,
   });
 }
+
+export function linkTeamProject(accessToken: string, teamId: string, projectId: string): Promise<void> {
+  return apiRequest<void>(`/v1/teams/${teamId}/projects`, {
+    method: 'POST',
+    accessToken,
+    body: { projectId },
+  });
+}
+
+export function unlinkTeamProject(accessToken: string, teamId: string, projectId: string): Promise<void> {
+  return apiRequest<void>(`/v1/teams/${teamId}/projects/${projectId}`, {
+    method: 'DELETE',
+    accessToken,
+  });
+}

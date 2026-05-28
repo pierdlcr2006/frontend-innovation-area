@@ -4,6 +4,7 @@ import { isMobile, isTablet } from 'react-device-detect';
 import { Plus } from 'lucide-react';
 import { AdminTeamDetailModal } from '../../../components/admin/AdminTeamDetailModal';
 import { AdminTeamForm } from '../../../components/admin/AdminTeamForm';
+import { AdminTeamProjectAssignmentModal } from '../../../components/admin/AdminTeamProjectAssignmentModal';
 import { AdminTeamsList } from '../../../components/admin/AdminTeamsList';
 import { AdminTeamsToolbar } from '../../../components/admin/AdminTeamsToolbar';
 import { PageWrapper } from '../../../components/layout/PageWrapper';
@@ -13,12 +14,34 @@ import { FeedbackAlert } from '../../../components/ui/FeedbackAlert';
 import { FormModalShell } from '../../../components/ui/FormModalShell';
 import { Modal } from '../../../components/ui/Modal';
 import { useAdminTeams } from '../hooks/useAdminTeams';
-import type { AdminTeamSearchParams, AdminTeamSummary, CreateTeamPayload } from '../types';
+import type { AdminProjectSummary, AdminTeamSearchParams, AdminTeamSummary, CreateTeamPayload } from '../types';
 
 type FeedbackState = {
   type: 'success' | 'error';
   message: string;
 } | null;
+
+type ProjectAssignmentState = {
+  team: AdminTeamSummary;
+  currentProject: AdminProjectSummary | null;
+} | null;
+
+function getProjectFromTeam(team: AdminTeamSummary): AdminProjectSummary | null {
+  if (team.project) return team.project;
+  if (team.projects?.[0]) return team.projects[0];
+  if (!team.projectId) return null;
+
+  return {
+    id: team.projectId,
+    name: 'Proyecto asignado',
+    innovationLineId: null,
+    status: 'ACTIVE',
+    startDate: null,
+    endDate: null,
+    createdAt: '',
+    updatedAt: '',
+  };
+}
 
 export function AdminTeamsPage() {
   const [filters, setFilters] = useState<AdminTeamSearchParams>({
@@ -29,6 +52,8 @@ export function AdminTeamsPage() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isDetailOpen, setIsDetailOpen] = useState(false);
   const [teamToDelete, setTeamToDelete] = useState<AdminTeamSummary | null>(null);
+  const [projectAssignment, setProjectAssignment] = useState<ProjectAssignmentState>(null);
+  const [assignedProjectsByTeam, setAssignedProjectsByTeam] = useState<Record<string, AdminProjectSummary | null>>({});
   const [feedback, setFeedback] = useState<FeedbackState>(null);
   const isNarrow = useMediaQuery({ query: '(max-width: 1023px)' }) || isMobile || isTablet;
   const teams = useAdminTeams(filters);
@@ -78,6 +103,40 @@ export function AdminTeamsPage() {
     setTeamToDelete(null);
   };
 
+  const getAssignedProject = (team: AdminTeamSummary) => {
+    if (Object.prototype.hasOwnProperty.call(assignedProjectsByTeam, team.id)) {
+      return assignedProjectsByTeam[team.id];
+    }
+
+    return getProjectFromTeam(team);
+  };
+
+  const openProjectAssignment = (team: AdminTeamSummary, currentProject: AdminProjectSummary | null) => {
+    setProjectAssignment({ team, currentProject });
+  };
+
+  const handleProjectAssignment = async (nextProject: AdminProjectSummary | null) => {
+    if (!projectAssignment) return;
+
+    const { team, currentProject } = projectAssignment;
+    const currentProjectId = currentProject?.id ?? null;
+    const nextProjectId = nextProject?.id ?? null;
+
+    if (currentProjectId && currentProjectId !== nextProjectId) {
+      await teams.unlinkProject(team.id, currentProjectId);
+    }
+
+    if (nextProjectId && currentProjectId !== nextProjectId) {
+      await teams.linkProject(team.id, nextProjectId);
+    }
+
+    setAssignedProjectsByTeam((current) => ({ ...current, [team.id]: nextProject }));
+    setFeedback({
+      type: 'success',
+      message: nextProject ? 'Proyecto asignado correctamente.' : 'Proyecto desasignado correctamente.',
+    });
+  };
+
   return (
     <PageWrapper
       breadcrumbs={[
@@ -122,6 +181,8 @@ export function AdminTeamsPage() {
         onView={openDetailModal}
         onEdit={openEditModal}
         onDelete={setTeamToDelete}
+        onManageProject={openProjectAssignment}
+        getAssignedProject={getAssignedProject}
       />
 
       <AdminTeamDetailModal
@@ -162,6 +223,19 @@ export function AdminTeamsPage() {
         }}
         onConfirm={handleDelete}
       />
+
+      {projectAssignment && (
+        <AdminTeamProjectAssignmentModal
+          open={Boolean(projectAssignment)}
+          team={projectAssignment.team}
+          currentProject={projectAssignment.currentProject}
+          isSaving={teams.isMutating}
+          onOpenChange={(open) => {
+            if (!open) setProjectAssignment(null);
+          }}
+          onConfirm={handleProjectAssignment}
+        />
+      )}
     </PageWrapper>
   );
 }

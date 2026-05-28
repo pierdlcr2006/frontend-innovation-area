@@ -116,5 +116,7 @@ export function useAdminTeams(filters: AdminTeamSearchParams) {
     createTeam: (payload: CreateTeamPayload) => runMutation(() => teamsApi.createTeam(accessToken!, payload)),
     updateTeam: (teamId: string, payload: UpdateTeamPayload) => runMutation(() => teamsApi.updateTeam(accessToken!, teamId, payload)),
     deleteTeam: (teamId: string) => runMutation(() => teamsApi.deleteTeam(accessToken!, teamId)),
+    linkProject: (teamId: string, projectId: string) => runMutation(() => teamsApi.linkTeamProject(accessToken!, teamId, projectId)),
+    unlinkProject: (teamId: string, projectId: string) => runMutation(() => teamsApi.unlinkTeamProject(accessToken!, teamId, projectId)),
   };
 }
