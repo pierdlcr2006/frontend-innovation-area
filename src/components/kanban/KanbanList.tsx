@@ -1,18 +1,21 @@
-import { Droppable } from '@hello-pangea/dnd';
+import { Droppable, type DraggableProvidedDragHandleProps } from '@hello-pangea/dnd';
 import type { KanbanList as KanbanListType, KanbanCard as KanbanCardType } from '../../types/kanban';
 import { KanbanCard } from './KanbanCard';
 import { MoreHorizontal, Plus } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import { Button } from '../ui/Button';
+import type { TeamMember } from '../../lib/mockData';
 
 interface KanbanListProps {
   list: KanbanListType;
   onCardClick: (card: KanbanCardType) => void;
   onAddCard: (listId: string) => void;
-  dragHandleProps?: any;
+  dragHandleProps?: DraggableProvidedDragHandleProps | null;
+  /** List of members to resolve card members. Falls back to mock data if not provided. */
+  membersList?: TeamMember[];
 }
 
-export function KanbanList({ list, onCardClick, onAddCard, dragHandleProps }: KanbanListProps) {
+export function KanbanList({ list, onCardClick, onAddCard, dragHandleProps, membersList }: KanbanListProps) {
   return (
     <div className="flex flex-col w-[280px] shrink-0 h-full max-h-full">
       {/* Header - now acts as the drag handle for the column */}
@@ -46,6 +49,7 @@ export function KanbanList({ list, onCardClick, onAddCard, dragHandleProps }: Ka
                 card={card} 
                 index={index} 
                 onClick={onCardClick} 
+                membersList={membersList}
               />
             ))}
             {provided.placeholder}

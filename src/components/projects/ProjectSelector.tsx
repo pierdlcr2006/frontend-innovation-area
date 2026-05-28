@@ -40,7 +40,7 @@ export function ProjectSelector({ projects, selectedId, onSelect }: ProjectSelec
         ))}
 
         {filteredProjects.length === 0 && (
-          <div className="text-center py-10 text-slate-400">
+          <div className="text-center py-10 text-[var(--text-muted)]">
             <p className="text-sm font-medium">No se encontraron proyectos.</p>
           </div>
         )}

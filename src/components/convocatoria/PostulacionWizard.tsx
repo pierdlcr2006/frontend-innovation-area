@@ -27,6 +27,13 @@ export function PostulacionWizard() {
     e.preventDefault();
     setIsLaunching(true);
     
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReducedMotion) {
+      gsap.set(formContentRef.current, { opacity: 0 });
+      gsap.set(successRef.current, { display: 'flex', opacity: 1, scale: 1 });
+      return;
+    }
+
     const tl = gsap.timeline();
 
     // 1. Hide form content
@@ -59,22 +66,22 @@ export function PostulacionWizard() {
   };
 
   return (
-    <ModalContent className="max-h-[90vh] p-0 overflow-hidden lg:max-w-5xl flex flex-col bg-white">
+    <ModalContent className="max-h-[90vh] p-0 overflow-hidden lg:max-w-5xl flex flex-col bg-[var(--surface-base)]">
       <div className="flex-1 min-h-0 overflow-y-auto p-5 sm:p-8 md:p-10 custom-scrollbar-minimal">
         
         {/* Success Message Layer (Initially Hidden) */}
         <div 
           ref={successRef} 
-          className="absolute inset-0 flex flex-col items-center justify-center hidden bg-white z-20"
+          className="absolute inset-0 flex flex-col items-center justify-center hidden bg-[var(--surface-base)] z-20"
         >
-          <div className="w-24 h-24 bg-emerald-50 text-emerald-500 rounded-full flex items-center justify-center mb-6 shadow-sm animate-in zoom-in">
+          <div className="w-24 h-24 bg-[var(--color-success-bg)] text-[var(--color-success)] rounded-full flex items-center justify-center mb-6 shadow-[var(--shadow-xs)] animate-in zoom-in">
             <CheckCircle2 size={56} />
           </div>
           <h2 className="text-3xl font-black text-[var(--text-primary)] mb-4">¡Postulación Enviada!</h2>
           <p className="text-[var(--text-muted)] font-medium leading-relaxed text-center max-w-md px-10">
             Tu propuesta ha sido registrada correctamente. El comité de evaluación revisará tu solicitud y recibirás una notificación pronto.
           </p>
-          <Button onClick={() => window.location.href = '/dashboard'} className="mt-10 bg-[var(--text-primary)] text-white px-10 h-14 rounded-2xl font-bold">
+          <Button variant="navy" onClick={() => window.location.href = '/dashboard'} className="mt-10 px-10 h-14 rounded-[var(--radius-xl)] font-bold text-[var(--text-inverse)]">
             Volver al Dashboard
           </Button>
         </div>
@@ -82,7 +89,7 @@ export function PostulacionWizard() {
         {/* Rocket Animation Layer (Initially Hidden) */}
         <div 
           ref={rocketRef} 
-          className="absolute inset-0 flex flex-col items-center justify-center hidden bg-white z-10 pointer-events-none"
+          className="absolute inset-0 flex flex-col items-center justify-center hidden bg-[var(--surface-base)] z-10 pointer-events-none"
         >
           <div className="relative">
             <Rocket size={100} className="text-[var(--color-brand-500)] rotate-[-45deg]" />
@@ -112,7 +119,7 @@ function StepForm({ onSubmit }: { onSubmit: (e: React.FormEvent) => void }) {
     <div className="flex flex-col gap-10">
       <ModalHeader className="mb-2">
         <ModalTitle className="text-xl sm:text-2xl md:text-3xl font-black flex items-center gap-3 sm:gap-4 text-[var(--text-primary)]">
-          <div className="p-3 bg-slate-50 text-[var(--text-primary)] rounded-2xl border border-slate-100">
+          <div className="p-3 bg-[var(--surface-subtle)] text-[var(--text-primary)] rounded-[var(--radius-md)] border border-[var(--border-default)]">
             <FolderOpen size={28} />
           </div>
           Formulario de Postulación
@@ -123,13 +130,13 @@ function StepForm({ onSubmit }: { onSubmit: (e: React.FormEvent) => void }) {
         {/* Proposal Details */}
         <section className="space-y-8">
           <div className="flex items-center gap-4 text-[var(--text-primary)]">
-            <div className="p-2 bg-slate-50 border border-slate-100 rounded-lg"><FileText size={20} /></div>
+            <div className="p-2 bg-[var(--surface-subtle)] border border-[var(--border-default)] rounded-[var(--radius-sm)]"><FileText size={20} /></div>
             <h3 className="font-black text-xl tracking-tight uppercase">Detalles de la propuesta</h3>
           </div>
           <div className="grid gap-8">
-            <Input label="Título del proyecto" placeholder="Ej. Sistema de monitoreo IoT..." className="rounded-[20px] focus:border-[var(--text-primary)] focus:ring-[var(--text-primary)]/20" />
-            <Textarea label="Resumen (Máx. 500 palabras)" placeholder="Describe brevemente el problema, la solución propuesta y el impacto..." className="focus:border-[var(--text-primary)] focus:ring-[var(--text-primary)]/20" />
-            <Textarea label="Metodología / Plan de trabajo" placeholder="¿Cómo planean desarrollar el proyecto? Etapas principales..." className="focus:border-[var(--text-primary)] focus:ring-[var(--text-primary)]/20" />
+            <Input label="Título del proyecto" placeholder="Ej. Sistema de monitoreo IoT..." />
+            <Textarea label="Resumen (Máx. 500 palabras)" placeholder="Describe brevemente el problema, la solución propuesta y el impacto..." />
+            <Textarea label="Metodología / Plan de trabajo" placeholder="¿Cómo planean desarrollar el proyecto? Etapas principales..." />
           </div>
         </section>
 
@@ -137,10 +144,10 @@ function StepForm({ onSubmit }: { onSubmit: (e: React.FormEvent) => void }) {
         <section className="space-y-8">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-4 text-[var(--text-primary)]">
-              <div className="p-2 bg-slate-50 border border-slate-100 rounded-lg"><Users size={20} /></div>
+              <div className="p-2 bg-[var(--surface-subtle)] border border-[var(--border-default)] rounded-[var(--radius-sm)]"><Users size={20} /></div>
               <h3 className="font-black text-xl tracking-tight uppercase">Equipo de trabajo</h3>
             </div>
-            <Button type="button" onClick={addMember} className="bg-[var(--text-primary)] hover:bg-[var(--btn-primary-hover)] text-white font-black rounded-xl px-5 h-11 flex items-center gap-2 transition-all active:scale-95 shadow-lg shadow-blue-100">
+            <Button type="button" variant="navy" onClick={addMember} className="font-black rounded-[var(--radius-md)] px-5 h-11 flex items-center gap-2 transition-all active:scale-95 shadow-[var(--shadow-card)] text-[var(--text-inverse)]">
               <UserPlus size={18} />
               Añadir miembro
             </Button>
@@ -148,25 +155,25 @@ function StepForm({ onSubmit }: { onSubmit: (e: React.FormEvent) => void }) {
           
           <div className="flex flex-col gap-6">
             {/* Team Leader (Locked) */}
-            <Card className="p-8 border-l-4 border-l-[var(--text-primary)] bg-slate-50/50 rounded-[24px]">
+            <Card className="p-[var(--space-5)] border-l-4 border-l-[var(--color-brand-500)] bg-[var(--surface-subtle)]/50 rounded-[var(--radius-xl)]">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                <Input label="LÍDER DEL EQUIPO" defaultValue="Usuario Actual" disabled className="bg-slate-100" />
-                <Input label="ROL / ESPECIALIDAD" placeholder="Ej. Desarrollador Frontend" className="focus:border-[var(--text-primary)] focus:ring-[var(--text-primary)]/20" />
+                <Input label="LÍDER DEL EQUIPO" defaultValue="Usuario Actual" disabled />
+                <Input label="ROL / ESPECIALIDAD" placeholder="Ej. Desarrollador Frontend" />
               </div>
             </Card>
 
             {/* Dynamic Members */}
             {members.map((member) => (
-              <Card key={member.id} className="p-8 border-slate-100 flex items-end gap-6 rounded-[24px]">
+              <Card key={member.id} className="p-[var(--space-5)] border-[var(--border-default)] flex items-end gap-6 rounded-[var(--radius-xl)]">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-8 flex-1">
-                  <Input label="CORREO ELECTRÓNICO INSTITUCIONAL" placeholder="correo@institucion.edu.pe" className="focus:border-[var(--text-primary)] focus:ring-[var(--text-primary)]/20" />
-                  <Input label="ROL / ESPECIALIDAD" placeholder="Ej. Diseño UX/UI" className="focus:border-[var(--text-primary)] focus:ring-[var(--text-primary)]/20" />
+                  <Input label="CORREO ELECTRÓNICO INSTITUCIONAL" placeholder="correo@institucion.edu.pe" />
+                  <Input label="ROL / ESPECIALIDAD" placeholder="Ej. Diseño UX/UI" />
                 </div>
                 <Button 
                   type="button"
                   variant="ghost"
                   onClick={() => removeMember(member.id)}
-                  className="mb-1 p-3 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-xl transition-all h-auto w-auto border-none"
+                  className="mb-1 p-3 text-[var(--text-muted)] hover:text-[var(--color-danger)] hover:bg-[var(--color-danger-bg)] rounded-[var(--radius-md)] transition-all h-auto w-auto border-none"
                 >
                   <Trash2 size={22} />
                 </Button>
@@ -178,7 +185,7 @@ function StepForm({ onSubmit }: { onSubmit: (e: React.FormEvent) => void }) {
         {/* File Uploads */}
         <section className="space-y-8">
           <div className="flex items-center gap-4 text-[var(--text-primary)]">
-            <div className="p-2 bg-slate-50 border border-slate-100 rounded-lg"><FolderOpen size={20} /></div>
+            <div className="p-2 bg-[var(--surface-subtle)] border border-[var(--border-default)] rounded-[var(--radius-sm)]"><FolderOpen size={20} /></div>
             <h3 className="font-black text-xl tracking-tight uppercase">Archivos adjuntos</h3>
           </div>
           <div className="grid gap-8">
@@ -195,8 +202,8 @@ function StepForm({ onSubmit }: { onSubmit: (e: React.FormEvent) => void }) {
           </div>
         </section>
 
-        <div className="flex flex-col-reverse sm:flex-row items-center justify-end pt-8 sm:pt-12 border-t border-slate-100 gap-4">
-          <Button type="submit" size="lg" className="px-10 sm:px-16 rounded-[22px] shadow-2xl h-[56px] sm:h-[64px] font-bold w-full sm:w-auto bg-[var(--text-primary)] hover:bg-[var(--btn-primary-hover)] text-white transition-all active:scale-95 group">
+        <div className="flex flex-col-reverse sm:flex-row items-center justify-end pt-8 sm:pt-12 border-t border-[var(--border-default)] gap-4">
+          <Button type="submit" variant="navy" className="px-10 sm:px-16 rounded-[var(--radius-xl)] shadow-[var(--shadow-elevated)] h-[56px] sm:h-[64px] font-bold w-full sm:w-auto text-[var(--text-inverse)] transition-all active:scale-95 group">
             Enviar postulación
             <Rocket size={18} className="ml-3 group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" />
           </Button>

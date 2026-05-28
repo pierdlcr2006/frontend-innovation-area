@@ -15,7 +15,7 @@ export function MentorMessagesCard({ projectId = 'tp1' }: MentorMessagesCardProp
   const messageCount = messages.length;
 
   return (
-    <Card className="p-6 bg-white border-[var(--border-subtle)] shadow-sm">
+    <Card className="p-6 bg-[var(--surface-base)] border-[var(--border-subtle)] shadow-sm">
       <div className="flex items-center justify-between mb-6">
         <div className="flex items-center gap-2">
           <MessageCircle size={20} style={{ color: 'var(--icon-default-color)' }} />
@@ -23,7 +23,7 @@ export function MentorMessagesCard({ projectId = 'tp1' }: MentorMessagesCardProp
         </div>
         {messageCount > 0 && (
           <span 
-            className="w-5 h-5 text-white text-[10px] font-bold flex items-center justify-center rounded-full"
+            className="w-5 h-5 text-[var(--text-inverse)] text-[10px] font-bold flex items-center justify-center rounded-full"
             style={{ backgroundColor: 'var(--icon-default-color)' }}
           >
             {messageCount}

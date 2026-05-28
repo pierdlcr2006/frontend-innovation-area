@@ -18,7 +18,7 @@ export function ProjectHero({ title, subtitle, image, progress, children, compac
     <section 
       ref={heroRef}
       className={cn(
-        "relative rounded-[24px] sm:rounded-[32px] overflow-hidden shadow-2xl flex flex-col items-center text-white",
+        "relative rounded-[var(--radius-xl)] md:rounded-[32px] overflow-hidden shadow-[var(--shadow-elevated)] flex flex-col items-center text-[var(--text-inverse)]",
         compact ? "min-h-[250px] p-8 md:p-10 mb-0" : "min-h-[350px] sm:min-h-[450px] md:min-h-[500px] lg:h-[550px] p-4 sm:p-6 md:p-12 mb-8"
       )}
     >
@@ -40,7 +40,7 @@ export function ProjectHero({ title, subtitle, image, progress, children, compac
           {title}
         </h2>
         <p className={cn(
-          "text-white/90 font-medium drop-shadow-md px-4 leading-relaxed",
+          "text-[var(--text-inverse)]/90 font-medium drop-shadow-md px-4 leading-relaxed",
           compact ? "text-sm sm:text-base mb-6" : "text-base md:text-xl mb-8"
         )}>
           {subtitle}
@@ -53,7 +53,10 @@ export function ProjectHero({ title, subtitle, image, progress, children, compac
           <ProgressBar 
             value={progress} 
             height="sm" 
-            className="[&>div]:bg-white/20 [&>div>div]:bg-white" 
+            style={{ 
+              '--progress-bg': 'color-mix(in srgb, var(--text-inverse) 20%, transparent)', 
+              '--progress-fill': 'var(--text-inverse)' 
+            } as React.CSSProperties} 
           />
           <span className={cn("font-bold", compact ? "text-lg" : "text-2xl")}>{progress}%</span>
         </div>

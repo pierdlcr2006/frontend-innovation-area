@@ -6,7 +6,6 @@ import { Card } from '../ui/Card';
 import { Badge } from '../ui/Badge';
 import { Button } from '../ui/Button';
 import { ConfirmationModal } from '../ui/ConfirmationModal';
-import { Skeleton } from '../ui/Skeleton';
 import {
   Select,
   SelectContent,
@@ -91,16 +90,6 @@ function ProjectDates({ project, align = 'left' }: { project: AdminProjectSummar
   );
 }
 
-function LoadingRows({ isCompact }: { isCompact: boolean }) {
-  return (
-    <div className="space-y-[var(--space-3)]">
-      {Array.from({ length: isCompact ? 3 : 5 }, (_, idx) => (
-        <Skeleton key={idx} className="h-20 rounded-[var(--radius-lg)]" />
-      ))}
-    </div>
-  );
-}
-
 function EmptyProjects() {
   return (
     <Card className="flex min-h-[320px] flex-col items-center justify-center border border-[var(--border-subtle)] text-center p-6">
@@ -134,144 +123,6 @@ export function AdminProjectsList({
     await onDelete?.(projectToDelete.id);
     setProjectToDelete(null);
   };
-
-  if (isCompact && isLoading) return <LoadingRows isCompact={isCompact} />;
-  if (isCompact && projects.length === 0) return <EmptyProjects />;
-
-  if (isCompact) {
-    return (
-      <>
-        <div className="flex flex-col gap-[var(--space-4)]">
-          <div className="grid grid-cols-1 gap-[var(--space-4)]">
-            {projects.map((project) => (
-              <Card
-                key={project.id}
-                className="space-y-4 border border-[var(--border-subtle)] bg-[var(--surface-base)] p-5 transition-all duration-200 hover:shadow-[var(--shadow-card)]"
-              >
-                <div>
-                  <div className="flex items-start justify-between gap-2">
-                    <h3 className="line-clamp-2 text-base font-black leading-tight text-[var(--text-primary)]">
-                      {project.name}
-                    </h3>
-                    <div className="shrink-0">
-                      <ProjectStatusSelect project={project} onStatusChange={onStatusChange} isMutating={isMutating} />
-                    </div>
-                  </div>
-                  <p className="mt-1.5 line-clamp-2 text-sm text-[var(--text-muted)]">
-                    {project.executiveSummary || 'Sin resumen ejecutivo registrado.'}
-                  </p>
-                </div>
-
-                <div className="flex flex-wrap gap-2 border-t border-[var(--border-subtle)] pt-2 text-sm">
-                  {project.innovationLineId && (
-                    <Badge variant="neutral" className="bg-[var(--surface-subtle)] text-xs font-bold">
-                      {getInnovationLineLabel(project.innovationLineId)}
-                    </Badge>
-                  )}
-                  {project.campusCode && (
-                    <span className="flex items-center gap-1 text-xs text-[var(--text-muted)]">
-                      <MapPin size={12} /> {project.campusCode}
-                    </span>
-                  )}
-                  <div className="ml-auto">
-                    <ProjectDates project={project} align="right" />
-                  </div>
-                </div>
-
-                <div className="flex items-center justify-end gap-[var(--space-2)] border-t border-[var(--border-subtle)] pt-3">
-                  {onView && (
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="sm"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        onView(project);
-                      }}
-                      aria-label="Ver detalle de proyecto"
-                      className="flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-full bg-[var(--surface-subtle)] px-[var(--space-3)] text-xs font-bold text-[var(--text-primary)] shadow-[var(--shadow-xs)] hover:bg-[var(--color-brand-100)]"
-                    >
-                      <Eye size={14} aria-hidden="true" />
-                      Ver
-                    </Button>
-                  )}
-                  {onEdit && (
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="sm"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        onEdit(project);
-                      }}
-                      aria-label="Editar proyecto"
-                      className="flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-full bg-[var(--surface-subtle)] px-[var(--space-3)] text-xs font-bold text-[var(--text-primary)] shadow-[var(--shadow-xs)] hover:bg-[var(--color-brand-100)]"
-                    >
-                      <Pencil size={14} aria-hidden="true" />
-                      Editar
-                    </Button>
-                  )}
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setProjectToDelete(project);
-                    }}
-                    aria-label="Eliminar proyecto"
-                    className="flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-full bg-[var(--surface-subtle)] px-[var(--space-3)] text-xs font-bold text-[var(--color-danger)] shadow-[var(--shadow-xs)] hover:bg-[var(--color-danger-bg)]"
-                  >
-                    <Trash2 size={14} aria-hidden="true" />
-                    Eliminar
-                  </Button>
-                </div>
-              </Card>
-            ))}
-          </div>
-
-          <Card className="flex flex-col gap-[var(--space-3)] rounded-[var(--radius-xl)] border border-[var(--border-default)] bg-[var(--surface-base)] p-[var(--space-4)] shadow-[var(--shadow-card)] sm:flex-row sm:items-center sm:justify-between">
-            <div className="text-center text-xs font-bold text-[var(--text-muted)] sm:text-left">
-              {pageInfo.totalElements} proyectos · Página {pageInfo.page + 1} de {pageInfo.totalPages}
-            </div>
-            <div className="flex justify-center gap-[var(--space-2)] sm:justify-end">
-              <Button
-                type="button"
-                variant="outlined"
-                size="sm"
-                disabled={pageInfo.first || isLoading}
-                onClick={() => onPageChange(pageInfo.page - 1)}
-                className="h-[38px] border-transparent bg-[var(--surface-base)] shadow-[var(--shadow-xs)] hover:bg-[var(--surface-subtle)]"
-              >
-                Anterior
-              </Button>
-              <Button
-                type="button"
-                variant="outlined"
-                size="sm"
-                disabled={pageInfo.last || isLoading}
-                onClick={() => onPageChange(pageInfo.page + 1)}
-                className="h-[38px] border-transparent bg-[var(--surface-base)] shadow-[var(--shadow-xs)] hover:bg-[var(--surface-subtle)]"
-              >
-                Siguiente
-              </Button>
-            </div>
-          </Card>
-        </div>
-        <ConfirmationModal
-          open={Boolean(projectToDelete)}
-          title="Eliminar proyecto"
-          description={`Esta acción eliminará el proyecto "${projectToDelete?.name ?? ''}". No podrás revertirla después.`}
-          confirmLabel="Eliminar"
-          isConfirming={isMutating}
-          onOpenChange={(open) => {
-            if (!open) setProjectToDelete(null);
-          }}
-          onConfirm={handleConfirmDelete}
-        />
-      </>
-    );
-  }
 
   const columns: AdminDataTableColumn<AdminProjectSummary>[] = [
     {
@@ -396,6 +247,7 @@ export function AdminProjectsList({
       first={pageInfo.first}
       last={pageInfo.last}
       isLoading={isLoading}
+      variant={isCompact ? 'card' : 'table'}
       onPageChange={onPageChange}
     />
   );
@@ -408,8 +260,91 @@ export function AdminProjectsList({
         getRowKey={(project) => project.id}
         gridTemplateColumns="2fr 1fr 1.2fr 150px 170px 150px"
         footer={footer}
+        isCompact={isCompact}
+        renderCompactItem={(project) => (
+          <Card className="space-y-4 border border-[var(--border-subtle)] bg-[var(--surface-base)] p-5 transition-all duration-200 hover:shadow-[var(--shadow-card)]">
+            <div>
+              <div className="flex items-start justify-between gap-2">
+                <h3 className="line-clamp-2 text-base font-black leading-tight text-[var(--text-primary)]">
+                  {project.name}
+                </h3>
+                <div className="shrink-0">
+                  <ProjectStatusSelect project={project} onStatusChange={onStatusChange} isMutating={isMutating} />
+                </div>
+              </div>
+              <p className="mt-1.5 line-clamp-2 text-sm text-[var(--text-muted)]">
+                {project.executiveSummary || 'Sin resumen ejecutivo registrado.'}
+              </p>
+            </div>
+
+            <div className="flex flex-wrap gap-2 border-t border-[var(--border-subtle)] pt-2 text-sm">
+              {project.innovationLineId && (
+                <Badge variant="neutral" className="bg-[var(--surface-subtle)] text-xs font-bold">
+                  {getInnovationLineLabel(project.innovationLineId)}
+                </Badge>
+              )}
+              {project.campusCode && (
+                <span className="flex items-center gap-1 text-xs text-[var(--text-muted)]">
+                  <MapPin size={12} /> {project.campusCode}
+                </span>
+              )}
+              <div className="ml-auto">
+                <ProjectDates project={project} align="right" />
+              </div>
+            </div>
+
+            <div className="flex items-center justify-end gap-[var(--space-2)] border-t border-[var(--border-subtle)] pt-3">
+              {onView && (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onView(project);
+                  }}
+                  aria-label="Ver detalle de proyecto"
+                  className="flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-full bg-[var(--surface-subtle)] px-[var(--space-3)] text-xs font-bold text-[var(--text-primary)] shadow-[var(--shadow-xs)] hover:bg-[var(--color-brand-100)]"
+                >
+                  <Eye size={14} aria-hidden="true" />
+                  Ver
+                </Button>
+              )}
+              {onEdit && (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onEdit(project);
+                  }}
+                  aria-label="Editar proyecto"
+                  className="flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-full bg-[var(--surface-subtle)] px-[var(--space-3)] text-xs font-bold text-[var(--text-primary)] shadow-[var(--shadow-xs)] hover:bg-[var(--color-brand-100)]"
+                >
+                  <Pencil size={14} aria-hidden="true" />
+                  Editar
+                </Button>
+              )}
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setProjectToDelete(project);
+                }}
+                aria-label="Eliminar proyecto"
+                className="flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-full bg-[var(--surface-subtle)] px-[var(--space-3)] text-xs font-bold text-[var(--color-danger)] shadow-[var(--shadow-xs)] hover:bg-[var(--color-danger-bg)]"
+              >
+                <Trash2 size={14} aria-hidden="true" />
+                Eliminar
+              </Button>
+            </div>
+          </Card>
+        )}
         isLoading={isLoading}
-        loadingRows={pageInfo.size}
+        loadingRows={isCompact ? 3 : pageInfo.size}
         emptyState={<EmptyProjects />}
       />
       <ConfirmationModal

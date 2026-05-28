@@ -2,7 +2,7 @@ import { Modal, ModalContent } from '../ui/Modal';
 import type { KanbanCard } from '../../types/kanban';
 import { X, AlignLeft, CheckSquare, Clock, Paperclip, Tag, Users } from 'lucide-react';
 import { Avatar } from '../ui/Avatar';
-import { MOCK_TEAM_MEMBERS } from '../../lib/mockData';
+import { MOCK_TEAM_MEMBERS, type TeamMember } from '../../lib/mockData';
 import { Button } from '../ui/Button';
 
 interface CardDetailModalProps {
@@ -10,18 +10,25 @@ interface CardDetailModalProps {
   onClose: () => void;
   card: KanbanCard | null;
   listTitle?: string;
+  /** 
+   * List of members to resolve card members.
+   * Falls back to mock data if not provided, for CDI DiariosPage compatibility.
+   */
+  membersList?: TeamMember[];
 }
 
-export function CardDetailModal({ isOpen, onClose, card, listTitle }: CardDetailModalProps) {
+export function CardDetailModal({ isOpen, onClose, card, listTitle, membersList }: CardDetailModalProps) {
   if (!card) return null;
+
+  const resolvedMembers = membersList || MOCK_TEAM_MEMBERS;
 
   return (
     <Modal open={isOpen} onOpenChange={(open) => !open && onClose()}>
-      <ModalContent className="max-w-3xl w-full p-0 overflow-hidden bg-slate-50">
+      <ModalContent className="max-w-3xl w-full p-0 overflow-hidden bg-[var(--surface-subtle)]">
         <div className="flex flex-col h-full max-h-[85vh]">
           
           {/* Header */}
-          <div className="flex items-start justify-between p-6 bg-white border-b border-slate-100 shrink-0 relative">
+          <div className="flex items-start justify-between p-6 bg-[var(--surface-base)] border-b border-[var(--border-subtle)] shrink-0 relative">
             <div className="pr-10">
               <h2 className="text-xl font-black text-[var(--text-primary)] mb-1">{card.title}</h2>
               <p className="text-sm font-medium text-[var(--text-muted)]">
@@ -31,7 +38,7 @@ export function CardDetailModal({ isOpen, onClose, card, listTitle }: CardDetail
             <Button 
               variant="ghost" 
               onClick={onClose} 
-              className="h-9 w-9 p-0 text-slate-400 hover:text-slate-600 rounded-full hover:bg-slate-100 transition-colors absolute top-4 right-4"
+              className="h-9 w-9 p-0 text-[var(--text-muted)] hover:text-[var(--text-secondary)] rounded-full hover:bg-[var(--surface-subtle)] transition-colors absolute top-4 right-4"
             >
               <X size={20} />
             </Button>
@@ -50,11 +57,11 @@ export function CardDetailModal({ isOpen, onClose, card, listTitle }: CardDetail
                     <h4 className="text-xs font-bold text-[var(--text-muted)] uppercase tracking-widest mb-2">Miembros</h4>
                     <div className="flex items-center -space-x-2">
                       {card.members.map(mId => {
-                        const m = MOCK_TEAM_MEMBERS.find(member => member.id === mId);
+                        const m = resolvedMembers.find(member => member.id === mId);
                         if (!m) return null;
-                        return <Avatar key={m.id} src={m.avatar} fallback={m.name.substring(0,2)} className="w-8 h-8 border-2 border-white ring-2 ring-transparent hover:ring-[var(--color-brand-300)] transition-all cursor-pointer" />;
+                        return <Avatar key={m.id} src={m.avatar} fallback={m.name.substring(0,2)} className="w-8 h-8 border-2 border-[var(--surface-base)] ring-2 ring-transparent hover:ring-[var(--color-brand-300)] transition-all cursor-pointer" />;
                       })}
-                      <Button variant="ghost" className="w-8 h-8 p-0 rounded-full bg-slate-100 flex items-center justify-center text-slate-400 hover:bg-slate-200 border-2 border-white ml-2 transition-colors">
+                      <Button variant="ghost" className="w-8 h-8 p-0 rounded-full bg-[var(--surface-subtle)] flex items-center justify-center text-[var(--text-muted)] hover:bg-[var(--border-strong)] border-2 border-[var(--surface-base)] ml-2 transition-colors">
                         <span className="text-lg leading-none mb-1">+</span>
                       </Button>
                     </div>
@@ -70,7 +77,7 @@ export function CardDetailModal({ isOpen, onClose, card, listTitle }: CardDetail
                           {l.name}
                         </span>
                       ))}
-                      <Button variant="ghost" className="w-8 h-8 p-0 rounded bg-slate-100 flex items-center justify-center text-slate-400 hover:bg-slate-200 transition-colors">
+                      <Button variant="ghost" className="w-8 h-8 p-0 rounded bg-[var(--surface-subtle)] flex items-center justify-center text-[var(--text-muted)] hover:bg-[var(--border-strong)] transition-colors">
                         <span className="text-lg leading-none mb-1">+</span>
                       </Button>
                     </div>
@@ -86,9 +93,9 @@ export function CardDetailModal({ isOpen, onClose, card, listTitle }: CardDetail
                 </div>
                 <div className="pl-8">
                   {card.description ? (
-                    <p className="text-sm text-slate-600 leading-relaxed whitespace-pre-wrap">{card.description}</p>
+                    <p className="text-sm text-[var(--text-secondary)] leading-relaxed whitespace-pre-wrap">{card.description}</p>
                   ) : (
-                    <div className="p-4 bg-slate-100 rounded-lg text-sm text-slate-500 cursor-pointer hover:bg-slate-200 transition-colors">
+                    <div className="p-4 bg-[var(--surface-subtle)] rounded-lg text-sm text-[var(--text-muted)] cursor-pointer hover:bg-[var(--border-strong)] transition-colors">
                       Añade una descripción más detallada...
                     </div>
                   )}
@@ -109,8 +116,8 @@ export function CardDetailModal({ isOpen, onClose, card, listTitle }: CardDetail
                     </div>
                     <div className="pl-8">
                       <div className="flex items-center gap-4 mb-4">
-                        <span className="text-xs font-bold text-slate-500 w-8">{percentage}%</span>
-                        <div className="flex-1 h-2 bg-slate-200 rounded-full overflow-hidden">
+                        <span className="text-xs font-bold text-[var(--text-muted)] w-8">{percentage}%</span>
+                        <div className="flex-1 h-2 bg-[var(--border-default)] rounded-full overflow-hidden">
                           <div 
                             className="h-full bg-[var(--color-success)] transition-all duration-300"
                             style={{ width: `${percentage}%` }}
@@ -124,9 +131,9 @@ export function CardDetailModal({ isOpen, onClose, card, listTitle }: CardDetail
                               type="checkbox" 
                               checked={item.isCompleted} 
                               readOnly
-                              className="mt-1 w-4 h-4 rounded border-slate-300 text-[var(--color-brand-500)] focus:ring-[var(--color-brand-500)]"
+                              className="mt-1 w-4 h-4 rounded border-[var(--border-default)] text-[var(--color-brand-500)] focus:ring-[var(--color-brand-500)]"
                             />
-                            <span className={`text-sm flex-1 ${item.isCompleted ? 'text-slate-400 line-through' : 'text-slate-700'}`}>
+                            <span className={`text-sm flex-1 ${item.isCompleted ? 'text-[var(--text-muted)] line-through' : 'text-[var(--text-secondary)]'}`}>
                               {item.text}
                             </span>
                           </div>
@@ -140,24 +147,24 @@ export function CardDetailModal({ isOpen, onClose, card, listTitle }: CardDetail
             </div>
 
             {/* Side Column (Actions) */}
-            <div className="w-full md:w-48 bg-white border-l border-slate-100 p-6 flex flex-col gap-6 shrink-0">
+            <div className="w-full md:w-48 bg-[var(--surface-base)] border-l border-[var(--border-subtle)] p-6 flex flex-col gap-6 shrink-0">
               
               <div>
                 <h4 className="text-xs font-bold text-[var(--text-muted)] uppercase tracking-widest mb-3">Añadir a la tarjeta</h4>
                 <div className="flex flex-col gap-2">
-                  <Button variant="ghost" className="justify-start h-9 px-3 w-full font-semibold text-xs gap-2 bg-slate-50 text-slate-600 hover:bg-slate-100">
+                  <Button variant="ghost" className="justify-start h-9 px-3 w-full font-semibold text-xs gap-2 bg-[var(--surface-subtle)] text-[var(--text-secondary)] hover:bg-[var(--border-default)]">
                     <Users size={14} /> Miembros
                   </Button>
-                  <Button variant="ghost" className="justify-start h-9 px-3 w-full font-semibold text-xs gap-2 bg-slate-50 text-slate-600 hover:bg-slate-100">
+                  <Button variant="ghost" className="justify-start h-9 px-3 w-full font-semibold text-xs gap-2 bg-[var(--surface-subtle)] text-[var(--text-secondary)] hover:bg-[var(--border-default)]">
                     <Tag size={14} /> Etiquetas
                   </Button>
-                  <Button variant="ghost" className="justify-start h-9 px-3 w-full font-semibold text-xs gap-2 bg-slate-50 text-slate-600 hover:bg-slate-100">
+                  <Button variant="ghost" className="justify-start h-9 px-3 w-full font-semibold text-xs gap-2 bg-[var(--surface-subtle)] text-[var(--text-secondary)] hover:bg-[var(--border-default)]">
                     <CheckSquare size={14} /> Checklist
                   </Button>
-                  <Button variant="ghost" className="justify-start h-9 px-3 w-full font-semibold text-xs gap-2 bg-slate-50 text-slate-600 hover:bg-slate-100">
+                  <Button variant="ghost" className="justify-start h-9 px-3 w-full font-semibold text-xs gap-2 bg-[var(--surface-subtle)] text-[var(--text-secondary)] hover:bg-[var(--border-default)]">
                     <Clock size={14} /> Fechas
                   </Button>
-                  <Button variant="ghost" className="justify-start h-9 px-3 w-full font-semibold text-xs gap-2 bg-slate-50 text-slate-600 hover:bg-slate-100">
+                  <Button variant="ghost" className="justify-start h-9 px-3 w-full font-semibold text-xs gap-2 bg-[var(--surface-subtle)] text-[var(--text-secondary)] hover:bg-[var(--border-default)]">
                     <Paperclip size={14} /> Adjunto
                   </Button>
                 </div>

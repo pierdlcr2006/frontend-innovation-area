@@ -87,21 +87,10 @@ export function AdminInnovationLinesPage() {
         disabled={innovationLines.isMutating}
       />
 
-      <section className="space-y-[var(--space-3)]">
-        <div className="flex items-center justify-between gap-[var(--space-3)]">
-          <h2 className="text-[length:var(--text-sm)] font-semibold text-[var(--text-primary)]">
-            Líneas activas
-          </h2>
-          <span className="rounded-full bg-[var(--surface-subtle)] px-[var(--space-3)] py-[var(--space-1)] text-[length:var(--text-xs)] font-semibold uppercase tracking-[var(--tracking-label)] text-[var(--text-muted)]">
-            {filteredLines.length} registros
-          </span>
-        </div>
-
-        <AdminInnovationLinesList
-          lines={filteredLines}
-          isLoading={innovationLines.isLoading}
-        />
-      </section>
+      <AdminInnovationLinesList
+        lines={filteredLines}
+        isLoading={innovationLines.isLoading}
+      />
       </PageWrapper>
 
       <Modal open={isCreateModalOpen} onOpenChange={setIsCreateModalOpen}>

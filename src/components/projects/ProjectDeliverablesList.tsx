@@ -35,14 +35,14 @@ export function ProjectDeliverablesList({ deliverables }: ProjectDeliverablesLis
           <Link 
             key={item.id} 
             to={`/projects/${projectId}/deliverables/${item.id}`}
-            className="p-4 sm:p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 group hover:bg-slate-50 transition-all cursor-pointer"
+            className="p-4 sm:p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 group hover:bg-[var(--surface-subtle)] transition-all cursor-pointer"
           >
             <div className="flex items-center gap-3 sm:gap-6">
               <div className={cn(
                 "w-1 h-12 rounded-full",
-                item.status === 'delivered' ? "bg-emerald-500" : "bg-slate-200"
+                item.status === 'delivered' ? "bg-[var(--color-success)]" : "bg-[var(--border-strong)]"
               )} />
-              <div className="p-3 bg-slate-100 rounded-xl text-[var(--text-muted)] group-hover:text-[var(--color-brand-500)] group-hover:bg-blue-50 transition-all">
+              <div className="p-3 bg-[var(--surface-subtle)] rounded-xl text-[var(--text-muted)] group-hover:text-[var(--color-brand-500)] group-hover:bg-[var(--color-brand-100)]/40 transition-all">
                 <FileText size={24} />
               </div>
               <div>
@@ -57,11 +57,11 @@ export function ProjectDeliverablesList({ deliverables }: ProjectDeliverablesLis
             
             <div className="flex items-center gap-4">
               {item.status === 'delivered' ? (
-                <div className="px-3 py-1 rounded-full bg-emerald-50 text-emerald-600 text-[10px] font-bold border border-emerald-100">
+                <div className="px-3 py-1 rounded-full bg-[var(--color-success-bg)] text-[var(--color-success)] text-[10px] font-bold border border-[var(--color-success)]/20">
                   Entregado
                 </div>
               ) : (
-                <div className="p-2 rounded-lg bg-slate-100 text-slate-400 opacity-0 group-hover:opacity-100 transition-opacity">
+                <div className="p-2 rounded-lg bg-[var(--surface-subtle)] text-[var(--text-muted)] opacity-0 group-hover:opacity-100 transition-opacity">
                   <ChevronRight size={18} />
                 </div>
               )}

@@ -4,15 +4,20 @@ import type { KanbanCard as KanbanCardType } from '../../types/kanban';
 import { MessageSquare, Paperclip, CheckSquare, Clock, AlignLeft } from 'lucide-react';
 import { Avatar } from '../ui/Avatar';
 import { cn } from '../../lib/utils';
-import { MOCK_TEAM_MEMBERS } from '../../lib/mockData';
+import { MOCK_TEAM_MEMBERS, type TeamMember } from '../../lib/mockData';
 
 interface KanbanCardProps {
   card: KanbanCardType;
   index: number;
   onClick: (card: KanbanCardType) => void;
+  /** 
+   * List of members to resolve card members.
+   * Falls back to mock data if not provided, for CDI DiariosPage compatibility.
+   */
+  membersList?: TeamMember[];
 }
 
-export function KanbanCard({ card, index, onClick }: KanbanCardProps) {
+export function KanbanCard({ card, index, onClick, membersList }: KanbanCardProps) {
   // Calculate checklist progress if any
   const totalChecklistItems = card.checklists?.reduce((acc, cl) => acc + cl.items.length, 0) || 0;
   const completedChecklistItems = card.checklists?.reduce((acc, cl) => acc + cl.items.filter(i => i.isCompleted).length, 0) || 0;
@@ -113,7 +118,8 @@ export function KanbanCard({ card, index, onClick }: KanbanCardProps) {
               {card.members && card.members.length > 0 && (
                 <div className="flex items-center -space-x-2">
                   {card.members.slice(0, 3).map((memberId) => {
-                    const member = MOCK_TEAM_MEMBERS.find(m => m.id === memberId);
+                    const resolvedMembers = membersList || MOCK_TEAM_MEMBERS;
+                    const member = resolvedMembers.find(m => m.id === memberId);
                     if (!member) return null;
                     return (
                       <Avatar 

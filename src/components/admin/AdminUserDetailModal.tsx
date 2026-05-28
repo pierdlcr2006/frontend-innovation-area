@@ -89,16 +89,22 @@ export function AdminUserDetailModal({
   useGSAP(() => {
     if (!open || isLoading || !contentRef.current) return;
 
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
     gsap.fromTo(
       contentRef.current.querySelectorAll('.detail-card'),
-      { opacity: 0, y: 18, scale: 0.98 },
+      {
+        opacity: 0,
+        y: prefersReducedMotion ? 0 : 18,
+        scale: prefersReducedMotion ? 1 : 0.98,
+      },
       {
         opacity: 1,
         y: 0,
         scale: 1,
-        duration: 0.42,
+        duration: prefersReducedMotion ? 0.05 : 0.42,
         ease: 'power3.out',
-        stagger: 0.06,
+        stagger: prefersReducedMotion ? 0 : 0.06,
       }
     );
   }, { scope: contentRef, dependencies: [open, isLoading, detail?.id], revertOnUpdate: true });

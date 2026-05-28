@@ -6,7 +6,6 @@ import { AdminDataTableFooter } from '../ui/AdminDataTableFooter';
 import { Badge } from '../ui/Badge';
 import { Button } from '../ui/Button';
 import { Card } from '../ui/Card';
-import { Skeleton } from '../ui/Skeleton';
 import { Switch } from '../ui/Switch';
 import { AdminStatusBadge, AdminUserTypeBadge } from './AdminStatusBadge';
 import { AdminUserDetailModal } from './AdminUserDetailModal';
@@ -39,16 +38,6 @@ interface AdminUsersListProps {
 
 function initials(name: string) {
   return name.split(' ').filter(Boolean).slice(0, 2).map((part) => part[0]).join('');
-}
-
-function LoadingRows({ isCompact }: { isCompact: boolean }) {
-  return (
-    <div className="space-y-[var(--space-3)]">
-      {Array.from({ length: isCompact ? 4 : 6 }, (_, index) => (
-        <Skeleton key={index} className="h-[86px] rounded-[var(--radius-lg)]" />
-      ))}
-    </div>
-  );
 }
 
 function EmptyUsers() {
@@ -166,9 +155,6 @@ export function AdminUsersList({
     }
   };
 
-  if (isCompact && isLoading) return <LoadingRows isCompact={isCompact} />;
-  if (isCompact && users.length === 0) return <EmptyUsers />;
-
   const selectedUser = users.find(u => u.id === selectedUserId);
   const details = selectedUserId ? userDetails[selectedUserId] : null;
   const isDetailLoading = selectedUserId ? loadingUserId === selectedUserId : false;
@@ -217,7 +203,7 @@ export function AdminUsersList({
       ),
     },
   ];
-  const desktopFooter = (
+  const footer = (
     <AdminDataTableFooter
       label="registros"
       totalItems={pageInfo.totalElements}
@@ -227,81 +213,47 @@ export function AdminUsersList({
       first={pageInfo.first}
       last={pageInfo.last}
       isLoading={isLoading}
+      variant={isCompact ? 'card' : 'table'}
       onPageChange={onPageChange}
     />
   );
 
   return (
     <>
-      {isCompact ? (
-        <div className="flex flex-col gap-[var(--space-4)]">
-          <div className="grid grid-cols-1 gap-[var(--space-4)]">
-            {users.map((user) => {
-              const isSelected = selectedUserId === user.id;
+      <AdminDataTable
+        items={users}
+        columns={desktopColumns}
+        getRowKey={(user) => user.id}
+        gridTemplateColumns="minmax(300px,1.35fr) 150px 160px minmax(190px,1fr) 180px"
+        footer={footer}
+        isCompact={isCompact}
+        renderCompactItem={(user) => {
+          const isSelected = selectedUserId === user.id;
 
-              return (
-                <Card 
-                  key={user.id} 
-                  className={`space-y-[var(--space-4)] border transition-all duration-200 ${isSelected ? 'border-[var(--text-primary)] shadow-[var(--shadow-card)] bg-[var(--surface-subtle)]/20' : 'border-[var(--border-subtle)] bg-[var(--surface-base)]'}`}
-                >
-                  <div className="flex items-start justify-between gap-[var(--space-3)]">
-                    <UserIdentity user={user} />
-                    <AdminStatusBadge status={user.status} />
-                  </div>
-                  <div className="flex flex-wrap gap-[var(--space-2)]">
-                    <AdminUserTypeBadge userType={user.userType} />
-                    {user.roles.map((role) => <Badge key={role} variant="neutral">{role}</Badge>)}
-                  </div>
+          return (
+            <Card
+              className={`space-y-[var(--space-4)] border transition-all duration-200 ${isSelected ? 'border-[var(--text-primary)] bg-[var(--surface-subtle)]/20 shadow-[var(--shadow-card)]' : 'border-[var(--border-subtle)] bg-[var(--surface-base)]'}`}
+            >
+              <div className="flex items-start justify-between gap-[var(--space-3)]">
+                <UserIdentity user={user} />
+                <AdminStatusBadge status={user.status} />
+              </div>
+              <div className="flex flex-wrap gap-[var(--space-2)]">
+                <AdminUserTypeBadge userType={user.userType} />
+                {user.roles.map((role) => <Badge key={role} variant="neutral">{role}</Badge>)}
+              </div>
 
-                  <div onClick={(e) => e.stopPropagation()}>
-                    <RowActions user={user} capabilities={capabilities} onView={handleViewDetail} onEdit={onEdit} onStatusChange={onStatusChange} />
-                  </div>
-                </Card>
-              );
-            })}
-          </div>
-
-          <Card className="flex flex-col gap-[var(--space-3)] rounded-[var(--radius-xl)] border border-[var(--border-default)] bg-[var(--surface-base)] p-[var(--space-4)] shadow-[var(--shadow-card)] sm:flex-row sm:items-center sm:justify-between">
-            <div className="text-xs font-bold text-[var(--text-muted)] text-center sm:text-left">
-              {pageInfo.totalElements} registros · Página {pageInfo.page + 1} de {pageInfo.totalPages}
-            </div>
-            <div className="flex gap-[var(--space-2)] justify-center sm:justify-end">
-              <Button
-                type="button"
-                variant="outlined"
-                size="sm"
-                disabled={pageInfo.first || isLoading}
-                onClick={() => onPageChange(pageInfo.page - 1)}
-                className="h-[38px] border-transparent bg-[var(--surface-base)] shadow-[var(--shadow-xs)] hover:bg-[var(--surface-subtle)]"
-              >
-                Anterior
-              </Button>
-              <Button
-                type="button"
-                variant="outlined"
-                size="sm"
-                disabled={pageInfo.last || isLoading}
-                onClick={() => onPageChange(pageInfo.page + 1)}
-                className="h-[38px] border-transparent bg-[var(--surface-base)] shadow-[var(--shadow-xs)] hover:bg-[var(--surface-subtle)]"
-              >
-                Siguiente
-              </Button>
-            </div>
-          </Card>
-        </div>
-      ) : (
-        <AdminDataTable
-          items={users}
-          columns={desktopColumns}
-          getRowKey={(user) => user.id}
-          gridTemplateColumns="minmax(300px,1.35fr) 150px 160px minmax(190px,1fr) 180px"
-          footer={desktopFooter}
-          isLoading={isLoading}
-          loadingRows={pageInfo.size}
-          emptyState={<EmptyUsers />}
-          rowClassName={(user) => selectedUserId === user.id ? 'bg-[var(--surface-subtle)]/70' : ''}
-        />
-      )}
+              <div onClick={(e) => e.stopPropagation()}>
+                <RowActions user={user} capabilities={capabilities} onView={handleViewDetail} onEdit={onEdit} onStatusChange={onStatusChange} />
+              </div>
+            </Card>
+          );
+        }}
+        isLoading={isLoading}
+        loadingRows={isCompact ? 4 : pageInfo.size}
+        emptyState={<EmptyUsers />}
+        rowClassName={(user) => selectedUserId === user.id ? 'bg-[var(--surface-subtle)]/70' : ''}
+      />
 
       <AdminUserDetailModal
         open={selectedUserId !== null}

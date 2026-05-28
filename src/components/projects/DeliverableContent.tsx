@@ -16,22 +16,22 @@ export function DeliverableContent({ deliverable }: DeliverableContentProps) {
         </h2>
         
         <div className="flex flex-wrap gap-4">
-          <div className="flex items-center gap-2 px-4 py-2.5 bg-slate-50 rounded-xl border border-slate-100 text-sm font-medium text-[var(--text-muted)]">
-            <Calendar size={18} className="text-slate-400" />
+          <div className="flex items-center gap-2 px-4 py-2.5 bg-[var(--surface-subtle)] rounded-xl border border-[var(--border-subtle)] text-sm font-medium text-[var(--text-muted)]">
+            <Calendar size={18} className="text-[var(--text-muted)]" />
             Vence <span className="text-[var(--text-primary)] ml-1 font-bold">{deliverable.info.split('Vence ')[1] || '---'}</span>
           </div>
           
-          <div className="flex items-center gap-2 px-4 py-2.5 bg-slate-50 rounded-xl border border-slate-100 text-sm font-medium text-[var(--text-muted)] hover:bg-blue-50 hover:text-[var(--color-brand-500)] hover:border-blue-100 transition-all cursor-pointer group">
-            <Paperclip size={18} className="text-slate-400 group-hover:text-[var(--color-brand-500)]" />
+          <div className="flex items-center gap-2 px-4 py-2.5 bg-[var(--surface-subtle)] rounded-xl border border-[var(--border-subtle)] text-sm font-medium text-[var(--text-muted)] hover:bg-[var(--color-brand-100)]/40 hover:text-[var(--color-brand-500)] hover:border-[var(--color-brand-200)] transition-all cursor-pointer group">
+            <Paperclip size={18} className="text-[var(--text-muted)] group-hover:text-[var(--color-brand-500)]" />
             Archivo adjunto
           </div>
         </div>
       </Card>
-
+ 
       {/* Description Section */}
       <Card className="p-5 sm:p-8 border-[var(--border-subtle)] shadow-sm">
         <div className="flex items-center gap-3 text-[var(--color-brand-500)] mb-6">
-          <div className="p-2 bg-blue-50 rounded-lg">
+          <div className="p-2 bg-[var(--color-brand-100)]/40 rounded-lg">
             <FileText size={20} />
           </div>
           <h3 className="font-bold text-lg">Descripción</h3>
@@ -40,11 +40,11 @@ export function DeliverableContent({ deliverable }: DeliverableContentProps) {
           {deliverable.description}
         </p>
       </Card>
-
+ 
       {/* Steps Section */}
       <Card className="p-5 sm:p-8 border-[var(--border-subtle)] shadow-sm">
         <div className="flex items-center gap-3 text-[var(--color-brand-500)] mb-6">
-          <div className="p-2 bg-blue-50 rounded-lg">
+          <div className="p-2 bg-[var(--color-brand-100)]/40 rounded-lg">
             <ListChecks size={20} />
           </div>
           <h3 className="font-bold text-lg">Pasos a seguir</h3>

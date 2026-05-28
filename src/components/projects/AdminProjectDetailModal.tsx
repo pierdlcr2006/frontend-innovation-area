@@ -7,33 +7,7 @@ import { Badge } from '../ui/Badge';
 import { Modal, ModalContent, ModalDescription, ModalHeader, ModalTitle } from '../ui/Modal';
 import { Skeleton } from '../ui/Skeleton';
 import { getInnovationLineLabel } from '../../lib/utils';
-
-// Local project status configuration for visual consistency
-const statusColors: Record<string, { label: string; color: string; bg: string }> = {
-  DRAFT: { label: 'Borrador', color: 'var(--text-muted)', bg: 'var(--surface-subtle)' },
-  SUBMITTED: { label: 'Presentado', color: 'var(--color-accent-600)', bg: 'var(--surface-subtle)' },
-  IN_REVIEW: { label: 'En revisión', color: 'var(--color-warning)', bg: 'var(--color-warning-bg)' },
-  APPROVED: { label: 'Aprobado', color: 'var(--color-success)', bg: 'var(--color-success-bg)' },
-  REJECTED: { label: 'Rechazado', color: 'var(--color-danger)', bg: 'var(--color-danger-bg)' },
-  INCUBATION: { label: 'En incubación', color: 'var(--color-accent-600)', bg: 'var(--surface-subtle)' },
-  COMPLETED: { label: 'Completado', color: 'var(--color-brand-500)', bg: 'var(--color-brand-50)' },
-  ARCHIVED: { label: 'Archivado', color: 'var(--text-muted)', bg: 'var(--surface-subtle)' },
-};
-
-function ProjectStatusBadge({ status }: { status: string }) {
-  const norm = String(status).toUpperCase();
-  const config = statusColors[norm] || { label: status, color: 'var(--text-muted)', bg: 'var(--surface-subtle)' };
-  
-  return (
-    <span
-      style={{ color: config.color, backgroundColor: config.bg }}
-      className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black uppercase tracking-[var(--tracking-label)]"
-    >
-      <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: config.color }} />
-      {config.label}
-    </span>
-  );
-}
+import { ProjectStatusBadge } from '../admin/AdminStatusBadge';
 
 function formatDate(value: string | null | undefined) {
   if (!value) return 'Sin fecha';
@@ -108,16 +82,22 @@ export function AdminProjectDetailModal({
   useGSAP(() => {
     if (!open || isLoading || !contentRef.current) return;
 
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
     gsap.fromTo(
       contentRef.current.querySelectorAll('.detail-card'),
-      { opacity: 0, y: 15, scale: 0.99 },
+      {
+        opacity: 0,
+        y: prefersReducedMotion ? 0 : 15,
+        scale: prefersReducedMotion ? 1 : 0.99,
+      },
       {
         opacity: 1,
         y: 0,
         scale: 1,
-        duration: 0.35,
+        duration: prefersReducedMotion ? 0.05 : 0.35,
         ease: 'power2.out',
-        stagger: 0.05,
+        stagger: prefersReducedMotion ? 0 : 0.05,
       }
     );
   }, { scope: contentRef, dependencies: [open, isLoading, detail?.id], revertOnUpdate: true });

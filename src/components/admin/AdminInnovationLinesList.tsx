@@ -1,6 +1,6 @@
 import { Layers3 } from 'lucide-react';
 import { AdminDataTable, type AdminDataTableColumn } from '../ui/AdminDataTable';
-import { Card } from '../ui/Card';
+import { AdminEmptyState } from './AdminEmptyState';
 import { InnovationLineStatusBadge } from './AdminStatusBadge';
 import type { InnovationLine } from '../../features/admin/types';
 
@@ -44,19 +44,11 @@ export function AdminInnovationLinesList({ lines, isLoading }: AdminInnovationLi
   ];
 
   const emptyState = (
-    <Card className="flex min-h-[280px] flex-col items-center justify-center gap-[var(--space-3)] border border-[var(--border-default)] text-center shadow-[var(--shadow-card)]">
-      <div className="flex h-16 w-16 items-center justify-center rounded-[var(--radius-xl)] bg-[var(--surface-subtle)] text-[var(--text-muted)]">
-        <Layers3 size={30} aria-hidden="true" />
-      </div>
-      <div>
-        <h2 className="text-[length:var(--text-base)] font-semibold text-[var(--text-primary)]">
-          Aún no hay líneas registradas
-        </h2>
-        <p className="mt-1 text-[length:var(--text-sm)] text-[var(--text-muted)]">
-          Crea la primera línea para clasificar los proyectos institucionales.
-        </p>
-      </div>
-    </Card>
+    <AdminEmptyState
+      icon={<Layers3 size={30} aria-hidden="true" />}
+      title="Aún no hay líneas registradas"
+      description="Crea la primera línea para clasificar los proyectos institucionales."
+    />
   );
 
   return (

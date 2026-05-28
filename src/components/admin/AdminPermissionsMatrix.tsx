@@ -58,12 +58,12 @@ export function AdminPermissionsMatrix({
   }
 
   return (
-    <div className="overflow-hidden rounded-[var(--radius-xl)] border border-[var(--border-default)] bg-[var(--surface-base)]">
+    <div className="overflow-hidden rounded-[var(--radius-xl)] bg-[var(--surface-base)]">
       {groups.map((group) => {
         const ModuleIcon = getModuleIcon(group.module);
 
         return (
-        <section key={group.module} className="border-b border-[var(--border-default)] p-[var(--space-4)] last:border-b-0 md:p-[var(--space-5)]">
+        <section key={group.module} className="p-[var(--space-4)] md:p-[var(--space-5)]">
           <div className="mb-[var(--space-4)] flex items-center justify-between gap-[var(--space-3)]">
             <div className="flex min-w-0 items-center gap-[var(--space-3)]">
               <span className="flex size-8 shrink-0 items-center justify-center rounded-[var(--radius-sm)] bg-[var(--color-brand-500)] text-[var(--text-inverse)]">
@@ -83,11 +83,11 @@ export function AdminPermissionsMatrix({
                 <Button
                   key={permission.code}
                   type="button"
-                  variant="outlined"
+                  variant="ghost"
                   aria-pressed={isSelected}
                   aria-disabled={disabled}
                   className={[
-                    'h-auto min-h-[76px] w-full items-center justify-between rounded-[var(--radius-md)] border-[var(--border-default)] px-[var(--space-4)] py-[var(--space-3)] normal-case tracking-normal shadow-none',
+                    'h-auto min-h-[76px] w-full items-center justify-between rounded-[var(--radius-md)] px-[var(--space-4)] py-[var(--space-3)] normal-case tracking-normal shadow-none',
                     'bg-[var(--surface-base)] hover:bg-[var(--surface-subtle)]',
                     isSelected && 'bg-[var(--surface-base)]',
                     disabled && 'cursor-not-allowed hover:bg-[var(--surface-base)]',

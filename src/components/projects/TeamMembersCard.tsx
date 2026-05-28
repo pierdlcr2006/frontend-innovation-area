@@ -14,7 +14,7 @@ export function TeamMembersCard({ members }: TeamMembersCardProps) {
   const [isManageModalOpen, setIsManageModalOpen] = useState(false);
 
   return (
-    <Card className="p-6 bg-white border-[var(--border-subtle)] shadow-sm relative overflow-hidden">
+    <Card className="p-6 bg-[var(--surface-base)] border-[var(--border-subtle)] shadow-sm relative overflow-hidden">
       <div className="flex items-center justify-between mb-6">
         <div className="flex items-center gap-2 min-w-0 flex-1">
           <Users size={20} className="text-[var(--color-brand-500)] shrink-0" />
@@ -24,7 +24,8 @@ export function TeamMembersCard({ members }: TeamMembersCardProps) {
         {/* Manage Button — Replaces the member count */}
         <Button 
           onClick={() => setIsManageModalOpen(true)}
-          className="w-10 h-10 rounded-2xl bg-[var(--text-primary)] hover:bg-[var(--btn-primary-hover)] hover:scale-110 transition-all shadow-lg active:scale-95 group shrink-0 ml-2 border-none p-0 flex items-center justify-center text-white"
+          variant="navy"
+          className="w-10 h-10 px-0 rounded-2xl hover:scale-110 transition-all shadow-lg active:scale-95 group shrink-0 ml-2 border-none flex items-center justify-center text-[var(--text-inverse)]"
           title="Gestionar equipo"
         >
           <Settings size={20} className="group-hover:rotate-90 transition-transform duration-500" />
@@ -38,8 +39,8 @@ export function TeamMembersCard({ members }: TeamMembersCardProps) {
               <div className="relative">
                 <Avatar src={member.avatar} fallback={member.name[0]} size="sm" />
                 {member.isLeader && (
-                  <div className="absolute -top-1 -right-1 w-4 h-4 bg-amber-400 rounded-full border-2 border-white flex items-center justify-center" title="Líder">
-                    <span className="text-[8px] text-white font-bold">★</span>
+                  <div className="absolute -top-1 -right-1 w-4 h-4 bg-[var(--color-warning)] rounded-full border-2 border-[var(--surface-base)] flex items-center justify-center" title="Líder">
+                    <span className="text-[8px] text-[var(--text-inverse)] font-bold">★</span>
                   </div>
                 )}
               </div>

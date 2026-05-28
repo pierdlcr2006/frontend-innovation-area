@@ -23,9 +23,10 @@ export function RocketUploadModal({ isOpen, onClose, onUploadSuccess, currentFil
 
   useGSAP(() => {
     if (isOpen) {
+      const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       gsap.fromTo(modalRef.current, 
-        { opacity: 0, scale: 0.9 },
-        { opacity: 1, scale: 1, duration: 0.4, ease: 'back.out(1.7)' }
+        { opacity: 0, scale: prefersReducedMotion ? 1 : 0.9 },
+        { opacity: 1, scale: 1, duration: prefersReducedMotion ? 0.05 : 0.4, ease: 'back.out(1.7)' }
       );
     }
   }, { dependencies: [isOpen] });
@@ -40,6 +41,13 @@ export function RocketUploadModal({ isOpen, onClose, onUploadSuccess, currentFil
     if (!file && !currentFileName) return;
     
     setIsUploading(true);
+
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReducedMotion) {
+      onUploadSuccess(file?.name || 'Archivo_actualizado.pdf');
+      resetAndClose();
+      return;
+    }
 
     const tl = gsap.timeline({
       onComplete: () => {
@@ -81,7 +89,6 @@ export function RocketUploadModal({ isOpen, onClose, onUploadSuccess, currentFil
 
   const resetAndClose = () => {
     onClose();
-    // Small delay to allow modal close animation before resetting state
     setTimeout(() => {
       setFile(null);
       setIsUploading(false);
@@ -93,35 +100,35 @@ export function RocketUploadModal({ isOpen, onClose, onUploadSuccess, currentFil
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
       <div 
-        className="absolute inset-0 bg-slate-900/60 backdrop-blur-sm" 
+        className="absolute inset-0 bg-[var(--surface-overlay)] backdrop-blur-sm" 
         onClick={isUploading ? undefined : resetAndClose}
       />
       
       <div 
         ref={modalRef}
-        className="relative w-full max-w-md bg-white rounded-[32px] shadow-2xl overflow-hidden"
+        className="relative w-full max-w-md bg-[var(--surface-base)] rounded-[var(--radius-xl)] shadow-[var(--shadow-modal)] overflow-hidden"
       >
         <Button 
           variant="ghost"
           onClick={resetAndClose}
           disabled={isUploading}
-          className="absolute top-6 right-6 p-2 h-auto w-auto rounded-full hover:bg-slate-100 transition-colors z-10 disabled:opacity-0 border-none shrink-0"
+          className="absolute top-6 right-6 p-2 h-auto w-auto rounded-full hover:bg-[var(--surface-subtle)] transition-colors z-10 disabled:opacity-0 border-none shrink-0"
         >
-          <X size={20} className="text-slate-400" />
+          <X size={20} className="text-[var(--text-muted)]" />
         </Button>
 
         <div className="p-8 pt-12 min-h-[400px] flex flex-col items-center justify-center text-center">
           
           {/* Main Content */}
           <div ref={contentRef} className={cn("w-full flex flex-col items-center", isUploading && "pointer-events-none")}>
-            <div className="w-20 h-20 bg-[var(--color-brand-50)] text-[var(--color-brand-500)] rounded-3xl flex items-center justify-center mb-6">
+            <div className="w-20 h-20 bg-[var(--color-brand-50)] text-[var(--color-brand-500)] rounded-[var(--radius-md)] flex items-center justify-center mb-6">
               <Upload size={40} />
             </div>
             
             <h2 className="text-2xl font-black text-[var(--text-primary)] mb-2">
               {currentFileName ? 'Reemplazar entrega' : 'Subir entregable'}
             </h2>
-            <p className="text-sm text-slate-500 mb-8 max-w-[280px]">
+            <p className="text-sm text-[var(--text-muted)] mb-8 max-w-[280px]">
               {currentFileName 
                 ? `Estás reemplazando "${currentFileName}"` 
                 : 'Arrastra tu archivo aquí o haz clic para buscar en tu equipo'}
@@ -135,24 +142,24 @@ export function RocketUploadModal({ isOpen, onClose, onUploadSuccess, currentFil
                 accept=".pdf,.doc,.docx,.zip"
               />
               <div className={cn(
-                "w-full py-10 border-2 border-dashed rounded-2xl transition-all flex flex-col items-center justify-center gap-2",
+                "w-full py-10 border-2 border-dashed rounded-[var(--radius-md)] transition-all flex flex-col items-center justify-center gap-2",
                 file 
-                  ? "border-emerald-200 bg-emerald-50/50" 
-                  : "border-slate-200 group-hover:border-[var(--color-brand-300)] group-hover:bg-slate-50"
+                  ? "border-[var(--color-success)] bg-[var(--color-success-bg)]" 
+                  : "border-[var(--border-default)] group-hover:border-[var(--border-strong)] group-hover:bg-[var(--surface-subtle)]"
               )}>
                 {file ? (
                   <>
-                    <FileText size={32} className="text-emerald-500" />
-                    <span className="text-sm font-bold text-emerald-700 truncate max-w-[200px]">
+                    <FileText size={32} className="text-[var(--color-success)]" />
+                    <span className="text-sm font-bold text-[var(--color-success)] truncate max-w-[200px]">
                       {file.name}
                     </span>
                   </>
                 ) : (
                   <>
-                    <div className="w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center text-slate-400 group-hover:text-[var(--color-brand-500)] group-hover:bg-white transition-all">
+                    <div className="w-10 h-10 rounded-full bg-[var(--surface-subtle)] flex items-center justify-center text-[var(--text-muted)] group-hover:text-[var(--color-brand-500)] group-hover:bg-[var(--surface-base)] transition-all">
                       <Upload size={20} />
                     </div>
-                    <span className="text-xs font-bold text-slate-400 group-hover:text-slate-600">
+                    <span className="text-xs font-bold text-[var(--text-muted)] group-hover:text-[var(--text-secondary)]">
                       Seleccionar archivo
                     </span>
                   </>
@@ -161,12 +168,10 @@ export function RocketUploadModal({ isOpen, onClose, onUploadSuccess, currentFil
             </label>
 
             <Button 
+              variant="navy"
               onClick={handleUpload}
               disabled={!file && !currentFileName}
-              className={cn(
-                "w-full mt-8 rounded-2xl h-14 font-bold text-white shadow-lg transition-all active:scale-95 disabled:opacity-50 disabled:pointer-events-none border-none",
-                file ? "bg-[var(--color-brand-500)] shadow-[var(--color-brand-200)] hover:brightness-110" : "bg-slate-800 hover:bg-slate-900"
-              )}
+              className="w-full mt-8 rounded-[var(--radius-md)] h-14 font-bold text-[var(--text-inverse)] shadow-[var(--shadow-card)] transition-all active:scale-95 disabled:opacity-50 disabled:pointer-events-none border-none shrink-0"
             >
               {currentFileName ? 'Actualizar entrega' : 'Enviar ahora'}
             </Button>
@@ -175,7 +180,7 @@ export function RocketUploadModal({ isOpen, onClose, onUploadSuccess, currentFil
           {/* Rocket Animation Layer */}
           <div 
             ref={rocketRef} 
-            className="absolute inset-0 flex flex-col items-center justify-center hidden bg-white pointer-events-none"
+            className="absolute inset-0 flex flex-col items-center justify-center hidden bg-[var(--surface-base)] pointer-events-none"
           >
             <div className="relative">
               <Rocket size={80} className="text-[var(--color-brand-500)] rotate-[-45deg]" />
@@ -189,13 +194,13 @@ export function RocketUploadModal({ isOpen, onClose, onUploadSuccess, currentFil
           {/* Success Message */}
           <div 
             ref={successRef} 
-            className="absolute inset-0 flex flex-col items-center justify-center hidden bg-white pointer-events-none"
+            className="absolute inset-0 flex flex-col items-center justify-center hidden bg-[var(--surface-base)] pointer-events-none"
           >
-            <div className="w-24 h-24 bg-emerald-50 text-emerald-500 rounded-full flex items-center justify-center mb-6 shadow-sm">
+            <div className="w-24 h-24 bg-[var(--color-success-bg)] text-[var(--color-success)] rounded-full flex items-center justify-center mb-6 shadow-[var(--shadow-xs)]">
               <CheckCircle2 size={56} />
             </div>
             <h3 className="text-2xl font-black text-[var(--text-primary)]">¡Éxito total!</h3>
-            <p className="text-sm text-slate-500 mt-2 font-medium">Tu archivo se ha subido correctamente</p>
+            <p className="text-sm text-[var(--text-muted)] mt-2 font-medium">Tu archivo se ha subido correctamente</p>
           </div>
 
         </div>

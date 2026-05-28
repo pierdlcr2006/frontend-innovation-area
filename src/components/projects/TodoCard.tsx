@@ -10,14 +10,14 @@ export function TodoCard({ deliverables }: TodoCardProps) {
   const pendingTasks = deliverables.filter(d => d.status === 'pending');
 
   return (
-    <Card className="p-6 bg-white border-[var(--border-subtle)] shadow-sm">
+    <Card className="p-6 bg-[var(--surface-base)] border-[var(--border-subtle)] shadow-sm">
       <div className="flex items-center justify-between mb-6">
         <div className="flex items-center gap-2">
           <ClipboardCheck size={20} style={{ color: 'var(--icon-default-color)' }} />
           <h3 className="font-bold text-[var(--text-primary)]">Por hacer</h3>
         </div>
         <span 
-          className="w-5 h-5 text-white text-[10px] font-bold flex items-center justify-center rounded-full"
+          className="w-5 h-5 text-[var(--text-inverse)] text-[10px] font-bold flex items-center justify-center rounded-full"
           style={{ backgroundColor: 'var(--icon-default-color)' }}
         >
           {pendingTasks.length}
@@ -28,7 +28,7 @@ export function TodoCard({ deliverables }: TodoCardProps) {
         {pendingTasks.length > 0 ? (
           pendingTasks.map(task => (
             <div key={task.id} className="flex gap-3 group cursor-pointer">
-              <div className="w-1.5 h-1.5 rounded-full mt-2 shrink-0 bg-orange-500" />
+              <div className="w-1.5 h-1.5 rounded-full mt-2 shrink-0 bg-[var(--color-warning)]" />
               <div>
                 <p className="text-sm font-bold text-[var(--text-primary)] leading-tight group-hover:text-[var(--text-hover)]">
                   {task.title}

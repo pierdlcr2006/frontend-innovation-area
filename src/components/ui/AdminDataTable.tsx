@@ -19,6 +19,10 @@ type AdminDataTableProps<T> = {
   footer?: ReactNode;
   cardClassName?: string;
   rowClassName?: string | ((item: T, index: number) => string);
+  isCompact?: boolean;
+  compactClassName?: string;
+  compactGridClassName?: string;
+  renderCompactItem?: (item: T, index: number) => ReactNode;
   isLoading?: boolean;
   loadingRows?: number;
   loadingRowClassName?: string;
@@ -33,6 +37,10 @@ export function AdminDataTable<T>({
   footer,
   cardClassName,
   rowClassName,
+  isCompact = false,
+  compactClassName,
+  compactGridClassName,
+  renderCompactItem,
   isLoading = false,
   loadingRows = 5,
   loadingRowClassName,
@@ -40,6 +48,37 @@ export function AdminDataTable<T>({
 }: AdminDataTableProps<T>) {
   const gridStyle: CSSProperties = { gridTemplateColumns };
   const showEmptyState = !isLoading && items.length === 0 && emptyState;
+
+  if (isCompact && renderCompactItem) {
+    return (
+      <div className={cn('flex flex-col gap-[var(--space-4)]', compactClassName)}>
+        {isLoading && (
+          <div className="space-y-[var(--space-3)]">
+            {Array.from({ length: loadingRows }, (_, index) => (
+              <Skeleton
+                key={index}
+                className={cn('h-[86px] rounded-[var(--radius-lg)]', loadingRowClassName)}
+              />
+            ))}
+          </div>
+        )}
+
+        {showEmptyState && emptyState}
+
+        {!isLoading && !showEmptyState && (
+          <div className={cn('grid grid-cols-1 gap-[var(--space-4)]', compactGridClassName)}>
+            {items.map((item, index) => (
+              <div key={getRowKey(item, index)}>
+                {renderCompactItem(item, index)}
+              </div>
+            ))}
+          </div>
+        )}
+
+        {!isLoading && !showEmptyState && footer}
+      </div>
+    );
+  }
 
   return (
     <Card className={cn('overflow-hidden rounded-[var(--radius-xl)] border border-[var(--border-default)] bg-[var(--surface-base)] p-0 shadow-[var(--shadow-card)]', cardClassName)}>

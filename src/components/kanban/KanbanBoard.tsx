@@ -6,13 +6,16 @@ import { KanbanList } from './KanbanList';
 import { Plus } from 'lucide-react';
 import { Button } from '../ui/Button';
 import { Input } from '../ui/Input';
+import type { TeamMember } from '../../lib/mockData';
 
 interface KanbanBoardProps {
   initialBoard: KanbanBoardType;
   onCardClick: (card: KanbanCard) => void;
+  /** List of members to resolve card members. Falls back to mock data if not provided. */
+  membersList?: TeamMember[];
 }
 
-export function KanbanBoard({ initialBoard, onCardClick }: KanbanBoardProps) {
+export function KanbanBoard({ initialBoard, onCardClick, membersList }: KanbanBoardProps) {
   const [board, setBoard] = useState<KanbanBoardType>(initialBoard);
   const [isAddingList, setIsAddingList] = useState(false);
   const [newListTitle, setNewListTitle] = useState('');
@@ -107,7 +110,7 @@ export function KanbanBoard({ initialBoard, onCardClick }: KanbanBoardProps) {
         {/* Subtle Grid Overlay */}
         <div className="absolute inset-0 opacity-10 pointer-events-none" 
              style={{ backgroundImage: 'radial-gradient(var(--color-accent-400) 1px, transparent 1px)', backgroundSize: '32px 32px' }} 
-        />
+         />
 
         <Droppable droppableId="board" type="column" direction="horizontal">
           {(provided) => (
@@ -130,6 +133,7 @@ export function KanbanBoard({ initialBoard, onCardClick }: KanbanBoardProps) {
                           dragHandleProps={dragProvided.dragHandleProps}
                           onCardClick={onCardClick} 
                           onAddCard={handleAddCard}
+                          membersList={membersList}
                         />
                       </div>
                     )}
@@ -147,7 +151,7 @@ export function KanbanBoard({ initialBoard, onCardClick }: KanbanBoardProps) {
                           value={newListTitle}
                           onChange={(e) => setNewListTitle(e.target.value)}
                           placeholder="Nombre de la lista..."
-                          className="w-full h-10 px-3 bg-slate-50 border border-slate-200 rounded-[var(--radius-md)] text-sm font-bold text-[var(--text-primary)] focus:bg-white focus:border-[var(--color-brand-400)] focus:ring-4 focus:ring-[var(--color-brand-500)]/10 outline-none transition-all placeholder:font-normal"
+                          className="w-full h-10 px-3 bg-[var(--surface-subtle)] border border-[var(--border-default)] rounded-[var(--radius-md)] text-sm font-bold text-[var(--text-primary)] focus:bg-[var(--surface-base)] focus:border-[var(--color-brand-400)] focus:ring-4 focus:ring-[var(--color-brand-500)]/10 outline-none transition-all placeholder:font-normal"
                           autoFocus
                         />
                         <div className="flex gap-2">
@@ -160,9 +164,9 @@ export function KanbanBoard({ initialBoard, onCardClick }: KanbanBoardProps) {
                     <Button 
                       variant="ghost"
                       onClick={() => setIsAddingList(true)}
-                      className="w-full flex items-center justify-start gap-3 p-4 h-auto rounded-[var(--radius-lg)] border-2 border-dashed border-white/20 text-white/50 font-black text-sm hover:border-white/40 hover:text-white/80 hover:bg-white/5 transition-all group"
+                      className="w-full flex items-center justify-start gap-3 p-4 h-auto rounded-[var(--radius-lg)] border-2 border-dashed border-[var(--text-inverse)]/20 text-[var(--text-inverse)]/50 font-black text-sm hover:border-[var(--text-inverse)]/40 hover:text-[var(--text-inverse)]/80 hover:bg-[var(--text-inverse)]/5 transition-all group"
                     >
-                      <div className="p-1 rounded-[var(--radius-sm)] bg-white/10 group-hover:bg-white/20 transition-colors">
+                      <div className="p-1 rounded-[var(--radius-sm)] bg-[var(--text-inverse)]/10 group-hover:bg-[var(--text-inverse)]/20 transition-colors">
                         <Plus size={18} />
                       </div>
                       <span>Añadir otra lista</span>
@@ -178,3 +182,4 @@ export function KanbanBoard({ initialBoard, onCardClick }: KanbanBoardProps) {
     </DragDropContext>
   );
 }
+
