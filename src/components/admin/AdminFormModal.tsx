@@ -26,6 +26,15 @@ function getTodayDate() {
   return new Date().toISOString().slice(0, 10);
 }
 
+function formatDateEs(dateStr?: string | null): string {
+  if (!dateStr) return '';
+  const parts = dateStr.split('-');
+  if (parts.length === 3) {
+    return `${parts[2]}/${parts[1]}/${parts[0]}`;
+  }
+  return dateStr;
+}
+
 function mapIdToCode(idOrCode: string | null | undefined): string {
   if (!idOrCode) return 'SUSTAINABILITY';
   const upper = idOrCode.trim().toUpperCase();
@@ -134,7 +143,7 @@ function parseTags(value: string) {
 interface AdminFormModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  type: 'user' | 'team' | 'project' | 'innovation_line';
+  type: 'user' | 'team' | 'project' | 'innovation_line' | 'stage';
   initialData?: any;
   isSaving: boolean;
   
@@ -178,6 +187,13 @@ export function AdminFormModal({
     endDate: getTodayDate(),
   });
   const [lineValues, setLineValues] = useState({ code: '', name: '', description: '' });
+  const [stageValues, setStageValues] = useState({
+    name: '',
+    description: '',
+    startDate: getTodayDate(),
+    endDate: getTodayDate(),
+    orderIndex: 1,
+  });
 
   const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -215,6 +231,14 @@ export function AdminFormModal({
           name: initialData?.name ?? '',
           description: initialData?.description ?? '',
         });
+      } else if (type === 'stage') {
+        setStageValues({
+          name: initialData?.name ?? '',
+          description: initialData?.description ?? '',
+          startDate: initialData?.startDate ? String(initialData.startDate).slice(0, 10) : getTodayDate(),
+          endDate: initialData?.endDate ? String(initialData.endDate).slice(0, 10) : getTodayDate(),
+          orderIndex: initialData?.orderIndex ?? 1,
+        });
       }
     }
   }, [open, type, initialData]);
@@ -235,8 +259,15 @@ export function AdminFormModal({
         description: submitted && !lineValues.description.trim() ? 'Ingresa una descripción.' : '',
       };
     }
+    if (type === 'stage') {
+      return {
+        name: submitted && !stageValues.name.trim() ? 'Ingresa un nombre para la etapa.' : '',
+        startDate: submitted && !stageValues.startDate ? 'Ingresa una fecha de inicio.' : '',
+        endDate: submitted && !stageValues.endDate ? 'Ingresa una fecha de fin.' : '',
+      };
+    }
     return {};
-  }, [teamValues, lineValues, submitted, type]);
+  }, [teamValues, lineValues, stageValues, submitted, type]);
 
   const hasErrors = Object.values(errors).some(Boolean);
 
@@ -329,6 +360,27 @@ export function AdminFormModal({
         if (result !== null) {
           onOpenChange(false);
         }
+      } else if (type === 'stage') {
+        const { name, description, startDate, endDate, orderIndex } = stageValues;
+        if (!name || !startDate || !endDate || orderIndex === undefined) return;
+
+        if (new Date(endDate).getTime() < new Date(startDate).getTime()) {
+          setError('La fecha de fin no puede ser anterior a la fecha de inicio.');
+          return;
+        }
+
+        const payload = {
+          name,
+          description,
+          startDate,
+          endDate,
+          orderIndex
+        };
+
+        const result = await onSubmit(payload, initialData?.id);
+        if (result !== null) {
+          onOpenChange(false);
+        }
       }
     } catch (err: any) {
       setError(err?.message || 'Ocurrió un error inesperado al guardar los cambios.');
@@ -365,6 +417,14 @@ export function AdminFormModal({
           title: 'Crear línea de innovación',
           description: 'Registra el código, nombre y descripción que usarán los proyectos para su clasificación.',
           sizeClass: 'max-w-[620px]',
+        };
+      case 'stage':
+        return {
+          title: isEdit ? 'Editar etapa del proyecto' : 'Añadir etapa del proyecto',
+          description: isEdit
+            ? 'Modifica los detalles de la etapa seleccionada.'
+            : 'Agrega una nueva fase al cronograma de desarrollo del proyecto.',
+          sizeClass: 'max-w-lg',
         };
     }
   }, [type, isEdit]);
@@ -621,6 +681,98 @@ export function AdminFormModal({
       );
     }
 
+    if (type === 'stage') {
+      const setField = (field: string, val: any) => {
+        setStageValues((current) => ({ ...current, [field]: val }));
+      };
+
+      const projStart = initialData?.projectStartDate;
+      const projEnd = initialData?.projectEndDate;
+
+      const startDateLabel = projStart 
+        ? `Fecha de inicio (Proyecto: ${formatDateEs(projStart)})`
+        : 'Fecha de inicio';
+
+      const endDateLabel = projEnd
+        ? `Fecha de fin (Proyecto: ${formatDateEs(projEnd)})`
+        : 'Fecha de fin';
+
+      return (
+        <div className="space-y-4 text-xs">
+          <div data-modal-step className="space-y-1">
+            <label className="block text-[10px] font-black uppercase tracking-[0.08em] text-[var(--text-muted)] mb-1.5">
+              Nombre de la etapa
+            </label>
+            <Input
+              value={stageValues.name}
+              onChange={(e) => setField('name', e.target.value)}
+              placeholder="Ej: Diseño UX/UI"
+              error={errors.name}
+              className="text-xs h-10 border-[var(--border-default)] bg-[var(--surface-base)] focus:border-[var(--border-accent)]"
+              required
+            />
+          </div>
+
+          <div data-modal-step className="space-y-1">
+            <label className="mb-1.5 block text-[10px] font-black uppercase tracking-[0.08em] text-[var(--text-muted)]">
+              Descripción de la etapa
+            </label>
+            <Textarea
+              value={stageValues.description}
+              onChange={(e) => setField('description', e.target.value)}
+              placeholder="Describa brevemente qué se realizará en esta etapa..."
+              className="min-h-[80px] border-[var(--border-default)] bg-[var(--surface-base)] text-xs placeholder:text-[var(--text-muted)] focus:border-[var(--border-accent)]"
+            />
+          </div>
+
+          <div data-modal-step className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div className="space-y-1">
+              <label className="mb-1.5 block text-[10px] font-black uppercase tracking-[0.08em] text-[var(--text-muted)]">
+                {startDateLabel}
+              </label>
+              <Input
+                type="date"
+                value={stageValues.startDate}
+                onChange={(e) => setField('startDate', e.target.value)}
+                error={errors.startDate}
+                className="h-10 border-[var(--border-default)] bg-[var(--surface-base)] text-xs focus:border-[var(--border-accent)]"
+                required
+              />
+            </div>
+
+            <div className="space-y-1">
+              <label className="mb-1.5 block text-[10px] font-black uppercase tracking-[0.08em] text-[var(--text-muted)]">
+                {endDateLabel}
+              </label>
+              <Input
+                type="date"
+                value={stageValues.endDate}
+                onChange={(e) => setField('endDate', e.target.value)}
+                min={stageValues.startDate}
+                error={errors.endDate}
+                className="h-10 border-[var(--border-default)] bg-[var(--surface-base)] text-xs focus:border-[var(--border-accent)]"
+                required
+              />
+            </div>
+          </div>
+
+          <div data-modal-step className="space-y-1">
+            <label className="block text-[10px] font-black uppercase tracking-[0.08em] text-[var(--text-muted)] mb-1.5">
+              Índice de orden
+            </label>
+            <Input
+              type="number"
+              min={1}
+              value={stageValues.orderIndex}
+              onChange={(e) => setField('orderIndex', parseInt(e.target.value) || 1)}
+              className="text-xs h-10 border-[var(--border-default)] bg-[var(--surface-base)] focus:border-[var(--border-accent)]"
+              required
+            />
+          </div>
+        </div>
+      );
+    }
+
     return null;
   };
 
@@ -644,6 +796,9 @@ export function AdminFormModal({
     } else if (type === 'innovation_line') {
       label = 'Crear línea';
       IconComponent = Plus;
+    } else if (type === 'stage') {
+      label = isEdit ? 'Guardar Cambios' : 'Añadir Etapa';
+      IconComponent = isEdit ? Save : Plus;
     }
 
     return { label, IconComponent };

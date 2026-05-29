@@ -36,7 +36,7 @@
   /* ═══════════════════════════════════════════════════════
      ESTADOS SEMÁNTICOS
      ═══════════════════════════════════════════════════════ */
-  --color-success:      #10b981;
+  --color-success:      #16a34a;
   --color-success-bg:   #f0fdf4;
   --color-warning:      #f59e0b;
   --color-warning-bg:   #fffbeb;
@@ -194,4 +194,3 @@
   --progress-fill:   var(--color-accent-500);
   --progress-radius: var(--radius-full);
 }
-

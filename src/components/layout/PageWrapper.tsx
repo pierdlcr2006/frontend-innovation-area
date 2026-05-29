@@ -42,7 +42,7 @@ export function PageWrapper({ children, className, title, subtitle, titleIcon, b
       )}
     >
       {(title || subtitle || titleIcon || breadcrumbs || action) && (
-        <div className={cn("page-header mb-8 flex flex-col gap-4", fullWidth && "p-6 lg:p-8 pb-0")}>
+        <div className={cn("page-header flex flex-col gap-4 mb-8", fullWidth ? "p-4 lg:p-6 pb-0 mb-3" : "")}>
           {breadcrumbs && <Breadcrumbs items={breadcrumbs as any} />}
           {(title || subtitle || titleIcon || action) && (
             <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
@@ -67,7 +67,7 @@ export function PageWrapper({ children, className, title, subtitle, titleIcon, b
           )}
         </div>
       )}
-      <div className={cn("flex flex-col gap-6 content-section", fullWidth ? "h-[calc(100%-120px)] p-0" : "")}>
+      <div className={cn("content-section", fullWidth ? "p-0" : "flex flex-col gap-6")}>
         {children}
       </div>
     </div>

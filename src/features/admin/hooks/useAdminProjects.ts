@@ -108,10 +108,23 @@ export function useAdminProjects(filters: AdminProjectSearchParams) {
     }
   }, [accessToken]);
 
-  const addStage = useCallback(async (projectId: string, name: string, description: string, orderIndex: number) => {
+  const addStage = useCallback(async (
+    projectId: string,
+    name: string,
+    description: string,
+    orderIndex: number,
+    startDate?: string,
+    endDate?: string
+  ) => {
     setState((curr) => ({ ...curr, isMutating: true }));
     try {
-      const newStage = await projectsApi.addProjectStage(accessToken, projectId, { name, description, orderIndex });
+      const newStage = await projectsApi.addProjectStage(accessToken, projectId, {
+        name,
+        description,
+        orderIndex,
+        startDate,
+        endDate
+      });
       setState((curr) => {
         if (curr.selectedProject && curr.selectedProject.id === projectId) {
           const stages = [...(curr.selectedProject.stages || []), newStage].sort((a, b) => a.orderIndex - b.orderIndex);

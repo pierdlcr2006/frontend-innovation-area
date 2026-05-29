@@ -17,7 +17,7 @@ import { useAuthStore } from '../../store/useAuthStore';
 import { cn } from '../../lib/utils';
 import { AdminEmptyState } from './AdminEmptyState';
 import { Avatar } from '../ui/Avatar';
-import { Badge, type BadgeProps } from '../ui/Badge';
+import { Badge } from '../ui/Badge';
 import { Button } from '../ui/Button';
 import { Card } from '../ui/Card';
 import { FeedbackAlert } from '../ui/FeedbackAlert';
@@ -63,16 +63,6 @@ function getInitials(name: string): string {
       .map((part) => part[0]?.toUpperCase())
       .join('') || 'CD'
   );
-}
-
-function getInvitationStatusVariant(status: string): BadgeProps['variant'] {
-  const normalized = status.toUpperCase();
-
-  if (normalized === 'ACCEPTED') return 'success';
-  if (normalized === 'PENDING') return 'warning';
-  if (normalized === 'CANCELLED' || normalized === 'REJECTED') return 'danger';
-  if (normalized === 'EXPIRED') return 'neutral';
-  return 'info';
 }
 
 function isCancelableInvitation(status: string): boolean {
@@ -384,12 +374,16 @@ export function AdminTeamInvitationsBoard() {
                             {...dragProvided.draggableProps}
                             {...dragProvided.dragHandleProps}
                             className={cn(
-                              'flex min-h-[76px] items-center gap-[var(--space-3)] rounded-[var(--radius-lg)] border border-[var(--border-default)] bg-[var(--surface-base)] p-[var(--space-3)] shadow-[var(--shadow-xs)] transition-all',
-                              snapshot.isDragging && 'border-[var(--border-accent)] shadow-[var(--shadow-elevated)]'
+                              'flex min-h-[76px] items-center gap-[var(--space-3)] rounded-[var(--radius-lg)] border border-[var(--border-default)] bg-[var(--surface-base)] p-[var(--space-3)] shadow-[var(--shadow-xs)] transition-all hover:border-[var(--border-accent)]',
+                              snapshot.isDragging && 'border-[var(--color-accent-400)] shadow-[var(--shadow-elevated)]'
                             )}
                           >
                             <GripVertical size={18} className="shrink-0 text-[var(--text-disabled)]" aria-hidden="true" />
-                            <Avatar fallback={getInitials(user.fullName)} size="sm" />
+                            <Avatar
+                              fallback={getInitials(user.fullName)}
+                              size="sm"
+                              className="border-[var(--border-subtle)] bg-[var(--surface-subtle)]"
+                            />
                             <div className="min-w-0 flex-1">
                               <p className="truncate text-[length:var(--text-sm)] font-black text-[var(--text-primary)]">
                                 {user.fullName}
@@ -398,11 +392,19 @@ export function AdminTeamInvitationsBoard() {
                                 {user.institutionalEmail}
                               </p>
                               <div className="mt-1 flex flex-wrap gap-[var(--space-1)]">
-                                <Badge size="sm" variant={user.status === 'ACTIVE' ? 'success' : 'neutral'}>
+                                <Badge
+                                  appearance="feedback"
+                                  size="sm"
+                                  variant={user.status === 'ACTIVE' ? 'success' : 'neutral'}
+                                >
                                   {user.status}
                                 </Badge>
                                 {user.campusCode && (
-                                  <Badge size="sm" variant="info">
+                                  <Badge
+                                    appearance="feedback"
+                                    size="sm"
+                                    variant="info"
+                                  >
                                     {user.campusCode}
                                   </Badge>
                                 )}
@@ -525,49 +527,39 @@ export function AdminTeamInvitationsBoard() {
                         variant="ghost"
                         fullWidth
                         onClick={() => toggleTeam(team.id)}
-                        className="h-auto min-h-[88px] justify-between rounded-none bg-[var(--color-brand-500)] px-[var(--space-4)] py-[var(--space-3)] text-[var(--text-inverse)] normal-case tracking-normal hover:bg-[var(--color-brand-500)] hover:text-[var(--text-inverse)] hover:brightness-110"
+                        className="h-auto min-h-[88px] justify-between rounded-none bg-[var(--surface-base)] px-[var(--space-4)] py-[var(--space-3)] text-[var(--text-primary)] normal-case tracking-normal hover:bg-[var(--surface-subtle)] hover:text-[var(--text-primary)]"
                       >
                         <span className="flex min-w-0 items-center gap-[var(--space-3)] text-left">
-                          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-[var(--color-brand-100)] text-[var(--color-brand-700)]">
+                          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-[var(--surface-subtle)] text-[var(--text-primary)]">
                             <Users size={18} aria-hidden="true" />
                           </span>
                           <span className="min-w-0">
-                            <span className="block truncate text-[length:var(--text-sm)] font-black text-[var(--text-inverse)]">
+                            <span className="block truncate text-[length:var(--text-sm)] font-black text-[var(--text-primary)]">
                               {team.name}
                             </span>
                             <span className="mt-1 flex flex-wrap gap-[var(--space-1)]">
                               {team.campusCode && (
                                 <Badge
+                                  appearance="feedback"
                                   size="sm"
-                                  variant="neutral"
-                                  className="border border-[var(--color-accent-400)]/30 bg-[var(--color-accent-400)]/10 text-[var(--color-accent-400)]"
+                                  variant="info"
                                 >
                                   {team.campusCode}
                                 </Badge>
                               )}
                               {team.status && (
                                 <Badge
+                                  appearance="feedback"
                                   size="sm"
-                                  variant="neutral"
-                                  className={cn(
-                                    'border bg-[var(--surface-base)]/10 text-[var(--text-inverse)]',
-                                    team.status === 'ACTIVE'
-                                      ? 'border-[var(--color-success)]/30 text-[var(--color-success)]'
-                                      : 'border-[var(--surface-base)]/20'
-                                  )}
+                                  variant={team.status === 'ACTIVE' ? 'success' : 'neutral'}
                                 >
                                   {team.status}
                                 </Badge>
                               )}
                               <Badge
+                                appearance="feedback"
                                 size="sm"
-                                variant="neutral"
-                                className={cn(
-                                  'border bg-[var(--surface-base)]/10 text-[var(--text-inverse)]',
-                                  pendingCount > 0
-                                    ? 'border-[var(--color-warning)]/30 text-[var(--color-warning)]'
-                                    : 'border-[var(--surface-base)]/20'
-                                )}
+                                variant={pendingCount > 0 ? 'warning' : 'neutral'}
                               >
                                 {pendingCount} pendientes
                               </Badge>
@@ -576,7 +568,7 @@ export function AdminTeamInvitationsBoard() {
                         </span>
                         <ChevronDown
                           size={18}
-                          className={cn('shrink-0 text-[var(--text-inverse)] transition-transform', isOpen && 'rotate-180')}
+                          className={cn('shrink-0 text-[var(--text-muted)] transition-transform', isOpen && 'rotate-180')}
                           aria-hidden="true"
                         />
                       </Button>
@@ -603,7 +595,7 @@ export function AdminTeamInvitationsBoard() {
 
                               <div className="flex flex-col gap-[var(--space-2)]">
                                 {visibleInvitations.length === 0 ? (
-                                  <div className="rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--surface-base)] p-[var(--space-4)] text-center">
+                                  <div className="rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--surface-base)] p-[var(--space-4)] text-center shadow-[var(--shadow-xs)]">
                                     <Mail size={22} className="mx-auto text-[var(--text-disabled)]" aria-hidden="true" />
                                     <p className="mt-2 text-[length:var(--text-xs)] font-bold text-[var(--text-muted)]">
                                       No hay invitaciones activas en este team.
@@ -615,9 +607,13 @@ export function AdminTeamInvitationsBoard() {
                                     const canCancel = isCancelableInvitation(invitation.status);
 
                                     return (
-                                      <div key={invitation.id} className="flex flex-col gap-[var(--space-3)] rounded-[var(--radius-md)] border border-[var(--border-default)] bg-[var(--surface-base)] p-[var(--space-3)] sm:flex-row sm:items-center sm:justify-between">
+                                      <div key={invitation.id} className="flex flex-col gap-[var(--space-3)] rounded-[var(--radius-md)] border border-[var(--border-default)] bg-[var(--surface-base)] p-[var(--space-3)] shadow-[var(--shadow-xs)] sm:flex-row sm:items-center sm:justify-between">
                                         <div className="flex min-w-0 items-center gap-[var(--space-3)]">
-                                          <Avatar fallback={getInitials(getUserDisplayName(invitedUser))} size="sm" />
+                                          <Avatar
+                                            fallback={getInitials(getUserDisplayName(invitedUser))}
+                                            size="sm"
+                                            className="border-[var(--border-subtle)] bg-[var(--surface-subtle)]"
+                                          />
                                           <div className="min-w-0">
                                             <p className="truncate text-[length:var(--text-sm)] font-black text-[var(--text-primary)]">
                                               {getUserDisplayName(invitedUser)}
@@ -632,10 +628,18 @@ export function AdminTeamInvitationsBoard() {
                                         </div>
 
                                         <div className="flex shrink-0 flex-wrap items-center gap-[var(--space-2)]">
-                                          <Badge size="sm" variant={getInvitationStatusVariant(invitation.status)}>
+                                          <Badge
+                                            appearance="feedback"
+                                            size="sm"
+                                            variant={invitation.status.toUpperCase() === 'PENDING' ? 'warning' : 'neutral'}
+                                          >
                                             {invitation.status}
                                           </Badge>
-                                          <Badge size="sm" variant="role">
+                                          <Badge
+                                            appearance="feedback"
+                                            size="sm"
+                                            variant="role"
+                                          >
                                             {invitation.role}
                                           </Badge>
                                           {canCancel && (
