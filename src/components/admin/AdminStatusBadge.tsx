@@ -1,15 +1,32 @@
-import { Badge } from '../ui/Badge';
+import { Badge, type BadgeProps } from '../ui/Badge';
 import type { UserStatus, UserType } from '../../features/admin/types';
 
-const statusVariant: Record<UserStatus, 'success' | 'warning' | 'danger' | 'neutral'> = {
+const statusVariant: Record<string, NonNullable<BadgeProps['variant']>> = {
   ACTIVE: 'success',
   INACTIVE: 'neutral',
   DISABLED: 'danger',
   PENDING: 'warning',
+  ARCHIVED: 'warning',
+  DELETED: 'danger',
+  ACCEPTED: 'success',
+  CANCELLED: 'neutral',
+  REJECTED: 'danger',
+  EXPIRED: 'neutral',
 };
 
-export function AdminStatusBadge({ status }: { status: UserStatus }) {
-  return <Badge variant={statusVariant[status] ?? 'neutral'}>{status}</Badge>;
+type AdminStatusBadgeProps = Omit<BadgeProps, 'children' | 'variant'> & {
+  status?: UserStatus | string | null;
+  fallbackStatus?: string;
+};
+
+export function AdminStatusBadge({ status, fallbackStatus = 'PENDING', ...props }: AdminStatusBadgeProps) {
+  const normalizedStatus = String(status ?? fallbackStatus).toUpperCase();
+
+  return (
+    <Badge variant={statusVariant[normalizedStatus] ?? 'neutral'} {...props}>
+      {normalizedStatus}
+    </Badge>
+  );
 }
 
 export function AdminUserTypeBadge({ userType }: { userType: UserType }) {

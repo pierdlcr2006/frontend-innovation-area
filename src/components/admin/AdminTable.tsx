@@ -549,11 +549,7 @@ export function AdminTable({
             header: 'Estado',
             headerClassName: 'text-center',
             cellClassName: 'flex justify-center',
-            render: (team) => {
-              const normalized = (team.status ?? 'ACTIVE').toUpperCase();
-              const variant = normalized === 'ACTIVE' ? 'success' : normalized === 'INACTIVE' ? 'neutral' : normalized === 'ARCHIVED' ? 'warning' : 'danger';
-              return <Badge variant={variant} size="sm">{normalized}</Badge>;
-            },
+            render: (team) => <AdminStatusBadge status={team.status} fallbackStatus="ACTIVE" size="sm" />,
           },
           {
             key: 'tags',
@@ -832,8 +828,6 @@ export function AdminTable({
     if (type === 'teams') {
       const assignedProject = getAssignedProject ? getAssignedProject(item) : null;
       const projectActionLabel = assignedProject ? 'Gestionar proyecto' : 'Asignar proyecto';
-      const normalizedStatus = (item.status ?? 'ACTIVE').toUpperCase();
-      const statusVariant = normalizedStatus === 'ACTIVE' ? 'success' : normalizedStatus === 'INACTIVE' ? 'neutral' : normalizedStatus === 'ARCHIVED' ? 'warning' : 'danger';
       const tags = item.tags ?? [];
 
       return (
@@ -842,7 +836,7 @@ export function AdminTable({
             <div className="min-w-0">
               <p className="text-base font-black text-[var(--text-primary)] break-words">{item.name}</p>
             </div>
-            <Badge variant={statusVariant} size="sm">{normalizedStatus}</Badge>
+            <AdminStatusBadge status={item.status} fallbackStatus="ACTIVE" size="sm" />
           </div>
           <div className="flex flex-wrap items-center gap-[var(--space-2)] border-t border-[var(--border-subtle)] pt-[var(--space-3)] text-xs font-bold text-[var(--text-muted)]">
             <span>{item.campusCode || 'Sin Sede'}</span>

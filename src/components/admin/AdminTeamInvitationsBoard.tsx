@@ -25,6 +25,7 @@ import { Input } from '../ui/Input';
 import { SearchInput } from '../ui/SearchInput';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/Select';
 import { Skeleton } from '../ui/Skeleton';
+import { AdminStatusBadge } from './AdminStatusBadge';
 
 const USER_TYPES = [
   { value: 'all', label: 'Todos los tipos' },
@@ -392,13 +393,7 @@ export function AdminTeamInvitationsBoard() {
                                 {user.institutionalEmail}
                               </p>
                               <div className="mt-1 flex flex-wrap gap-[var(--space-1)]">
-                                <Badge
-                                  appearance="feedback"
-                                  size="sm"
-                                  variant={user.status === 'ACTIVE' ? 'success' : 'neutral'}
-                                >
-                                  {user.status}
-                                </Badge>
+                                <AdminStatusBadge status={user.status} appearance="feedback" size="sm" />
                                 {user.campusCode && (
                                   <Badge
                                     appearance="feedback"
@@ -548,13 +543,7 @@ export function AdminTeamInvitationsBoard() {
                                 </Badge>
                               )}
                               {team.status && (
-                                <Badge
-                                  appearance="feedback"
-                                  size="sm"
-                                  variant={team.status === 'ACTIVE' ? 'success' : 'neutral'}
-                                >
-                                  {team.status}
-                                </Badge>
+                                <AdminStatusBadge status={team.status} appearance="feedback" size="sm" />
                               )}
                               <Badge
                                 appearance="feedback"
@@ -628,13 +617,7 @@ export function AdminTeamInvitationsBoard() {
                                         </div>
 
                                         <div className="flex shrink-0 flex-wrap items-center gap-[var(--space-2)]">
-                                          <Badge
-                                            appearance="feedback"
-                                            size="sm"
-                                            variant={invitation.status.toUpperCase() === 'PENDING' ? 'warning' : 'neutral'}
-                                          >
-                                            {invitation.status}
-                                          </Badge>
+                                          <AdminStatusBadge status={invitation.status} appearance="feedback" size="sm" />
                                           <Badge
                                             appearance="feedback"
                                             size="sm"

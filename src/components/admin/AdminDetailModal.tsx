@@ -177,7 +177,6 @@ export function AdminDetailModal({
     }
 
     if (type === 'team') {
-      const normalizedStatus = (activeDetail.status ?? 'ACTIVE').toUpperCase();
       return (
         <ModalHeader className="border-b border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-[var(--space-6)] py-[var(--space-4)] pr-[calc(var(--space-16)+var(--space-8))]">
           <div className="flex flex-col gap-[var(--space-3)] md:flex-row md:items-center md:justify-between">
@@ -195,7 +194,7 @@ export function AdminDetailModal({
               </div>
             </div>
             <div className="flex flex-wrap items-center gap-[var(--space-2)] md:justify-end">
-              <Badge variant={normalizedStatus === 'ACTIVE' ? 'success' : 'neutral'}>{normalizedStatus}</Badge>
+              <AdminStatusBadge status={activeDetail.status} fallbackStatus="ACTIVE" />
             </div>
           </div>
         </ModalHeader>
