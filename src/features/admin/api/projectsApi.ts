@@ -1,4 +1,4 @@
-import { apiRequest } from '../../../lib/api';
+import { ApiClientError, apiRequest, getApiUrl } from '../../../lib/api';
 import type {
   AdminProjectSearchParams,
   AdminProjectSummary,
@@ -13,7 +13,8 @@ import type {
   PageResponse,
   CreateProjectPayload,
   UpdateProjectPayload,
-  AddMemberPayload
+  AddMemberPayload,
+  ProjectDocumentMetadataPayload
 } from '../types';
 
 
@@ -167,6 +168,150 @@ export async function listProjectDocuments(
   } catch {
     return mockDocuments[projectId] || [];
   }
+}
+
+type ApiEnvelope<T> = {
+  success: boolean;
+  data: T;
+};
+
+type ProjectDocumentMutationResponse = {
+  documents?: ProjectDocument[];
+};
+
+async function parseDocumentMutationResponse(response: Response): Promise<ProjectDocumentMutationResponse> {
+  const text = await response.text();
+  if (!text) return { documents: [] };
+
+  try {
+    const payload = JSON.parse(text) as ApiEnvelope<ProjectDocumentMutationResponse> | ProjectDocumentMutationResponse;
+    if ('data' in payload) {
+      return payload.data ?? { documents: [] };
+    }
+    return payload;
+  } catch {
+    return { documents: [] };
+  }
+}
+
+function getLatestProjectDocument(project: ProjectDocumentMutationResponse, status: number): ProjectDocument {
+  const documents = project.documents ?? [];
+  const latestDocument = documents.reduce<ProjectDocument | null>((latest, document) => {
+    if (!latest) return document;
+    return new Date(document.uploadedAt).getTime() > new Date(latest.uploadedAt).getTime() ? document : latest;
+  }, null);
+
+  if (!latestDocument) {
+    throw new ApiClientError('El servidor no devolvió el documento registrado.', status);
+  }
+
+  return latestDocument;
+}
+
+function createMockProjectDocument(projectId: string, payload: ProjectDocumentMetadataPayload): ProjectDocument {
+  return {
+    id: `doc-mock-${Date.now()}`,
+    projectId,
+    fileName: payload.fileName,
+    name: payload.fileName,
+    fileUrl: payload.fileUrl,
+    fileType: payload.documentType,
+    contentType: payload.contentType,
+    size: payload.size,
+    documentType: payload.documentType,
+    uploadedBy: 'admin-1',
+    uploadedByName: 'Administrador CDI',
+    uploadedAt: new Date().toISOString(),
+  };
+}
+
+function storeMockProjectDocument(projectId: string, document: ProjectDocument) {
+  if (!mockDocuments[projectId]) mockDocuments[projectId] = [];
+  mockDocuments[projectId].unshift(document);
+  addMockTimelineEvent(projectId, 'DOCUMENTO', `Documento registrado: "${document.fileName}".`);
+}
+
+export async function uploadProjectDocumentFile(
+  accessToken: string | null,
+  projectId: string,
+  file: File,
+  documentType: string
+): Promise<ProjectDocument> {
+  const metadata: ProjectDocumentMetadataPayload = {
+    fileName: file.name,
+    fileUrl: '#',
+    contentType: file.type || 'application/octet-stream',
+    size: file.size,
+    documentType,
+  };
+
+  if (!accessToken) {
+    const document = createMockProjectDocument(projectId, metadata);
+    storeMockProjectDocument(projectId, document);
+    return document;
+  }
+
+  const formData = new FormData();
+  formData.append('file', file);
+
+  const params = new URLSearchParams({ documentType });
+  const response = await fetch(getApiUrl(`/v1/projects/${projectId}/documents/upload?${params.toString()}`), {
+    method: 'POST',
+    headers: {
+      Accept: 'application/json',
+      Authorization: `Bearer ${accessToken}`,
+    },
+    body: formData,
+  });
+
+  const payload = await parseDocumentMutationResponse(response);
+
+  if (!response.ok) {
+    throw new ApiClientError('No pudimos subir el archivo del proyecto.', response.status);
+  }
+
+  return getLatestProjectDocument(payload, response.status);
+}
+
+export async function registerProjectDocumentMetadata(
+  accessToken: string | null,
+  projectId: string,
+  payload: ProjectDocumentMetadataPayload
+): Promise<ProjectDocument> {
+  if (!accessToken) {
+    const document = createMockProjectDocument(projectId, payload);
+    storeMockProjectDocument(projectId, document);
+    return document;
+  }
+
+  const project = await apiRequest<ProjectDocumentMutationResponse>(`/v1/projects/${projectId}/documents`, {
+    method: 'POST',
+    accessToken,
+    body: payload,
+  });
+
+  return getLatestProjectDocument(project, 200);
+}
+
+export async function deleteProjectDocument(
+  accessToken: string | null,
+  projectId: string,
+  documentId: string
+): Promise<void> {
+  if (!accessToken) {
+    const documents = mockDocuments[projectId] || [];
+    const document = documents.find((item) => item.id === documentId);
+    mockDocuments[projectId] = documents.filter((item) => item.id !== documentId);
+    if (document) {
+      addMockTimelineEvent(projectId, 'DOCUMENTO', `Documento eliminado: "${document.fileName}".`);
+    }
+    return;
+  }
+
+  return apiRequest<void>(`/v1/projects/${projectId}/documents/${documentId}`, {
+    method: 'DELETE',
+    accessToken,
+  });
 }
 
 export async function evaluateProject(
@@ -671,11 +816,11 @@ const mockComments: Record<string, ProjectComment[]> = {
 
 const mockDocuments: Record<string, ProjectDocument[]> = {
   'proj-101': [
-    { id: 'd-1', projectId: 'proj-101', name: 'Informe_Diagnostico_Inicial_V2.pdf', fileUrl: '#', fileType: 'pdf', uploadedBy: 'user-stud-1', uploadedByName: 'Carlos Mendoza', uploadedAt: '2026-03-24T14:00:00Z' },
-    { id: 'd-2', projectId: 'proj-101', name: 'Planos_Carcasa_CAD_3D.zip', fileUrl: '#', fileType: 'zip', uploadedBy: 'user-stud-6', uploadedByName: 'Ana Ortiz', uploadedAt: '2026-04-17T11:30:00Z' }
+    { id: 'd-1', projectId: 'proj-101', fileName: 'Informe_Diagnostico_Inicial_V2.pdf', name: 'Informe_Diagnostico_Inicial_V2.pdf', fileUrl: '#', fileType: 'pdf', contentType: 'application/pdf', size: 1840000, documentType: 'pdf', uploadedBy: 'user-stud-1', uploadedByName: 'Carlos Mendoza', uploadedAt: '2026-03-24T14:00:00Z' },
+    { id: 'd-2', projectId: 'proj-101', fileName: 'Planos_Carcasa_CAD_3D.zip', name: 'Planos_Carcasa_CAD_3D.zip', fileUrl: '#', fileType: 'zip', contentType: 'application/zip', size: 4280000, documentType: 'zip', uploadedBy: 'user-stud-6', uploadedByName: 'Ana Ortiz', uploadedAt: '2026-04-17T11:30:00Z' }
   ],
   'proj-102': [
-    { id: 'd-3', projectId: 'proj-102', name: 'Ensayos_Adsorcion_Zeolita.pdf', fileUrl: '#', fileType: 'pdf', uploadedBy: 'user-stud-2', uploadedByName: 'Sofía Valdivia', uploadedAt: '2026-05-07T15:30:00Z' }
+    { id: 'd-3', projectId: 'proj-102', fileName: 'Ensayos_Adsorcion_Zeolita.pdf', name: 'Ensayos_Adsorcion_Zeolita.pdf', fileUrl: '#', fileType: 'pdf', contentType: 'application/pdf', size: 1120000, documentType: 'pdf', uploadedBy: 'user-stud-2', uploadedByName: 'Sofía Valdivia', uploadedAt: '2026-05-07T15:30:00Z' }
   ]
 };
 

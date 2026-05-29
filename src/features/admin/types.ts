@@ -171,13 +171,25 @@ export type ProjectComment = {
 
 export type ProjectDocument = {
   id: string;
-  projectId: string;
-  name: string;
+  projectId?: string;
+  name?: string;
+  fileName: string;
   fileUrl: string;
-  fileType: string;
+  fileType?: string;
+  contentType: string;
+  size: number;
+  documentType: string;
   uploadedBy: string;
-  uploadedByName: string;
+  uploadedByName?: string;
   uploadedAt: string;
+};
+
+export type ProjectDocumentMetadataPayload = {
+  fileName: string;
+  fileUrl: string;
+  contentType: string;
+  size: number;
+  documentType: string;
 };
 
 export type ProjectEvaluation = {

@@ -3,53 +3,17 @@ import { useMediaQuery } from 'react-responsive';
 import { isMobile, isTablet } from 'react-device-detect';
 import { ChevronLeft, FolderKanban } from 'lucide-react';
 import { PageWrapper } from '../../../components/layout/PageWrapper';
-import { SearchInput } from '../../../components/ui/SearchInput';
-import { Badge } from '../../../components/ui/Badge';
-import { Card } from '../../../components/ui/Card';
 import { FeedbackAlert } from '../../../components/ui/FeedbackAlert';
 import { useAdminProjects } from '../hooks/useAdminProjects';
 import { AdminGanttChart } from '../../../components/admin/AdminGanttChart';
 import { AdminFormModal } from '../../../components/admin/AdminFormModal';
-import { cn } from '../../../lib/utils';
+import { AdminProjectSelectorPanel } from '../../../components/admin/AdminProjectSelectorPanel';
 import type { AdminProjectSummary } from '../types';
 
 type FeedbackState = {
   type: 'success' | 'error';
   message: string;
 } | null;
-
-const getStatusVariant = (status?: string | null) => {
-  if (!status) return 'neutral';
-  switch (status.toUpperCase()) {
-    case 'APPROVED':
-    case 'COMPLETED':
-      return 'success';
-    case 'INCUBATION':
-      return 'info';
-    case 'SUBMITTED':
-    case 'IN_REVIEW':
-      return 'warning';
-    case 'REJECTED':
-      return 'danger';
-    default:
-      return 'neutral';
-  }
-};
-
-const getStatusLabel = (status?: string | null) => {
-  if (!status) return 'Sin estado';
-  switch (status.toUpperCase()) {
-    case 'DRAFT': return 'Borrador';
-    case 'SUBMITTED': return 'Presentado';
-    case 'IN_REVIEW': return 'En revisión';
-    case 'APPROVED': return 'Aprobado';
-    case 'REJECTED': return 'Rechazado';
-    case 'INCUBATION': return 'En incubación';
-    case 'COMPLETED': return 'Completado';
-    case 'ARCHIVED': return 'Archivado';
-    default: return status;
-  }
-};
 
 export function AdminRoadmapPage() {
   const [searchTerm, setSearchTerm] = useState('');
@@ -168,7 +132,7 @@ export function AdminRoadmapPage() {
                 <button
                   type="button"
                   onClick={handleBackToList}
-                  className="flex items-center gap-2 text-xs font-black uppercase text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors self-start py-2 px-3 border border-[var(--border-default)] rounded-full bg-white shadow-sm"
+                  className="flex items-center gap-2 text-xs font-black uppercase text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors self-start py-2 px-3 border border-[var(--border-default)] rounded-full bg-[var(--surface-base)] shadow-[var(--shadow-xs)]"
                 >
                   <ChevronLeft size={16} /> Volver a proyectos
                 </button>
@@ -177,7 +141,7 @@ export function AdminRoadmapPage() {
 
             {!selectedProj ? (
               <div className="flex-1 flex flex-col items-center justify-center p-6 text-center select-none bg-[var(--surface-page)]">
-                <div className="w-20 h-20 rounded-full bg-[var(--color-brand-50)] flex items-center justify-center text-[var(--color-brand-700)] mb-4 shadow-sm border border-[var(--border-subtle)]">
+                <div className="w-20 h-20 rounded-full bg-[var(--color-brand-50)] flex items-center justify-center text-[var(--color-brand-700)] mb-4 shadow-[var(--shadow-xs)] border border-[var(--border-subtle)]">
                   <FolderKanban size={36} />
                 </div>
                 <h3 className="text-lg font-black text-[var(--text-primary)]">
@@ -205,93 +169,29 @@ export function AdminRoadmapPage() {
 
         {/* Right Side: Project Search & List — has its own independent scroll */}
         {(!selectedProj || !isNarrow) && (isSidebarVisible || isNarrow) && (
-          <div className="w-full lg:w-[360px] shrink-0 border-l border-[var(--border-default)] bg-[var(--surface-base)] flex flex-col min-h-0 select-none">
-            {/* Search header box */}
-            <div className="p-4 border-b border-[var(--border-subtle)] space-y-3">
-              <h3 className="text-xs font-black uppercase tracking-wider text-[var(--text-muted)] pl-1">
-                Proyectos de Innovación
-              </h3>
-              <SearchInput
-                placeholder="Buscar por nombre..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                onClear={() => setSearchTerm('')}
-              />
-            </div>
-
-            {/* Scrollable list */}
-            <div className="flex-1 overflow-y-auto p-4 space-y-3 custom-scrollbar">
-              {projects.isLoading ? (
-                Array.from({ length: 4 }).map((_, i) => (
-                  <div key={i} className="p-4 border border-[var(--border-default)] rounded-[var(--radius-lg)] animate-pulse space-y-3 bg-white">
-                    <div className="h-4 bg-slate-200 rounded w-3/4" />
-                    <div className="h-3 bg-slate-100 rounded w-1/2" />
-                    <div className="h-5 bg-slate-100 rounded w-1/4" />
-                  </div>
-                ))
-              ) : projectList.length === 0 ? (
-                <div className="text-center py-10 text-[var(--text-muted)] text-sm font-semibold">
-                  No se encontraron proyectos.
-                </div>
-              ) : (
-                projectList.map((p) => {
-                  const isActive = selectedProj?.id === p.id;
-                  return (
-                    <Card
-                      key={p.id}
-                      hover
-                      onClick={() => handleSelectProject(p)}
-                      className={cn(
-                        "p-4 cursor-pointer border border-[var(--border-default)] transition-all",
-                        isActive 
-                          ? "bg-[var(--color-brand-50)] border-[var(--color-brand-700)] shadow-sm scale-[0.99]" 
-                          : "bg-[var(--surface-base)]"
-                      )}
-                    >
-                      <div className="flex flex-col gap-2 min-w-0">
-                        <h4 className="text-sm font-black text-[var(--text-primary)] leading-snug line-clamp-2">
-                          {p.name}
-                        </h4>
-                        <div className="flex items-center justify-between mt-1">
-                          <Badge variant={getStatusVariant(p.status)} size="sm">
-                            {getStatusLabel(p.status)}
-                          </Badge>
-                          <span className="text-[10px] text-[var(--text-muted)] font-bold">
-                            {p.startDate ? p.startDate.substring(0, 7) : 'Sin fecha'}
-                          </span>
-                        </div>
-                      </div>
-                    </Card>
-                  );
-                })
-              )}
-            </div>
-
-            {/* List Pagination */}
-            {totalPages > 1 && (
-              <div className="p-4 border-t border-[var(--border-subtle)] flex items-center justify-between text-xs bg-[var(--surface-subtle)]/30 font-bold text-[var(--text-secondary)]">
-                <button
-                  type="button"
-                  disabled={isFirstPage}
-                  onClick={() => setFilters(curr => ({ ...curr, page: curr.page - 1 }))}
-                  className="px-3 py-1.5 border border-[var(--border-default)] rounded-md hover:bg-white disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-                >
-                  Anterior
-                </button>
-                <span>
-                  {currentPage + 1} de {totalPages}
-                </span>
-                <button
-                  type="button"
-                  disabled={isLastPage}
-                  onClick={() => setFilters(curr => ({ ...curr, page: curr.page + 1 }))}
-                  className="px-3 py-1.5 border border-[var(--border-default)] rounded-md hover:bg-white disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-                >
-                  Siguiente
-                </button>
-              </div>
-            )}
-          </div>
+          <AdminProjectSelectorPanel
+            projects={projectList}
+            selectedProject={selectedProj}
+            searchValue={searchTerm}
+            isLoading={projects.isLoading}
+            title="Proyectos de Innovación"
+            searchPlaceholder="Buscar por nombre..."
+            searchAriaLabel="Buscar proyecto para hoja de ruta"
+            emptyDescription="No se encontraron proyectos para la busqueda actual."
+            className="min-h-0 w-full shrink-0 select-none rounded-none border-y-0 border-r-0 shadow-none lg:w-[360px]"
+            listClassName="p-[var(--space-4)]"
+            getMetaLabel={(project) => project.startDate ? project.startDate.substring(0, 7) : 'Sin fecha'}
+            pagination={{
+              currentPage,
+              totalPages,
+              isFirstPage,
+              isLastPage,
+              onPreviousPage: () => setFilters(curr => ({ ...curr, page: curr.page - 1 })),
+              onNextPage: () => setFilters(curr => ({ ...curr, page: curr.page + 1 })),
+            }}
+            onSearchChange={setSearchTerm}
+            onSelectProject={handleSelectProject}
+          />
         )}
 
       </div>

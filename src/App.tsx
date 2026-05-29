@@ -9,6 +9,7 @@ import { AppShell } from './components/layout/AppShell.tsx';
 import { AdminUsersPage } from './features/admin/pages/AdminUsersPage.tsx';
 import { AdminAccessPage } from './features/admin/pages/AdminAccessPage.tsx';
 import { AdminProjectsPage } from './features/admin/pages/AdminProjectsPage.tsx';
+import { AdminProjectDocumentsPage } from './features/admin/pages/AdminProjectDocumentsPage.tsx';
 import { AdminRoadmapPage } from './features/admin/pages/AdminRoadmapPage.tsx';
 import { AdminInnovationLinesPage } from './features/admin/pages/AdminInnovationLinesPage.tsx';
 import { AdminTeamsPage } from './features/admin/pages/AdminTeamsPage.tsx';
@@ -55,6 +56,7 @@ function App() {
               <Route path="/admin/access/:roleCode" element={<RoleGuard allowedProfiles={['admin']}><AdminAccessPage /></RoleGuard>} />
               <Route path="/admin/projects" element={<RoleGuard allowedProfiles={['admin']}><AdminProjectsPage /></RoleGuard>} />
               <Route path="/admin/projects/roadmap" element={<RoleGuard allowedProfiles={['admin']}><AdminRoadmapPage /></RoleGuard>} />
+              <Route path="/admin/projects/documents" element={<RoleGuard allowedProfiles={['admin']}><AdminProjectDocumentsPage /></RoleGuard>} />
               <Route path="/admin/teams" element={<RoleGuard allowedProfiles={['admin']}><AdminTeamsPage /></RoleGuard>} />
               <Route path="/admin/teams/participants" element={<RoleGuard allowedProfiles={['admin']}><AdminParticipantsPage /></RoleGuard>} />
               <Route path="/admin/innovation-lines" element={<RoleGuard allowedProfiles={['admin']}><AdminInnovationLinesPage /></RoleGuard>} />

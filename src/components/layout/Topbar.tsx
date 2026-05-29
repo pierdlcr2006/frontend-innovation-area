@@ -48,7 +48,9 @@ export function Topbar({ onToggleSidebar }: TopbarProps) {
     : location.pathname.startsWith('/admin/access')
       ? 'Roles y permisos'
       : location.pathname.startsWith('/admin/projects')
-        ? 'Gestión de proyectos'
+        ? location.pathname.startsWith('/admin/projects/documents')
+          ? 'Documentos de proyectos'
+          : 'Gestión de proyectos'
         : location.pathname.startsWith('/admin/teams/participants')
           ? 'Participantes'
           : location.pathname.startsWith('/admin/teams')

@@ -185,10 +185,11 @@ export function Sidebar({ className, forceOpen = false, onItemClick, ...props }:
                 />
               </button>
 
-              <div style={{ maxHeight: (isExpanded && isAdminProjectsOpen) ? 160 : 0, overflow: 'hidden', transition: 'max-height 300ms ease' }}>
+              <div style={{ maxHeight: (isExpanded && isAdminProjectsOpen) ? 200 : 0, overflow: 'hidden', transition: 'max-height 300ms ease' }}>
                 <div className="ml-5.5 relative space-y-0.5 border-l border-[var(--border-default)] pb-2 pl-4 pt-1">
                   <TeamSubItem to="/admin/projects" label="Proyectos" active={location.pathname === '/admin/projects'} onClick={onItemClick} />
                   <TeamSubItem to="/admin/projects/roadmap" label="Hoja de ruta" active={location.pathname === '/admin/projects/roadmap'} onClick={onItemClick} />
+                  <TeamSubItem to="/admin/projects/documents" label="Documentos" active={location.pathname === '/admin/projects/documents'} onClick={onItemClick} />
                 </div>
               </div>
             </div>
