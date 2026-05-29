@@ -1,11 +1,9 @@
 import { Activity, CheckCircle2, RefreshCw, Search } from 'lucide-react';
-import { Avatar } from '../ui/Avatar';
 import { Button } from '../ui/Button';
 import { Card } from '../ui/Card';
 import { Input } from '../ui/Input';
 import { Skeleton } from '../ui/Skeleton';
 import { AdminEmptyState } from './AdminEmptyState';
-import { AdminStatusBadge, AdminUserTypeBadge } from './AdminStatusBadge';
 import type { UserSummary } from '../../features/admin/types';
 
 type AdminUserDirectoryPanelProps = {
@@ -23,10 +21,6 @@ type AdminUserDirectoryPanelProps = {
   onExpand: (userId: string | null) => void;
   onStatusChange: (userId: string, nextStatus: 'ACTIVE' | 'DISABLED') => void;
 };
-
-function initials(name: string) {
-  return name.split(' ').filter(Boolean).slice(0, 2).map((part) => part[0]).join('');
-}
 
 function UserRow({
   user,
@@ -52,14 +46,9 @@ function UserRow({
         className="h-auto w-full justify-between rounded-none px-[var(--space-4)] py-[var(--space-4)] normal-case tracking-normal"
       >
         <span className="flex min-w-0 items-center gap-[var(--space-3)] text-left">
-          <Avatar fallback={initials(user.fullName)} size="sm" className="border-none" />
           <span className="min-w-0">
-            <span className="flex flex-wrap items-center gap-[var(--space-2)]">
-              <span className="truncate text-[length:var(--text-sm)] font-bold text-[var(--text-primary)]">
-                {user.fullName}
-              </span>
-              <AdminUserTypeBadge userType={user.userType} />
-              <AdminStatusBadge status={user.status} />
+            <span className="truncate text-[length:var(--text-sm)] font-bold text-[var(--text-primary)] block">
+              {user.fullName}
             </span>
             <span className="mt-0.5 block truncate text-[length:var(--text-xs)] text-[var(--text-muted)]">
               {user.institutionalEmail}

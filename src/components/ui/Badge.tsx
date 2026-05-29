@@ -54,19 +54,19 @@ export const Badge = forwardRef<HTMLSpanElement, BadgeProps>(
         ref={ref}
         style={isFeedback ? { ...feedbackStyles[variant], ...style } : style}
         className={cn(
-          'inline-flex items-center justify-center rounded-full font-bold uppercase tracking-[var(--tracking-label)]',
+          'inline-flex items-center justify-center rounded-full font-extrabold uppercase tracking-[0.08em] transition-all',
           {
-            'px-2 py-0.5 text-[10px]': size === 'sm',
-            'px-3 py-1 text-xs': size === 'md',
+            'px-2.5 py-0.5 text-[10px]': size === 'sm',
+            'px-4 py-1 text-[11px]': size === 'md',
             
             'border shadow-[var(--shadow-xs)]': isFeedback,
-            'bg-[var(--surface-subtle)] text-[var(--text-secondary)]': !isFeedback && variant === 'default',
-            'bg-[var(--color-success-bg)] text-[var(--color-success)]': !isFeedback && variant === 'success',
-            'bg-[var(--color-warning-bg)] text-[var(--color-warning)]': !isFeedback && variant === 'warning',
-            'bg-[var(--color-danger-bg)] text-[var(--color-danger)]': !isFeedback && variant === 'danger',
-            'bg-[var(--color-info-bg)] text-[var(--color-info)]': !isFeedback && variant === 'info',
-            'bg-[var(--color-neutral-bg)] text-[var(--color-neutral)]': !isFeedback && variant === 'neutral',
-            'bg-[var(--badge-role-bg)] text-[var(--badge-role-text)]': !isFeedback && variant === 'role',
+            'bg-[var(--surface-subtle)] text-[var(--text-secondary)] border border-[var(--border-default)]': !isFeedback && variant === 'default',
+            'bg-[var(--color-success-bg)] text-[var(--color-success)] border border-[var(--color-success)]/10': !isFeedback && variant === 'success',
+            'bg-[var(--color-warning-bg)] text-[var(--color-warning)] border border-[var(--color-warning)]/10': !isFeedback && variant === 'warning',
+            'bg-[var(--color-danger-bg)] text-[var(--color-danger)] border border-[var(--color-danger)]/10': !isFeedback && variant === 'danger',
+            'bg-[var(--color-info-bg)] text-[var(--color-info)] border border-[var(--color-info)]/10': !isFeedback && variant === 'info',
+            'bg-[var(--color-neutral-bg)] text-[var(--color-neutral)] border border-[var(--border-default)]': !isFeedback && variant === 'neutral',
+            'bg-[var(--color-brand-100)] text-[var(--color-brand-500)] border border-[var(--color-brand-500)]/10': !isFeedback && variant === 'role',
           },
           className
         )}

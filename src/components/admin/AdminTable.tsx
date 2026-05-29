@@ -503,7 +503,7 @@ export function AdminTable({
             render: (user) => (
               <div className="flex flex-wrap gap-[var(--space-2)]">
                 {user.roles.map((role: string) => (
-                  <Badge key={role} variant="neutral" className="bg-[var(--surface-subtle)] shadow-[var(--shadow-xs)] group-hover:bg-[var(--surface-base)]">
+                  <Badge key={role} variant="neutral" className="shadow-[var(--shadow-xs)]">
                     {role}
                   </Badge>
                 ))}
@@ -560,7 +560,7 @@ export function AdminTable({
               return (
                 <div className="flex flex-wrap gap-[var(--space-2)]">
                   {tags.slice(0, 3).map((tag: string) => (
-                    <Badge key={tag} variant="neutral" size="sm" className="bg-[var(--surface-subtle)] text-[var(--text-secondary)]">
+                    <Badge key={tag} variant="neutral" size="sm">
                       {tag}
                     </Badge>
                   ))}
@@ -611,7 +611,7 @@ export function AdminTable({
             render: (project) => (
               <div className="flex min-w-0 justify-start">
                 {project.innovationLineId ? (
-                  <Badge variant="neutral" className="max-w-full break-words whitespace-normal text-left border border-[var(--border-default)] bg-[var(--surface-subtle)] text-xs font-bold group-hover:bg-[var(--surface-base)]">
+                  <Badge variant="neutral" className="max-w-full break-words whitespace-normal text-left text-xs font-bold">
                     {getInnovationLineLabel(project.innovationLineId)}
                   </Badge>
                 ) : (
@@ -843,7 +843,7 @@ export function AdminTable({
           </div>
           <div className="flex flex-wrap gap-[var(--space-2)]">
             {tags.map((tag: string) => (
-              <Badge key={tag} variant="neutral" size="sm" className="bg-[var(--surface-subtle)] text-[var(--text-secondary)]">
+              <Badge key={tag} variant="neutral" size="sm">
                 {tag}
               </Badge>
             ))}
@@ -879,7 +879,7 @@ export function AdminTable({
 
           <div className="flex flex-wrap gap-2 border-t border-[var(--border-subtle)] pt-2 text-sm">
             {item.innovationLineId && (
-              <Badge variant="neutral" className="bg-[var(--surface-subtle)] text-xs font-bold">
+              <Badge variant="neutral" className="text-xs font-bold">
                 {getInnovationLineLabel(item.innovationLineId)}
               </Badge>
             )}

@@ -16,7 +16,6 @@ import type {
 import { useAuthStore } from '../../store/useAuthStore';
 import { cn } from '../../lib/utils';
 import { AdminEmptyState } from './AdminEmptyState';
-import { Avatar } from '../ui/Avatar';
 import { Badge } from '../ui/Badge';
 import { Button } from '../ui/Button';
 import { Card } from '../ui/Card';
@@ -54,17 +53,6 @@ type FeedbackState = {
   type: 'success' | 'error';
   message: string;
 } | null;
-
-function getInitials(name: string): string {
-  return (
-    name
-      .split(' ')
-      .filter(Boolean)
-      .slice(0, 2)
-      .map((part) => part[0]?.toUpperCase())
-      .join('') || 'CD'
-  );
-}
 
 function isCancelableInvitation(status: string): boolean {
   return status.toUpperCase() === 'PENDING';
@@ -380,11 +368,6 @@ export function AdminTeamInvitationsBoard() {
                             )}
                           >
                             <GripVertical size={18} className="shrink-0 text-[var(--text-disabled)]" aria-hidden="true" />
-                            <Avatar
-                              fallback={getInitials(user.fullName)}
-                              size="sm"
-                              className="border-[var(--border-subtle)] bg-[var(--surface-subtle)]"
-                            />
                             <div className="min-w-0 flex-1">
                               <p className="truncate text-[length:var(--text-sm)] font-black text-[var(--text-primary)]">
                                 {user.fullName}
@@ -392,18 +375,6 @@ export function AdminTeamInvitationsBoard() {
                               <p className="truncate text-[length:var(--text-xs)] font-semibold text-[var(--text-muted)]">
                                 {user.institutionalEmail}
                               </p>
-                              <div className="mt-1 flex flex-wrap gap-[var(--space-1)]">
-                                <AdminStatusBadge status={user.status} appearance="feedback" size="sm" />
-                                {user.campusCode && (
-                                  <Badge
-                                    appearance="feedback"
-                                    size="sm"
-                                    variant="info"
-                                  >
-                                    {user.campusCode}
-                                  </Badge>
-                                )}
-                              </div>
                             </div>
                           </div>
                         )}
@@ -535,7 +506,6 @@ export function AdminTeamInvitationsBoard() {
                             <span className="mt-1 flex flex-wrap gap-[var(--space-1)]">
                               {team.campusCode && (
                                 <Badge
-                                  appearance="feedback"
                                   size="sm"
                                   variant="info"
                                 >
@@ -543,10 +513,9 @@ export function AdminTeamInvitationsBoard() {
                                 </Badge>
                               )}
                               {team.status && (
-                                <AdminStatusBadge status={team.status} appearance="feedback" size="sm" />
+                                <AdminStatusBadge status={team.status} size="sm" />
                               )}
                               <Badge
-                                appearance="feedback"
                                 size="sm"
                                 variant={pendingCount > 0 ? 'warning' : 'neutral'}
                               >
@@ -598,11 +567,6 @@ export function AdminTeamInvitationsBoard() {
                                     return (
                                       <div key={invitation.id} className="flex flex-col gap-[var(--space-3)] rounded-[var(--radius-md)] border border-[var(--border-default)] bg-[var(--surface-base)] p-[var(--space-3)] shadow-[var(--shadow-xs)] sm:flex-row sm:items-center sm:justify-between">
                                         <div className="flex min-w-0 items-center gap-[var(--space-3)]">
-                                          <Avatar
-                                            fallback={getInitials(getUserDisplayName(invitedUser))}
-                                            size="sm"
-                                            className="border-[var(--border-subtle)] bg-[var(--surface-subtle)]"
-                                          />
                                           <div className="min-w-0">
                                             <p className="truncate text-[length:var(--text-sm)] font-black text-[var(--text-primary)]">
                                               {getUserDisplayName(invitedUser)}
@@ -617,9 +581,8 @@ export function AdminTeamInvitationsBoard() {
                                         </div>
 
                                         <div className="flex shrink-0 flex-wrap items-center gap-[var(--space-2)]">
-                                          <AdminStatusBadge status={invitation.status} appearance="feedback" size="sm" />
+                                          <AdminStatusBadge status={invitation.status} size="sm" />
                                           <Badge
-                                            appearance="feedback"
                                             size="sm"
                                             variant="role"
                                           >

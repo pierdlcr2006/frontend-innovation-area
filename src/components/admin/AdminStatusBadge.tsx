@@ -23,14 +23,18 @@ export function AdminStatusBadge({ status, fallbackStatus = 'PENDING', ...props 
   const normalizedStatus = String(status ?? fallbackStatus).toUpperCase();
 
   return (
-    <Badge variant={statusVariant[normalizedStatus] ?? 'neutral'} {...props}>
+    <Badge variant={statusVariant[normalizedStatus] ?? 'neutral'} {...props} appearance="soft">
       {normalizedStatus}
     </Badge>
   );
 }
 
-export function AdminUserTypeBadge({ userType }: { userType: UserType }) {
-  return <Badge variant={userType === 'ADMIN' ? 'role' : 'neutral'}>{userType}</Badge>;
+export function AdminUserTypeBadge({ userType, ...props }: { userType: UserType } & Omit<BadgeProps, 'children' | 'variant'>) {
+  return (
+    <Badge variant={userType === 'ADMIN' ? 'role' : 'neutral'} {...props} appearance="soft">
+      {userType}
+    </Badge>
+  );
 }
 
 export const PROJECT_STATUS_OPTIONS = [
@@ -60,16 +64,20 @@ const projectStatusLabel = PROJECT_STATUS_OPTIONS.reduce<Record<string, string>>
   return labels;
 }, {});
 
-export function ProjectStatusBadge({ status }: { status: string }) {
+export function ProjectStatusBadge({ status, ...props }: { status: string } & Omit<BadgeProps, 'children' | 'variant'>) {
   const normalizedStatus = String(status).toUpperCase();
 
   return (
-    <Badge variant={projectStatusVariant[normalizedStatus] ?? 'neutral'}>
+    <Badge variant={projectStatusVariant[normalizedStatus] ?? 'neutral'} {...props} appearance="soft">
       {projectStatusLabel[normalizedStatus] ?? status}
     </Badge>
   );
 }
 
-export function InnovationLineStatusBadge({ active }: { active: boolean }) {
-  return <Badge variant={active ? 'success' : 'neutral'}>{active ? 'Activa' : 'Inactiva'}</Badge>;
+export function InnovationLineStatusBadge({ active, ...props }: { active: boolean } & Omit<BadgeProps, 'children' | 'variant'>) {
+  return (
+    <Badge variant={active ? 'success' : 'neutral'} {...props} appearance="soft">
+      {active ? 'Activa' : 'Inactiva'}
+    </Badge>
+  );
 }
