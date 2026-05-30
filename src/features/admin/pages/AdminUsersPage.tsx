@@ -8,6 +8,7 @@ import { AdminToolbar } from '../../../components/admin/AdminToolbar';
 import { AdminTable } from '../../../components/admin/AdminTable';
 import { Button } from '../../../components/ui/Button';
 import { FeedbackAlert } from '../../../components/ui/FeedbackAlert';
+import { TourHelpButton } from '../../../components/onboarding/TourHelpButton';
 import { useAdminUsers } from '../hooks/useAdminUsers';
 import { translateUserError } from '../../../lib/errorMessages';
 import type { CreateUserPayload, SearchUsersParams, UpdateUserPayload, UserStatus, UserSummary, UserType } from '../types';
@@ -46,6 +47,25 @@ export function AdminUsersPage() {
     const timer = window.setTimeout(() => setFeedback(null), 4200);
     return () => window.clearTimeout(timer);
   }, [feedback]);
+
+  useEffect(() => {
+    const handleOpenCreateModal = () => {
+      users.clearSelectedUser();
+      setIsModalOpen(true);
+    };
+
+    const handleCloseCreateModal = () => {
+      users.clearSelectedUser();
+      setIsModalOpen(false);
+    };
+
+    window.addEventListener('cdi:onboarding:admin-users-open-create', handleOpenCreateModal);
+    window.addEventListener('cdi:onboarding:admin-users-close-create', handleCloseCreateModal);
+    return () => {
+      window.removeEventListener('cdi:onboarding:admin-users-open-create', handleOpenCreateModal);
+      window.removeEventListener('cdi:onboarding:admin-users-close-create', handleCloseCreateModal);
+    };
+  }, [users]);
 
   const openCreateModal = () => {
     users.clearSelectedUser();
@@ -119,6 +139,12 @@ export function AdminUsersPage() {
       )}
 
       <AdminToolbar
+        title="Gestión de usuarios"
+        titleAction={<TourHelpButton tourKey="admin.users" label="Repetir guía de gestión de usuarios" />}
+        titleTourId="admin.users.header"
+        searchTourId="admin.users.search"
+        filtersTourId="admin.users.filters"
+        actionTourId="admin.users.create"
         search={{
           ariaLabel: 'Buscar usuarios',
           value: filters.search ?? '',
@@ -154,6 +180,7 @@ export function AdminUsersPage() {
         items={users.page.content}
         isLoading={users.isLoading}
         isCompact={isNarrow}
+        tourId="admin.users.table"
         capabilities={{ canUpdate: users.capabilities.canUpdate, canDisable: users.capabilities.canDisable }}
         onEdit={openEditModal}
         onStatusChange={handleStatusChange}

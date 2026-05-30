@@ -4,6 +4,7 @@ import { useGSAP } from "@gsap/react"
 import { X } from "lucide-react"
 import { gsap } from "../../lib/gsapConfig"
 import { cn } from "../../lib/utils"
+import { useUIStore } from "../../store/useUIStore"
 
 const Modal = DialogPrimitive.Root
 
@@ -86,6 +87,15 @@ const ModalContent = React.forwardRef<
     }
   }, { scope: contentRef })
 
+  // While an onboarding tour is active, Radix's DismissableLayer sees clicks on
+  // the Joyride tooltip (which is outside the dialog in the DOM) as "outside"
+  // clicks and closes the modal. Block those interactions when any tour is running.
+  const isTourActive = useUIStore((s) => s.activeOnboardingTour !== null)
+
+  const blockIfTourActive = (e: Event) => {
+    if (isTourActive) e.preventDefault()
+  }
+
   return (
     <ModalPortal>
       <ModalOverlay />
@@ -95,6 +105,8 @@ const ModalContent = React.forwardRef<
           "fixed left-[50%] top-[50%] z-50 grid w-full max-w-lg translate-x-[-50%] translate-y-[-50%] gap-4 border border-[var(--border-default)] bg-[var(--surface-base)] p-6 shadow-[var(--shadow-modal)] sm:rounded-[var(--radius-xl)] md:max-w-2xl lg:max-w-4xl focus:outline-none max-h-[95vh] overflow-hidden flex flex-col will-change-opacity origin-top motion-reduce:opacity-100",
           className
         )}
+        onInteractOutside={blockIfTourActive}
+        onPointerDownOutside={blockIfTourActive}
         {...props}
       >
         <div

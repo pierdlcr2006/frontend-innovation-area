@@ -60,6 +60,7 @@ type AdminDataTableProps<T> = {
   loadingRows?: number;
   loadingRowClassName?: string;
   emptyState?: ReactNode;
+  tourId?: string;
 };
 
 export function AdminDataTable<T>({
@@ -78,13 +79,14 @@ export function AdminDataTable<T>({
   loadingRows = 5,
   loadingRowClassName,
   emptyState,
+  tourId,
 }: AdminDataTableProps<T>) {
   const gridStyle: CSSProperties = { gridTemplateColumns };
   const showEmptyState = !isLoading && items.length === 0 && emptyState;
 
   if (isCompact && renderCompactItem) {
     return (
-      <div className={cn('flex flex-col gap-[var(--space-4)]', compactClassName)}>
+      <div data-tour={tourId} className={cn('flex flex-col gap-[var(--space-4)]', compactClassName)}>
         {isLoading && (
           <div className="space-y-[var(--space-3)]">
             {Array.from({ length: loadingRows }, (_, index) => (
@@ -114,7 +116,7 @@ export function AdminDataTable<T>({
   }
 
   return (
-    <Card className={cn('overflow-hidden rounded-[var(--radius-xl)] border border-[var(--border-default)] bg-[var(--surface-base)] p-0 shadow-[var(--shadow-card)]', cardClassName)}>
+    <Card data-tour={tourId} className={cn('overflow-hidden rounded-[var(--radius-xl)] border border-[var(--border-default)] bg-[var(--surface-base)] p-0 shadow-[var(--shadow-card)]', cardClassName)}>
       <div
         className="grid items-center gap-[var(--space-5)] rounded-t-[var(--radius-xl)] bg-[var(--color-brand-500)] px-[var(--space-6)] py-[var(--space-4)] text-[length:var(--text-xs)] font-black uppercase tracking-[var(--tracking-label)] text-[var(--text-inverse)]"
         style={gridStyle}
@@ -283,7 +285,7 @@ function UserRowActions({ user, capabilities, onView, onEdit, onStatusChange }: 
   };
 
   return (
-    <div className="flex items-center justify-end gap-[var(--space-2)]">
+    <div data-tour="admin.users.row-actions" className="flex items-center justify-end gap-[var(--space-2)]">
       <AdminRowActions
         actions={[
           ...(onView ? [{ key: 'view', label: 'Ver detalle de usuario', icon: <Eye size={16} aria-hidden="true" />, onClick: () => onView(user) }] : []),
@@ -402,6 +404,7 @@ type AdminTableProps = {
   // Teams Specific
   onManageProject?: (team: any, currentProject: any) => void;
   getAssignedProject?: (team: any) => any;
+  tourId?: string;
 };
 
 export function AdminTable({
@@ -419,6 +422,7 @@ export function AdminTable({
   onStatusChange,
   onManageProject,
   getAssignedProject,
+  tourId,
 }: AdminTableProps) {
   // Authentication context for User detail fetching
   const accessToken = useAuthStore((state) => state.session?.accessToken ?? null);
@@ -946,6 +950,7 @@ export function AdminTable({
         isLoading={isLoading}
         loadingRows={isCompact ? 4 : (pageInfo?.size ?? 5)}
         emptyState={emptyState}
+        tourId={tourId}
         rowClassName={(item) => selectedUserId === item.id ? 'bg-[var(--surface-subtle)]/70' : ''}
         cardClassName={type === 'teams' ? 'overflow-visible' : undefined}
       />

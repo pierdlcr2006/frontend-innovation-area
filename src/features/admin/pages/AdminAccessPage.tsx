@@ -5,6 +5,7 @@ import { AdminToolbar } from '../../../components/admin/AdminToolbar';
 import { PageWrapper } from '../../../components/layout/PageWrapper';
 import { Button } from '../../../components/ui/Button';
 import { FeedbackAlert } from '../../../components/ui/FeedbackAlert';
+import { TourHelpButton } from '../../../components/onboarding/TourHelpButton';
 import { useAccessManagement } from '../hooks/useAccessManagement';
 
 export function AdminAccessPage() {
@@ -67,6 +68,12 @@ export function AdminAccessPage() {
       )}
 
       <AdminToolbar
+        title="Roles y permisos"
+        titleAction={<TourHelpButton tourKey="admin.access" label="Repetir guía de roles y permisos" />}
+        titleTourId="admin.access.header"
+        searchTourId="admin.access.search"
+        filtersTourId="admin.access.filters"
+        actionTourId="admin.access.save"
         search={{
           value: searchQuery,
           onChange: setSearchQuery,
@@ -106,6 +113,9 @@ export function AdminAccessPage() {
         rolePermissions={access.rolePermissions}
         disabled={!access.capabilities.canAssignRole || access.isSaving}
         isLoading={access.isLoading}
+        tourId="admin.access.matrix"
+        rolesTourId="admin.access.roles"
+        togglesTourId="admin.access.toggles"
         emptyMessage="No encontramos permisos con esos filtros."
         onTogglePermission={access.toggleRolePermission}
       />

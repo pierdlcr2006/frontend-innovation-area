@@ -61,6 +61,9 @@ interface AdminPermissionsMatrixProps {
   disabled: boolean;
   isLoading: boolean;
   emptyMessage?: string;
+  tourId?: string;
+  rolesTourId?: string;
+  togglesTourId?: string;
   onTogglePermission: (roleCode: string, permissionCode: string) => void;
 }
 
@@ -71,6 +74,9 @@ export function AdminPermissionsMatrix({
   disabled,
   isLoading,
   emptyMessage = 'No hay permisos activos disponibles con los filtros actuales.',
+  tourId,
+  rolesTourId,
+  togglesTourId,
   onTogglePermission,
 }: AdminPermissionsMatrixProps) {
   
@@ -89,7 +95,7 @@ export function AdminPermissionsMatrix({
 
   if (isLoading) {
     return (
-      <div className="w-full space-y-[var(--space-4)] rounded-[var(--radius-xl)] border border-[var(--border-default)] bg-[var(--surface-base)] p-[var(--space-5)] shadow-[var(--shadow-card)]">
+      <div data-tour={tourId} className="w-full space-y-[var(--space-4)] rounded-[var(--radius-xl)] border border-[var(--border-default)] bg-[var(--surface-base)] p-[var(--space-5)] shadow-[var(--shadow-card)]">
         <div className="flex gap-[var(--space-4)] border-b border-[var(--border-default)] pb-[var(--space-4)]">
           <Skeleton className="h-6 w-[200px]" />
           <Skeleton className="h-6 w-24" />
@@ -124,7 +130,7 @@ export function AdminPermissionsMatrix({
   }
 
   return (
-    <div className="w-full overflow-hidden rounded-[var(--radius-xl)] border border-[var(--border-default)] bg-[var(--surface-base)] shadow-[var(--shadow-card)]">
+    <div data-tour={tourId} className="w-full overflow-hidden rounded-[var(--radius-xl)] border border-[var(--border-default)] bg-[var(--surface-base)] shadow-[var(--shadow-card)]">
       <div className="w-full overflow-x-auto scrollbar-thin">
         <table className="w-full min-w-[800px] border-collapse text-left">
           <thead>
@@ -136,6 +142,7 @@ export function AdminPermissionsMatrix({
               {activeRoles.map((role) => (
                 <th
                   key={role.code}
+                  data-tour={role.code === 'ADMIN' ? rolesTourId : undefined}
                   className="px-[var(--space-4)] py-[var(--space-4)] text-center min-w-[120px]"
                 >
                   <span className="block text-sm font-black text-[var(--color-brand-500)]">
@@ -203,6 +210,7 @@ export function AdminPermissionsMatrix({
                                 ) : (
                                   <label className="relative flex items-center justify-center cursor-pointer p-2 rounded-full hover:bg-[var(--surface-subtle)] transition-colors">
                                     <input
+                                      data-tour={role.code === 'ADMIN' && group.permissions[0]?.code === permission.code ? togglesTourId : undefined}
                                       type="checkbox"
                                       checked={hasPermission}
                                       disabled={inputDisabled}

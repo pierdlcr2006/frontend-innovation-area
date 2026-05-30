@@ -3,6 +3,7 @@ import { Outlet } from 'react-router-dom';
 import { Sidebar } from './Sidebar.tsx';
 import { Topbar } from './Topbar.tsx';
 import { Skeleton } from '../ui/Skeleton.tsx';
+import { OnboardingTourProvider } from '../onboarding/OnboardingTourProvider.tsx';
 
 interface AppShellProps {
   children?: ReactNode;
@@ -56,12 +57,13 @@ export function AppShell({ children }: AppShellProps) {
       
       <main className="flex flex-1 flex-col overflow-hidden relative">
         <Topbar onToggleSidebar={toggleSidebar} />
-        <div className="flex-1 overflow-y-auto overflow-x-hidden">
+        <div data-app-scroll className="flex-1 overflow-y-auto overflow-x-hidden">
           <Suspense fallback={<AppShellFallback />}>
             {/* Outlet renders the matched child route. children is for backward compat. */}
             {children ?? <Outlet />}
           </Suspense>
         </div>
+        <OnboardingTourProvider />
       </main>
     </div>
   );

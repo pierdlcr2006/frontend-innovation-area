@@ -104,13 +104,15 @@ function FormSection({
   title,
   children,
   className = '',
+  tourId,
 }: {
   title: string;
   children: React.ReactNode;
   className?: string;
+  tourId?: string;
 }) {
   return (
-    <section data-modal-step className={`rounded-[var(--radius-xl)] border border-[var(--border-default)] bg-[var(--surface-base)] p-[var(--space-4)] shadow-[var(--shadow-xs)] ${className}`}>
+    <section data-modal-step data-tour={tourId} className={`rounded-[var(--radius-xl)] border border-[var(--border-default)] bg-[var(--surface-base)] p-[var(--space-4)] shadow-[var(--shadow-xs)] ${className}`}>
       <h3 className="mb-[var(--space-4)] text-xs font-black uppercase tracking-[var(--tracking-label)] text-[var(--text-primary)]">
         {title}
       </h3>
@@ -452,7 +454,7 @@ export function AdminFormModal({
 
       return (
         <div className="flex flex-col gap-[var(--space-5)]">
-          <FormSection title="Datos personales">
+          <FormSection title="Datos personales" tourId="admin.users.form.identity">
             <div className="grid grid-cols-1 gap-[var(--space-4)] sm:grid-cols-2">
               <Input label="Nombre" value={userValues.firstName} labelClassName={labelClassName} className={inputClassName} placeholder="Nombres" onChange={(e) => setField('firstName', e.target.value)} required />
               <Input label="Apellido" value={userValues.lastName} labelClassName={labelClassName} className={inputClassName} placeholder="Apellidos" onChange={(e) => setField('lastName', e.target.value)} required />
@@ -464,14 +466,14 @@ export function AdminFormModal({
             </div>
           </FormSection>
 
-          <FormSection title="Acceso institucional">
+          <FormSection title="Acceso institucional" tourId="admin.users.form.access">
             <div data-modal-step className="grid grid-cols-1 gap-[var(--space-4)] sm:grid-cols-2">
               <AdminUserContextFields values={userValues} setField={setField} />
             </div>
           </FormSection>
 
           {canAssignRole && (
-            <div data-modal-step>
+            <div data-modal-step data-tour="admin.users.form.roles">
               <AdminUserRolePicker
                 roles={roles}
                 selectedRoleCodes={userValues.roleCodes}
@@ -825,7 +827,7 @@ export function AdminFormModal({
             </p>
           )}
 
-          <div data-modal-step className="flex flex-col-reverse gap-[var(--space-3)] border-t border-[var(--border-default)] bg-[var(--surface-base)] px-[var(--space-5)] py-[var(--space-4)] sm:flex-row sm:items-center sm:justify-end">
+          <div data-modal-step data-tour={type === 'user' ? 'admin.users.form.submit' : undefined} className="flex flex-col-reverse gap-[var(--space-3)] border-t border-[var(--border-default)] bg-[var(--surface-base)] px-[var(--space-5)] py-[var(--space-4)] sm:flex-row sm:items-center sm:justify-end">
             <Button
               type="button"
               variant="outlined"
