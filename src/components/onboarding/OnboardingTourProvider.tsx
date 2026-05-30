@@ -186,6 +186,18 @@ function dispatchAdminUsersModal(open: boolean) {
   );
 }
 
+function isProjectFormStep(step?: Step) {
+  return typeof step?.id === 'string' && step.id.startsWith('admin-projects-form-');
+}
+
+function dispatchAdminProjectsModal(open: boolean) {
+  window.dispatchEvent(
+    new CustomEvent(
+      open ? 'cdi:onboarding:admin-projects-open-create' : 'cdi:onboarding:admin-projects-close-create',
+    ),
+  );
+}
+
 // ---------------------------------------------------------------------------
 // Beacon
 // ---------------------------------------------------------------------------
@@ -471,9 +483,28 @@ export function OnboardingTourProvider() {
 
       if (activeTour.key === 'admin.users' && isUserFormStep(currentStep)) {
         dispatchAdminUsersModal(true);
+      } else if (activeTour.key === 'admin.projects') {
+        if (currentStep?.id === 'admin-projects-detail-modal') {
+          window.dispatchEvent(new CustomEvent('cdi:onboarding:admin-projects-open-detail'));
+        } else if (currentStep?.id === 'admin-projects-edit-form') {
+          window.dispatchEvent(new CustomEvent('cdi:onboarding:admin-projects-open-edit'));
+        } else if (isProjectFormStep(currentStep)) {
+          dispatchAdminProjectsModal(true);
+        }
+      } else if (activeTour.key === 'admin.roadmap' && currentStep?.id === 'admin-roadmap-gantt') {
+        window.dispatchEvent(new CustomEvent('cdi:onboarding:roadmap-select-first-project'));
+      } else if (activeTour.key === 'admin.documents' && currentStep?.id === 'admin-documents-list') {
+        window.dispatchEvent(new CustomEvent('cdi:onboarding:documents-select-first-project'));
       }
 
-      const timeout = isUserFormStep(currentStep) ? 1400 : 900;
+      const timeout = (
+        isUserFormStep(currentStep) ||
+        isProjectFormStep(currentStep) ||
+        currentStep?.id === 'admin-projects-detail-modal' ||
+        currentStep?.id === 'admin-projects-edit-form' ||
+        currentStep?.id === 'admin-roadmap-gantt' ||
+        currentStep?.id === 'admin-documents-list'
+      ) ? 2200 : 900;
       const target  = await waitForTourTarget(getTargetSelector(currentStep), timeout);
 
       if (cancelled) return;
@@ -518,10 +549,32 @@ export function OnboardingTourProvider() {
       if (data.action === ACTIONS.PREV && currentStep?.id === 'admin-users-form-identity') {
         dispatchAdminUsersModal(false);
       }
+      if (activeTour.key === 'admin.projects') {
+        if (currentStep?.id === 'admin-projects-detail-modal') {
+          window.dispatchEvent(new CustomEvent('cdi:onboarding:admin-projects-close-detail'));
+        }
+        if (currentStep?.id === 'admin-projects-edit-form') {
+          window.dispatchEvent(new CustomEvent('cdi:onboarding:admin-projects-close-edit'));
+        }
+        if (data.action === ACTIONS.PREV && currentStep?.id === 'admin-projects-form-identity') {
+          dispatchAdminProjectsModal(false);
+        }
+      }
 
       if (nextIndex < 0)                  { setStepIndex(0); return; }
       if (nextIndex >= rawSteps.length)   {
         if (activeTour.key === 'admin.users') dispatchAdminUsersModal(false);
+        if (activeTour.key === 'admin.projects') {
+          dispatchAdminProjectsModal(false);
+          window.dispatchEvent(new CustomEvent('cdi:onboarding:admin-projects-close-detail'));
+          window.dispatchEvent(new CustomEvent('cdi:onboarding:admin-projects-close-edit'));
+        }
+        if (activeTour.key === 'admin.roadmap') {
+          window.dispatchEvent(new CustomEvent('cdi:onboarding:roadmap-clear-selection'));
+        }
+        if (activeTour.key === 'admin.documents') {
+          window.dispatchEvent(new CustomEvent('cdi:onboarding:documents-clear-selection'));
+        }
         completeTour(activeTour.key);
         return;
       }
@@ -536,6 +589,17 @@ export function OnboardingTourProvider() {
       (data.status === STATUS.FINISHED || data.status === STATUS.SKIPPED)
     ) {
       if (activeTour.key === 'admin.users') dispatchAdminUsersModal(false);
+      if (activeTour.key === 'admin.projects') {
+        dispatchAdminProjectsModal(false);
+        window.dispatchEvent(new CustomEvent('cdi:onboarding:admin-projects-close-detail'));
+        window.dispatchEvent(new CustomEvent('cdi:onboarding:admin-projects-close-edit'));
+      }
+      if (activeTour.key === 'admin.roadmap') {
+        window.dispatchEvent(new CustomEvent('cdi:onboarding:roadmap-clear-selection'));
+      }
+      if (activeTour.key === 'admin.documents') {
+        window.dispatchEvent(new CustomEvent('cdi:onboarding:documents-clear-selection'));
+      }
       completeTour(activeTour.key);
     }
   };

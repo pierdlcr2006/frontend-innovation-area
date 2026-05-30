@@ -33,6 +33,9 @@ type AdminProjectSelectorPanelProps = {
   pagination?: AdminProjectSelectorPagination;
   onSearchChange: (value: string) => void;
   onSelectProject: (project: AdminProjectSummary) => void | Promise<void>;
+  tourId?: string;
+  searchTourId?: string;
+  itemTourId?: string;
 };
 
 const defaultMetaLabel = (project: AdminProjectSummary) => project.campusCode ?? 'Sede CDI';
@@ -53,21 +56,26 @@ export function AdminProjectSelectorPanel({
   pagination,
   onSearchChange,
   onSelectProject,
+  tourId,
+  searchTourId,
+  itemTourId,
 }: AdminProjectSelectorPanelProps) {
   return (
-    <Card className={cn('flex flex-col overflow-hidden border border-[var(--border-default)] bg-[var(--surface-base)] p-0', className)}>
+    <Card data-tour={tourId} className={cn('flex flex-col overflow-hidden border border-[var(--border-default)] bg-[var(--surface-base)] p-0', className)}>
       <div className="shrink-0 border-b border-[var(--border-subtle)] p-[var(--space-4)]">
         <p className="text-[10px] font-black uppercase tracking-[var(--tracking-label)] text-[var(--text-muted)]">
           {title}
         </p>
-        <Input
-          aria-label={searchAriaLabel}
-          value={searchValue}
-          onChange={(event) => onSearchChange(event.target.value)}
-          placeholder={searchPlaceholder}
-          icon={<Search size={16} aria-hidden="true" />}
-          className="mt-[var(--space-3)] h-11 rounded-[var(--radius-lg)] border-[var(--border-default)] bg-[var(--surface-base)] text-[length:var(--text-sm)] placeholder:text-[var(--text-muted)]"
-        />
+        <div data-tour={searchTourId}>
+          <Input
+            aria-label={searchAriaLabel}
+            value={searchValue}
+            onChange={(event) => onSearchChange(event.target.value)}
+            placeholder={searchPlaceholder}
+            icon={<Search size={16} aria-hidden="true" />}
+            className="mt-[var(--space-3)] h-11 rounded-[var(--radius-lg)] border-[var(--border-default)] bg-[var(--surface-base)] text-[length:var(--text-sm)] placeholder:text-[var(--text-muted)]"
+          />
+        </div>
       </div>
 
       <div className={cn('min-h-0 flex-1 overflow-y-auto p-[var(--space-3)] custom-scrollbar', listClassName)}>
@@ -82,13 +90,14 @@ export function AdminProjectSelectorPanel({
           />
         ) : (
           <div className="space-y-[var(--space-2)]">
-            {projects.map((project) => {
+            {projects.map((project, index) => {
               const active = selectedProject?.id === project.id;
               return (
                 <button
                   key={project.id}
                   type="button"
                   onClick={() => void onSelectProject(project)}
+                  data-tour={index === 0 ? itemTourId : undefined}
                   className={cn(
                     'w-full cursor-pointer rounded-[var(--radius-lg)] border p-[var(--space-3)] text-left transition-all',
                     active

@@ -107,6 +107,7 @@ const ModalContent = React.forwardRef<
         )}
         onInteractOutside={blockIfTourActive}
         onPointerDownOutside={blockIfTourActive}
+        onEscapeKeyDown={blockIfTourActive}
         {...props}
       >
         <div

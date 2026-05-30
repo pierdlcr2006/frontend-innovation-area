@@ -10,6 +10,8 @@ import {
   SelectValue,
 } from '../ui/Select';
 import { cn } from '../../lib/utils';
+import { TourHelpButton } from '../onboarding/TourHelpButton';
+import type { OnboardingTourKey } from '../../lib/onboardingTours';
 
 export type AdminToolbarFilterOption = {
   value: string;
@@ -44,6 +46,7 @@ type AdminToolbarProps = {
   searchTourId?: string;
   filtersTourId?: string;
   actionTourId?: string;
+  tourKey?: OnboardingTourKey;
 };
 
 export function AdminToolbar({
@@ -61,6 +64,7 @@ export function AdminToolbar({
   searchTourId,
   filtersTourId,
   actionTourId,
+  tourKey,
 }: AdminToolbarProps) {
   const resolvedAction = action ?? (actionLabel && onAction ? (
     <Button
@@ -90,7 +94,7 @@ export function AdminToolbar({
                 {title}
               </h2>
             )}
-            {titleAction && <div className="flex items-center gap-[var(--space-2)]">{titleAction}</div>}
+            {titleAction && <div className="flex items-center gap-[var(--space-2)] sm:hidden">{titleAction}</div>}
           </div>
         )}
         <div className="flex flex-col gap-[var(--space-3)] lg:flex-row lg:items-center lg:justify-between">
@@ -121,7 +125,7 @@ export function AdminToolbar({
                     <SelectContent>
                       {filter.options.map((option) => (
                         <SelectItem key={option.value} value={option.value}>
-                          {option.label}
+                           {option.label}
                         </SelectItem>
                       ))}
                     </SelectContent>
@@ -131,9 +135,18 @@ export function AdminToolbar({
             </div>
           </div>
 
-          {resolvedAction && (
-            <div data-tour={actionTourId} className="w-full lg:w-auto lg:shrink-0 lg:ml-[var(--space-3)]">
-              {resolvedAction}
+          {(resolvedAction || tourKey) && (
+            <div className="flex items-center gap-[var(--space-2)] w-full lg:w-auto lg:shrink-0 lg:ml-[var(--space-3)]">
+              {resolvedAction && (
+                <div data-tour={actionTourId} className="w-full lg:w-auto">
+                  {resolvedAction}
+                </div>
+              )}
+              {tourKey && (
+                <div className="shrink-0 sm:hidden">
+                  <TourHelpButton tourKey={tourKey} label={`Repetir guía de ${title || 'esta sección'}`} />
+                </div>
+              )}
             </div>
           )}
         </div>

@@ -1,6 +1,11 @@
 import type { Step } from 'react-joyride';
 
-export type OnboardingTourKey = 'admin.users' | 'admin.access';
+export type OnboardingTourKey =
+  | 'admin.users'
+  | 'admin.access'
+  | 'admin.projects'
+  | 'admin.roadmap'
+  | 'admin.documents';
 
 export type OnboardingTourDefinition = {
   key: OnboardingTourKey;
@@ -168,12 +173,207 @@ export const onboardingTours: Record<OnboardingTourKey, OnboardingTourDefinition
       },
     ],
   },
+  'admin.projects': {
+    key: 'admin.projects',
+    routes: ['/admin/projects'],
+    steps: [
+      {
+        id: 'admin-projects-search',
+        target: '[data-tour="admin.projects.search"]',
+        title: 'Búsqueda rápida',
+        content: 'Busca proyectos por nombre o palabras clave del resumen ejecutivo de forma instantánea.',
+        placement: 'bottom',
+        skipBeacon: true,
+        spotlightPadding: 8,
+        spotlightRadius: 18,
+      },
+      {
+        id: 'admin-projects-filters',
+        target: '[data-tour="admin.projects.filters"]',
+        title: 'Filtros de control',
+        content: 'Segmenta proyectos por sede, línea de innovación o su estado para auditar de forma precisa.',
+        placement: 'bottom',
+        skipBeacon: true,
+        spotlightPadding: 8,
+        spotlightRadius: 18,
+      },
+      {
+        id: 'admin-projects-table',
+        target: '[data-tour="admin.projects.table"]',
+        title: 'Listado central',
+        content: 'Esta tabla muestra los proyectos registrados, sus líneas de innovación y el rango de fechas oficiales.',
+        placement: 'top',
+        skipBeacon: true,
+        spotlightPadding: 10,
+        spotlightRadius: 20,
+      },
+      {
+        id: 'admin-projects-actions',
+        target: '[data-tour="admin.projects.row-actions"]',
+        title: 'Acciones de fila',
+        content: 'Accede a las herramientas de control del proyecto, como ver su ficha detallada o modificar su información.',
+        placement: 'left',
+        skipBeacon: true,
+        spotlightPadding: 8,
+        spotlightRadius: 999,
+      },
+      {
+        id: 'admin-projects-detail-modal',
+        target: '[data-tour="admin.projects.detail-modal"]',
+        title: 'Ficha de detalle',
+        content: 'Visualiza la información completa del proyecto: integrantes del equipo, descripción técnica y cronograma.',
+        placement: 'left',
+        skipBeacon: true,
+        targetWaitTimeout: 6000,
+        spotlightPadding: 0,
+        spotlightRadius: 18,
+      },
+      {
+        id: 'admin-projects-edit-form',
+        target: '[data-tour="admin.projects.form.identity"]',
+        title: 'Formulario de edición',
+        content: 'Corrige el título, la descripción o el resumen ejecutivo de la propuesta y guarda los cambios.',
+        placement: 'right',
+        skipBeacon: true,
+        targetWaitTimeout: 6000,
+        spotlightPadding: 8,
+        spotlightRadius: 18,
+      },
+      {
+        id: 'admin-projects-create',
+        target: '[data-tour="admin.projects.create"]',
+        title: 'Registrar propuesta',
+        content: 'Inicia el registro de un nuevo proyecto de innovación rellenando el formulario oficial.',
+        placement: 'left',
+        skipBeacon: true,
+        spotlightPadding: 8,
+        spotlightRadius: 999,
+      },
+      {
+        id: 'admin-projects-form-identity',
+        target: '[data-tour="admin.projects.form.identity"]',
+        title: 'Identidad del proyecto',
+        content: 'Ingresa el título oficial, la descripción y el resumen ejecutivo de la propuesta.',
+        placement: 'right',
+        skipBeacon: true,
+        targetWaitTimeout: 6000,
+        spotlightPadding: 8,
+        spotlightRadius: 18,
+      },
+      {
+        id: 'admin-projects-form-context',
+        target: '[data-tour="admin.projects.form.context"]',
+        title: 'Línea y vigencia',
+        content: 'Define la línea de innovación, sede, carrera y el rango de fechas de ejecución.',
+        placement: 'right',
+        skipBeacon: true,
+        targetWaitTimeout: 6000,
+        spotlightPadding: 8,
+        spotlightRadius: 18,
+      },
+      {
+        id: 'admin-projects-form-submit',
+        target: '[data-tour="admin.projects.form.submit"]',
+        title: 'Confirmar propuesta',
+        content: 'Guarda los cambios para formalizar el proyecto y habilitar su cronograma en el sistema.',
+        placement: 'top',
+        skipBeacon: true,
+        targetWaitTimeout: 6000,
+        spotlightPadding: 8,
+        spotlightRadius: 18,
+      },
+    ],
+  },
+  'admin.roadmap': {
+    key: 'admin.roadmap',
+    routes: ['/admin/projects/roadmap'],
+    steps: [
+      {
+        id: 'admin-roadmap-select',
+        target: '[data-tour="admin.roadmap.project-select"]',
+        title: 'Seleccionar proyecto',
+        content: 'Elige un proyecto de la lista para cargar su cronograma y visualizar sus etapas activas.',
+        placement: 'left',
+        skipBeacon: true,
+        spotlightPadding: 8,
+        spotlightRadius: 18,
+      },
+      {
+        id: 'admin-roadmap-gantt',
+        target: '[data-tour="admin.roadmap.gantt-chart"]',
+        title: 'Cronograma Gantt',
+        content: 'Inspecciona las etapas del proyecto distribuidas en la línea de tiempo interactiva.',
+        placement: 'top',
+        skipBeacon: true,
+        targetWaitTimeout: 6000,
+        spotlightPadding: 10,
+        spotlightRadius: 18,
+      },
+      {
+        id: 'admin-roadmap-add-stage',
+        target: '[data-tour="admin.roadmap.add-stage"]',
+        title: 'Añadir etapa',
+        content: 'Agrega una nueva fase a la hoja de ruta especificando su nombre, período y orden.',
+        placement: 'left',
+        skipBeacon: true,
+        targetWaitTimeout: 6000,
+        spotlightPadding: 8,
+        spotlightRadius: 999,
+      },
+    ],
+  },
+  'admin.documents': {
+    key: 'admin.documents',
+    routes: ['/admin/projects/documents'],
+    steps: [
+      {
+        id: 'admin-documents-select',
+        target: '[data-tour="admin.documents.project-select"]',
+        title: 'Seleccionar proyecto',
+        content: 'Selecciona un proyecto del listado para abrir su biblioteca de archivos.',
+        placement: 'left',
+        skipBeacon: true,
+        spotlightPadding: 8,
+        spotlightRadius: 18,
+      },
+      {
+        id: 'admin-documents-list',
+        target: '[data-tour="admin.documents.list"]',
+        title: 'Biblioteca de archivos',
+        content: 'Consulta la documentación del proyecto, descarga archivos o descarta los obsoletos.',
+        placement: 'top',
+        skipBeacon: true,
+        targetWaitTimeout: 6000,
+        spotlightPadding: 10,
+        spotlightRadius: 18,
+      },
+      {
+        id: 'admin-documents-upload',
+        target: '[data-tour="admin.documents.upload"]',
+        title: 'Subir archivo',
+        content: 'Presiona este botón o arrastra un archivo al área central para registrar un nuevo documento.',
+        placement: 'bottom',
+        skipBeacon: true,
+        targetWaitTimeout: 6000,
+        spotlightPadding: 8,
+        spotlightRadius: 999,
+      },
+    ],
+  },
 };
 
 export function getOnboardingTourByPath(pathname: string) {
   const normalizedPath = pathname.replace(/\/$/, '');
 
+  // Exact matches first (to prevent sub-paths from matching parent prefix)
+  const exact = Object.values(onboardingTours).find((tour) =>
+    tour.routes.some((route) => normalizedPath === route)
+  );
+  if (exact) return exact;
+
+  // Prefix matches as fallback
   return Object.values(onboardingTours).find((tour) =>
-    tour.routes.some((route) => normalizedPath === route || normalizedPath.startsWith(`${route}/`))
+    tour.routes.some((route) => normalizedPath.startsWith(`${route}/`))
   );
 }
+

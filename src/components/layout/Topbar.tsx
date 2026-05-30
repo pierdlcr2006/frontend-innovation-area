@@ -8,6 +8,9 @@ import { cn } from '../../lib/utils.ts';
 import { getUserProfile } from '../../lib/roles.ts';
 import { useAuthStore } from '../../store/useAuthStore.ts';
 import * as authApi from '../../features/auth/api/authApi.ts';
+import { TourHelpButton } from '../onboarding/TourHelpButton.tsx';
+import { getOnboardingTourByPath } from '../../lib/onboardingTours.ts';
+
 
 interface TopbarProps {
   onToggleSidebar?: () => void;
@@ -50,7 +53,9 @@ export function Topbar({ onToggleSidebar }: TopbarProps) {
       : location.pathname.startsWith('/admin/projects')
         ? location.pathname.startsWith('/admin/projects/documents')
           ? 'Documentos de proyectos'
-          : 'Gestión de proyectos'
+          : location.pathname.startsWith('/admin/projects/roadmap')
+            ? 'Hoja de ruta de proyectos'
+            : 'Gestión de proyectos'
         : location.pathname.startsWith('/admin/teams/participants')
           ? 'Participantes'
           : location.pathname.startsWith('/admin/teams')
@@ -60,6 +65,9 @@ export function Topbar({ onToggleSidebar }: TopbarProps) {
               : isAdminProfile
                 ? 'Dashboard admin'
                 : 'Dashboard';
+
+  const tourDef = getOnboardingTourByPath(location.pathname);
+
   const userName = session?.user.fullName ?? 'Usuario CDI';
   const userEmail = session?.user.email ?? 'usuario@cdi.edu';
   const userInitials = userName
@@ -120,8 +128,14 @@ export function Topbar({ onToggleSidebar }: TopbarProps) {
           <Menu size={24} />
         </button>
         
-        <div className="hidden sm:flex items-center text-sm font-medium">
+        <div className="hidden sm:flex items-center gap-3 text-sm font-medium">
           <span className="text-[var(--text-primary)] font-bold">{sectionTitle}</span>
+          {tourDef && (
+            <TourHelpButton 
+              tourKey={tourDef.key} 
+              label={`Repetir guía de ${sectionTitle.toLowerCase()}`}
+            />
+          )}
         </div>
       </div>
       

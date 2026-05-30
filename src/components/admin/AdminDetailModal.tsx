@@ -456,7 +456,10 @@ export function AdminDetailModal({
 
   return (
     <Modal open={open} onOpenChange={onOpenChange}>
-      <ModalContent className="max-h-[92vh] max-w-4xl overflow-hidden rounded-[var(--radius-xl)] border border-[var(--border-default)] bg-[var(--surface-base)] p-0 shadow-[var(--shadow-modal)] md:max-w-4xl lg:max-w-5xl">
+      <ModalContent
+        data-tour={type === 'project' ? 'admin.projects.detail-modal' : undefined}
+        className="max-h-[92vh] max-w-4xl overflow-hidden rounded-[var(--radius-xl)] border border-[var(--border-default)] bg-[var(--surface-base)] p-0 shadow-[var(--shadow-modal)] md:max-w-4xl lg:max-w-5xl"
+      >
         <div ref={contentRef} className="flex max-h-[92vh] flex-col overflow-hidden">
           {renderHeader()}
           

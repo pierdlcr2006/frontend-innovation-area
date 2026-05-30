@@ -4,6 +4,7 @@ import { isMobile, isTablet } from 'react-device-detect';
 import { PageWrapper } from '../../../components/layout/PageWrapper';
 import { FeedbackAlert } from '../../../components/ui/FeedbackAlert';
 import { AdminProjectDocumentsPanel } from '../../../components/admin/AdminProjectDocumentsPanel';
+import { TourHelpButton } from '../../../components/onboarding/TourHelpButton';
 import { useAdminProjects } from '../hooks/useAdminProjects';
 import { useAdminProjectDocuments } from '../hooks/useAdminProjectDocuments';
 import type { AdminProjectSearchParams, AdminProjectSummary } from '../types';
@@ -35,6 +36,29 @@ export function AdminProjectDocumentsPage() {
     return () => window.clearTimeout(timer);
   }, [feedback]);
 
+  // Listen for onboarding selection events
+  useEffect(() => {
+    const handleSelectFirst = async () => {
+      const firstProject = projects.page?.content?.[0];
+      if (firstProject) {
+        setSelectedProject(firstProject);
+        await projects.selectProject(firstProject.id);
+      }
+    };
+
+    const handleClear = () => {
+      setSelectedProject(null);
+      projects.clearSelectedProject();
+    };
+
+    window.addEventListener('cdi:onboarding:documents-select-first-project', handleSelectFirst);
+    window.addEventListener('cdi:onboarding:documents-clear-selection', handleClear);
+    return () => {
+      window.removeEventListener('cdi:onboarding:documents-select-first-project', handleSelectFirst);
+      window.removeEventListener('cdi:onboarding:documents-clear-selection', handleClear);
+    };
+  }, [projects]);
+
   const handleUploadDocument = async (file: File, documentType: string) => {
     try {
       const document = await documents.uploadDocument(file, documentType);
@@ -64,6 +88,11 @@ export function AdminProjectDocumentsPage() {
         { label: 'Proyectos', href: '/admin/projects' },
         { label: 'Documentos', active: true },
       ]}
+      action={
+        <div className="sm:hidden">
+          <TourHelpButton tourKey="admin.documents" label="Repetir guía de documentos" />
+        </div>
+      }
       className="pb-20 space-y-4"
     >
       {feedback && (

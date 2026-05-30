@@ -73,6 +73,64 @@ export function AdminProjectsPage() {
     return () => window.clearTimeout(timer);
   }, [feedback]);
 
+  useEffect(() => {
+    const handleOpenCreateModal = () => {
+      projects.clearSelectedProject();
+      setIsCreateModalOpen(true);
+    };
+
+    const handleCloseCreateModal = () => {
+      projects.clearSelectedProject();
+      setIsCreateModalOpen(false);
+    };
+
+    window.addEventListener('cdi:onboarding:admin-projects-open-create', handleOpenCreateModal);
+    window.addEventListener('cdi:onboarding:admin-projects-close-create', handleCloseCreateModal);
+    return () => {
+      window.removeEventListener('cdi:onboarding:admin-projects-open-create', handleOpenCreateModal);
+      window.removeEventListener('cdi:onboarding:admin-projects-close-create', handleCloseCreateModal);
+    };
+  }, [projects]);
+
+  useEffect(() => {
+    const handleOpenDetail = () => {
+      const firstProject = projects.page?.content?.[0];
+      if (firstProject) {
+        handleViewDetail(firstProject);
+      }
+    };
+
+    const handleCloseDetail = () => {
+      setIsDetailModalOpen(false);
+      projects.clearSelectedProject();
+      setProjectForDetail(null);
+    };
+
+    const handleOpenEdit = () => {
+      const firstProject = projects.page?.content?.[0];
+      if (firstProject) {
+        handleEditClick(firstProject);
+      }
+    };
+
+    const handleCloseEdit = () => {
+      setIsEditModalOpen(false);
+      setProjectForEdit(null);
+    };
+
+    window.addEventListener('cdi:onboarding:admin-projects-open-detail', handleOpenDetail);
+    window.addEventListener('cdi:onboarding:admin-projects-close-detail', handleCloseDetail);
+    window.addEventListener('cdi:onboarding:admin-projects-open-edit', handleOpenEdit);
+    window.addEventListener('cdi:onboarding:admin-projects-close-edit', handleCloseEdit);
+
+    return () => {
+      window.removeEventListener('cdi:onboarding:admin-projects-open-detail', handleOpenDetail);
+      window.removeEventListener('cdi:onboarding:admin-projects-close-detail', handleCloseDetail);
+      window.removeEventListener('cdi:onboarding:admin-projects-open-edit', handleOpenEdit);
+      window.removeEventListener('cdi:onboarding:admin-projects-close-edit', handleCloseEdit);
+    };
+  }, [projects, projects.page?.content]);
+
   const handleCreateProject = async (payload: CreateProjectPayload) => {
     try {
       const created = await projects.createProject(payload);
@@ -144,6 +202,10 @@ export function AdminProjectsPage() {
 
       {/* Filters bar */}
       <AdminToolbar
+        tourKey="admin.projects"
+        searchTourId="admin.projects.search"
+        filtersTourId="admin.projects.filters"
+        actionTourId="admin.projects.create"
         search={{
           ariaLabel: 'Buscar proyectos',
           value: filters.search ?? '',
@@ -187,6 +249,7 @@ export function AdminProjectsPage() {
 
       <AdminTable
         type="projects"
+        tourId="admin.projects.table"
         items={projects.page.content}
         isLoading={projects.isLoading}
         isCompact={isNarrow}

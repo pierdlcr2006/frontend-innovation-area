@@ -88,6 +88,7 @@ export function AdminProjectDocumentsPanel({
         size="sm"
         disabled={!selectedProject || isMutating}
         onClick={() => fileInputRef.current?.click()}
+        data-tour="admin.documents.upload"
         className="h-11 w-full px-[var(--space-4)] sm:w-auto"
       >
         <UploadCloud size={16} aria-hidden="true" />
@@ -116,7 +117,7 @@ export function AdminProjectDocumentsPanel({
           {uploadAction}
         </div>
 
-        <div className="min-h-0 flex-1 overflow-y-auto p-[var(--space-4)] custom-scrollbar">
+        <div className="min-h-0 flex-1 overflow-y-auto p-[var(--space-4)] custom-scrollbar" data-tour="admin.documents.list">
           {!selectedProject ? (
             <AdminEmptyState
               icon={<FolderOpen size={30} aria-hidden="true" />}
@@ -182,6 +183,8 @@ export function AdminProjectDocumentsPanel({
         className="order-1 max-h-[460px] lg:order-2 lg:max-h-none"
         onSearchChange={onProjectSearchChange}
         onSelectProject={onSelectProject}
+        tourId="admin.documents.panel"
+        itemTourId="admin.documents.project-select"
       />
 
       <ConfirmationModal

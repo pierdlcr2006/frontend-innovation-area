@@ -199,6 +199,7 @@ export function AdminGanttChart({
           <button 
             type="button" 
             onClick={onAddStageClick}
+            data-tour="admin.roadmap.add-stage"
             className="p-2 border border-[var(--border-default)] hover:bg-[var(--surface-subtle)] rounded-full text-[var(--text-secondary)] transition-colors"
             title="Añadir etapa"
           >
@@ -240,7 +241,7 @@ export function AdminGanttChart({
         </div>
       ) : (
         /* 2. SVAR Gantt Layout Area */
-        <div className="flex-1 min-h-0 w-full cdi-gantt-container relative">
+        <div className="flex-1 min-h-0 w-full cdi-gantt-container relative" data-tour="admin.roadmap.gantt-chart">
           <Willow>
             <Gantt
               tasks={tasks}

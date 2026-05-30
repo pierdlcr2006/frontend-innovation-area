@@ -660,15 +660,17 @@ export function AdminTable({
             header: 'Acción',
             headerClassName: 'text-center',
             cellClassName: 'flex justify-center',
-            render: (project) => (
-              <AdminRowActions
-                align="center"
-                actions={[
-                  ...(onView ? [{ key: 'view', label: 'Ver detalle de proyecto', icon: <Eye size={15} aria-hidden="true" />, onClick: () => onView(project) }] : []),
-                  ...(onEdit ? [{ key: 'edit', label: 'Editar proyecto', icon: <Pencil size={15} aria-hidden="true" />, onClick: () => onEdit(project) }] : []),
-                  ...(onDelete ? [{ key: 'delete', label: 'Eliminar proyecto', icon: <Trash2 size={15} aria-hidden="true" />, tone: 'danger' as const, onClick: () => setProjectToDelete(project) }] : []),
-                ]}
-              />
+            render: (project, index) => (
+              <div data-tour={index === 0 ? "admin.projects.row-actions" : undefined}>
+                <AdminRowActions
+                  align="center"
+                  actions={[
+                    ...(onView ? [{ key: 'view', label: 'Ver detalle de proyecto', icon: <Eye size={15} aria-hidden="true" />, onClick: () => onView(project) }] : []),
+                    ...(onEdit ? [{ key: 'edit', label: 'Editar proyecto', icon: <Pencil size={15} aria-hidden="true" />, onClick: () => onEdit(project) }] : []),
+                    ...(onDelete ? [{ key: 'delete', label: 'Eliminar proyecto', icon: <Trash2 size={15} aria-hidden="true" />, tone: 'danger' as const, onClick: () => setProjectToDelete(project) }] : []),
+                  ]}
+                />
+              </div>
             ),
           },
         ];
@@ -798,7 +800,7 @@ export function AdminTable({
   }, [pageInfo, onPageChange, isLoading, isMutating, isCompact, type]);
 
   // 4. Compact Card Renderer (Responsive View)
-  const renderCompactItem = (item: any) => {
+  const renderCompactItem = (item: any, index: number) => {
     if (type === 'users') {
       const isSelected = selectedUserId === item.id;
       return (
@@ -892,7 +894,7 @@ export function AdminTable({
             </div>
           </div>
 
-          <div className="border-t border-[var(--border-subtle)] pt-3">
+          <div className="border-t border-[var(--border-subtle)] pt-3" data-tour={index === 0 ? "admin.projects.row-actions" : undefined}>
             <AdminRowActions
               showLabels
               actions={[

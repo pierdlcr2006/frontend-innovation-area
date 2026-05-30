@@ -8,12 +8,67 @@ import { useAdminProjects } from '../hooks/useAdminProjects';
 import { AdminGanttChart } from '../../../components/admin/AdminGanttChart';
 import { AdminFormModal } from '../../../components/admin/AdminFormModal';
 import { AdminProjectSelectorPanel } from '../../../components/admin/AdminProjectSelectorPanel';
+import { TourHelpButton } from '../../../components/onboarding/TourHelpButton';
+import { useUIStore } from '../../../store/useUIStore';
 import type { AdminProjectSummary } from '../types';
 
 type FeedbackState = {
   type: 'success' | 'error';
   message: string;
 } | null;
+
+function getMockStagesForTour(projectStartStr: string, projectEndStr: string) {
+  const start = new Date(projectStartStr);
+  const end = new Date(projectEndStr);
+  
+  const totalDays = Math.max(30, Math.round((end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24)));
+  const quarter = Math.floor(totalDays / 4);
+
+  const addDays = (d: Date, days: number) => {
+    const res = new Date(d);
+    res.setDate(res.getDate() + days);
+    return res.toISOString().split('T')[0];
+  };
+
+  return [
+    {
+      id: 'mock-stage-1',
+      name: 'Planificación e Investigación',
+      description: 'Definición de requerimientos y estudio de factibilidad técnica del proyecto.',
+      startDate: projectStartStr,
+      endDate: addDays(start, quarter),
+      orderIndex: 1,
+      completed: true,
+    },
+    {
+      id: 'mock-stage-2',
+      name: 'Diseño UX/UI y Arquitectura',
+      description: 'Creación de mockups en alta fidelidad y diseño del modelo de base de datos.',
+      startDate: addDays(start, quarter + 1),
+      endDate: addDays(start, quarter * 2),
+      orderIndex: 2,
+      completed: false,
+    },
+    {
+      id: 'mock-stage-3',
+      name: 'Desarrollo del Prototipo',
+      description: 'Codificación del backend y frontend de la aplicación web de innovación.',
+      startDate: addDays(start, (quarter * 2) + 1),
+      endDate: addDays(start, quarter * 3),
+      orderIndex: 3,
+      completed: false,
+    },
+    {
+      id: 'mock-stage-4',
+      name: 'Pruebas y Lanzamiento',
+      description: 'Control de calidad, pruebas de integración y despliegue inicial en producción.',
+      startDate: addDays(start, (quarter * 3) + 1),
+      endDate: projectEndStr,
+      orderIndex: 4,
+      completed: false,
+    },
+  ];
+}
 
 export function AdminRoadmapPage() {
   const [searchTerm, setSearchTerm] = useState('');
@@ -32,6 +87,16 @@ export function AdminRoadmapPage() {
 
   const isNarrow = useMediaQuery({ query: '(max-width: 1023px)' }) || isMobile || isTablet;
 
+  const activeTourKey = useUIStore((s) => s.activeOnboardingTour);
+  const isTourActive = activeTourKey === 'admin.roadmap';
+
+  const projectStart = projects.selectedProject?.startDate || selectedProj?.startDate || new Date().toISOString().split('T')[0];
+  const projectEnd = projects.selectedProject?.endDate || selectedProj?.endDate || new Date().toISOString().split('T')[0];
+
+  const stagesToRender = isTourActive
+    ? getMockStagesForTour(projectStart, projectEnd)
+    : (projects.selectedProject?.stages || []);
+
   // Clear feedback alert after 4s
   useEffect(() => {
     if (!feedback) return undefined;
@@ -46,6 +111,29 @@ export function AdminRoadmapPage() {
     }, 400);
     return () => clearTimeout(handler);
   }, [searchTerm]);
+
+  // Listen for onboarding selection events
+  useEffect(() => {
+    const handleSelectFirst = async () => {
+      const firstProject = projects.page?.content?.[0];
+      if (firstProject) {
+        setSelectedProj(firstProject);
+        await projects.selectProject(firstProject.id);
+      }
+    };
+
+    const handleClear = () => {
+      setSelectedProj(null);
+      projects.clearSelectedProject();
+    };
+
+    window.addEventListener('cdi:onboarding:roadmap-select-first-project', handleSelectFirst);
+    window.addEventListener('cdi:onboarding:roadmap-clear-selection', handleClear);
+    return () => {
+      window.removeEventListener('cdi:onboarding:roadmap-select-first-project', handleSelectFirst);
+      window.removeEventListener('cdi:onboarding:roadmap-clear-selection', handleClear);
+    };
+  }, [projects]);
 
   const handleSelectProject = async (project: AdminProjectSummary) => {
     setSelectedProj(project);
@@ -107,6 +195,11 @@ export function AdminRoadmapPage() {
         { label: 'Proyectos', href: '/admin/projects' },
         { label: 'Hoja de ruta', active: true }
       ]}
+      action={
+        <div className="sm:hidden">
+          <TourHelpButton tourKey="admin.roadmap" label="Repetir guía de hoja de ruta" />
+        </div>
+      }
       className="overflow-hidden"
       fullWidth
     >
@@ -155,9 +248,9 @@ export function AdminRoadmapPage() {
               <AdminGanttChart
                 projectId={selectedProj.id}
                 projectName={selectedProj.name}
-                projectStartDate={projects.selectedProject?.startDate || selectedProj.startDate}
-                projectEndDate={projects.selectedProject?.endDate || selectedProj.endDate}
-                stages={projects.selectedProject?.stages || []}
+                projectStartDate={projectStart}
+                projectEndDate={projectEnd}
+                stages={stagesToRender}
                 onAddStageClick={handleOpenAddStage}
                 isLoading={projects.isLoadingDetail}
                 isSidebarVisible={isSidebarVisible}
@@ -180,6 +273,8 @@ export function AdminRoadmapPage() {
             emptyDescription="No se encontraron proyectos para la busqueda actual."
             className="min-h-0 w-full shrink-0 select-none rounded-none border-y-0 border-r-0 shadow-none lg:w-[360px]"
             listClassName="p-[var(--space-4)]"
+            tourId="admin.roadmap.panel"
+            itemTourId="admin.roadmap.project-select"
             getMetaLabel={(project) => project.startDate ? project.startDate.substring(0, 7) : 'Sin fecha'}
             pagination={{
               currentPage,

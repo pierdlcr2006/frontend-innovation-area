@@ -541,92 +541,96 @@ export function AdminFormModal({
       };
       return (
         <div className="space-y-4 text-xs">
-          <div data-modal-step className="space-y-1">
-            <label className="block text-[10px] font-black uppercase tracking-[0.08em] text-[var(--text-muted)] mb-1.5">Nombre del Proyecto</label>
-            <Input
-              value={projectValues.name}
-              onChange={(e) => setField('name', e.target.value)}
-              placeholder="Ej: EcoTech 2024 - Riego Inteligente"
-              className="text-xs h-10 border-[var(--border-default)] bg-[var(--surface-base)] focus:border-[var(--border-accent)]"
-              required
-            />
-          </div>
-
-          <div data-modal-step className="space-y-1">
-            <label className="mb-1.5 block text-[10px] font-black uppercase tracking-[0.08em] text-[var(--text-muted)]">Descripción</label>
-            <Textarea
-              value={projectValues.description}
-              onChange={(e) => setField('description', e.target.value)}
-              placeholder="Describe el alcance, contexto y necesidad que atiende el proyecto..."
-              className="min-h-[80px] border-[var(--border-default)] bg-[var(--surface-base)] text-xs placeholder:text-[var(--text-muted)] focus:border-[var(--border-accent)]"
-              required
-            />
-          </div>
-
-          <div data-modal-step className="space-y-1">
-            <label className="block text-[10px] font-black uppercase tracking-[0.08em] text-[var(--text-muted)] mb-1.5">Resumen Ejecutivo</label>
-            <Textarea
-              value={projectValues.executiveSummary}
-              onChange={(e) => setField('executiveSummary', e.target.value)}
-              placeholder="Describe brevemente los objetivos y la solución del proyecto..."
-              className="text-xs min-h-[90px] border-[var(--border-default)] bg-[var(--surface-base)] focus:border-[var(--border-accent)] placeholder:text-[var(--text-muted)]"
-              required
-            />
-          </div>
-
-          <div data-modal-step className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <AdminSelectField
-              label="Línea de innovación"
-              value={projectValues.innovationLineCode}
-              options={PROJECT_INNOVATION_LINE_OPTIONS}
-              triggerClassName="h-10 rounded-[var(--radius-md)] border-[var(--border-default)] bg-[var(--surface-base)] text-xs"
-              labelClassName="ml-0 mb-1.5 text-[10px] tracking-[0.08em] text-[var(--text-muted)]"
-              onChange={(value) => setField('innovationLineCode', value)}
-            />
-
-            <AdminSelectField
-              label="Sede"
-              value={projectValues.campusCode}
-              options={PROJECT_CAMPUS_OPTIONS}
-              triggerClassName="h-10 rounded-[var(--radius-md)] border-[var(--border-default)] bg-[var(--surface-base)] text-xs"
-              labelClassName="ml-0 mb-1.5 text-[10px] tracking-[0.08em] text-[var(--text-muted)]"
-              onChange={(value) => setField('campusCode', value)}
-            />
-          </div>
-
-          <div data-modal-step className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <div className="space-y-1">
-              <label className="mb-1.5 block text-[10px] font-black uppercase tracking-[0.08em] text-[var(--text-muted)]">Fecha de inicio</label>
+          <div data-tour="admin.projects.form.identity" className="space-y-4">
+            <div data-modal-step className="space-y-1">
+              <label className="block text-[10px] font-black uppercase tracking-[0.08em] text-[var(--text-muted)] mb-1.5">Nombre del Proyecto</label>
               <Input
-                type="date"
-                value={projectValues.startDate}
-                onChange={(e) => setField('startDate', e.target.value)}
-                className="h-10 border-[var(--border-default)] bg-[var(--surface-base)] text-xs focus:border-[var(--border-accent)]"
+                value={projectValues.name}
+                onChange={(e) => setField('name', e.target.value)}
+                placeholder="Ej: EcoTech 2024 - Riego Inteligente"
+                className="text-xs h-10 border-[var(--border-default)] bg-[var(--surface-base)] focus:border-[var(--border-accent)]"
                 required
               />
             </div>
 
-            <div className="space-y-1">
-              <label className="mb-1.5 block text-[10px] font-black uppercase tracking-[0.08em] text-[var(--text-muted)]">Fecha de fin</label>
-              <Input
-                type="date"
-                value={projectValues.endDate}
-                onChange={(e) => setField('endDate', e.target.value)}
-                min={projectValues.startDate}
-                className="h-10 border-[var(--border-default)] bg-[var(--surface-base)] text-xs focus:border-[var(--border-accent)]"
+            <div data-modal-step className="space-y-1">
+              <label className="mb-1.5 block text-[10px] font-black uppercase tracking-[0.08em] text-[var(--text-muted)]">Descripción</label>
+              <Textarea
+                value={projectValues.description}
+                onChange={(e) => setField('description', e.target.value)}
+                placeholder="Describe el alcance, contexto y necesidad que atiende el proyecto..."
+                className="min-h-[80px] border-[var(--border-default)] bg-[var(--surface-base)] text-xs placeholder:text-[var(--text-muted)] focus:border-[var(--border-accent)]"
+                required
+              />
+            </div>
+
+            <div data-modal-step className="space-y-1">
+              <label className="block text-[10px] font-black uppercase tracking-[0.08em] text-[var(--text-muted)] mb-1.5">Resumen Ejecutivo</label>
+              <Textarea
+                value={projectValues.executiveSummary}
+                onChange={(e) => setField('executiveSummary', e.target.value)}
+                placeholder="Describe brevemente los objetivos y la solución del proyecto..."
+                className="text-xs min-h-[90px] border-[var(--border-default)] bg-[var(--surface-base)] focus:border-[var(--border-accent)] placeholder:text-[var(--text-muted)]"
                 required
               />
             </div>
           </div>
 
-          <AdminSelectField
-            label="Carrera académica"
-            value={projectValues.careerCode}
-            options={PROJECT_CAREER_OPTIONS}
-            triggerClassName="h-10 rounded-[var(--radius-md)] border-[var(--border-default)] bg-[var(--surface-base)] text-xs"
-            labelClassName="ml-0 mb-1.5 text-[10px] tracking-[0.08em] text-[var(--text-muted)]"
-            onChange={(value) => setField('careerCode', value)}
-          />
+          <div data-tour="admin.projects.form.context" className="space-y-4">
+            <div data-modal-step className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <AdminSelectField
+                label="Línea de innovación"
+                value={projectValues.innovationLineCode}
+                options={PROJECT_INNOVATION_LINE_OPTIONS}
+                triggerClassName="h-10 rounded-[var(--radius-md)] border-[var(--border-default)] bg-[var(--surface-base)] text-xs"
+                labelClassName="ml-0 mb-1.5 text-[10px] tracking-[0.08em] text-[var(--text-muted)]"
+                onChange={(value) => setField('innovationLineCode', value)}
+              />
+
+              <AdminSelectField
+                label="Sede"
+                value={projectValues.campusCode}
+                options={PROJECT_CAMPUS_OPTIONS}
+                triggerClassName="h-10 rounded-[var(--radius-md)] border-[var(--border-default)] bg-[var(--surface-base)] text-xs"
+                labelClassName="ml-0 mb-1.5 text-[10px] tracking-[0.08em] text-[var(--text-muted)]"
+                onChange={(value) => setField('campusCode', value)}
+              />
+            </div>
+
+            <div data-modal-step className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div className="space-y-1">
+                <label className="mb-1.5 block text-[10px] font-black uppercase tracking-[0.08em] text-[var(--text-muted)]">Fecha de inicio</label>
+                <Input
+                  type="date"
+                  value={projectValues.startDate}
+                  onChange={(e) => setField('startDate', e.target.value)}
+                  className="h-10 border-[var(--border-default)] bg-[var(--surface-base)] text-xs focus:border-[var(--border-accent)]"
+                  required
+                />
+              </div>
+
+              <div className="space-y-1">
+                <label className="mb-1.5 block text-[10px] font-black uppercase tracking-[0.08em] text-[var(--text-muted)]">Fecha de fin</label>
+                <Input
+                  type="date"
+                  value={projectValues.endDate}
+                  onChange={(e) => setField('endDate', e.target.value)}
+                  min={projectValues.startDate}
+                  className="h-10 border-[var(--border-default)] bg-[var(--surface-base)] text-xs focus:border-[var(--border-accent)]"
+                  required
+                />
+              </div>
+            </div>
+
+            <AdminSelectField
+              label="Carrera académica"
+              value={projectValues.careerCode}
+              options={PROJECT_CAREER_OPTIONS}
+              triggerClassName="h-10 rounded-[var(--radius-md)] border-[var(--border-default)] bg-[var(--surface-base)] text-xs"
+              labelClassName="ml-0 mb-1.5 text-[10px] tracking-[0.08em] text-[var(--text-muted)]"
+              onChange={(value) => setField('careerCode', value)}
+            />
+          </div>
         </div>
       );
     }
@@ -827,7 +831,7 @@ export function AdminFormModal({
             </p>
           )}
 
-          <div data-modal-step data-tour={type === 'user' ? 'admin.users.form.submit' : undefined} className="flex flex-col-reverse gap-[var(--space-3)] border-t border-[var(--border-default)] bg-[var(--surface-base)] px-[var(--space-5)] py-[var(--space-4)] sm:flex-row sm:items-center sm:justify-end">
+          <div data-modal-step data-tour={type === 'user' ? 'admin.users.form.submit' : type === 'project' ? 'admin.projects.form.submit' : undefined} className="flex flex-col-reverse gap-[var(--space-3)] border-t border-[var(--border-default)] bg-[var(--surface-base)] px-[var(--space-5)] py-[var(--space-4)] sm:flex-row sm:items-center sm:justify-end">
             <Button
               type="button"
               variant="outlined"
