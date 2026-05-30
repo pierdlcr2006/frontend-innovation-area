@@ -27,9 +27,6 @@ export type AdminToolbarFilter = {
 };
 
 type AdminToolbarProps = {
-  title?: string;
-  titleAction?: ReactNode;
-  titleTourId?: string;
   search: {
     ariaLabel: string;
     value: string;
@@ -50,9 +47,6 @@ type AdminToolbarProps = {
 };
 
 export function AdminToolbar({
-  title,
-  titleAction,
-  titleTourId,
   search,
   filters = [],
   action,
@@ -84,19 +78,6 @@ export function AdminToolbar({
   return (
     <div className={cn('space-y-[var(--space-3)]', className)}>
       <section className="rounded-[var(--radius-xl)] border border-[var(--border-default)] bg-[var(--surface-base)] p-[var(--space-3)] shadow-[var(--shadow-card)]">
-        {(title || titleAction) && (
-          <div
-            data-tour={titleTourId}
-            className="mb-[var(--space-3)] flex flex-col gap-[var(--space-3)] border-b border-[var(--border-subtle)] pb-[var(--space-3)] sm:flex-row sm:items-center sm:justify-between"
-          >
-            {title && (
-              <h2 className="text-[length:var(--text-xl)] font-black tracking-[var(--tracking-tight)] text-[var(--text-primary)]">
-                {title}
-              </h2>
-            )}
-            {titleAction && <div className="flex items-center gap-[var(--space-2)] sm:hidden">{titleAction}</div>}
-          </div>
-        )}
         <div className="flex flex-col gap-[var(--space-3)] lg:flex-row lg:items-center lg:justify-between">
           <div className="flex flex-col gap-[var(--space-3)] sm:flex-row sm:items-center sm:flex-1">
             <div data-tour={searchTourId} className={cn('w-full', isManyFilters ? 'sm:w-[240px] sm:shrink-0' : 'sm:flex-1')}>
@@ -144,7 +125,7 @@ export function AdminToolbar({
               )}
               {tourKey && (
                 <div className="shrink-0 sm:hidden">
-                  <TourHelpButton tourKey={tourKey} label={`Repetir guía de ${title || 'esta sección'}`} />
+                  <TourHelpButton tourKey={tourKey} label="Repetir guía de esta sección" />
                 </div>
               )}
             </div>

@@ -59,6 +59,41 @@ export const onboardingTours: Record<OnboardingTourKey, OnboardingTourDefinition
         spotlightRadius: 999,
       },
       {
+        id: 'admin-users-detail-modal',
+        target: '[data-tour="admin.users.detail-modal"]',
+        title: 'Resumen del usuario',
+        content: 'Consulta contacto, perfil, roles y auditoría del usuario en una sola ficha.',
+        placement: 'right',
+        skipBeacon: true,
+        targetWaitTimeout: 6000,
+        spotlightPadding: 0,
+        spotlightRadius: 18,
+        isFixed: true,
+        width: 260,
+      },
+      {
+        id: 'admin-users-edit-form',
+        target: '[data-tour="admin.users.form.identity"]',
+        title: 'Formulario de edición',
+        content: 'Corrige el nombre, apellido, correo personal o teléfono del usuario en el formulario y guarda los cambios.',
+        placement: 'right',
+        skipBeacon: true,
+        targetWaitTimeout: 6000,
+        spotlightPadding: 8,
+        spotlightRadius: 18,
+        isFixed: true,
+      },
+      {
+        id: 'admin-users-disable',
+        target: '[data-tour="admin.users.row-status"]',
+        title: 'Deshabilitar usuario',
+        content: 'Usa este interruptor para activar o desactivar la cuenta del usuario de forma rápida, suspendiendo temporalmente sus accesos.',
+        placement: 'left',
+        skipBeacon: true,
+        spotlightPadding: 4,
+        spotlightRadius: 999,
+      },
+      {
         id: 'admin-users-create',
         target: '[data-tour="admin.users.create"]',
         title: 'Nuevo acceso',
@@ -78,6 +113,7 @@ export const onboardingTours: Record<OnboardingTourKey, OnboardingTourDefinition
         targetWaitTimeout: 6000,
         spotlightPadding: 8,
         spotlightRadius: 18,
+        isFixed: true,
       },
       {
         id: 'admin-users-form-access',
@@ -89,6 +125,7 @@ export const onboardingTours: Record<OnboardingTourKey, OnboardingTourDefinition
         targetWaitTimeout: 6000,
         spotlightPadding: 8,
         spotlightRadius: 18,
+        isFixed: true,
       },
       {
         id: 'admin-users-form-roles',
@@ -100,6 +137,7 @@ export const onboardingTours: Record<OnboardingTourKey, OnboardingTourDefinition
         targetWaitTimeout: 6000,
         spotlightPadding: 8,
         spotlightRadius: 18,
+        isFixed: true,
       },
       {
         id: 'admin-users-form-submit',
@@ -111,6 +149,7 @@ export const onboardingTours: Record<OnboardingTourKey, OnboardingTourDefinition
         targetWaitTimeout: 6000,
         spotlightPadding: 8,
         spotlightRadius: 18,
+        isFixed: true,
       },
     ],
   },
@@ -220,13 +259,15 @@ export const onboardingTours: Record<OnboardingTourKey, OnboardingTourDefinition
       {
         id: 'admin-projects-detail-modal',
         target: '[data-tour="admin.projects.detail-modal"]',
-        title: 'Ficha de detalle',
-        content: 'Visualiza la información completa del proyecto: integrantes del equipo, descripción técnica y cronograma.',
-        placement: 'left',
+        title: 'Resumen del proyecto',
+        content: 'Revisa equipo, descripción técnica y cronograma del proyecto sin salir del listado.',
+        placement: 'right',
         skipBeacon: true,
         targetWaitTimeout: 6000,
         spotlightPadding: 0,
         spotlightRadius: 18,
+        isFixed: true,
+        width: 260,
       },
       {
         id: 'admin-projects-edit-form',
@@ -238,6 +279,7 @@ export const onboardingTours: Record<OnboardingTourKey, OnboardingTourDefinition
         targetWaitTimeout: 6000,
         spotlightPadding: 8,
         spotlightRadius: 18,
+        isFixed: true,
       },
       {
         id: 'admin-projects-create',
@@ -259,6 +301,7 @@ export const onboardingTours: Record<OnboardingTourKey, OnboardingTourDefinition
         targetWaitTimeout: 6000,
         spotlightPadding: 8,
         spotlightRadius: 18,
+        isFixed: true,
       },
       {
         id: 'admin-projects-form-context',
@@ -270,6 +313,7 @@ export const onboardingTours: Record<OnboardingTourKey, OnboardingTourDefinition
         targetWaitTimeout: 6000,
         spotlightPadding: 8,
         spotlightRadius: 18,
+        isFixed: true,
       },
       {
         id: 'admin-projects-form-submit',
@@ -281,6 +325,7 @@ export const onboardingTours: Record<OnboardingTourKey, OnboardingTourDefinition
         targetWaitTimeout: 6000,
         spotlightPadding: 8,
         spotlightRadius: 18,
+        isFixed: true,
       },
     ],
   },
@@ -376,4 +421,3 @@ export function getOnboardingTourByPath(pathname: string) {
     tour.routes.some((route) => normalizedPath.startsWith(`${route}/`))
   );
 }
-

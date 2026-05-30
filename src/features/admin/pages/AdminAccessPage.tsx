@@ -5,7 +5,6 @@ import { AdminToolbar } from '../../../components/admin/AdminToolbar';
 import { PageWrapper } from '../../../components/layout/PageWrapper';
 import { Button } from '../../../components/ui/Button';
 import { FeedbackAlert } from '../../../components/ui/FeedbackAlert';
-import { TourHelpButton } from '../../../components/onboarding/TourHelpButton';
 import { useAccessManagement } from '../hooks/useAccessManagement';
 
 export function AdminAccessPage() {
@@ -68,9 +67,7 @@ export function AdminAccessPage() {
       )}
 
       <AdminToolbar
-        title="Roles y permisos"
-        titleAction={<TourHelpButton tourKey="admin.access" label="Repetir guía de roles y permisos" />}
-        titleTourId="admin.access.header"
+        tourKey="admin.access"
         searchTourId="admin.access.search"
         filtersTourId="admin.access.filters"
         actionTourId="admin.access.save"

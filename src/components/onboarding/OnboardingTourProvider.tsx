@@ -41,6 +41,10 @@ function getTargetSelector(step?: Step) {
   return typeof step?.target === 'string' ? step.target : null;
 }
 
+function isDetailModalStep(step?: Step) {
+  return typeof step?.id === 'string' && step.id.endsWith('-detail-modal');
+}
+
 function queryTourTarget(selector: string | null) {
   if (!selector) return null;
   return document.querySelector<HTMLElement>(selector);
@@ -152,6 +156,11 @@ function scrollTargetIntoView(target: HTMLElement, isMatrix = false, placement?:
     // If tooltip is on top, make sure the top of the target is 240px below the container top
     // so the tooltip (typically ~160px height + spacing) is fully visible without clipping
     scrollTo = Math.max(0, targetTop - 240);
+  } else if (placement === 'right' || placement === 'left') {
+    // Lateral tooltips need vertical centering; otherwise Popper can flip them
+    // above a large modal and the card may be clipped by the viewport.
+    const targetCenter = targetTop - (containerHeight / 2) + (targetRect.height / 2);
+    scrollTo = Math.max(0, targetCenter);
   } else {
     // Center target inside the scrollable container
     const targetCenter = targetTop - (containerHeight / 2) + (targetRect.height / 2);
@@ -234,6 +243,7 @@ function CdiTooltip({
   const textRef = useRef<HTMLParagraphElement>(null);
   const body = getText(step.content);
   const title = getText(step.title);
+  const isCompactDetail = isDetailModalStep(step);
 
   useGSAP(() => {
     if (!textRef.current) return;
@@ -259,15 +269,15 @@ function CdiTooltip({
       // This overrides any parent-level pointer-events rule that could be set by
       // browser extensions or other CSS — without relying on class names.
       style={{ pointerEvents: 'auto', touchAction: 'auto', userSelect: 'none' }}
-      className="max-w-[min(92vw,390px)] overflow-hidden rounded-[var(--radius-xl)] border border-[color-mix(in_srgb,var(--color-accent-400)_36%,transparent)] bg-[var(--color-brand-500)] text-[var(--text-inverse)] shadow-[var(--shadow-elevated)]"
+      className={`${isCompactDetail ? 'max-w-[min(76vw,260px)]' : 'max-w-[min(88vw,340px)]'} overflow-hidden rounded-[var(--radius-xl)] border border-[color-mix(in_srgb,var(--color-accent-400)_36%,transparent)] bg-[var(--color-brand-500)] text-[var(--text-inverse)] shadow-[var(--shadow-elevated)]`}
     >
-      <div className="flex items-start justify-between gap-[var(--space-4)] border-b border-[color-mix(in_srgb,var(--text-inverse)_14%,transparent)] p-[var(--space-4)]">
+      <div className={`flex items-start justify-between border-b border-[color-mix(in_srgb,var(--text-inverse)_14%,transparent)] ${isCompactDetail ? 'gap-[var(--space-2)] p-[var(--space-3)]' : 'gap-[var(--space-4)] p-[var(--space-4)]'}`}>
         <div>
           <p className="text-[10px] font-black uppercase tracking-[var(--tracking-label)] text-[var(--color-accent-400)]">
             Guía interactiva
           </p>
           {title && (
-            <h3 className="mt-[var(--space-1)] text-[length:var(--text-lg)] font-black leading-tight text-[var(--text-inverse)]">
+            <h3 className={`mt-[var(--space-1)] font-black leading-tight text-[var(--text-inverse)] ${isCompactDetail ? 'text-[length:var(--text-base)]' : 'text-[length:var(--text-lg)]'}`}>
               {title}
             </h3>
           )}
@@ -280,22 +290,22 @@ function CdiTooltip({
           title={closeProps.title}
           onClick={closeClick}
           style={{ pointerEvents: 'auto' }}
-          className="size-9 shrink-0 rounded-full p-0 text-[var(--text-inverse)] hover:bg-[color-mix(in_srgb,var(--text-inverse)_12%,transparent)]"
+          className={`${isCompactDetail ? 'size-8' : 'size-9'} shrink-0 rounded-full p-0 text-[var(--text-inverse)] hover:bg-[color-mix(in_srgb,var(--text-inverse)_12%,transparent)]`}
         >
           <X size={16} aria-hidden="true" />
         </Button>
       </div>
 
-      <div className="p-[var(--space-4)]">
+      <div className={isCompactDetail ? 'p-[var(--space-3)]' : 'p-[var(--space-4)]'}>
         <p
           ref={textRef}
-          className="min-h-[56px] text-[length:var(--text-sm)] font-semibold leading-6 text-[color-mix(in_srgb,var(--text-inverse)_88%,transparent)]"
+          className={`${isCompactDetail ? 'min-h-[44px] text-[length:var(--text-xs)] leading-5' : 'min-h-[56px] text-[length:var(--text-sm)] leading-6'} font-semibold text-[color-mix(in_srgb,var(--text-inverse)_88%,transparent)]`}
         />
-        <div className="mt-[var(--space-4)] flex items-center justify-between gap-[var(--space-3)]">
+        <div className={`${isCompactDetail ? 'mt-[var(--space-3)] flex flex-col items-stretch gap-[var(--space-2)]' : 'mt-[var(--space-4)] flex items-center justify-between gap-[var(--space-3)]'}`}>
           <span className="rounded-full bg-[color-mix(in_srgb,var(--text-inverse)_10%,transparent)] px-[var(--space-3)] py-[var(--space-1)] text-[10px] font-black uppercase tracking-[var(--tracking-label)] text-[var(--color-accent-400)]">
             {index + 1}/{size}
           </span>
-          <div className="flex items-center gap-[var(--space-2)]">
+          <div className={`${isCompactDetail ? 'flex flex-wrap items-center justify-end gap-[var(--space-1)]' : 'flex items-center gap-[var(--space-2)]'}`}>
             {index > 0 && (
               <Button
                 type="button"
@@ -305,7 +315,7 @@ function CdiTooltip({
                 title={backProps.title}
                 onClick={backClick}
                 style={{ pointerEvents: 'auto' }}
-                className="h-10 rounded-full px-[var(--space-3)] text-[length:var(--text-xs)] text-[var(--text-inverse)] hover:bg-[color-mix(in_srgb,var(--text-inverse)_12%,transparent)]"
+                className={`${isCompactDetail ? 'h-9 px-[var(--space-2)]' : 'h-10 px-[var(--space-3)]'} rounded-full text-[length:var(--text-xs)] text-[var(--text-inverse)] hover:bg-[color-mix(in_srgb,var(--text-inverse)_12%,transparent)]`}
               >
                 Atrás
               </Button>
@@ -319,7 +329,7 @@ function CdiTooltip({
                 title={skipProps.title}
                 onClick={skipClick}
                 style={{ pointerEvents: 'auto' }}
-                className="h-10 rounded-full px-[var(--space-3)] text-[length:var(--text-xs)] text-[color-mix(in_srgb,var(--text-inverse)_76%,transparent)] hover:bg-[color-mix(in_srgb,var(--text-inverse)_12%,transparent)]"
+                className={`${isCompactDetail ? 'h-9 px-[var(--space-2)]' : 'h-10 px-[var(--space-3)]'} rounded-full text-[length:var(--text-xs)] text-[color-mix(in_srgb,var(--text-inverse)_76%,transparent)] hover:bg-[color-mix(in_srgb,var(--text-inverse)_12%,transparent)]`}
               >
                 Omitir
               </Button>
@@ -332,7 +342,7 @@ function CdiTooltip({
               title={primaryProps.title}
               onClick={primaryClick}
               style={{ pointerEvents: 'auto' }}
-              className="h-10 rounded-full px-[var(--space-4)] text-[length:var(--text-xs)] shadow-[var(--shadow-xs)]"
+              className={`${isCompactDetail ? 'h-9 px-[var(--space-3)]' : 'h-10 px-[var(--space-4)]'} rounded-full text-[length:var(--text-xs)] shadow-[var(--shadow-xs)]`}
             >
               {isLastStep ? 'Finalizar' : 'Siguiente'}
             </Button>
@@ -428,7 +438,7 @@ export function OnboardingTourProvider() {
     spotlightRadius:    18,
     targetWaitTimeout:  4000,
     textColor:          token('--text-inverse'),
-    width:              isCompact ? 'min(92vw, 340px)' : 390,
+    width:              isCompact ? 'min(92vw, 320px)' : 340,
     zIndex:             JOYRIDE_Z,
   }), [isCompact]);
 
@@ -481,8 +491,14 @@ export function OnboardingTourProvider() {
       setIsPreparingStep(true);
       setStepReady(false);
 
-      if (activeTour.key === 'admin.users' && isUserFormStep(currentStep)) {
-        dispatchAdminUsersModal(true);
+      if (activeTour.key === 'admin.users') {
+        if (currentStep?.id === 'admin-users-detail-modal') {
+          window.dispatchEvent(new CustomEvent('cdi:onboarding:admin-users-open-detail'));
+        } else if (currentStep?.id === 'admin-users-edit-form') {
+          window.dispatchEvent(new CustomEvent('cdi:onboarding:admin-users-open-edit'));
+        } else if (isUserFormStep(currentStep)) {
+          dispatchAdminUsersModal(true);
+        }
       } else if (activeTour.key === 'admin.projects') {
         if (currentStep?.id === 'admin-projects-detail-modal') {
           window.dispatchEvent(new CustomEvent('cdi:onboarding:admin-projects-open-detail'));
@@ -500,6 +516,8 @@ export function OnboardingTourProvider() {
       const timeout = (
         isUserFormStep(currentStep) ||
         isProjectFormStep(currentStep) ||
+        currentStep?.id === 'admin-users-detail-modal' ||
+        currentStep?.id === 'admin-users-edit-form' ||
         currentStep?.id === 'admin-projects-detail-modal' ||
         currentStep?.id === 'admin-projects-edit-form' ||
         currentStep?.id === 'admin-roadmap-gantt' ||
@@ -516,7 +534,14 @@ export function OnboardingTourProvider() {
         if (cancelled) return;
 
         // Brief settling pause so the browser finishes smooth scroll
-        await new Promise<void>((r) => window.setTimeout(r, 60));
+        // If the step is inside a modal or opens a modal, wait longer to let the modal mount and animate fully.
+        const isModalStep =
+          currentStep?.id?.includes('modal') ||
+          currentStep?.id?.includes('form') ||
+          isUserFormStep(currentStep) ||
+          isProjectFormStep(currentStep);
+        const settlingDelay = isModalStep ? 500 : 100;
+        await new Promise<void>((r) => window.setTimeout(r, settlingDelay));
         if (cancelled) return;
 
         setStepReady(true);
@@ -546,8 +571,16 @@ export function OnboardingTourProvider() {
     if (data.type === EVENTS.STEP_AFTER) {
       const nextIndex = data.action === ACTIONS.PREV ? data.index - 1 : data.index + 1;
 
-      if (data.action === ACTIONS.PREV && currentStep?.id === 'admin-users-form-identity') {
-        dispatchAdminUsersModal(false);
+      if (activeTour.key === 'admin.users') {
+        if (currentStep?.id === 'admin-users-detail-modal') {
+          window.dispatchEvent(new CustomEvent('cdi:onboarding:admin-users-close-detail'));
+        }
+        if (currentStep?.id === 'admin-users-edit-form') {
+          window.dispatchEvent(new CustomEvent('cdi:onboarding:admin-users-close-edit'));
+        }
+        if (data.action === ACTIONS.PREV && currentStep?.id === 'admin-users-form-identity') {
+          dispatchAdminUsersModal(false);
+        }
       }
       if (activeTour.key === 'admin.projects') {
         if (currentStep?.id === 'admin-projects-detail-modal') {
@@ -563,7 +596,11 @@ export function OnboardingTourProvider() {
 
       if (nextIndex < 0)                  { setStepIndex(0); return; }
       if (nextIndex >= rawSteps.length)   {
-        if (activeTour.key === 'admin.users') dispatchAdminUsersModal(false);
+        if (activeTour.key === 'admin.users') {
+          dispatchAdminUsersModal(false);
+          window.dispatchEvent(new CustomEvent('cdi:onboarding:admin-users-close-detail'));
+          window.dispatchEvent(new CustomEvent('cdi:onboarding:admin-users-close-edit'));
+        }
         if (activeTour.key === 'admin.projects') {
           dispatchAdminProjectsModal(false);
           window.dispatchEvent(new CustomEvent('cdi:onboarding:admin-projects-close-detail'));
@@ -588,7 +625,11 @@ export function OnboardingTourProvider() {
       data.type === EVENTS.TOUR_END &&
       (data.status === STATUS.FINISHED || data.status === STATUS.SKIPPED)
     ) {
-      if (activeTour.key === 'admin.users') dispatchAdminUsersModal(false);
+      if (activeTour.key === 'admin.users') {
+        dispatchAdminUsersModal(false);
+        window.dispatchEvent(new CustomEvent('cdi:onboarding:admin-users-close-detail'));
+        window.dispatchEvent(new CustomEvent('cdi:onboarding:admin-users-close-edit'));
+      }
       if (activeTour.key === 'admin.projects') {
         dispatchAdminProjectsModal(false);
         window.dispatchEvent(new CustomEvent('cdi:onboarding:admin-projects-close-detail'));

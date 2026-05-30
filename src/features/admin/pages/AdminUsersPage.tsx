@@ -8,7 +8,6 @@ import { AdminToolbar } from '../../../components/admin/AdminToolbar';
 import { AdminTable } from '../../../components/admin/AdminTable';
 import { Button } from '../../../components/ui/Button';
 import { FeedbackAlert } from '../../../components/ui/FeedbackAlert';
-import { TourHelpButton } from '../../../components/onboarding/TourHelpButton';
 import { useAdminUsers } from '../hooks/useAdminUsers';
 import { translateUserError } from '../../../lib/errorMessages';
 import type { CreateUserPayload, SearchUsersParams, UpdateUserPayload, UserStatus, UserSummary, UserType } from '../types';
@@ -59,11 +58,26 @@ export function AdminUsersPage() {
       setIsModalOpen(false);
     };
 
+    const handleOpenEditModal = () => {
+      const firstUser = users.page.content[0];
+      if (firstUser) {
+        void openEditModal(firstUser);
+      }
+    };
+
+    const handleCloseEditModal = () => {
+      closeModal(false);
+    };
+
     window.addEventListener('cdi:onboarding:admin-users-open-create', handleOpenCreateModal);
     window.addEventListener('cdi:onboarding:admin-users-close-create', handleCloseCreateModal);
+    window.addEventListener('cdi:onboarding:admin-users-open-edit', handleOpenEditModal);
+    window.addEventListener('cdi:onboarding:admin-users-close-edit', handleCloseEditModal);
     return () => {
       window.removeEventListener('cdi:onboarding:admin-users-open-create', handleOpenCreateModal);
       window.removeEventListener('cdi:onboarding:admin-users-close-create', handleCloseCreateModal);
+      window.removeEventListener('cdi:onboarding:admin-users-open-edit', handleOpenEditModal);
+      window.removeEventListener('cdi:onboarding:admin-users-close-edit', handleCloseEditModal);
     };
   }, [users]);
 
@@ -139,9 +153,7 @@ export function AdminUsersPage() {
       )}
 
       <AdminToolbar
-        title="Gestión de usuarios"
-        titleAction={<TourHelpButton tourKey="admin.users" label="Repetir guía de gestión de usuarios" />}
-        titleTourId="admin.users.header"
+        tourKey="admin.users"
         searchTourId="admin.users.search"
         filtersTourId="admin.users.filters"
         actionTourId="admin.users.create"

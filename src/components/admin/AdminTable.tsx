@@ -292,7 +292,7 @@ function UserRowActions({ user, capabilities, onView, onEdit, onStatusChange }: 
           ...(onEdit ? [{ key: 'edit', label: 'Editar usuario', icon: <Pencil size={16} aria-hidden="true" />, disabled: !capabilities?.canUpdate, onClick: () => onEdit(user) }] : []),
         ]}
       />
-      <div className="flex min-h-[44px] items-center px-1">
+      <div data-tour="admin.users.row-status" className="flex min-h-[44px] items-center px-1">
         <Switch
           checked={visualActive}
           onChange={handleToggle}
@@ -435,6 +435,29 @@ export function AdminTable({
 
   // Projects delete overlay state
   const [projectToDelete, setProjectToDelete] = useState<any>(null);
+
+  useEffect(() => {
+    if (type !== 'users') return undefined;
+
+    const handleOpenDetail = () => {
+      const firstUser = items[0];
+      if (firstUser) {
+        void handleUserViewDetail(firstUser);
+      }
+    };
+
+    const handleCloseDetail = () => {
+      setSelectedUserId(null);
+      setDetailError(null);
+    };
+
+    window.addEventListener('cdi:onboarding:admin-users-open-detail', handleOpenDetail);
+    window.addEventListener('cdi:onboarding:admin-users-close-detail', handleCloseDetail);
+    return () => {
+      window.removeEventListener('cdi:onboarding:admin-users-open-detail', handleOpenDetail);
+      window.removeEventListener('cdi:onboarding:admin-users-close-detail', handleCloseDetail);
+    };
+  }, [type, items, accessToken]);
 
   const handleUserViewDetail = async (user: any) => {
     setSelectedUserId(user.id);

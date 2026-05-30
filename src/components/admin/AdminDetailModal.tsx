@@ -1,4 +1,4 @@
-import { useRef, type ReactNode } from 'react';
+import { useRef, useEffect, type ReactNode } from 'react';
 import { useGSAP } from '@gsap/react';
 import { 
   CalendarClock, 
@@ -138,6 +138,17 @@ export function AdminDetailModal({
     );
   }, { scope: contentRef, dependencies: [open, isLoading, activeDetail?.id], revertOnUpdate: true });
 
+  useEffect(() => {
+    if (!isLoading && open) {
+      // Trigger a resize event to force libraries (like React Joyride) to recalculate positions
+      const timer = window.setTimeout(() => {
+        window.dispatchEvent(new Event('resize'));
+      }, 150);
+      return () => window.clearTimeout(timer);
+    }
+    return undefined;
+  }, [isLoading, open]);
+
   // 1. Render Header based on type
   const renderHeader = () => {
     if (!activeDetail) {
@@ -158,7 +169,7 @@ export function AdminDetailModal({
           <div className="flex flex-col gap-[var(--space-3)] md:flex-row md:items-center md:justify-between">
             <div className="flex min-w-0 items-center gap-[var(--space-3)]">
               <Avatar fallback={initials(displayName)} size="md" />
-              <div className="min-w-0">
+              <div className="min-w-0" data-tour="admin.users.detail-header">
                 <ModalTitle className="truncate text-[var(--text-base)] font-bold text-[var(--text-primary)]">
                   {displayName}
                 </ModalTitle>
@@ -213,7 +224,7 @@ export function AdminDetailModal({
               <span className="flex size-10 shrink-0 items-center justify-center rounded-[var(--radius-lg)] bg-[var(--color-brand-100)] text-[var(--color-brand-700)]">
                 <FolderKanban size={20} />
               </span>
-              <div className="min-w-0">
+              <div className="min-w-0" data-tour="admin.projects.detail-header">
                 <ModalTitle className="truncate text-[var(--text-base)] font-black text-[var(--text-primary)]">
                   {projectName}
                 </ModalTitle>
@@ -457,8 +468,8 @@ export function AdminDetailModal({
   return (
     <Modal open={open} onOpenChange={onOpenChange}>
       <ModalContent
-        data-tour={type === 'project' ? 'admin.projects.detail-modal' : undefined}
-        className="max-h-[92vh] max-w-4xl overflow-hidden rounded-[var(--radius-xl)] border border-[var(--border-default)] bg-[var(--surface-base)] p-0 shadow-[var(--shadow-modal)] md:max-w-4xl lg:max-w-5xl"
+        data-tour={type === 'project' ? 'admin.projects.detail-modal' : type === 'user' ? 'admin.users.detail-modal' : undefined}
+        className="max-h-[92vh] !max-w-[calc(100vw-var(--space-8))] overflow-hidden rounded-[var(--radius-xl)] border border-[var(--border-default)] bg-[var(--surface-base)] p-0 shadow-[var(--shadow-modal)] md:!max-w-3xl lg:!max-w-[min(68vw,920px)]"
       >
         <div ref={contentRef} className="flex max-h-[92vh] flex-col overflow-hidden">
           {renderHeader()}
