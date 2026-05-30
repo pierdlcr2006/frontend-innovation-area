@@ -4,9 +4,13 @@ import type {
   AdminTeamProjectLink,
   AdminTeamSearchParams,
   AdminTeamSummary,
+  BulkInviteTeamMembersPayload,
   CreateTeamPayload,
   InviteTeamMemberPayload,
   PageResponse,
+  SearchUsersParams,
+  TeamInvitationCandidate,
+  TeamMember,
   TeamInvitation,
   UpdateTeamPayload,
 } from '../types';
@@ -114,12 +118,69 @@ export function listTeamInvitations(
   });
 }
 
+export function searchTeamInvitationCandidates(
+  accessToken: string,
+  teamId: string,
+  params: SearchUsersParams,
+  signal?: AbortSignal
+): Promise<PageResponse<TeamInvitationCandidate>> {
+  return apiRequest<PageResponse<TeamInvitationCandidate>>(`/v1/teams/${teamId}/invitation-candidates${toQueryString(params)}`, {
+    method: 'GET',
+    accessToken,
+    signal,
+  });
+}
+
+export function listTeamMembers(
+  accessToken: string,
+  teamId: string,
+  signal?: AbortSignal
+): Promise<TeamMember[]> {
+  return apiRequest<TeamMember[]>(`/v1/teams/${teamId}/members`, {
+    method: 'GET',
+    accessToken,
+    signal,
+  });
+}
+
+export function updateTeamMemberRole(
+  accessToken: string,
+  teamId: string,
+  userId: string,
+  role: string
+): Promise<TeamMember> {
+  return apiRequest<TeamMember>(`/v1/teams/${teamId}/members/${userId}/role`, {
+    method: 'PATCH',
+    accessToken,
+    body: { role },
+  });
+}
+
+export function removeTeamMember(accessToken: string, teamId: string, userId: string): Promise<void> {
+  return apiRequest<void>(`/v1/teams/${teamId}/members/${userId}`, {
+    method: 'DELETE',
+    accessToken,
+  });
+}
+
 export function inviteTeamMember(
   accessToken: string,
   teamId: string,
   payload: InviteTeamMemberPayload
 ): Promise<AdminTeamDetail> {
   return apiRequest<AdminTeamDetail>(`/v1/teams/${teamId}/invitations`, {
+    method: 'POST',
+    accessToken,
+    body: payload,
+  });
+}
+
+export function inviteTeamMembersBulk(
+  accessToken: string,
+  teamId: string,
+  payload: BulkInviteTeamMembersPayload
+): Promise<AdminTeamDetail> {
+  return apiRequest<AdminTeamDetail>(`/v1/teams/${teamId}/invitations/bulk`, {
     method: 'POST',
     accessToken,
     body: payload,

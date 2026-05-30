@@ -14,6 +14,19 @@ const statusVariant: Record<string, NonNullable<BadgeProps['variant']>> = {
   EXPIRED: 'neutral',
 };
 
+const statusLabel: Record<string, string> = {
+  ACTIVE: 'Activo',
+  INACTIVE: 'Inactivo',
+  DISABLED: 'Deshabilitado',
+  PENDING: 'Pendiente',
+  ARCHIVED: 'Archivado',
+  DELETED: 'Eliminado',
+  ACCEPTED: 'Aceptado',
+  CANCELLED: 'Cancelado',
+  REJECTED: 'Rechazado',
+  EXPIRED: 'Expirado',
+};
+
 type AdminStatusBadgeProps = Omit<BadgeProps, 'children' | 'variant'> & {
   status?: UserStatus | string | null;
   fallbackStatus?: string;
@@ -24,7 +37,7 @@ export function AdminStatusBadge({ status, fallbackStatus = 'PENDING', ...props 
 
   return (
     <Badge variant={statusVariant[normalizedStatus] ?? 'neutral'} {...props} appearance="soft">
-      {normalizedStatus}
+      {statusLabel[normalizedStatus] ?? normalizedStatus}
     </Badge>
   );
 }

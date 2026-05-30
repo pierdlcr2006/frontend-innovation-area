@@ -307,6 +307,8 @@ export type TeamInvitation = {
   id: string;
   invitedUserId: string;
   invitedBy?: string | null;
+  invitedUser?: TeamInvitationUser | null;
+  invitedByUser?: TeamInvitationUser | null;
   role: TeamInvitationRole;
   status: TeamInvitationStatus;
   message?: string | null;
@@ -315,9 +317,48 @@ export type TeamInvitation = {
   createdAt?: string | null;
 };
 
+export type TeamInvitationUser = {
+  id: string;
+  fullName: string;
+  institutionalEmail: string;
+  userType: string;
+  campusCode?: string | null;
+  careerCode?: string | null;
+  areaCode?: string | null;
+  photoUrl?: string | null;
+};
+
+export type TeamInvitationCandidate = TeamInvitationUser & {
+  alreadyInvited?: boolean;
+  invited?: boolean;
+  invitationId?: string | null;
+  invitationStatus?: TeamInvitationStatus | null;
+  invitationRole?: TeamInvitationRole | null;
+  invitation?: TeamInvitation | null;
+};
+
+export type TeamMember = {
+  id: string;
+  userId?: string;
+  user: TeamInvitationUser;
+  role: TeamInvitationRole;
+  active: boolean;
+  joinedAt?: string | null;
+  removedAt?: string | null;
+};
+
 export type InviteTeamMemberPayload = {
   invitedUserId: string;
   role?: TeamInvitationRole;
+  message?: string;
+  expiresInDays?: number;
+};
+
+export type BulkInviteTeamMembersPayload = {
+  members: Array<{
+    userId: string;
+    role: TeamInvitationRole;
+  }>;
   message?: string;
   expiresInDays?: number;
 };

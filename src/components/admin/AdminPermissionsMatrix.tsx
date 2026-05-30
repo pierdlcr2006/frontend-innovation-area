@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { KeyRound, LockKeyhole, FolderKey, ShieldCheck, UserCog, UsersRound } from 'lucide-react';
 import { Skeleton } from '../ui/Skeleton';
+import { Checkbox } from '../ui/Checkbox';
 import type { AccessPermissionSummary, AccessRoleSummary } from '../../features/admin/types';
 
 const ROLE_DISPLAY_NAMES: Record<string, string> = {
@@ -209,15 +210,12 @@ export function AdminPermissionsMatrix({
                                   </div>
                                 ) : (
                                   <label className="relative flex items-center justify-center cursor-pointer p-2 rounded-full hover:bg-[var(--surface-subtle)] transition-colors">
-                                    <input
+                                    <Checkbox
                                       data-tour={role.code === 'ADMIN' && group.permissions[0]?.code === permission.code ? togglesTourId : undefined}
-                                      type="checkbox"
                                       checked={hasPermission}
                                       disabled={inputDisabled}
                                       onChange={() => onTogglePermission(role.code, permission.code)}
                                       aria-label={`Permiso ${permission.code} para ${role.name}`}
-                                      className="size-5 cursor-pointer rounded-[var(--radius-xs)] border-[var(--border-strong)] bg-[var(--surface-base)] accent-[var(--color-brand-500)] transition-all focus:ring-[var(--color-brand-500)] focus:ring-offset-0 disabled:cursor-not-allowed disabled:opacity-40"
-                                      style={{ accentColor: 'var(--color-brand-500)' }}
                                     />
                                   </label>
                                 )}
