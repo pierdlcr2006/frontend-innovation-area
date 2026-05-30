@@ -153,7 +153,7 @@ export function Sidebar({ className, forceOpen = false, onItemClick, ...props }:
                 title={!isExpanded ? 'Gestión de proyectos' : undefined}
                 aria-expanded={isExpanded && isAdminProjectsOpen}
                 className={cn(
-                  'mt-0.5 flex h-10 w-full items-center rounded-xl text-sm font-medium transition-all',
+                  'mt-0.5 flex h-10 w-full cursor-pointer items-center rounded-xl text-sm font-medium transition-all',
                   isExpanded ? 'gap-3 px-3' : 'justify-center',
                   location.pathname.startsWith('/admin/projects')
                     ? 'bg-[var(--color-brand-100)] text-[var(--sidebar-item-active-text)]'
@@ -203,7 +203,7 @@ export function Sidebar({ className, forceOpen = false, onItemClick, ...props }:
                 title={!isExpanded ? 'Teams & Collaboration' : undefined}
                 aria-expanded={isExpanded && isAdminTeamsOpen}
                 className={cn(
-                  'mt-0.5 flex h-10 w-full items-center rounded-xl text-sm font-medium transition-all',
+                  'mt-0.5 flex h-10 w-full cursor-pointer items-center rounded-xl text-sm font-medium transition-all',
                   isExpanded ? 'gap-3 px-3' : 'justify-center',
                   location.pathname.startsWith('/admin/teams')
                     ? 'bg-[var(--color-brand-100)] text-[var(--sidebar-item-active-text)]'
@@ -295,7 +295,7 @@ export function Sidebar({ className, forceOpen = false, onItemClick, ...props }:
             }}
             title={!isExpanded ? 'Plan de Proyecto' : undefined}
             className={cn(
-              'flex items-center rounded-xl text-sm font-medium transition-all w-full mt-0.5 h-10',
+              'flex items-center rounded-xl text-sm font-medium transition-all w-full mt-0.5 h-10 cursor-pointer',
               isExpanded ? 'px-3 gap-3' : 'justify-center',
               location.pathname.startsWith('/plan')
                 ? 'bg-[var(--color-brand-100)] text-[var(--color-brand-700)]'
@@ -341,7 +341,7 @@ export function Sidebar({ className, forceOpen = false, onItemClick, ...props }:
             }}
             title={!isExpanded ? 'Postulaciones' : undefined}
             className={cn(
-              'flex items-center rounded-xl text-sm font-medium transition-all w-full mt-0.5 h-10',
+              'flex items-center rounded-xl text-sm font-medium transition-all w-full mt-0.5 h-10 cursor-pointer',
               isExpanded ? 'px-3 gap-3' : 'justify-center',
               location.pathname.startsWith('/convocatorias')
                 ? 'bg-[var(--color-brand-100)] text-[var(--color-brand-700)]'
@@ -377,7 +377,7 @@ export function Sidebar({ className, forceOpen = false, onItemClick, ...props }:
                   to={`/convocatorias/${conv.id}`}
                   onClick={onItemClick}
                   className={cn(
-                    'flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors hover:bg-[var(--sidebar-item-hover-bg)]',
+                    'flex cursor-pointer items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors hover:bg-[var(--sidebar-item-hover-bg)]',
                     location.pathname === `/convocatorias/${conv.id}` && 'bg-[var(--color-brand-100)] text-[var(--color-brand-700)]'
                   )}
                 >
@@ -397,7 +397,7 @@ export function Sidebar({ className, forceOpen = false, onItemClick, ...props }:
             }}
             title={!isExpanded ? 'Mi Equipo' : undefined}
             className={cn(
-              'flex items-center rounded-xl text-sm font-medium transition-all w-full mt-0.5 h-10',
+              'flex items-center rounded-xl text-sm font-medium transition-all w-full mt-0.5 h-10 cursor-pointer',
               isExpanded ? 'px-3 gap-3' : 'justify-center',
               location.pathname.startsWith('/team')
                 ? 'bg-[var(--color-brand-100)] text-[var(--color-brand-700)]'
@@ -443,7 +443,7 @@ export function Sidebar({ className, forceOpen = false, onItemClick, ...props }:
             }}
             title={!isExpanded ? 'Seguimiento' : undefined}
             className={cn(
-              'flex items-center rounded-xl text-sm font-medium transition-all w-full mt-0.5 h-10',
+              'flex items-center rounded-xl text-sm font-medium transition-all w-full mt-0.5 h-10 cursor-pointer',
               isExpanded ? 'px-3 gap-3' : 'justify-center',
               location.pathname.startsWith('/seguimiento')
                 ? 'bg-[var(--color-brand-100)] text-[var(--color-brand-700)]'
@@ -490,7 +490,7 @@ export function Sidebar({ className, forceOpen = false, onItemClick, ...props }:
             }}
             title={!isExpanded ? 'Mi Asesor' : undefined}
             className={cn(
-              'flex items-center rounded-xl text-sm font-medium transition-all w-full mt-0.5 h-10',
+              'flex items-center rounded-xl text-sm font-medium transition-all w-full mt-0.5 h-10 cursor-pointer',
               isExpanded ? 'px-3 gap-3' : 'justify-center',
               location.pathname.startsWith('/asesor')
                 ? 'bg-[var(--color-brand-100)] text-[var(--color-brand-700)]'
@@ -548,7 +548,7 @@ export function Sidebar({ className, forceOpen = false, onItemClick, ...props }:
           }}
           title={isPinned ? 'Colapsar sidebar' : 'Mantener sidebar abierto'}
           className={cn(
-            'flex items-center rounded-xl transition-all w-full h-10',
+            'flex items-center rounded-xl transition-all w-full h-10 cursor-pointer',
             isExpanded ? 'px-3 gap-3' : 'justify-center',
             'text-[var(--sidebar-item-text)] hover:bg-[var(--sidebar-item-hover-bg)] hover:text-[var(--text-primary)]',
             isPinned && 'bg-[var(--color-brand-100)] text-[var(--color-brand-700)]'
@@ -600,7 +600,7 @@ function TeamSubItem({
       to={to}
       onClick={onClick}
       className={cn(
-        'flex items-center gap-3 py-2.5 px-3 rounded-xl text-sm font-medium transition-colors hover:bg-[var(--sidebar-item-hover-bg)] w-full',
+        'flex cursor-pointer items-center gap-3 py-2.5 px-3 rounded-xl text-sm font-medium transition-colors hover:bg-[var(--sidebar-item-hover-bg)] w-full',
         active ? 'text-[var(--sidebar-item-active-text)] bg-[var(--color-brand-100)]' : 'text-[var(--sidebar-item-text)]'
       )}
     >
@@ -631,7 +631,7 @@ function NavItem({
       onClick={onClick}
       title={!isExpanded ? label : undefined}
       className={cn(
-        'flex items-center rounded-xl text-sm font-medium transition-all w-full mt-0.5 h-10',
+        'flex items-center rounded-xl text-sm font-medium transition-all w-full mt-0.5 h-10 cursor-pointer',
         isExpanded ? 'px-3 gap-3' : 'justify-center',
         active
           ? 'bg-[var(--color-brand-100)] text-[var(--sidebar-item-active-text)]'

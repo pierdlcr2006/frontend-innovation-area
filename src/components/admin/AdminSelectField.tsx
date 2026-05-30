@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import {
   Select,
   SelectContent,
@@ -19,6 +20,11 @@ interface AdminSelectFieldProps<T extends string> {
   onChange: (value: T) => void;
 }
 
+const optionLabelSorter = new Intl.Collator('es', {
+  sensitivity: 'base',
+  numeric: true,
+});
+
 export function AdminSelectField<T extends string>({
   label,
   value,
@@ -29,7 +35,13 @@ export function AdminSelectField<T extends string>({
   triggerClassName,
   onChange,
 }: AdminSelectFieldProps<T>) {
-  const items = options ?? values.map((item) => ({ value: item, label: item }));
+  const items = useMemo(
+    () =>
+      [...(options ?? values.map((item) => ({ value: item, label: item })))].sort((left, right) =>
+        optionLabelSorter.compare(left.label, right.label)
+      ),
+    [options, values]
+  );
 
   return (
     <div className={cn("space-y-1.5", className)}>

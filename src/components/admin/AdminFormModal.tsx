@@ -7,13 +7,6 @@ import { FormModalShell } from '../ui/FormModalShell';
 import { Input } from '../ui/Input';
 import { Textarea } from '../ui/Textarea';
 import { Modal } from '../ui/Modal';
-import { 
-  Select, 
-  SelectContent, 
-  SelectItem, 
-  SelectTrigger, 
-  SelectValue 
-} from '../ui/Select';
 import { FeedbackAlert } from '../ui/FeedbackAlert';
 import { AdminUserContextFields } from './AdminUserContextFields';
 import { AdminUserRolePicker } from './AdminUserRolePicker';
@@ -128,6 +121,24 @@ function FormSection({
 
 // Team Options
 const TEAM_CAMPUS_OPTIONS = CAMPUS_OPTIONS.filter((option) => option.value !== NO_SELECTION_VALUE);
+const PROJECT_INNOVATION_LINE_OPTIONS = [
+  { value: 'ENTREPRENEURSHIP', label: 'Emprendimiento' },
+  { value: 'INDUSTRY_4_0', label: 'Industria 4.0' },
+  { value: 'SOCIAL_INNOVATION', label: 'Innovación Social' },
+  { value: 'SUSTAINABILITY', label: 'Sostenibilidad' },
+  { value: 'EDTECH', label: 'Tecnología Educativa' },
+];
+const PROJECT_CAMPUS_OPTIONS = [
+  { value: 'AREQUIPA', label: 'Arequipa' },
+  { value: 'LIMA', label: 'Lima' },
+  { value: 'TRUJILLO', label: 'Trujillo' },
+];
+const PROJECT_CAREER_OPTIONS = [
+  { value: 'Diseño y Desarrollo de Software', label: 'Diseño y Desarrollo de Software' },
+  { value: 'Electricidad Industrial', label: 'Electricidad Industrial' },
+  { value: 'Mecatrónica Industrial', label: 'Mecatrónica Industrial' },
+  { value: 'Tecnología Agrícola', label: 'Tecnología Agrícola' },
+];
 
 function tagsToText(tags?: string[]) {
   return tags?.join(', ') ?? '';
@@ -562,35 +573,23 @@ export function AdminFormModal({
           </div>
 
           <div data-modal-step className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <div data-modal-step className="space-y-1">
-              <label className="block text-[10px] font-black uppercase tracking-[0.08em] text-[var(--text-muted)] mb-1.5">Línea de Innovación</label>
-              <Select value={projectValues.innovationLineCode} onValueChange={(val) => setField('innovationLineCode', val)}>
-                <SelectTrigger className="h-10 text-xs border-[var(--border-default)] bg-[var(--surface-base)]">
-                  <SelectValue placeholder="Línea" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="SUSTAINABILITY">Sostenibilidad</SelectItem>
-                  <SelectItem value="INDUSTRY_4_0">Industria 4.0</SelectItem>
-                  <SelectItem value="EDTECH">Tecnología Educativa</SelectItem>
-                  <SelectItem value="ENTREPRENEURSHIP">Emprendimiento</SelectItem>
-                  <SelectItem value="SOCIAL_INNOVATION">Innovación Social</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
+            <AdminSelectField
+              label="Línea de innovación"
+              value={projectValues.innovationLineCode}
+              options={PROJECT_INNOVATION_LINE_OPTIONS}
+              triggerClassName="h-10 rounded-[var(--radius-md)] border-[var(--border-default)] bg-[var(--surface-base)] text-xs"
+              labelClassName="ml-0 mb-1.5 text-[10px] tracking-[0.08em] text-[var(--text-muted)]"
+              onChange={(value) => setField('innovationLineCode', value)}
+            />
 
-            <div data-modal-step className="space-y-1">
-              <label className="block text-[10px] font-black uppercase tracking-[0.08em] text-[var(--text-muted)] mb-1.5">Sede</label>
-              <Select value={projectValues.campusCode} onValueChange={(val) => setField('campusCode', val)}>
-                <SelectTrigger className="h-10 text-xs border-[var(--border-default)] bg-[var(--surface-base)]">
-                  <SelectValue placeholder="Sede" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="LIMA">Lima</SelectItem>
-                  <SelectItem value="AREQUIPA">Arequipa</SelectItem>
-                  <SelectItem value="TRUJILLO">Trujillo</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
+            <AdminSelectField
+              label="Sede"
+              value={projectValues.campusCode}
+              options={PROJECT_CAMPUS_OPTIONS}
+              triggerClassName="h-10 rounded-[var(--radius-md)] border-[var(--border-default)] bg-[var(--surface-base)] text-xs"
+              labelClassName="ml-0 mb-1.5 text-[10px] tracking-[0.08em] text-[var(--text-muted)]"
+              onChange={(value) => setField('campusCode', value)}
+            />
           </div>
 
           <div data-modal-step className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -618,20 +617,14 @@ export function AdminFormModal({
             </div>
           </div>
 
-          <div data-modal-step className="space-y-1">
-            <label className="block text-[10px] font-black uppercase tracking-[0.08em] text-[var(--text-muted)] mb-1.5">Carrera Académica</label>
-            <Select value={projectValues.careerCode} onValueChange={(val) => setField('careerCode', val)}>
-              <SelectTrigger className="h-10 text-xs border-[var(--border-default)] bg-[var(--surface-base)]">
-                <SelectValue placeholder="Selecciona carrera" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="Diseño y Desarrollo de Software">Diseño y Desarrollo de Software</SelectItem>
-                <SelectItem value="Electricidad Industrial">Electricidad Industrial</SelectItem>
-                <SelectItem value="Tecnología Agrícola">Tecnología Agrícola</SelectItem>
-                <SelectItem value="Mecatrónica Industrial">Mecatrónica Industrial</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
+          <AdminSelectField
+            label="Carrera académica"
+            value={projectValues.careerCode}
+            options={PROJECT_CAREER_OPTIONS}
+            triggerClassName="h-10 rounded-[var(--radius-md)] border-[var(--border-default)] bg-[var(--surface-base)] text-xs"
+            labelClassName="ml-0 mb-1.5 text-[10px] tracking-[0.08em] text-[var(--text-muted)]"
+            onChange={(value) => setField('careerCode', value)}
+          />
         </div>
       );
     }
