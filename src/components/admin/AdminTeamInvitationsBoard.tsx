@@ -1,18 +1,21 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { isMobile, isTablet } from 'react-device-detect';
 import { useMediaQuery } from 'react-responsive';
-import { Eye, Inbox, Mail, Pencil, Search, Send, Trash2, Users } from 'lucide-react';
+import { Inbox, Mail, Search, Send, Trash2, Users } from 'lucide-react';
+import { getProjectById } from '../../features/admin/api/projectsApi';
 import {
   cancelTeamInvitation,
   inviteTeamMembersBulk,
   listTeamInvitations,
   listTeamMembers,
+  listTeamProjects,
   removeTeamMember,
   searchTeamInvitationCandidates,
   searchTeams,
   updateTeamMemberRole,
 } from '../../features/admin/api/teamsApi';
 import type {
+  AdminProjectSummary,
   AdminTeamSearchParams,
   AdminTeamSummary,
   PageResponse,
@@ -86,19 +89,15 @@ type FeedbackState = {
   message: string;
 } | null;
 
-type TeamDetailState = {
+type TeamMembersManagementState = {
   team: AdminTeamSummary;
   members: TeamMember[];
+  project: AdminProjectSummary | null;
 } | null;
 
 type TeamInvitationsState = {
   team: AdminTeamSummary;
   invitations: TeamInvitation[];
-} | null;
-
-type TeamMemberEditorState = {
-  team: AdminTeamSummary;
-  member: TeamMember;
 } | null;
 
 function toSelectValue(value?: string): string {
@@ -146,6 +145,19 @@ function getTeamMemberUserId(member: TeamMember): string {
   return member.user?.id ?? member.userId ?? '';
 }
 
+function createProjectFallback(projectId: string): AdminProjectSummary {
+  return {
+    id: projectId,
+    name: 'Proyecto asignado',
+    innovationLineId: null,
+    status: 'ACTIVE',
+    startDate: null,
+    endDate: null,
+    createdAt: '',
+    updatedAt: '',
+  };
+}
+
 function formatDate(value?: string | null): string {
   if (!value) return 'Sin fecha';
   const date = new Date(value);
@@ -174,19 +186,15 @@ export function AdminTeamInvitationsBoard() {
   const [teamsPage, setTeamsPage] = useState<PageResponse<AdminTeamSummary> | null>(null);
   const [selectedTeam, setSelectedTeam] = useState<AdminTeamSummary | null>(null);
   const [selectedInvites, setSelectedInvites] = useState<Record<string, TeamInvitationRole>>({});
-  const [detailState, setDetailState] = useState<TeamDetailState>(null);
   const [teamInvitationsState, setTeamInvitationsState] = useState<TeamInvitationsState>(null);
-  const [teamMembersManagementState, setTeamMembersManagementState] = useState<TeamDetailState>(null);
-  const [memberEditorState, setMemberEditorState] = useState<TeamMemberEditorState>(null);
-  const [memberRoleDraft, setMemberRoleDraft] = useState<TeamInvitationRole>('MEMBER');
+  const [teamMembersManagementState, setTeamMembersManagementState] = useState<TeamMembersManagementState>(null);
   const [isUsersLoading, setIsUsersLoading] = useState(false);
   const [isTeamsLoading, setIsTeamsLoading] = useState(true);
-  const [isDetailLoading, setIsDetailLoading] = useState(false);
   const [isMembersManagementLoading, setIsMembersManagementLoading] = useState(false);
   const [isManageInvitationsLoading, setIsManageInvitationsLoading] = useState(false);
   const [isSendingBulk, setIsSendingBulk] = useState(false);
   const [cancelingInvitationId, setCancelingInvitationId] = useState<string | null>(null);
-  const [isMemberUpdating, setIsMemberUpdating] = useState(false);
+  const [updatingMemberId, setUpdatingMemberId] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<FeedbackState>(null);
 
   const teams = teamsPage?.content ?? [];
@@ -267,6 +275,25 @@ export function AdminTeamInvitationsBoard() {
     [accessToken]
   );
 
+  const getAssignedProject = useCallback(
+    async (team: AdminTeamSummary) => {
+      if (!accessToken) return team.project ?? team.projects?.[0] ?? null;
+      if (team.project) return team.project;
+      if (team.projects?.[0]) return team.projects[0];
+
+      const links = await listTeamProjects(accessToken, team.id);
+      const activeProjectId = links.find((link) => link.active && !link.unlinkedAt)?.projectId ?? team.projectId ?? null;
+      if (!activeProjectId) return null;
+
+      try {
+        return await getProjectById(accessToken, activeProjectId);
+      } catch {
+        return createProjectFallback(activeProjectId);
+      }
+    },
+    [accessToken]
+  );
+
   const openInviteModal = (team: AdminTeamSummary) => {
     setSelectedTeam(team);
     setSelectedInvites({});
@@ -329,64 +356,41 @@ export function AdminTeamInvitationsBoard() {
     }
   };
 
-  const openDetailModal = async (team: AdminTeamSummary) => {
-    if (!accessToken) return;
-    setIsDetailLoading(true);
-    setDetailState({ team, members: [] });
-
-    try {
-      const hydratedMembers = await refreshTeamMembers(team);
-      setDetailState({ team, members: hydratedMembers });
-    } catch (error) {
-      setDetailState(null);
-      setFeedback({
-        type: 'error',
-        message: error instanceof Error ? error.message : 'No se pudo cargar el detalle del team.',
-      });
-    } finally {
-      setIsDetailLoading(false);
-    }
-  };
-
-  const openMemberEditor = (team: AdminTeamSummary, member: TeamMember) => {
-    setMemberEditorState({ team, member });
-    setMemberRoleDraft(member.role);
-  };
-
   const openMembersManagementModal = async (team: AdminTeamSummary) => {
     if (!accessToken) return;
     setIsMembersManagementLoading(true);
-    setTeamMembersManagementState({ team, members: [] });
+    setTeamMembersManagementState({ team, members: [], project: null });
 
     try {
-      const members = await refreshTeamMembers(team);
-      setTeamMembersManagementState({ team, members });
+      const [members, project] = await Promise.all([
+        refreshTeamMembers(team),
+        getAssignedProject(team),
+      ]);
+      setTeamMembersManagementState({ team, members, project });
     } catch (error) {
       setTeamMembersManagementState(null);
       setFeedback({
         type: 'error',
-        message: error instanceof Error ? error.message : 'No se pudieron cargar los miembros del team.',
+        message: error instanceof Error ? error.message : 'No se pudo cargar la gestion de miembros del team.',
       });
     } finally {
       setIsMembersManagementLoading(false);
     }
   };
 
-  const handleUpdateMemberRole = async () => {
-    if (!accessToken || !memberEditorState) return;
-    const memberUserId = getTeamMemberUserId(memberEditorState.member);
+  const handleUpdateMemberRole = async (team: AdminTeamSummary, member: TeamMember, role: TeamInvitationRole) => {
+    if (!accessToken || role === member.role) return;
+    const memberUserId = getTeamMemberUserId(member);
     if (!memberUserId) {
       setFeedback({ type: 'error', message: 'No se pudo identificar al miembro seleccionado.' });
       return;
     }
-    setIsMemberUpdating(true);
+    setUpdatingMemberId(member.id);
 
     try {
-      await updateTeamMemberRole(accessToken, memberEditorState.team.id, memberUserId, memberRoleDraft);
-      const members = await refreshTeamMembers(memberEditorState.team);
-      setDetailState((current) => (current?.team.id === memberEditorState.team.id ? { team: memberEditorState.team, members } : current));
-      setTeamMembersManagementState((current) => (current?.team.id === memberEditorState.team.id ? { team: memberEditorState.team, members } : current));
-      setMemberEditorState((current) => (current ? { ...current, member: { ...current.member, role: memberRoleDraft } } : current));
+      await updateTeamMemberRole(accessToken, team.id, memberUserId, role);
+      const members = await refreshTeamMembers(team);
+      setTeamMembersManagementState((current) => (current?.team.id === team.id ? { ...current, members } : current));
       setFeedback({ type: 'success', message: 'Rol del miembro actualizado correctamente.' });
     } catch (error) {
       setFeedback({
@@ -394,25 +398,23 @@ export function AdminTeamInvitationsBoard() {
         message: error instanceof Error ? error.message : 'No se pudo actualizar el rol del miembro.',
       });
     } finally {
-      setIsMemberUpdating(false);
+      setUpdatingMemberId(null);
     }
   };
 
-  const handleRemoveMember = async () => {
-    if (!accessToken || !memberEditorState) return;
-    const memberUserId = getTeamMemberUserId(memberEditorState.member);
+  const handleRemoveMember = async (team: AdminTeamSummary, member: TeamMember) => {
+    if (!accessToken) return;
+    const memberUserId = getTeamMemberUserId(member);
     if (!memberUserId) {
       setFeedback({ type: 'error', message: 'No se pudo identificar al miembro seleccionado.' });
       return;
     }
-    setIsMemberUpdating(true);
+    setUpdatingMemberId(member.id);
 
     try {
-      await removeTeamMember(accessToken, memberEditorState.team.id, memberUserId);
-      const members = await refreshTeamMembers(memberEditorState.team);
-      setDetailState((current) => (current?.team.id === memberEditorState.team.id ? { team: memberEditorState.team, members } : current));
-      setTeamMembersManagementState((current) => (current?.team.id === memberEditorState.team.id ? { team: memberEditorState.team, members } : current));
-      setMemberEditorState(null);
+      await removeTeamMember(accessToken, team.id, memberUserId);
+      const members = await refreshTeamMembers(team);
+      setTeamMembersManagementState((current) => (current?.team.id === team.id ? { ...current, members } : current));
       setFeedback({ type: 'success', message: 'Miembro quitado del team correctamente.' });
     } catch (error) {
       setFeedback({
@@ -420,7 +422,7 @@ export function AdminTeamInvitationsBoard() {
         message: error instanceof Error ? error.message : 'No se pudo quitar el miembro del team.',
       });
     } finally {
-      setIsMemberUpdating(false);
+      setUpdatingMemberId(null);
     }
   };
 
@@ -445,16 +447,17 @@ export function AdminTeamInvitationsBoard() {
 
   const handleCancelInvitation = async (invitation: TeamInvitation) => {
     if (!accessToken || !teamInvitationsState) return;
+    const teamId = teamInvitationsState.team.id;
     setCancelingInvitationId(invitation.id);
 
     try {
-      await cancelTeamInvitation(accessToken, teamInvitationsState.team.id, invitation.id);
-      const invitations = await listTeamInvitations(accessToken, teamInvitationsState.team.id);
+      await cancelTeamInvitation(accessToken, teamId, invitation.id);
 
-      setTeamInvitationsState((current) => (current ? { ...current, invitations } : current));
+      // Close invitations modal
+      setTeamInvitationsState(null);
 
-      if (selectedTeam?.id === teamInvitationsState.team.id) {
-        const candidatesResponse = await searchTeamInvitationCandidates(accessToken, teamInvitationsState.team.id, userFilters);
+      if (selectedTeam?.id === teamId) {
+        const candidatesResponse = await searchTeamInvitationCandidates(accessToken, teamId, userFilters);
         setCandidatesPage(candidatesResponse);
       }
 
@@ -559,11 +562,12 @@ export function AdminTeamInvitationsBoard() {
                   type="button"
                   variant="ghost"
                   size="sm"
-                  onClick={() => void openDetailModal(team)}
-                  aria-label={`Ver detalle de ${team.name}`}
+                  onClick={() => void openMembersManagementModal(team)}
+                  aria-label={`Gestion de miembros de ${team.name}`}
+                  title="Gestion de miembros"
                   className="min-h-11 min-w-11 rounded-full border border-[var(--border-default)] bg-[var(--surface-base)] px-0 text-[var(--text-primary)] shadow-[var(--shadow-xs)]"
                 >
-                  <Eye size={17} aria-hidden="true" />
+                  <Users size={16} aria-hidden="true" />
                 </Button>
                 <Button
                   type="button"
@@ -574,16 +578,6 @@ export function AdminTeamInvitationsBoard() {
                   className="min-h-11 min-w-11 rounded-full border border-[var(--border-default)] bg-[var(--surface-base)] px-0 text-[var(--text-primary)] shadow-[var(--shadow-xs)]"
                 >
                   <Mail size={16} aria-hidden="true" />
-                </Button>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => void openMembersManagementModal(team)}
-                  aria-label={`Editar miembros de ${team.name}`}
-                  className="min-h-11 min-w-11 rounded-full border border-[var(--border-default)] bg-[var(--surface-base)] px-0 text-[var(--text-primary)] shadow-[var(--shadow-xs)]"
-                >
-                  <Pencil size={16} aria-hidden="true" />
                 </Button>
               </div>
             </Card>
@@ -828,54 +822,21 @@ export function AdminTeamInvitationsBoard() {
         </ModalContent>
       </Modal>
 
-      <Modal open={Boolean(detailState)} onOpenChange={(open) => !open && setDetailState(null)}>
-        <ModalContent className="max-w-[860px] p-0">
-          <ModalHeader data-modal-step className="border-b border-[var(--border-subtle)] px-[var(--space-6)] pb-[var(--space-4)] pt-[var(--space-6)] pr-[var(--space-12)]">
-            <ModalTitle className="text-[length:var(--text-2xl)] font-black text-[var(--text-primary)]">
-              Detalle de {detailState?.team.name ?? 'team'}
-            </ModalTitle>
-            <ModalDescription className="text-[length:var(--text-sm)] font-semibold text-[var(--text-muted)]">
-              Miembros activos del grupo.
-            </ModalDescription>
-          </ModalHeader>
-
-          <div data-modal-step className="max-h-[70vh] overflow-y-auto px-[var(--space-6)] py-[var(--space-5)]">
-            <DetailList
-              title="Miembros del grupo"
-              emptyTitle="Sin miembros activos"
-              emptyDescription="Aun no hay usuarios aceptados dentro de este team."
-              isLoading={isDetailLoading}
-              items={(detailState?.members ?? []).filter((member) => member.active)}
-              renderItem={(member) => (
-                <DetailRow
-                  key={member.id}
-                  title={member.user?.fullName ?? 'Usuario no disponible'}
-                  subtitle={member.user?.institutionalEmail ?? `ID: ${getTeamMemberUserId(member)}`}
-                  badges={[
-                    <Badge key="joined" variant="neutral" size="sm" appearance="soft">Ingreso: {formatDate(member.joinedAt)}</Badge>,
-                    <Badge key="role" variant="role" size="sm" appearance="soft">{getRoleLabel(member.role)}</Badge>,
-                  ]}
-                />
-              )}
-            />
-          </div>
-        </ModalContent>
-      </Modal>
-
       <Modal open={Boolean(teamMembersManagementState)} onOpenChange={(open) => !open && setTeamMembersManagementState(null)}>
-        <ModalContent className="max-w-[860px] p-0">
+        <ModalContent className="max-w-[920px] p-0">
           <ModalHeader data-modal-step className="border-b border-[var(--border-subtle)] px-[var(--space-6)] pb-[var(--space-4)] pt-[var(--space-6)] pr-[var(--space-12)]">
             <ModalTitle className="text-[length:var(--text-2xl)] font-black text-[var(--text-primary)]">
-              Editar miembros de {teamMembersManagementState?.team.name ?? 'team'}
+              Gestion de miembros
             </ModalTitle>
             <ModalDescription className="text-[length:var(--text-sm)] font-semibold text-[var(--text-muted)]">
-              Cambia roles internos o quita miembros activos del grupo.
+              Cambia roles internos y quita miembros activos de {teamMembersManagementState?.team.name ?? 'este team'}.
             </ModalDescription>
           </ModalHeader>
 
-          <div data-modal-step className="max-h-[70vh] overflow-y-auto px-[var(--space-6)] py-[var(--space-5)]">
+          <div data-modal-step className="max-h-[70vh] space-y-[var(--space-4)] overflow-y-auto px-[var(--space-6)] py-[var(--space-5)]">
+
             <DetailList
-              title="Miembros editables"
+              title="Miembros activos"
               emptyTitle="Sin miembros activos"
               emptyDescription="Aun no hay usuarios aceptados dentro de este team."
               isLoading={isMembersManagementLoading}
@@ -887,108 +848,45 @@ export function AdminTeamInvitationsBoard() {
                   subtitle={member.user?.institutionalEmail ?? `ID: ${getTeamMemberUserId(member)}`}
                   badges={[
                     <Badge key="joined" variant="neutral" size="sm" appearance="soft">Ingreso: {formatDate(member.joinedAt)}</Badge>,
-                    <Badge key="role" variant="role" size="sm" appearance="soft">{getRoleLabel(member.role)}</Badge>,
                   ]}
                   action={
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => teamMembersManagementState && openMemberEditor(teamMembersManagementState.team, member)}
-                      aria-label={`Editar miembro ${member.user?.fullName ?? getTeamMemberUserId(member)}`}
-                      className="min-h-11 min-w-11 rounded-full border border-[var(--border-default)] bg-[var(--surface-base)] px-0 text-[var(--text-primary)] shadow-[var(--shadow-xs)]"
-                    >
-                      <Pencil size={16} aria-hidden="true" />
-                    </Button>
+                    <div className="grid w-full grid-cols-1 gap-[var(--space-2)] sm:w-auto sm:grid-cols-[180px_auto] sm:items-center">
+                      <Select
+                        value={member.role}
+                        disabled={updatingMemberId === member.id}
+                        onValueChange={(role) => teamMembersManagementState && void handleUpdateMemberRole(teamMembersManagementState.team, member, role)}
+                      >
+                        <SelectTrigger
+                          aria-label={`Cambiar rol de ${member.user?.fullName ?? getTeamMemberUserId(member)}`}
+                          className="h-11 rounded-[var(--radius-lg)] border-[var(--border-default)] bg-[var(--surface-base)] text-[var(--text-primary)] shadow-[var(--shadow-xs)]"
+                        >
+                          <SelectValue placeholder="Seleccionar rol" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {TEAM_ROLE_OPTIONS.map((option) => (
+                            <SelectItem key={option.value} value={option.value}>
+                              {option.label}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      <Button
+                        type="button"
+                        variant="danger"
+                        size="sm"
+                        disabled={updatingMemberId === member.id}
+                        onClick={() => teamMembersManagementState && void handleRemoveMember(teamMembersManagementState.team, member)}
+                        aria-label={`Quitar miembro ${member.user?.fullName ?? getTeamMemberUserId(member)}`}
+                        className="min-h-11 px-[var(--space-4)] normal-case tracking-normal"
+                      >
+                        <Trash2 size={15} aria-hidden="true" />
+                        Quitar
+                      </Button>
+                    </div>
                   }
                 />
               )}
             />
-          </div>
-        </ModalContent>
-      </Modal>
-
-      <Modal open={Boolean(memberEditorState)} onOpenChange={(open) => !open && setMemberEditorState(null)}>
-        <ModalContent className="max-w-[560px] p-0">
-          <ModalHeader data-modal-step className="border-b border-[var(--border-subtle)] px-[var(--space-6)] pb-[var(--space-4)] pt-[var(--space-6)] pr-[var(--space-12)]">
-            <ModalTitle className="text-[length:var(--text-2xl)] font-black text-[var(--text-primary)]">
-              Editar miembro
-            </ModalTitle>
-            <ModalDescription className="text-[length:var(--text-sm)] font-semibold text-[var(--text-muted)]">
-              Cambia el rol interno o quita a este usuario del team.
-            </ModalDescription>
-          </ModalHeader>
-
-          <div data-modal-step className="flex flex-col gap-[var(--space-4)] px-[var(--space-6)] py-[var(--space-5)]">
-            <div className="rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--surface-base)] p-[var(--space-4)] shadow-[var(--shadow-xs)]">
-              <p className="break-words text-[length:var(--text-base)] font-black text-[var(--text-primary)]">
-                {memberEditorState?.member.user?.fullName ?? 'Usuario no disponible'}
-              </p>
-              <p className="mt-1 break-all text-[length:var(--text-xs)] font-semibold text-[var(--text-muted)]">
-                {memberEditorState?.member.user?.institutionalEmail ?? `ID: ${memberEditorState ? getTeamMemberUserId(memberEditorState.member) : ''}`}
-              </p>
-            </div>
-
-            <div className="flex flex-col gap-[var(--space-2)]">
-              <label className="text-[length:var(--text-xs)] font-black uppercase tracking-[var(--tracking-label)] text-[var(--text-secondary)]">
-                Rol del miembro
-              </label>
-              <Select
-                value={memberRoleDraft}
-                disabled={isMemberUpdating}
-                onValueChange={(role) => setMemberRoleDraft(role)}
-              >
-                <SelectTrigger
-                  aria-label="Seleccionar rol del miembro"
-                  className="h-12 rounded-[var(--radius-lg)] border-[var(--border-default)] bg-[var(--surface-base)] text-[var(--text-primary)] shadow-[var(--shadow-xs)]"
-                >
-                  <SelectValue placeholder="Seleccionar rol" />
-                </SelectTrigger>
-                <SelectContent>
-                  {TEAM_ROLE_OPTIONS.map((option) => (
-                    <SelectItem key={option.value} value={option.value}>
-                      {option.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-          </div>
-
-          <div data-modal-step className="flex flex-col-reverse gap-[var(--space-3)] border-t border-[var(--border-subtle)] px-[var(--space-6)] py-[var(--space-4)] sm:flex-row sm:items-center sm:justify-between">
-            <Button
-              type="button"
-              variant="danger"
-              size="sm"
-              disabled={isMemberUpdating}
-              onClick={() => void handleRemoveMember()}
-              className="min-h-11 px-[var(--space-5)] normal-case tracking-normal"
-            >
-              <Trash2 size={15} aria-hidden="true" />
-              Quitar miembro
-            </Button>
-            <div className="flex flex-col-reverse gap-[var(--space-2)] sm:flex-row sm:items-center">
-              <Button
-                type="button"
-                variant="outlined"
-                size="sm"
-                disabled={isMemberUpdating}
-                onClick={() => setMemberEditorState(null)}
-                className="min-h-11 px-[var(--space-5)] normal-case tracking-normal"
-              >
-                Cancelar
-              </Button>
-              <Button
-                type="button"
-                variant="navy"
-                size="sm"
-                disabled={isMemberUpdating || memberRoleDraft === memberEditorState?.member.role}
-                onClick={() => void handleUpdateMemberRole()}
-                className="min-h-11 px-[var(--space-5)] normal-case tracking-normal"
-              >
-                {isMemberUpdating ? 'Guardando' : 'Guardar rol'}
-              </Button>
-            </div>
           </div>
         </ModalContent>
       </Modal>

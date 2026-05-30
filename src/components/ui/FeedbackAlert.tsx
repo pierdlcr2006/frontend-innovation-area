@@ -66,7 +66,7 @@ export function FeedbackAlert({
       role="alert"
       style={alertStyle}
       className={cn(
-        'sticky top-0 z-40 mx-auto flex min-h-10 w-fit max-w-[min(720px,100%)] self-center items-center justify-between gap-[var(--space-3)] rounded-full border px-[var(--space-3)] py-[var(--space-2)] text-[var(--text-inverse)] shadow-[var(--shadow-card)] backdrop-blur-sm transition-all duration-300',
+        'fixed top-6 left-1/2 -translate-x-1/2 z-[100] flex min-h-10 w-fit max-w-[min(720px,100%)] items-center justify-between gap-[var(--space-3)] rounded-full border px-[var(--space-3)] py-[var(--space-2)] text-[var(--text-inverse)] shadow-[var(--shadow-card)] backdrop-blur-sm transition-all duration-300',
         className
       )}
     >
