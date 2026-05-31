@@ -384,8 +384,6 @@ type AdminTableProps = {
   onStatusChange?: (userId: string, status: any) => Promise<void> | void;
 
   // Teams Specific
-  onManageProject?: (team: any, currentProject: any) => void;
-  getAssignedProject?: (team: any) => any;
   tourId?: string;
 };
 
@@ -402,8 +400,6 @@ export function AdminTable({
   onDelete,
   capabilities,
   onStatusChange,
-  onManageProject,
-  getAssignedProject,
   tourId,
 }: AdminTableProps) {
   // Authentication context for User detail fetching
@@ -584,17 +580,11 @@ export function AdminTable({
             headerClassName: 'text-right',
             cellClassName: 'flex justify-end',
             render: (team) => {
-              const assignedProject = getAssignedProject ? getAssignedProject(team) : null;
-              const projectActionLabel = assignedProject ? 'Gestionar proyecto' : 'Asignar proyecto';
               return (
                 <AdminRowActions
                   onView={onView ? () => onView(team) : undefined}
                   onEdit={onEdit ? () => onEdit(team) : undefined}
                   onDelete={onDelete ? () => onDelete(team) : undefined}
-                  showManageProjects={Boolean(onManageProject)}
-                  onManageProjects={onManageProject ? () => onManageProject(team, assignedProject) : undefined}
-                  manageProjectsLabel={projectActionLabel}
-                  manageProjectsTooltip={projectActionLabel}
                 />
               );
             },
@@ -718,7 +708,7 @@ export function AdminTable({
           },
         ];
     }
-  }, [type, capabilities, onEdit, onView, onDelete, onStatusChange, onManageProject, getAssignedProject, isMutating]);
+  }, [type, capabilities, onEdit, onView, onDelete, onStatusChange, isMutating]);
 
   // 2. Generate empty state and layout sizing
   const gridTemplateColumns = useMemo(() => {
@@ -837,8 +827,6 @@ export function AdminTable({
     }
 
     if (type === 'teams') {
-      const assignedProject = getAssignedProject ? getAssignedProject(item) : null;
-      const projectActionLabel = assignedProject ? 'Gestionar proyecto' : 'Asignar proyecto';
       const tags = item.tags ?? [];
 
       return (
@@ -864,10 +852,6 @@ export function AdminTable({
               onView={onView ? () => onView(item) : undefined}
               onEdit={onEdit ? () => onEdit(item) : undefined}
               onDelete={onDelete ? () => onDelete(item) : undefined}
-              showManageProjects={Boolean(onManageProject)}
-              onManageProjects={onManageProject ? () => onManageProject(item, assignedProject) : undefined}
-              manageProjectsLabel={projectActionLabel}
-              manageProjectsTooltip={projectActionLabel}
             />
           </div>
         </Card>

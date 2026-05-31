@@ -1,20 +1,17 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { FileSearch, Inbox, Mail, Search, Send, Trash2, Users } from 'lucide-react';
-import { getProjectById } from '../../features/admin/api/projectsApi';
 import {
   cancelTeamInvitation,
   getTeamActivity,
   inviteTeamMembersBulk,
   listTeamInvitations,
   listTeamMembers,
-  listTeamProjects,
   removeTeamMember,
   searchTeamInvitationCandidates,
   searchTeams,
   updateTeamMemberRole,
 } from '../../features/admin/api/teamsApi';
 import type {
-  AdminProjectSummary,
   AdminTeamSearchParams,
   AdminTeamSummary,
   PageResponse,
@@ -93,7 +90,6 @@ type FeedbackState = {
 type TeamMembersManagementState = {
   team: AdminTeamSummary;
   members: TeamMember[];
-  project: AdminProjectSummary | null;
 } | null;
 
 type TeamInvitationsState = {
@@ -144,19 +140,6 @@ function getRoleLabel(role?: string): string {
 
 function getTeamMemberUserId(member: TeamMember): string {
   return member.user?.id ?? member.userId ?? '';
-}
-
-function createProjectFallback(projectId: string): AdminProjectSummary {
-  return {
-    id: projectId,
-    name: 'Proyecto asignado',
-    innovationLineId: null,
-    status: 'ACTIVE',
-    startDate: null,
-    endDate: null,
-    createdAt: '',
-    updatedAt: '',
-  };
 }
 
 function formatDate(value?: string | null): string {
@@ -290,24 +273,6 @@ export function AdminTeamInvitationsBoard() {
     [accessToken]
   );
 
-  const getAssignedProject = useCallback(
-    async (team: AdminTeamSummary) => {
-      if (!accessToken) return team.project ?? team.projects?.[0] ?? null;
-      if (team.project) return team.project;
-      if (team.projects?.[0]) return team.projects[0];
-
-      const links = await listTeamProjects(accessToken, team.id);
-      const activeProjectId = links.find((link) => link.active && !link.unlinkedAt)?.projectId ?? team.projectId ?? null;
-      if (!activeProjectId) return null;
-
-      try {
-        return await getProjectById(accessToken, activeProjectId);
-      } catch {
-        return createProjectFallback(activeProjectId);
-      }
-    },
-    [accessToken]
-  );
 
   const openInviteModal = (team: AdminTeamSummary) => {
     setSelectedTeam(team);
@@ -374,14 +339,11 @@ export function AdminTeamInvitationsBoard() {
   const openMembersManagementModal = async (team: AdminTeamSummary) => {
     if (!accessToken) return;
     setIsMembersManagementLoading(true);
-    setTeamMembersManagementState({ team, members: [], project: null });
+    setTeamMembersManagementState({ team, members: [] });
 
     try {
-      const [members, project] = await Promise.all([
-        refreshTeamMembers(team),
-        getAssignedProject(team),
-      ]);
-      setTeamMembersManagementState({ team, members, project });
+      const members = await refreshTeamMembers(team);
+      setTeamMembersManagementState({ team, members });
     } catch (error) {
       setTeamMembersManagementState(null);
       setFeedback({

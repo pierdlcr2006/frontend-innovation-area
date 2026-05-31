@@ -1,5 +1,5 @@
 import type { MouseEvent, ReactNode } from 'react';
-import { Eye, FolderKanban, Pencil, Trash2 } from 'lucide-react';
+import { Eye, Pencil, Trash2 } from 'lucide-react';
 import { Button } from '../ui/Button';
 import { cn } from '../../lib/utils';
 
@@ -20,10 +20,6 @@ type AdminRowActionsProps = {
   onView?: () => void;
   onEdit?: () => void;
   onDelete?: () => void;
-  onManageProjects?: () => void;
-  showManageProjects?: boolean;
-  manageProjectsLabel?: string;
-  manageProjectsTooltip?: string;
   align?: 'end' | 'center';
   showLabels?: boolean;
   className?: string;
@@ -34,10 +30,6 @@ export function AdminRowActions({
   onView,
   onEdit,
   onDelete,
-  onManageProjects,
-  showManageProjects = false,
-  manageProjectsLabel = 'Proyectos',
-  manageProjectsTooltip = 'Gestionar proyectos',
   align = 'end',
   showLabels = false,
   className,
@@ -51,13 +43,6 @@ export function AdminRowActions({
     ...(onView ? [{ key: 'view', label: 'Ver', tooltip: 'Ver detalle', icon: <Eye size={15} aria-hidden="true" />, onClick: onView }] : []),
     ...(onEdit ? [{ key: 'edit', label: 'Editar', tooltip: 'Editar registro', icon: <Pencil size={15} aria-hidden="true" />, onClick: onEdit }] : []),
     ...(onDelete ? [{ key: 'delete', label: 'Eliminar', tooltip: 'Eliminar registro', icon: <Trash2 size={15} aria-hidden="true" />, tone: 'danger' as const, onClick: onDelete }] : []),
-    ...(showManageProjects ? [{
-      key: 'manage-projects',
-      label: manageProjectsLabel,
-      tooltip: manageProjectsTooltip,
-      icon: <FolderKanban size={15} aria-hidden="true" />,
-      onClick: onManageProjects,
-    }] : []),
     ...actions,
   ];
 
