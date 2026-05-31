@@ -284,6 +284,7 @@ export type AdminTeamSummary = {
   projects?: AdminProjectSummary[];
   version?: number | null;
   tags?: string[];
+  memberCount?: number | null;
   createdBy?: string | null;
   createdAt?: string | null;
   updatedAt?: string | null;

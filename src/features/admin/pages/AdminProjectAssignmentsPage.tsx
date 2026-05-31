@@ -12,6 +12,7 @@ import { FeedbackAlert } from '../../../components/ui/FeedbackAlert';
 import { useAdminProjects } from '../hooks/useAdminProjects';
 import { AdminProjectTeamAssignmentModal } from '../../../components/admin/AdminProjectTeamAssignmentModal';
 import { AdminProjectTeamViewModal } from '../../../components/admin/AdminProjectTeamViewModal';
+import { AdminProjectTimelineModal } from '../../../components/admin/AdminProjectTimelineModal';
 import type { AdminProjectSearchParams, AdminProjectSummary } from '../types';
 
 const CAMPUSES = [
@@ -51,6 +52,7 @@ export function AdminProjectAssignmentsPage() {
 
   const [assigningProject, setAssigningProject] = useState<AdminProjectSummary | null>(null);
   const [viewingProjectTeam, setViewingProjectTeam] = useState<AdminProjectSummary | null>(null);
+  const [viewingProjectTimeline, setViewingProjectTimeline] = useState<AdminProjectSummary | null>(null);
   const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
 
   const projects = useAdminProjects(filters);
@@ -218,15 +220,15 @@ export function AdminProjectAssignmentsPage() {
                   </span>
                 </span>
 
-                {/* Timeline Placeholder Action */}
+                {/* Timeline Action */}
                 <span className="group/tooltip relative inline-flex">
                   <Button
                     type="button"
                     variant="ghost"
                     size="sm"
-                    disabled
+                    onClick={() => setViewingProjectTimeline(project)}
                     aria-label={`Timeline del proyecto ${project.name}`}
-                    className="min-h-11 min-w-11 rounded-full border border-[var(--border-default)] bg-[var(--surface-subtle)] px-0 text-[var(--text-disabled)] cursor-not-allowed opacity-50"
+                    className="min-h-11 min-w-11 rounded-full border border-[var(--border-default)] bg-[var(--surface-base)] px-0 text-[var(--text-primary)] shadow-[var(--shadow-xs)]"
                   >
                     <ClipboardList size={16} aria-hidden="true" />
                   </Button>
@@ -234,7 +236,7 @@ export function AdminProjectAssignmentsPage() {
                     role="tooltip"
                     className="pointer-events-none absolute bottom-[calc(100%+var(--space-2))] left-1/2 -translate-x-1/2 z-50 whitespace-nowrap rounded-full bg-[var(--color-brand-500)] px-[var(--space-3)] py-[var(--space-1)] text-[9px] font-black uppercase tracking-[var(--tracking-label)] text-[var(--text-inverse)] opacity-0 shadow-[var(--shadow-card)] transition-opacity duration-150 after:absolute after:bottom-[-2px] after:left-1/2 after:-translate-x-1/2 after:h-[6px] after:w-[6px] after:rotate-45 after:bg-[var(--color-brand-500)] group-hover/tooltip:opacity-100 group-focus-within/tooltip:opacity-100"
                   >
-                    Timeline (Próximamente)
+                    Timeline
                   </span>
                 </span>
               </div>
@@ -298,9 +300,21 @@ export function AdminProjectAssignmentsPage() {
       <AdminProjectTeamViewModal
         open={Boolean(viewingProjectTeam)}
         onOpenChange={(open) => {
-          if (!open) setViewingProjectTeam(null);
+          if (!open) {
+            setViewingProjectTeam(null);
+            projects.reload(); // Reload on close to reflect unassignments
+          }
         }}
         project={viewingProjectTeam}
+      />
+
+      {/* Project Timeline Modal */}
+      <AdminProjectTimelineModal
+        open={Boolean(viewingProjectTimeline)}
+        onOpenChange={(open) => {
+          if (!open) setViewingProjectTimeline(null);
+        }}
+        project={viewingProjectTimeline}
       />
     </PageWrapper>
   );

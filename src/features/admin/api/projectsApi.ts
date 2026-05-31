@@ -14,7 +14,8 @@ import type {
   CreateProjectPayload,
   UpdateProjectPayload,
   AddMemberPayload,
-  ProjectDocumentMetadataPayload
+  ProjectDocumentMetadataPayload,
+  AdminTeamSummary
 } from '../types';
 
 
@@ -424,6 +425,65 @@ export async function addProjectComment(
     accessToken,
     body: payload,
   });
+}
+
+export async function getProjectTeamCandidates(
+  accessToken: string | null,
+  projectId: string,
+  params: { search?: string; campusCode?: string; tag?: string; page?: number; size?: number; sort?: string },
+  signal?: AbortSignal
+): Promise<PageResponse<AdminTeamSummary>> {
+  if (!accessToken) {
+    return {
+      content: [
+        {
+          id: 'team-mock-1',
+          name: 'Team 1 (Candidato)',
+          description: 'Equipo especializado en el desarrollo de soluciones IoT y hardware.',
+          campusCode: 'LIMA',
+          status: 'ACTIVE',
+          memberCount: 5,
+          tags: ['IoT', 'Hardware'],
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
+        },
+        {
+          id: 'team-mock-2',
+          name: 'Team 2 (Candidato)',
+          description: 'Equipo enfocado en desarrollo de software y aplicaciones web de gran escala.',
+          campusCode: 'AREQUIPA',
+          status: 'ACTIVE',
+          memberCount: 4,
+          tags: ['Software', 'Web'],
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
+        }
+      ],
+      page: 0,
+      size: 10,
+      totalElements: 2,
+      totalPages: 1,
+      first: true,
+      last: true
+    };
+  }
+
+  const queryParams = new URLSearchParams();
+  Object.entries(params).forEach(([key, value]) => {
+    if (value !== undefined && value !== null && value !== '') {
+      queryParams.set(key, String(value));
+    }
+  });
+  const queryString = queryParams.toString() ? `?${queryParams.toString()}` : '';
+
+  return apiRequest<PageResponse<AdminTeamSummary>>(
+    `/v1/projects/${projectId}/team-candidates${queryString}`,
+    {
+      method: 'GET',
+      accessToken,
+      signal,
+    }
+  );
 }
 
 export async function listProjectTimeline(

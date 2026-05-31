@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Users, Info } from 'lucide-react';
-import { searchTeams } from '../../features/admin/api/teamsApi';
+import { searchTeams, unlinkTeamProject } from '../../features/admin/api/teamsApi';
 import type {
   AdminTeamSummary,
   AdminProjectSummary,
@@ -9,6 +9,7 @@ import { useAuthStore } from '../../store/useAuthStore';
 import { AdminEmptyState } from './AdminEmptyState';
 import { AdminStatusBadge } from './AdminStatusBadge';
 import { Badge } from '../ui/Badge';
+import { Button } from '../ui/Button';
 import {
   Modal,
   ModalContent,
@@ -29,9 +30,10 @@ export function AdminProjectTeamViewModal({
   onOpenChange,
   project,
 }: AdminProjectTeamViewModalProps) {
-  const accessToken = useAuthStore((state) => state.session?.accessToken);
+  const accessToken = useAuthStore((state) => state.session?.accessToken ?? null);
   const [assignedTeam, setAssignedTeam] = useState<AdminTeamSummary | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+  const [isUnlinking, setIsUnlinking] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const loadTeamData = useCallback(async () => {
@@ -69,6 +71,24 @@ export function AdminProjectTeamViewModal({
     if (!isOpen) {
       setAssignedTeam(null);
       setError(null);
+    }
+  };
+
+  const handleUnlinkTeam = async () => {
+    if (!accessToken || !project || !assignedTeam) return;
+
+    setIsUnlinking(true);
+    setError(null);
+    try {
+      await unlinkTeamProject(accessToken, assignedTeam.id, project.id);
+      setAssignedTeam(null);
+      handleOpenChange(false); // Close modal on success
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : 'No se pudo desasignar el equipo.'
+      );
+    } finally {
+      setIsUnlinking(false);
     }
   };
 
@@ -126,6 +146,18 @@ export function AdminProjectTeamViewModal({
                     </Badge>
                   </div>
                 )}
+
+                <div className="mt-6 flex justify-end">
+                  <Button
+                    type="button"
+                    variant="danger"
+                    disabled={isUnlinking}
+                    onClick={handleUnlinkTeam}
+                    className="min-h-11 rounded-full px-5 normal-case font-black text-xs shadow-[var(--shadow-xs)]"
+                  >
+                    {isUnlinking ? 'Desasignando...' : 'Desasignar equipo'}
+                  </Button>
+                </div>
               </div>
             </div>
           )}
