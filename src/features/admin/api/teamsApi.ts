@@ -13,6 +13,7 @@ import type {
   TeamMember,
   TeamInvitation,
   UpdateTeamPayload,
+  TeamActivity,
 } from '../types';
 
 function toQueryString(params: AdminTeamSearchParams): string {
@@ -195,5 +196,17 @@ export function cancelTeamInvitation(
   return apiRequest<AdminTeamDetail>(`/v1/teams/${teamId}/invitations/${invitationId}/cancel`, {
     method: 'POST',
     accessToken,
+  });
+}
+
+export function getTeamActivity(
+  accessToken: string,
+  teamId: string,
+  signal?: AbortSignal
+): Promise<TeamActivity[]> {
+  return apiRequest<TeamActivity[]>(`/v1/teams/${teamId}/activity`, {
+    method: 'GET',
+    accessToken,
+    signal,
   });
 }

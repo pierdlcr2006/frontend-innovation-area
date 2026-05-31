@@ -4,6 +4,7 @@ import { useAdminProjects } from '../../features/admin/hooks/useAdminProjects';
 import type { AdminProjectSearchParams, AdminProjectSummary, AdminTeamSummary } from '../../features/admin/types';
 import { Badge } from '../ui/Badge';
 import { Button } from '../ui/Button';
+import { CancelButton } from '../ui/CancelButton';
 import { FormModalShell } from '../ui/FormModalShell';
 import { Modal } from '../ui/Modal';
 import { SearchInput } from '../ui/SearchInput';
@@ -151,15 +152,12 @@ export function AdminTeamProjectAssignmentModal({
         bodyClassName="space-y-[var(--space-5)]"
         footer={(
           <div className="flex flex-col-reverse gap-[var(--space-3)] sm:flex-row sm:items-center sm:justify-between">
-            <Button
-              type="button"
-              variant="outlined"
+            <CancelButton
               disabled={isSaving}
               onClick={() => onOpenChange(false)}
               className="h-9 px-4 text-xs font-bold shadow-none"
-            >
-              Cancelar
-            </Button>
+              size="sm"
+            />
           <div className="flex flex-col gap-[var(--space-3)] sm:flex-row sm:items-center">
               {/* Only render Desasignar when there is an active selection to remove */}
               {selectedProject !== null && (

@@ -371,3 +371,20 @@ export type CreateTeamPayload = {
 };
 
 export type UpdateTeamPayload = CreateTeamPayload;
+
+export type TeamActivityActor = {
+  id: string;
+  fullName: string;
+  institutionalEmail: string;
+  userType: string;
+  campusCode: string;
+  photoUrl?: string | null;
+};
+
+export type TeamActivity = {
+  id: string;
+  actor: TeamActivityActor;
+  type: string;
+  description: string;
+  occurredAt: string;
+};

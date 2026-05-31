@@ -268,7 +268,7 @@ export function AdminTeamsPage() {
         type="team"
         isLoading={teams.isMutating}
         error={teams.error}
-        summary={null}
+        summary={teams.page.content.find((t) => t.id === teams.selectedTeam?.id) ?? null}
         detail={teams.selectedTeam}
       />
 

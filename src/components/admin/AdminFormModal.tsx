@@ -3,6 +3,7 @@ import { useMediaQuery } from 'react-responsive';
 import { isMobile } from 'react-device-detect';
 import { Save, UserPlus, Plus } from 'lucide-react';
 import { Button } from '../ui/Button';
+import { CancelButton } from '../ui/CancelButton';
 import { FormModalShell } from '../ui/FormModalShell';
 import { Input } from '../ui/Input';
 import { Textarea } from '../ui/Textarea';
@@ -832,15 +833,12 @@ export function AdminFormModal({
           )}
 
           <div data-modal-step data-tour={type === 'user' ? 'admin.users.form.submit' : type === 'project' ? 'admin.projects.form.submit' : undefined} className="flex flex-col-reverse gap-[var(--space-3)] border-t border-[var(--border-default)] bg-[var(--surface-base)] px-[var(--space-5)] py-[var(--space-4)] sm:flex-row sm:items-center sm:justify-end">
-            <Button
-              type="button"
-              variant="outlined"
+            <CancelButton
               onClick={() => onOpenChange(false)}
               className="h-9 px-4 text-xs font-bold shadow-none"
               disabled={isSaving}
-            >
-              Cancelar
-            </Button>
+              size="sm"
+            />
             <Button
               type="submit"
               variant="navy"

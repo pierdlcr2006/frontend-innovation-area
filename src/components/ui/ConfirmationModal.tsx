@@ -1,4 +1,5 @@
 import { Button } from './Button';
+import { CancelButton } from './CancelButton';
 import {
   Modal,
   ModalContent,
@@ -46,16 +47,14 @@ export function ConfirmationModal({
           data-modal-step
           className="mt-[var(--space-5)] flex flex-col-reverse gap-[var(--space-3)] sm:flex-row sm:justify-end"
         >
-          <Button
-            type="button"
-            variant="outlined"
-            size="sm"
+          <CancelButton
             disabled={isConfirming}
             onClick={() => onOpenChange(false)}
             className="h-10 px-[var(--space-5)]"
+            size="sm"
           >
             {cancelLabel}
-          </Button>
+          </CancelButton>
           <Button
             type="button"
             variant={variant}

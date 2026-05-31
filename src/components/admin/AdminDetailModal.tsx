@@ -329,6 +329,7 @@ export function AdminDetailModal({
 
     if (type === 'team') {
       const normalizedStatus = (data.status ?? 'ACTIVE').toUpperCase();
+      const assignedProject = data.project ?? summary?.project ?? null;
       return (
         <div className="space-y-[var(--space-4)]">
           <DetailCard title="Información institucional" icon={<UsersRound size={16} aria-hidden="true" />}>
@@ -336,6 +337,26 @@ export function AdminDetailModal({
               <DetailField label="Sede" value={data.campusCode} />
               <DetailField label="Estado" value={normalizedStatus} />
             </div>
+          </DetailCard>
+
+          <DetailCard title="Proyecto Asignado" icon={<FolderKanban size={16} aria-hidden="true" />}>
+            {assignedProject ? (
+              <div className="space-y-[var(--space-2)]">
+                <p className="text-sm font-black text-[var(--text-primary)]">
+                  {assignedProject.name}
+                </p>
+                {assignedProject.description && (
+                  <p className="text-[var(--text-xs)] font-semibold text-[var(--text-muted)] leading-relaxed">
+                    {assignedProject.description}
+                  </p>
+                )}
+                <div className="pt-1">
+                  <ProjectStatusBadge status={assignedProject.status} />
+                </div>
+              </div>
+            ) : (
+              <p className="text-sm font-bold text-[var(--text-muted)]">Sin proyecto asignado.</p>
+            )}
           </DetailCard>
 
           <DetailCard title="Tags" icon={<Tag size={16} aria-hidden="true" />}>

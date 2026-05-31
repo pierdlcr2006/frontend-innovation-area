@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { isMobile, isTablet } from 'react-device-detect';
 import { useMediaQuery } from 'react-responsive';
-import { Inbox, Mail, Search, Send, Trash2, Users } from 'lucide-react';
+import { FileSearch, Inbox, Mail, Search, Send, Trash2, Users } from 'lucide-react';
 import { getProjectById } from '../../features/admin/api/projectsApi';
 import {
   cancelTeamInvitation,
+  getTeamActivity,
   inviteTeamMembersBulk,
   listTeamInvitations,
   listTeamMembers,
@@ -20,6 +21,7 @@ import type {
   AdminTeamSummary,
   PageResponse,
   SearchUsersParams,
+  TeamActivity,
   TeamInvitation,
   TeamInvitationCandidate,
   TeamInvitationRole,
@@ -32,6 +34,7 @@ import { AdminStatusBadge } from './AdminStatusBadge';
 import { AdminToolbar } from './AdminToolbar';
 import { Badge } from '../ui/Badge';
 import { Button } from '../ui/Button';
+import { CancelButton } from '../ui/CancelButton';
 import { Card } from '../ui/Card';
 import { Checkbox } from '../ui/Checkbox';
 import { FeedbackAlert } from '../ui/FeedbackAlert';
@@ -169,6 +172,19 @@ function formatDate(value?: string | null): string {
   }).format(date);
 }
 
+function formatDateTime(value?: string | null): string {
+  if (!value) return 'Sin fecha';
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return 'Sin fecha';
+  return new Intl.DateTimeFormat('es-PE', {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  }).format(date);
+}
+
 export function AdminTeamInvitationsBoard() {
   const accessToken = useAuthStore((state) => state.session?.accessToken);
   const isNarrow = useMediaQuery({ query: '(max-width: 1023px)' }) || isMobile || isTablet;
@@ -188,6 +204,8 @@ export function AdminTeamInvitationsBoard() {
   const [selectedInvites, setSelectedInvites] = useState<Record<string, TeamInvitationRole>>({});
   const [teamInvitationsState, setTeamInvitationsState] = useState<TeamInvitationsState>(null);
   const [teamMembersManagementState, setTeamMembersManagementState] = useState<TeamMembersManagementState>(null);
+  const [teamActivityState, setTeamActivityState] = useState<{ team: AdminTeamSummary; activities: TeamActivity[] } | null>(null);
+  const [isActivityLoading, setIsActivityLoading] = useState(false);
   const [isUsersLoading, setIsUsersLoading] = useState(false);
   const [isTeamsLoading, setIsTeamsLoading] = useState(true);
   const [isMembersManagementLoading, setIsMembersManagementLoading] = useState(false);
@@ -445,6 +463,25 @@ export function AdminTeamInvitationsBoard() {
     }
   };
 
+  const openTeamActivityModal = async (team: AdminTeamSummary) => {
+    if (!accessToken) return;
+    setIsActivityLoading(true);
+    setTeamActivityState({ team, activities: [] });
+
+    try {
+      const response = await getTeamActivity(accessToken, team.id);
+      setTeamActivityState({ team, activities: response });
+    } catch (error) {
+      setTeamActivityState(null);
+      setFeedback({
+        type: 'error',
+        message: error instanceof Error ? error.message : 'No se pudieron cargar las actividades del team.',
+      });
+    } finally {
+      setIsActivityLoading(false);
+    }
+  };
+
   const handleCancelInvitation = async (invitation: TeamInvitation) => {
     if (!accessToken || !teamInvitationsState) return;
     const teamId = teamInvitationsState.team.id;
@@ -525,7 +562,7 @@ export function AdminTeamInvitationsBoard() {
           teams.map((team) => (
             <Card
               key={team.id}
-              className="flex min-h-[180px] flex-col gap-[var(--space-3)] border border-[var(--border-default)] p-[var(--space-4)] shadow-[var(--shadow-card)] transition-all hover:-translate-y-0.5 hover:border-[var(--border-accent)] hover:shadow-[var(--shadow-elevated)] motion-reduce:hover:translate-y-0"
+              className="flex min-h-[180px] flex-col gap-[var(--space-3)] border-none p-[var(--space-4)] shadow-[0px_8px_30px_rgba(30,39,63,0.06)] transition-all hover:-translate-y-0.5 hover:shadow-[0px_12px_40px_rgba(30,39,63,0.12)] motion-reduce:hover:translate-y-0"
             >
               <div className="min-w-0">
                 <h2 className="break-words text-[length:var(--text-xl)] font-black text-[var(--text-primary)]">
@@ -558,27 +595,60 @@ export function AdminTeamInvitationsBoard() {
                   <Users size={15} aria-hidden="true" />
                   Asignar miembros
                 </Button>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => void openMembersManagementModal(team)}
-                  aria-label={`Gestion de miembros de ${team.name}`}
-                  title="Gestion de miembros"
-                  className="min-h-11 min-w-11 rounded-full border border-[var(--border-default)] bg-[var(--surface-base)] px-0 text-[var(--text-primary)] shadow-[var(--shadow-xs)]"
-                >
-                  <Users size={16} aria-hidden="true" />
-                </Button>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => void openTeamInvitationsModal(team)}
-                  aria-label={`Ver invitaciones de ${team.name}`}
-                  className="min-h-11 min-w-11 rounded-full border border-[var(--border-default)] bg-[var(--surface-base)] px-0 text-[var(--text-primary)] shadow-[var(--shadow-xs)]"
-                >
-                  <Mail size={16} aria-hidden="true" />
-                </Button>
+                <span className="group/tooltip relative inline-flex">
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => void openMembersManagementModal(team)}
+                    aria-label={`Gestion de miembros de ${team.name}`}
+                    className="min-h-11 min-w-11 rounded-full border border-[var(--border-default)] bg-[var(--surface-base)] px-0 text-[var(--text-primary)] shadow-[var(--shadow-xs)]"
+                  >
+                    <Users size={16} aria-hidden="true" />
+                  </Button>
+                  <span
+                    role="tooltip"
+                    className="pointer-events-none absolute bottom-[calc(100%+var(--space-2))] left-1/2 -translate-x-1/2 z-50 whitespace-nowrap rounded-full bg-[var(--color-brand-500)] px-[var(--space-3)] py-[var(--space-1)] text-[9px] font-black uppercase tracking-[var(--tracking-label)] text-[var(--text-inverse)] opacity-0 shadow-[var(--shadow-card)] transition-opacity duration-150 after:absolute after:bottom-[-2px] after:left-1/2 after:-translate-x-1/2 after:h-[6px] after:w-[6px] after:rotate-45 after:bg-[var(--color-brand-500)] group-hover/tooltip:opacity-100 group-focus-within/tooltip:opacity-100"
+                  >
+                    Gestion de miembros
+                  </span>
+                </span>
+                <span className="group/tooltip relative inline-flex">
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => void openTeamInvitationsModal(team)}
+                    aria-label={`Ver invitaciones de ${team.name}`}
+                    className="min-h-11 min-w-11 rounded-full border border-[var(--border-default)] bg-[var(--surface-base)] px-0 text-[var(--text-primary)] shadow-[var(--shadow-xs)]"
+                  >
+                    <Mail size={16} aria-hidden="true" />
+                  </Button>
+                  <span
+                    role="tooltip"
+                    className="pointer-events-none absolute bottom-[calc(100%+var(--space-2))] left-1/2 -translate-x-1/2 z-50 whitespace-nowrap rounded-full bg-[var(--color-brand-500)] px-[var(--space-3)] py-[var(--space-1)] text-[9px] font-black uppercase tracking-[var(--tracking-label)] text-[var(--text-inverse)] opacity-0 shadow-[var(--shadow-card)] transition-opacity duration-150 after:absolute after:bottom-[-2px] after:left-1/2 after:-translate-x-1/2 after:h-[6px] after:w-[6px] after:rotate-45 after:bg-[var(--color-brand-500)] group-hover/tooltip:opacity-100 group-focus-within/tooltip:opacity-100"
+                  >
+                    Ver invitaciones
+                  </span>
+                </span>
+                <span className="group/tooltip relative inline-flex">
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => void openTeamActivityModal(team)}
+                    aria-label={`Actividades de ${team.name}`}
+                    className="min-h-11 min-w-11 rounded-full border border-[var(--border-default)] bg-[var(--surface-base)] px-0 text-[var(--text-primary)] shadow-[var(--shadow-xs)]"
+                  >
+                    <FileSearch size={16} aria-hidden="true" />
+                  </Button>
+                  <span
+                    role="tooltip"
+                    className="pointer-events-none absolute bottom-[calc(100%+var(--space-2))] left-1/2 -translate-x-1/2 z-50 whitespace-nowrap rounded-full bg-[var(--color-brand-500)] px-[var(--space-3)] py-[var(--space-1)] text-[9px] font-black uppercase tracking-[var(--tracking-label)] text-[var(--text-inverse)] opacity-0 shadow-[var(--shadow-card)] transition-opacity duration-150 after:absolute after:bottom-[-2px] after:left-1/2 after:-translate-x-1/2 after:h-[6px] after:w-[6px] after:rotate-45 after:bg-[var(--color-brand-500)] group-hover/tooltip:opacity-100 group-focus-within/tooltip:opacity-100"
+                  >
+                    actividades
+                  </span>
+                </span>
               </div>
             </Card>
           ))
@@ -750,16 +820,12 @@ export function AdminTeamInvitationsBoard() {
               {candidatesPage ? `${candidatesPage.totalElements} usuarios disponibles · ${selectedCount} seleccionados` : 'Cargando usuarios'}
             </p>
             <div className="flex flex-col-reverse gap-[var(--space-2)] sm:flex-row sm:items-center">
-              <Button
-                type="button"
-                variant="outlined"
+              <CancelButton
                 size="sm"
                 disabled={isSendingBulk}
                 onClick={() => setSelectedTeam(null)}
                 className="min-h-11 px-[var(--space-5)] normal-case tracking-normal"
-              >
-                Cancelar
-              </Button>
+              />
               <Button
                 type="button"
                 variant="navy"
@@ -804,16 +870,14 @@ export function AdminTeamInvitationsBoard() {
                     <Badge key="role" variant="role" size="sm" appearance="soft">{getRoleLabel(invitation.role)}</Badge>,
                   ]}
                   action={isPendingInvitation(invitation) ? (
-                    <Button
-                      type="button"
-                      variant="danger"
+                    <CancelButton
                       size="sm"
                       disabled={cancelingInvitationId === invitation.id}
                       onClick={() => void handleCancelInvitation(invitation)}
                       className="min-h-11 px-[var(--space-4)] normal-case tracking-normal"
                     >
                       {cancelingInvitationId === invitation.id ? 'Cancelando' : 'Cancelar'}
-                    </Button>
+                    </CancelButton>
                   ) : undefined}
                 />
               )}
@@ -884,6 +948,40 @@ export function AdminTeamInvitationsBoard() {
                       </Button>
                     </div>
                   }
+                />
+              )}
+            />
+          </div>
+        </ModalContent>
+      </Modal>
+
+      <Modal open={Boolean(teamActivityState)} onOpenChange={(open) => !open && setTeamActivityState(null)}>
+        <ModalContent className="max-w-[780px] p-0">
+          <ModalHeader data-modal-step className="border-b border-[var(--border-subtle)] px-[var(--space-6)] pb-[var(--space-4)] pt-[var(--space-6)] pr-[var(--space-12)]">
+            <ModalTitle className="text-[length:var(--text-2xl)] font-black text-[var(--text-primary)]">
+              Actividades de equipo
+            </ModalTitle>
+            <ModalDescription className="text-[length:var(--text-sm)] font-semibold text-[var(--text-muted)]">
+              Listado de actividades del equipo {teamActivityState?.team.name ?? ''}.
+            </ModalDescription>
+          </ModalHeader>
+
+          <div data-modal-step className="max-h-[70vh] overflow-y-auto px-[var(--space-6)] py-[var(--space-5)]">
+            <DetailList
+              title="Actividades recientes"
+              emptyTitle="Sin actividades"
+              emptyDescription="Este team aun no tiene actividades registradas."
+              isLoading={isActivityLoading}
+              items={teamActivityState?.activities ?? []}
+              renderItem={(activity) => (
+                <DetailRow
+                  key={activity.id}
+                  title={activity.description}
+                  subtitle={`Por: ${activity.actor.fullName} (${activity.actor.institutionalEmail})`}
+                  badges={[
+                    <Badge key="type" variant="role" size="sm" appearance="soft">{activity.type}</Badge>,
+                    <Badge key="date" variant="neutral" size="sm" appearance="soft">{formatDateTime(activity.occurredAt)}</Badge>,
+                  ]}
                 />
               )}
             />
