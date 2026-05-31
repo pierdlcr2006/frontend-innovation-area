@@ -1,5 +1,7 @@
 import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from 'react';
 import { AlertCircle, AlertTriangle, CheckCircle2, X } from 'lucide-react';
+import { isMobile, isTablet } from 'react-device-detect';
+import { useMediaQuery } from 'react-responsive';
 import { cn } from '../../lib/utils';
 
 type FeedbackAlertProps = {
@@ -17,6 +19,9 @@ export function FeedbackAlert({
   className,
   dismissible = true,
 }: FeedbackAlertProps) {
+  const isSmallViewport = useMediaQuery({ query: '(max-width: 767px)' });
+  const needsLargeTouchTarget = isSmallViewport || isMobile || isTablet;
+
   // Use a version counter so the alert always reappears when a new message/type
   // arrives — even if the previous message text was identical and isVisible was false.
   const versionRef = useRef(0);
@@ -66,13 +71,13 @@ export function FeedbackAlert({
       role="alert"
       style={alertStyle}
       className={cn(
-        'fixed top-6 left-1/2 -translate-x-1/2 z-[100] flex min-h-10 w-fit max-w-[min(720px,100%)] items-center justify-between gap-[var(--space-3)] rounded-full border px-[var(--space-3)] py-[var(--space-2)] text-[var(--text-inverse)] shadow-[var(--shadow-card)] backdrop-blur-sm transition-all duration-300',
+        'fixed right-[var(--space-4)] top-[var(--space-4)] z-[100] flex w-[calc(100vw-var(--space-8))] items-start justify-between gap-[var(--space-3)] rounded-[var(--radius-sm)] border px-[var(--space-3)] py-[var(--space-2)] text-[var(--text-inverse)] shadow-[var(--shadow-card)] backdrop-blur-sm transition-all duration-300 sm:right-[var(--space-6)] sm:top-[var(--space-6)] sm:w-auto sm:min-w-[320px] sm:max-w-[420px]',
         className
       )}
     >
-      <div className="flex min-w-0 items-center gap-[var(--space-2)]">
+      <div className="flex min-w-0 items-start gap-[var(--space-2)] pt-[2px]">
         {variants[type].icon}
-        <p className="min-w-0 truncate font-[var(--font-display)] text-[length:var(--text-xs)] font-bold">
+        <p className="min-w-0 break-words font-[var(--font-display)] text-[length:var(--text-xs)] font-bold leading-snug">
           {message}
         </p>
       </div>
@@ -86,7 +91,10 @@ export function FeedbackAlert({
             setVisibleVersion((v) => v - 1);
             onDismiss?.();
           }}
-          className="grid min-h-7 min-w-7 place-items-center rounded-full text-[var(--text-inverse)] transition-colors hover:bg-[var(--surface-base)]/15"
+          className={cn(
+            'grid shrink-0 place-items-center rounded-[var(--radius-sm)] text-[var(--text-inverse)] transition-colors hover:bg-[var(--surface-base)]/15',
+            needsLargeTouchTarget ? 'min-h-11 min-w-11' : 'min-h-8 min-w-8'
+          )}
         >
           <X size={14} aria-hidden="true" />
         </button>

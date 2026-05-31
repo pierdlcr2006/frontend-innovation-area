@@ -188,6 +188,10 @@
   --duration-fast:   150ms;
   --duration-base:   250ms;
   --duration-slow:   450ms;
+  --duration-modal-enter: 260ms;
+  --duration-modal-exit: 180ms;
+  --ease-modal-enter: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-modal-exit: cubic-bezier(0.4, 0, 1, 1);
 
   /* Progress Bar styling */
   --progress-bg:     var(--surface-subtle);

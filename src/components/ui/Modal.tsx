@@ -19,7 +19,7 @@ const ModalOverlay = React.forwardRef<
   <DialogPrimitive.Overlay
     ref={ref}
     className={cn(
-      "fixed inset-0 z-50 bg-[var(--surface-overlay)] opacity-0 backdrop-blur-md transition-opacity duration-200 data-[state=open]:opacity-100 data-[state=closed]:opacity-0 motion-reduce:opacity-100 motion-reduce:transition-none",
+      "cdi-modal-overlay fixed inset-0 z-50 bg-[var(--surface-overlay)] backdrop-blur-md motion-reduce:opacity-100",
       className
     )}
     {...props}
@@ -49,19 +49,10 @@ const ModalContent = React.forwardRef<
       return
     }
 
-    gsap.set(content, { autoAlpha: 0, y: 12, scale: 0.985 })
     gsap.set(shell, { autoAlpha: 1 })
     gsap.set(steps, { autoAlpha: 0, y: 16, scale: 0.985 })
 
     const tl = gsap.timeline({ defaults: { ease: "power2.out" } })
-
-    tl.to(content, {
-      autoAlpha: 1,
-      y: 0,
-      scale: 1,
-      duration: 0.22,
-      clearProps: "opacity,visibility,transform",
-    })
 
     if (steps.length > 0) {
       tl.to(
@@ -74,12 +65,8 @@ const ModalContent = React.forwardRef<
           stagger: 0.065,
           clearProps: "opacity,visibility,transform",
         },
-        0.08
+        0.1
       )
-    }
-
-    if (steps.length === 0) {
-      tl.set(content, { clearProps: "opacity,visibility,transform" })
     }
 
     return () => {
@@ -102,7 +89,7 @@ const ModalContent = React.forwardRef<
       <DialogPrimitive.Content
         ref={contentRef}
         className={cn(
-          "fixed left-[50%] top-[50%] z-50 grid w-full max-w-lg translate-x-[-50%] translate-y-[-50%] gap-4 border border-[var(--border-default)] bg-[var(--surface-base)] p-6 shadow-[var(--shadow-modal)] sm:rounded-[var(--radius-xl)] md:max-w-2xl lg:max-w-4xl focus:outline-none max-h-[95vh] overflow-hidden flex flex-col will-change-opacity origin-top motion-reduce:opacity-100",
+          "cdi-modal-content fixed left-[50%] top-[50%] z-50 grid w-full max-w-lg gap-4 border border-[var(--border-default)] bg-[var(--surface-base)] p-6 shadow-[var(--shadow-modal)] sm:rounded-[var(--radius-xl)] md:max-w-2xl lg:max-w-4xl focus:outline-none max-h-[95vh] overflow-hidden flex flex-col motion-reduce:opacity-100",
           className
         )}
         onInteractOutside={blockIfTourActive}

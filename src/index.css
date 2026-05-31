@@ -77,6 +77,101 @@ html, body {
     transform: translateY(0);
   }
 
+  .cdi-modal-overlay {
+    opacity: 0;
+    animation-duration: var(--duration-modal-enter);
+    animation-fill-mode: both;
+    animation-timing-function: var(--ease-modal-enter);
+  }
+
+  .cdi-modal-overlay[data-state="open"] {
+    animation-name: cdi-modal-overlay-in;
+  }
+
+  .cdi-modal-overlay[data-state="closed"] {
+    animation-name: cdi-modal-overlay-out;
+    animation-duration: var(--duration-modal-exit);
+    animation-timing-function: var(--ease-modal-exit);
+  }
+
+  .cdi-modal-content {
+    opacity: 0;
+    transform: translate(-50%, calc(-50% + var(--space-3))) scale(0.98);
+    transform-origin: 50% 48%;
+    will-change: opacity, transform;
+    animation-duration: var(--duration-modal-enter);
+    animation-fill-mode: both;
+    animation-timing-function: var(--ease-modal-enter);
+  }
+
+  .cdi-modal-content[data-state="open"] {
+    animation-name: cdi-modal-content-in;
+  }
+
+  .cdi-modal-content[data-state="closed"] {
+    animation-name: cdi-modal-content-out;
+    animation-duration: var(--duration-modal-exit);
+    animation-timing-function: var(--ease-modal-exit);
+  }
+
+  @keyframes cdi-modal-overlay-in {
+    from {
+      opacity: 0;
+    }
+
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes cdi-modal-overlay-out {
+    from {
+      opacity: 1;
+    }
+
+    to {
+      opacity: 0;
+    }
+  }
+
+  @keyframes cdi-modal-content-in {
+    from {
+      opacity: 0;
+      transform: translate(-50%, calc(-50% + var(--space-3))) scale(0.98);
+    }
+
+    to {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+    }
+  }
+
+  @keyframes cdi-modal-content-out {
+    from {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+    }
+
+    to {
+      opacity: 0;
+      transform: translate(-50%, calc(-50% + var(--space-2))) scale(0.985);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cdi-modal-overlay,
+    .cdi-modal-content {
+      animation-duration: 1ms;
+      animation-timing-function: linear;
+    }
+
+    .cdi-modal-content,
+    .cdi-modal-content[data-state="open"],
+    .cdi-modal-content[data-state="closed"] {
+      transform: translate(-50%, -50%) scale(1);
+    }
+  }
+
   /* Custom Scrollbar Utilities */
   .custom-scrollbar-minimal {
     scrollbar-width: thin;
