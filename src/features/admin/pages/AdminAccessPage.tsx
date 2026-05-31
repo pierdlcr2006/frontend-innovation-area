@@ -50,7 +50,7 @@ export function AdminAccessPage() {
   return (
     <PageWrapper
       breadcrumbs={[
-        { label: 'Consola de Control', href: '/dashboard' },
+        { label: 'Dashboard', href: '/dashboard' },
         { label: 'Roles y permisos', active: true },
       ]}
       className="pb-20"

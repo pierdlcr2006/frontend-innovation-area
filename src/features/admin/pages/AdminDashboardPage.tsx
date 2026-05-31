@@ -140,8 +140,7 @@ export function AdminDashboardPage() {
   return (
     <PageWrapper
       breadcrumbs={[
-        { label: 'Consola de Control', href: '/dashboard' },
-        { label: 'Administración', active: true },
+        { label: 'Dashboard', active: true },
       ]}
     >
       <StaggerList className="flex flex-col gap-[var(--space-8)] pb-12" stagger={0.06}>

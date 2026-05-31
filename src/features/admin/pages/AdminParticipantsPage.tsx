@@ -5,8 +5,7 @@ export function AdminParticipantsPage() {
   return (
     <PageWrapper
       breadcrumbs={[
-        { label: 'Consola de Control' },
-        { label: 'Teams & Collaboration' },
+        { label: 'Dashboard', href: '/dashboard' },
         { label: 'Participantes', active: true },
       ]}
     >

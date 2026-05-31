@@ -191,9 +191,8 @@ export function AdminRoadmapPage() {
   return (
     <PageWrapper
       breadcrumbs={[
-        { label: 'Consola de Control', href: '/dashboard' },
-        { label: 'Proyectos', href: '/admin/projects' },
-        { label: 'Hoja de ruta', active: true }
+        { label: 'Dashboard', href: '/dashboard' },
+        { label: 'Hojas de ruta', active: true }
       ]}
       action={
         <div className="sm:hidden">

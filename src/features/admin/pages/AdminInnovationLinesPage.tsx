@@ -72,7 +72,7 @@ export function AdminInnovationLinesPage() {
     <>
       <PageWrapper
         breadcrumbs={[
-          { label: 'Consola de Control', href: '/dashboard' },
+          { label: 'Dashboard', href: '/dashboard' },
           { label: 'Líneas de innovación', active: true },
         ]}
         className="pb-20"

@@ -84,8 +84,7 @@ export function AdminProjectDocumentsPage() {
   return (
     <PageWrapper
       breadcrumbs={[
-        { label: 'Consola de Control', href: '/dashboard' },
-        { label: 'Proyectos', href: '/admin/projects' },
+        { label: 'Dashboard', href: '/dashboard' },
         { label: 'Documentos', active: true },
       ]}
       action={

@@ -187,8 +187,8 @@ export function AdminProjectsPage() {
   return (
     <PageWrapper
       breadcrumbs={[
-        { label: 'Consola de Control', href: '/dashboard' },
-        { label: 'Proyectos', active: true }
+        { label: 'Dashboard', href: '/dashboard' },
+        { label: 'Creación de proyecto', active: true }
       ]}
       className="pb-20 space-y-6"
     >

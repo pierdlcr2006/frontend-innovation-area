@@ -74,9 +74,8 @@ export function AdminProjectAssignmentsPage() {
   return (
     <PageWrapper
       breadcrumbs={[
-        { label: 'Consola de Control', href: '/dashboard' },
-        { label: 'Proyectos', href: '/admin/projects' },
-        { label: 'Asignación', active: true },
+        { label: 'Dashboard', href: '/dashboard' },
+        { label: 'Asignación de proyectos', active: true },
       ]}
       className="pb-20 space-y-6"
     >

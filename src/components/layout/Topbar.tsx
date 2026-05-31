@@ -5,7 +5,6 @@ import { Avatar } from '../ui/Avatar.tsx';
 import { useGSAP } from '@gsap/react';
 import { gsap } from '../../lib/gsapConfig.ts';
 import { cn } from '../../lib/utils.ts';
-import { getUserProfile } from '../../lib/roles.ts';
 import { useAuthStore } from '../../store/useAuthStore.ts';
 import * as authApi from '../../features/auth/api/authApi.ts';
 import { TourHelpButton } from '../onboarding/TourHelpButton.tsx';
@@ -45,26 +44,25 @@ export function Topbar({ onToggleSidebar }: TopbarProps) {
   const notificationsRef = useRef<HTMLDivElement>(null);
 
   const hasUnread = notifications.some(n => !n.isRead);
-  const isAdminProfile = getUserProfile(session?.user.roles ?? []) === 'admin';
   const sectionTitle = location.pathname.startsWith('/admin/users')
     ? 'Gestión de usuarios'
     : location.pathname.startsWith('/admin/access')
       ? 'Roles y permisos'
       : location.pathname.startsWith('/admin/projects')
         ? location.pathname.startsWith('/admin/projects/documents')
-          ? 'Documentos de proyectos'
+          ? 'Documentos'
           : location.pathname.startsWith('/admin/projects/roadmap')
-            ? 'Hoja de ruta de proyectos'
-            : 'Gestión de proyectos'
+            ? 'Hojas de ruta'
+            : location.pathname.startsWith('/admin/projects/assignments')
+              ? 'Asignación de proyectos'
+              : 'Creación de proyecto'
         : location.pathname.startsWith('/admin/teams/participants')
           ? 'Participantes'
           : location.pathname.startsWith('/admin/teams')
             ? 'Equipos'
             : location.pathname.startsWith('/admin/innovation-lines')
               ? 'Líneas de innovación'
-              : isAdminProfile
-                ? 'Dashboard admin'
-                : 'Dashboard';
+              : 'Dashboard';
 
   const tourDef = getOnboardingTourByPath(location.pathname);
 

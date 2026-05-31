@@ -139,7 +139,7 @@ export function AdminUsersPage() {
   return (
     <PageWrapper
       breadcrumbs={[
-        { label: 'Consola de Control', href: '/dashboard' },
+        { label: 'Dashboard', href: '/dashboard' },
         { label: 'Gestión de usuarios', active: true },
       ]}
       className="pb-20"
