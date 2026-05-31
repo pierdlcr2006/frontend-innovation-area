@@ -5,7 +5,7 @@ import { PageWrapper } from '../../../components/layout/PageWrapper';
 import { Card } from '../../../components/ui/Card';
 import { Input } from '../../../components/ui/Input';
 import { Button } from '../../../components/ui/Button';
-import { Skeleton } from '../../../components/ui/Skeleton';
+import { Loading } from '../../../components/ui/Spinner';
 import { Avatar } from '../../../components/ui/Avatar';
 import { Badge } from '../../../components/ui/Badge';
 import { 
@@ -183,26 +183,7 @@ export function UserProfilePage() {
         title="Mi Perfil"
         subtitle="Cargando tu información..."
       >
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          <Card className="flex flex-col items-center p-8 gap-6">
-            <Skeleton className="w-[120px] h-[120px] rounded-full" />
-            <Skeleton className="w-48 h-6 rounded-md" />
-            <Skeleton className="w-36 h-4 rounded-md" />
-            <div className="w-full space-y-3 mt-4">
-              <Skeleton className="w-full h-10 rounded-md" />
-            </div>
-          </Card>
-          <Card className="lg:col-span-2 p-8 space-y-6">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {Array.from({ length: 6 }).map((_, i) => (
-                <div key={i} className="space-y-2">
-                  <Skeleton className="w-24 h-4 rounded-md" />
-                  <Skeleton className="w-full h-[50px] rounded-full" />
-                </div>
-              ))}
-            </div>
-          </Card>
-        </div>
+        <Loading message="Cargando información del usuario..." />
       </PageWrapper>
     );
   }

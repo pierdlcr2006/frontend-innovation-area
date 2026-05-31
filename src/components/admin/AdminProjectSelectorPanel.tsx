@@ -2,7 +2,7 @@ import { Search } from 'lucide-react';
 import { Card } from '../ui/Card';
 import { Button } from '../ui/Button';
 import { Input } from '../ui/Input';
-import { Skeleton } from '../ui/Skeleton';
+import { Loading } from '../ui/Spinner';
 import { AdminEmptyState } from './AdminEmptyState';
 import { ProjectStatusBadge } from './AdminStatusBadge';
 import { cn } from '../../lib/utils';
@@ -156,13 +156,6 @@ export function AdminProjectSelectorPanel({
 
 function ProjectSelectorSkeleton() {
   return (
-    <div className="space-y-[var(--space-2)]">
-      {Array.from({ length: 6 }).map((_, index) => (
-        <div key={index} className="rounded-[var(--radius-lg)] border border-[var(--border-subtle)] p-[var(--space-3)]">
-          <Skeleton variant="text" className="h-4 w-4/5" />
-          <Skeleton variant="text" className="mt-[var(--space-2)] h-3 w-1/2" />
-        </div>
-      ))}
-    </div>
+    <Loading message="Cargando proyectos..." />
   );
 }

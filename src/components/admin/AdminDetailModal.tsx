@@ -18,7 +18,7 @@ import { Avatar } from '../ui/Avatar';
 import { Badge } from '../ui/Badge';
 import { Button } from '../ui/Button';
 import { Modal, ModalContent, ModalDescription, ModalHeader, ModalTitle } from '../ui/Modal';
-import { Skeleton } from '../ui/Skeleton';
+import { Loading } from '../ui/Spinner';
 import { 
   AdminStatusBadge, 
   AdminUserTypeBadge, 
@@ -248,13 +248,7 @@ export function AdminDetailModal({
   const renderBody = () => {
     if (isLoading) {
       return (
-        <div className="space-y-[var(--space-4)]">
-          <Skeleton className="h-[130px] rounded-[var(--radius-lg)]" />
-          <div className="grid gap-[var(--space-4)] md:grid-cols-2">
-            <Skeleton className="h-[200px] rounded-[var(--radius-lg)]" />
-            <Skeleton className="h-[200px] rounded-[var(--radius-lg)]" />
-          </div>
-        </div>
+        <Loading message="Cargando detalles..." className="min-h-[300px]" />
       );
     }
 

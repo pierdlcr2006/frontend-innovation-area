@@ -2,7 +2,7 @@ import { Activity, CheckCircle2, RefreshCw, Search } from 'lucide-react';
 import { Button } from '../ui/Button';
 import { Card } from '../ui/Card';
 import { Input } from '../ui/Input';
-import { Skeleton } from '../ui/Skeleton';
+import { Loading } from '../ui/Spinner';
 import { AdminEmptyState } from './AdminEmptyState';
 import type { UserSummary } from '../../features/admin/types';
 
@@ -153,11 +153,7 @@ export function AdminUserDirectoryPanel({
       />
 
       {isLoading ? (
-        <div className="space-y-[var(--space-2)]">
-          <Skeleton className="h-16 w-full" />
-          <Skeleton className="h-16 w-full" />
-          <Skeleton className="h-16 w-full" />
-        </div>
+        <Loading message="Cargando usuarios..." />
       ) : users.length === 0 ? (
         <AdminEmptyState
           icon={<CheckCircle2 size={24} aria-hidden="true" />}

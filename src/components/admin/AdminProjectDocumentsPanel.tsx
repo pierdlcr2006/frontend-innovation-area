@@ -2,7 +2,7 @@ import { useMemo, useRef, useState } from 'react';
 import { Download, FolderOpen, Trash2, UploadCloud } from 'lucide-react';
 import { Card } from '../ui/Card';
 import { Button } from '../ui/Button';
-import { Skeleton } from '../ui/Skeleton';
+import { Loading } from '../ui/Spinner';
 import { ConfirmationModal } from '../ui/ConfirmationModal';
 import { AdminEmptyState } from './AdminEmptyState';
 import { AdminDocumentIcon, resolveDocumentType } from './AdminDocumentIcon';
@@ -256,17 +256,6 @@ function DocumentCard({ document, isCompact, isMutating, onAskDelete }: {
 
 function DocumentSkeletonGrid() {
   return (
-    <div className="grid grid-cols-1 gap-[var(--space-3)] xl:grid-cols-2">
-      {Array.from({ length: 4 }).map((_, index) => (
-        <div key={index} className="flex gap-[var(--space-3)] rounded-[var(--radius-xl)] border border-[var(--border-subtle)] p-[var(--space-4)]">
-          <Skeleton variant="rectangular" className="h-14 w-14 rounded-[var(--radius-lg)]" />
-          <div className="flex-1 space-y-[var(--space-2)]">
-            <Skeleton variant="text" className="h-4 w-4/5" />
-            <Skeleton variant="text" className="h-3 w-1/2" />
-            <Skeleton variant="text" className="h-3 w-2/3" />
-          </div>
-        </div>
-      ))}
-    </div>
+    <Loading message="Cargando documentos..." />
   );
 }

@@ -1,6 +1,4 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
-import { isMobile, isTablet } from 'react-device-detect';
-import { useMediaQuery } from 'react-responsive';
 import { FileSearch, Inbox, Mail, Search, Send, Trash2, Users } from 'lucide-react';
 import { getProjectById } from '../../features/admin/api/projectsApi';
 import {
@@ -53,7 +51,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '../ui/Select';
-import { Skeleton } from '../ui/Skeleton';
+import { Loading } from '../ui/Spinner';
 
 const TEAM_STATUSES = [
   { value: 'all', label: 'Todos los estados' },
@@ -187,7 +185,6 @@ function formatDateTime(value?: string | null): string {
 
 export function AdminTeamInvitationsBoard() {
   const accessToken = useAuthStore((state) => state.session?.accessToken);
-  const isNarrow = useMediaQuery({ query: '(max-width: 1023px)' }) || isMobile || isTablet;
   const [teamFilters, setTeamFilters] = useState<AdminTeamSearchParams>({
     page: 0,
     size: 8,
@@ -546,9 +543,7 @@ export function AdminTeamInvitationsBoard() {
 
       <section className="grid grid-cols-1 gap-[var(--space-4)] md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
         {isTeamsLoading ? (
-          Array.from({ length: isNarrow ? 4 : 8 }).map((_, index) => (
-            <Skeleton key={index} className="h-[180px] rounded-[var(--radius-xl)]" />
-          ))
+          <Loading message="Cargando teams..." className="col-span-full" />
         ) : teams.length === 0 ? (
           <div className="md:col-span-2 xl:col-span-3 2xl:col-span-4">
             <AdminEmptyState
@@ -722,11 +717,7 @@ export function AdminTeamInvitationsBoard() {
 
             <div className="max-h-[54vh] min-h-[320px] overflow-y-auto pr-1">
               {isUsersLoading ? (
-                <div className="space-y-[var(--space-3)]">
-                  {Array.from({ length: 5 }).map((_, index) => (
-                    <Skeleton key={index} className="h-[76px] rounded-[var(--radius-lg)]" />
-                  ))}
-                </div>
+                <Loading message="Cargando candidatos..." />
               ) : candidates.length === 0 ? (
                 <AdminEmptyState
                   icon={<Search size={24} aria-hidden="true" />}
@@ -1015,9 +1006,7 @@ function DetailList<T>({
       </h3>
       <div className="mt-[var(--space-3)] space-y-[var(--space-3)]">
         {isLoading ? (
-          Array.from({ length: 3 }).map((_, index) => (
-            <Skeleton key={index} className="h-[76px] rounded-[var(--radius-lg)]" />
-          ))
+          <Loading message="Cargando..." />
         ) : items.length === 0 ? (
           <AdminEmptyState
             icon={<Inbox size={22} aria-hidden="true" />}

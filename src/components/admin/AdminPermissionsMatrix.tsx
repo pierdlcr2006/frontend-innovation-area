@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { KeyRound, LockKeyhole, FolderKey, ShieldCheck, UserCog, UsersRound } from 'lucide-react';
-import { Skeleton } from '../ui/Skeleton';
+import { Loading } from '../ui/Spinner';
 import { Checkbox } from '../ui/Checkbox';
 import type { AccessPermissionSummary, AccessRoleSummary } from '../../features/admin/types';
 
@@ -96,20 +96,8 @@ export function AdminPermissionsMatrix({
 
   if (isLoading) {
     return (
-      <div data-tour={tourId} className="w-full space-y-[var(--space-4)] rounded-[var(--radius-xl)] border border-[var(--border-default)] bg-[var(--surface-base)] p-[var(--space-5)] shadow-[var(--shadow-card)]">
-        <div className="flex gap-[var(--space-4)] border-b border-[var(--border-default)] pb-[var(--space-4)]">
-          <Skeleton className="h-6 w-[200px]" />
-          <Skeleton className="h-6 w-24" />
-          <Skeleton className="h-6 w-24" />
-          <Skeleton className="h-6 w-24" />
-        </div>
-        <div className="space-y-[var(--space-3)]">
-          <Skeleton className="h-10 w-full" />
-          <Skeleton className="h-12 w-full" />
-          <Skeleton className="h-12 w-full" />
-          <Skeleton className="h-10 w-full" />
-          <Skeleton className="h-12 w-full" />
-        </div>
+      <div data-tour={tourId} className="w-full rounded-[var(--radius-xl)] border border-[var(--border-default)] bg-[var(--surface-base)] p-[var(--space-5)] shadow-[var(--shadow-card)]">
+        <Loading message="Cargando matriz de permisos..." />
       </div>
     );
   }
@@ -132,19 +120,19 @@ export function AdminPermissionsMatrix({
 
   return (
     <div data-tour={tourId} className="w-full overflow-hidden rounded-[var(--radius-xl)] border border-[var(--border-default)] bg-[var(--surface-base)] shadow-[var(--shadow-card)]">
-      <div className="w-full overflow-x-auto scrollbar-thin">
+      <div className="w-full overflow-x-auto overflow-y-auto max-h-[calc(100vh-260px)] scrollbar-thin">
         <table className="w-full min-w-[800px] border-collapse text-left">
           <thead>
-            <tr className="border-b border-[var(--border-default)] bg-[var(--surface-subtle)]/50">
+            <tr className="bg-[var(--surface-subtle)]/50">
               {/* Sticky Corner Header */}
-              <th className="sticky left-0 z-20 min-w-[280px] bg-[var(--surface-subtle)] px-[var(--space-5)] py-[var(--space-4)] text-xs font-extrabold uppercase tracking-[var(--tracking-label)] text-[var(--text-secondary)] border-r border-[var(--border-default)]">
+              <th className="sticky top-0 left-0 z-30 min-w-[280px] bg-[var(--surface-subtle)] px-[var(--space-5)] py-[var(--space-4)] text-xs font-extrabold uppercase tracking-[var(--tracking-label)] text-[var(--text-secondary)] border-r border-b border-[var(--border-default)]">
                 Permiso
               </th>
               {activeRoles.map((role) => (
                 <th
                   key={role.code}
                   data-tour={role.code === 'ADMIN' ? rolesTourId : undefined}
-                  className="px-[var(--space-4)] py-[var(--space-4)] text-center min-w-[120px]"
+                  className="sticky top-0 z-20 bg-[var(--surface-subtle)] px-[var(--space-4)] py-[var(--space-4)] text-center min-w-[120px] border-b border-[var(--border-default)]"
                 >
                   <span className="block text-sm font-black text-[var(--color-brand-500)]">
                     {getRoleDisplayName(role.code, role.name)}

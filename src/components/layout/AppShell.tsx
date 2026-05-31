@@ -2,7 +2,7 @@ import { type ReactNode, Suspense, useState, useCallback } from 'react';
 import { Outlet } from 'react-router-dom';
 import { Sidebar } from './Sidebar.tsx';
 import { Topbar } from './Topbar.tsx';
-import { Skeleton } from '../ui/Skeleton.tsx';
+import { Loading } from '../ui/Spinner.tsx';
 import { OnboardingTourProvider } from '../onboarding/OnboardingTourProvider.tsx';
 
 interface AppShellProps {
@@ -70,15 +70,5 @@ export function AppShell({ children }: AppShellProps) {
 }
 
 function AppShellFallback() {
-  return (
-    <div className="p-8 space-y-6">
-      <Skeleton className="h-12 w-1/3" />
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <Skeleton className="h-48" />
-        <Skeleton className="h-48" />
-        <Skeleton className="h-48" />
-      </div>
-      <Skeleton className="h-64 w-full" />
-    </div>
-  );
+  return <Loading message="Cargando..." />;
 }

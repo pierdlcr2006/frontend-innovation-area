@@ -20,7 +20,7 @@ import {
 } from '../ui/Select';
 import type { CSSProperties, ReactNode } from 'react';
 import { ConfirmationModal } from '../ui/ConfirmationModal';
-import { Skeleton } from '../ui/Skeleton';
+import { Loading } from '../ui/Spinner';
 import { Button } from '../ui/Button';
 import { AdminDetailModal } from './AdminDetailModal';
 import { AdminRowActions } from './AdminRowActions';
@@ -57,8 +57,6 @@ type AdminDataTableProps<T> = {
   compactGridClassName?: string;
   renderCompactItem?: (item: T, index: number) => ReactNode;
   isLoading?: boolean;
-  loadingRows?: number;
-  loadingRowClassName?: string;
   emptyState?: ReactNode;
   tourId?: string;
 };
@@ -76,8 +74,6 @@ export function AdminDataTable<T>({
   compactGridClassName,
   renderCompactItem,
   isLoading = false,
-  loadingRows = 5,
-  loadingRowClassName,
   emptyState,
   tourId,
 }: AdminDataTableProps<T>) {
@@ -88,14 +84,7 @@ export function AdminDataTable<T>({
     return (
       <div data-tour={tourId} className={cn('flex flex-col gap-[var(--space-4)]', compactClassName)}>
         {isLoading && (
-          <div className="space-y-[var(--space-3)]">
-            {Array.from({ length: loadingRows }, (_, index) => (
-              <Skeleton
-                key={index}
-                className={cn('h-[86px] rounded-[var(--radius-lg)]', loadingRowClassName)}
-              />
-            ))}
-          </div>
+          <Loading message="Cargando información..." />
         )}
 
         {showEmptyState && emptyState}
@@ -130,14 +119,7 @@ export function AdminDataTable<T>({
 
       <div className="divide-y divide-[var(--border-subtle)]">
         {isLoading && (
-          <div className="space-y-[var(--space-3)] px-[var(--space-6)] py-[var(--space-5)]">
-            {Array.from({ length: loadingRows }, (_, index) => (
-              <Skeleton
-                key={index}
-                className={cn('h-[82px] rounded-[var(--radius-lg)]', loadingRowClassName)}
-              />
-            ))}
-          </div>
+          <Loading message="Cargando información..." />
         )}
 
         {showEmptyState && (
@@ -973,7 +955,6 @@ export function AdminTable({
         isCompact={isCompact}
         renderCompactItem={renderCompactItem}
         isLoading={isLoading}
-        loadingRows={isCompact ? 4 : (pageInfo?.size ?? 5)}
         emptyState={emptyState}
         tourId={tourId}
         rowClassName={(item) => selectedUserId === item.id ? 'bg-[var(--surface-subtle)]/70' : ''}

@@ -1,6 +1,6 @@
 import { Activity, KeyRound, UserPlus } from 'lucide-react';
 import { Card } from '../ui/Card';
-import { Skeleton } from '../ui/Skeleton';
+import { Loading } from '../ui/Spinner';
 import type { AccessRoleSummary, UserSummary } from '../../features/admin/types';
 
 type AdminAuditTimelineProps = {
@@ -29,11 +29,7 @@ export function AdminAuditTimeline({
 
       <Card className="border border-[var(--border-subtle)] bg-[var(--surface-base)] p-[var(--space-5)] shadow-[var(--shadow-card)]">
         {isLoading ? (
-          <div className="space-y-[var(--space-4)]">
-            <Skeleton className="h-10 w-full" />
-            <Skeleton className="h-10 w-full" />
-            <Skeleton className="h-10 w-full" />
-          </div>
+          <Loading message="Cargando bitácora..." />
         ) : (
           <div className="flex flex-col">
             {users.slice(0, 3).map((user) => (

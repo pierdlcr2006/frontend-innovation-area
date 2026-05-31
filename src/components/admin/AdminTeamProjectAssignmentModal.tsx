@@ -8,7 +8,7 @@ import { CancelButton } from '../ui/CancelButton';
 import { FormModalShell } from '../ui/FormModalShell';
 import { Modal } from '../ui/Modal';
 import { SearchInput } from '../ui/SearchInput';
-import { Skeleton } from '../ui/Skeleton';
+import { Loading } from '../ui/Spinner';
 import { cn, getInnovationLineLabel } from '../../lib/utils';
 
 type AdminTeamProjectAssignmentModalProps = {
@@ -247,12 +247,10 @@ export function AdminTeamProjectAssignmentModal({
             ))}
           </div>
 
-          {/* Skeleton overlay: sits on top of the previous list while loading */}
+          {/* Loading overlay: sits on top of the previous list while loading */}
           {projects.isLoading && (
-            <div className="absolute inset-0 space-y-[var(--space-3)]">
-              {Array.from({ length: 4 }, (_, index) => (
-                <Skeleton key={index} className="h-[86px] rounded-[var(--radius-xl)]" />
-              ))}
+            <div className="absolute inset-0 flex items-center justify-center bg-[var(--surface-base)]/80 backdrop-blur-sm rounded-[var(--radius-xl)]">
+              <Loading message="Cargando proyectos..." />
             </div>
           )}
         </div>
