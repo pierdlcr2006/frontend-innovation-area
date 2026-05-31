@@ -74,13 +74,14 @@ export function AdminToolbar({
   ) : null);
 
   const isManyFilters = filters.length >= 3;
+  const hasAction = Boolean(resolvedAction);
 
   return (
     <div className={cn('space-y-[var(--space-3)]', className)}>
       <section className="rounded-[var(--radius-xl)] border border-[var(--border-default)] bg-[var(--surface-base)] p-[var(--space-3)] shadow-[var(--shadow-card)]">
         <div className="flex flex-col gap-[var(--space-3)] lg:flex-row lg:items-center lg:justify-between">
           <div className="flex flex-col gap-[var(--space-3)] sm:flex-row sm:items-center sm:flex-1">
-            <div data-tour={searchTourId} className={cn('w-full', isManyFilters ? 'sm:w-[240px] sm:shrink-0' : 'sm:flex-1')}>
+            <div data-tour={searchTourId} className={cn('w-full', (isManyFilters && hasAction) ? 'sm:w-[240px] sm:shrink-0' : 'sm:flex-1')}>
               <Input
                 aria-label={search.ariaLabel}
                 value={search.value}
@@ -92,7 +93,7 @@ export function AdminToolbar({
 
             <div data-tour={filtersTourId} className={cn(
               'flex flex-col gap-[var(--space-3)] sm:flex-row sm:items-center',
-              isManyFilters ? 'sm:flex-1' : 'sm:shrink-0'
+              (isManyFilters && hasAction) ? 'sm:flex-1' : 'sm:shrink-0'
             )}>
               {filters.map((filter) => (
                 <div key={filter.ariaLabel} className="w-full sm:w-[180px] sm:shrink-0">
