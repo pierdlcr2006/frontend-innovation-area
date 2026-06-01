@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useAuthStore } from '../../../store/useAuthStore';
-import * as projectsApi from '../api/projectsApi';
+import { container } from '@infrastructure/di/container';
 import type {
   AdminProjectSearchParams,
   AdminProjectSummary,
@@ -53,7 +53,7 @@ export function useAdminProjects(filters: AdminProjectSearchParams) {
   const loadProjects = useCallback(async (signal?: AbortSignal) => {
     setState((curr) => ({ ...curr, isLoading: true, error: null }));
     try {
-      const page = await projectsApi.searchProjects(accessToken, filters, signal);
+      const page = await container.projects.search.execute(filters, signal);
       if (signal?.aborted) return;
       setState((curr) => ({ ...curr, page, isLoading: false }));
     } catch (err) {
@@ -71,7 +71,7 @@ export function useAdminProjects(filters: AdminProjectSearchParams) {
   const selectProject = useCallback(async (projectId: string) => {
     setState((curr) => ({ ...curr, isLoadingDetail: true, detailError: null }));
     try {
-      const detail = await projectsApi.getProjectById(accessToken, projectId);
+      const detail = await container.projects.getById.execute(projectId);
       setState((curr) => ({ ...curr, selectedProject: detail, isLoadingDetail: false }));
       return detail;
     } catch (err) {
@@ -87,7 +87,7 @@ export function useAdminProjects(filters: AdminProjectSearchParams) {
   const changeStatus = useCallback(async (projectId: string, status: string, reason?: string) => {
     setState((curr) => ({ ...curr, isMutating: true }));
     try {
-      const updated = await projectsApi.changeProjectStatus(accessToken, projectId, status, reason);
+      const updated = await container.projects.changeStatus.execute(projectId, status, reason);
       setState((curr) => {
         // Update item in list
         const content = curr.page.content.map(p => p.id === projectId ? { ...p, status: updated.status, updatedAt: updated.updatedAt } : p);
@@ -118,7 +118,7 @@ export function useAdminProjects(filters: AdminProjectSearchParams) {
   ) => {
     setState((curr) => ({ ...curr, isMutating: true }));
     try {
-      const newStage = await projectsApi.addProjectStage(accessToken, projectId, {
+      const newStage = await container.projects.addStage.execute(projectId, {
         name,
         description,
         orderIndex,
@@ -146,7 +146,7 @@ export function useAdminProjects(filters: AdminProjectSearchParams) {
   const evaluate = useCallback(async (projectId: string, score: number, feedback: string) => {
     setState((curr) => ({ ...curr, isMutating: true }));
     try {
-      const evaluation = await projectsApi.evaluateProject(accessToken, projectId, { score, feedback });
+      const evaluation = await container.projects.evaluate.execute(projectId, { score, feedback });
       setState((curr) => ({ ...curr, isMutating: false }));
       return evaluation;
     } catch (err) {
@@ -158,7 +158,7 @@ export function useAdminProjects(filters: AdminProjectSearchParams) {
   const addComment = useCallback(async (projectId: string, content: string) => {
     setState((curr) => ({ ...curr, isMutating: true }));
     try {
-      const comment = await projectsApi.addProjectComment(accessToken, projectId, { content });
+      const comment = await container.projects.addComment.execute(projectId, { content });
       setState((curr) => ({ ...curr, isMutating: false }));
       return comment;
     } catch (err) {
@@ -170,7 +170,7 @@ export function useAdminProjects(filters: AdminProjectSearchParams) {
   const recordKpi = useCallback(async (projectId: string, name: string, targetValue: number, currentValue: number) => {
     setState((curr) => ({ ...curr, isMutating: true }));
     try {
-      const kpi = await projectsApi.recordProjectKpi(accessToken, projectId, { name, targetValue, currentValue });
+      const kpi = await container.projects.recordKpi.execute(projectId, { name, targetValue, currentValue });
       setState((curr) => ({ ...curr, isMutating: false }));
       return kpi;
     } catch (err) {
@@ -182,7 +182,7 @@ export function useAdminProjects(filters: AdminProjectSearchParams) {
   const createProject = useCallback(async (payload: CreateProjectPayload) => {
     setState((curr) => ({ ...curr, isMutating: true }));
     try {
-      const newProj = await projectsApi.createProject(accessToken, payload);
+      const newProj = await container.projects.create.execute(payload);
       setState((curr) => {
         const content = [newProj, ...curr.page.content];
         return {
@@ -205,7 +205,7 @@ export function useAdminProjects(filters: AdminProjectSearchParams) {
   const updateProject = useCallback(async (projectId: string, payload: UpdateProjectPayload) => {
     setState((curr) => ({ ...curr, isMutating: true }));
     try {
-      const updated = await projectsApi.updateProject(accessToken, projectId, payload);
+      const updated = await container.projects.update.execute(projectId, payload);
       setState((curr) => {
         const content = curr.page.content.map(p => p.id === projectId ? updated : p);
         const selectedProject = curr.selectedProject && curr.selectedProject.id === projectId
@@ -228,7 +228,7 @@ export function useAdminProjects(filters: AdminProjectSearchParams) {
   const deleteProject = useCallback(async (projectId: string) => {
     setState((curr) => ({ ...curr, isMutating: true }));
     try {
-      await projectsApi.deleteProject(accessToken, projectId);
+      await container.projects.remove.execute(projectId);
       setState((curr) => {
         const content = curr.page.content.filter(p => p.id !== projectId);
         const selectedProject = curr.selectedProject && curr.selectedProject.id === projectId
@@ -254,7 +254,7 @@ export function useAdminProjects(filters: AdminProjectSearchParams) {
   const assignMentor = useCallback(async (projectId: string, mentorUserId: string) => {
     setState((curr) => ({ ...curr, isMutating: true }));
     try {
-      const updatedProject = await projectsApi.assignProjectMentor(accessToken, projectId, mentorUserId);
+      const updatedProject = await container.projects.assignMentor.execute(projectId, mentorUserId);
       setState((curr) => {
         const selectedProject = curr.selectedProject && curr.selectedProject.id === projectId
           ? updatedProject
@@ -275,7 +275,7 @@ export function useAdminProjects(filters: AdminProjectSearchParams) {
   const addMember = useCallback(async (projectId: string, fullName: string, email: string, role: string) => {
     setState((curr) => ({ ...curr, isMutating: true }));
     try {
-      const member = await projectsApi.addProjectMember(accessToken, projectId, { fullName, email, role });
+      const member = await container.projects.addMember.execute(projectId, { fullName, email, role });
       setState((curr) => {
         if (curr.selectedProject && curr.selectedProject.id === projectId) {
           const members = [...(curr.selectedProject.members || []), member];
@@ -297,7 +297,7 @@ export function useAdminProjects(filters: AdminProjectSearchParams) {
   const removeMember = useCallback(async (projectId: string, userId: string) => {
     setState((curr) => ({ ...curr, isMutating: true }));
     try {
-      await projectsApi.removeProjectMember(accessToken, projectId, userId);
+      await container.projects.removeMember.execute(projectId, userId);
       setState((curr) => {
         if (curr.selectedProject && curr.selectedProject.id === projectId) {
           const members = (curr.selectedProject.members || []).filter(m => m.userId !== userId && m.id !== userId);
@@ -317,23 +317,23 @@ export function useAdminProjects(filters: AdminProjectSearchParams) {
 
   // Read-only helpers
   const fetchStages = useCallback(async (projectId: string) => {
-    return projectsApi.listProjectStages(accessToken, projectId);
+    return container.projects.listStages.execute(projectId);
   }, [accessToken]);
 
   const fetchDocuments = useCallback(async (projectId: string) => {
-    return projectsApi.listProjectDocuments(accessToken, projectId);
+    return container.projects.listDocuments.execute(projectId);
   }, [accessToken]);
 
   const fetchEvaluations = useCallback(async (projectId: string) => {
-    return projectsApi.listProjectEvaluations(accessToken, projectId);
+    return container.projects.listEvaluations.execute(projectId);
   }, [accessToken]);
 
   const fetchTimeline = useCallback(async (projectId: string) => {
-    return projectsApi.listProjectTimeline(accessToken, projectId);
+    return container.projects.listTimeline.execute(projectId);
   }, [accessToken]);
 
   const fetchKpis = useCallback(async (projectId: string) => {
-    return projectsApi.listProjectKpis(accessToken, projectId);
+    return container.projects.listKpis.execute(projectId);
   }, [accessToken]);
 
   return {

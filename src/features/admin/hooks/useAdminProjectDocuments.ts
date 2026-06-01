@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useAuthStore } from '../../../store/useAuthStore';
 import { ApiClientError } from '../../../lib/api';
-import * as projectsApi from '../api/projectsApi';
+import { container } from '@infrastructure/di/container';
 import type { ProjectDocument } from '../types';
 
 type DocumentsState = {
@@ -34,7 +34,7 @@ export function useAdminProjectDocuments(projectId?: string | null) {
 
     setState((current) => ({ ...current, isLoading: true, error: null }));
     try {
-      const documents = await projectsApi.listProjectDocuments(accessToken, projectId, signal);
+      const documents = await container.projects.listDocuments.execute(projectId, signal);
       if (signal?.aborted) return;
       setState((current) => ({ ...current, documents, isLoading: false }));
     } catch (error) {
@@ -54,7 +54,7 @@ export function useAdminProjectDocuments(projectId?: string | null) {
 
     setState((current) => ({ ...current, isMutating: true, error: null }));
     try {
-      const registered = await projectsApi.uploadProjectDocumentFile(accessToken, projectId, file, documentType);
+      const registered = await container.projects.uploadDocument.execute(projectId, file, documentType);
       setState((current) => ({
         ...current,
         documents: [registered, ...current.documents.filter((document) => document.id !== registered.id)],
@@ -72,7 +72,7 @@ export function useAdminProjectDocuments(projectId?: string | null) {
 
     setState((current) => ({ ...current, isMutating: true, error: null }));
     try {
-      await projectsApi.deleteProjectDocument(accessToken, projectId, documentId);
+      await container.projects.deleteDocument.execute(projectId, documentId);
       setState((current) => ({
         ...current,
         documents: current.documents.filter((document) => document.id !== documentId),

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { ApiClientError } from '../../../lib/api';
 import { useAuthStore } from '../../../store/useAuthStore';
-import { listProjectTimeline } from '../api/projectsApi';
+import { container } from '@infrastructure/di/container';
 import type { AdminProjectSummary, ProjectTimelineEvent } from '../types';
 
 type TimelineState = {
@@ -29,7 +29,7 @@ export function useProjectTimeline(project: AdminProjectSummary | null, open: bo
       if (!project) return;
       setState((current) => ({ ...current, isLoading: true, error: null }));
       try {
-        const events = await listProjectTimeline(accessToken, project.id, signal);
+        const events = await container.projects.listTimeline.execute(project.id, signal);
         if (signal?.aborted) return;
         setState({ events: events ?? [], isLoading: false, error: null });
       } catch (error) {

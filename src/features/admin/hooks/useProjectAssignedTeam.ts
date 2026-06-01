@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { ApiClientError } from '../../../lib/api';
 import { useAuthStore } from '../../../store/useAuthStore';
-import { searchTeams, unlinkTeamProject } from '../api/teamsApi';
+import { container } from '@infrastructure/di/container';
 import type { AdminProjectSummary, AdminTeamSummary } from '../types';
 
 type AssignedTeamState = {
@@ -34,7 +34,7 @@ export function useProjectAssignedTeam(project: AdminProjectSummary | null, open
     if (!accessToken || !project) return;
     setState((current) => ({ ...current, isLoading: true, error: null, assignedTeam: null }));
     try {
-      const response = await searchTeams(accessToken, { projectId: project.id, size: 1 });
+      const response = await container.teams.search.execute({ projectId: project.id, size: 1 });
       setState((current) => ({ ...current, assignedTeam: response.content?.[0] ?? null, isLoading: false }));
     } catch (error) {
       setState((current) => ({
@@ -59,7 +59,7 @@ export function useProjectAssignedTeam(project: AdminProjectSummary | null, open
     if (!accessToken || !project || !state.assignedTeam) return false;
     setState((current) => ({ ...current, isUnlinking: true, error: null }));
     try {
-      await unlinkTeamProject(accessToken, state.assignedTeam.id, project.id);
+      await container.teams.unlinkProject.execute(state.assignedTeam.id, project.id);
       setState((current) => ({ ...current, assignedTeam: null, isUnlinking: false }));
       return true;
     } catch (error) {

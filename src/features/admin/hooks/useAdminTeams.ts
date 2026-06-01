@@ -1,8 +1,7 @@
 import { useCallback, useDeferredValue, useEffect, useMemo, useState } from 'react';
 import { ApiClientError } from '../../../lib/api';
 import { useAuthStore } from '../../../store/useAuthStore';
-import * as projectsApi from '../api/projectsApi';
-import * as teamsApi from '../api/teamsApi';
+import { container } from '@infrastructure/di/container';
 import type {
   AdminProjectSummary,
   AdminTeamDetail,
@@ -76,11 +75,11 @@ export function useAdminTeams(filters: AdminTeamSearchParams) {
 
     setState((current) => ({ ...current, isLoading: true, error: null }));
 
-    return teamsApi.searchTeams(accessToken, query, signal)
+    return container.teams.search.execute(query, signal)
       .then(async (page) => {
         const content = await Promise.all(page.content.map(async (team) => {
           try {
-            const links = await teamsApi.listTeamProjects(accessToken, team.id, signal);
+            const links = await container.teams.listProjects.execute(team.id, signal);
             const activeProjectIds = links
               .filter((link) => link.active && !link.unlinkedAt)
               .map((link) => link.projectId);
@@ -91,7 +90,7 @@ export function useAdminTeams(filters: AdminTeamSearchParams) {
 
             const projectSummaries = await Promise.all(activeProjectIds.map(async (projectId) => {
               try {
-                return await projectsApi.getProjectById(accessToken, projectId, signal);
+                return await container.projects.getById.execute(projectId, signal);
               } catch {
                 return createProjectFallback(projectId);
               }
@@ -143,7 +142,7 @@ export function useAdminTeams(filters: AdminTeamSearchParams) {
 
     setState((current) => ({ ...current, isMutating: true, error: null }));
     try {
-      const team = await teamsApi.getTeamById(accessToken, teamId);
+      const team = await container.teams.getById.execute(teamId);
       setState((current) => ({ ...current, selectedTeam: team, isMutating: false }));
       return team;
     } catch (error) {
@@ -162,10 +161,10 @@ export function useAdminTeams(filters: AdminTeamSearchParams) {
     selectTeam,
     clearSelectedTeam: () => setState((current) => ({ ...current, selectedTeam: null })),
     clearError: () => setState((current) => ({ ...current, error: null })),
-    createTeam: (payload: CreateTeamPayload) => runMutation(() => teamsApi.createTeam(accessToken!, payload)),
-    updateTeam: (teamId: string, payload: UpdateTeamPayload) => runMutation(() => teamsApi.updateTeam(accessToken!, teamId, payload)),
-    deleteTeam: (teamId: string) => runMutation(() => teamsApi.deleteTeam(accessToken!, teamId)),
-    linkProject: (teamId: string, projectId: string) => runMutation(() => teamsApi.linkTeamProject(accessToken!, teamId, projectId)),
-    unlinkProject: (teamId: string, projectId: string) => runMutation(() => teamsApi.unlinkTeamProject(accessToken!, teamId, projectId)),
+    createTeam: (payload: CreateTeamPayload) => runMutation(() => container.teams.create.execute(payload)),
+    updateTeam: (teamId: string, payload: UpdateTeamPayload) => runMutation(() => container.teams.update.execute(teamId, payload)),
+    deleteTeam: (teamId: string) => runMutation(() => container.teams.remove.execute(teamId)),
+    linkProject: (teamId: string, projectId: string) => runMutation(() => container.teams.linkProject.execute(teamId, projectId)),
+    unlinkProject: (teamId: string, projectId: string) => runMutation(() => container.teams.unlinkProject.execute(teamId, projectId)),
   };
 }

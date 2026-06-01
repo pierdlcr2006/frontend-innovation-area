@@ -15,6 +15,7 @@ import { HttpInnovationLineRepository } from '@infrastructure/repositories/HttpI
 import { HttpUserRepository } from '@infrastructure/repositories/HttpUserRepository';
 import { HttpAccessRepository } from '@infrastructure/repositories/HttpAccessRepository';
 import { HttpTeamRepository } from '@infrastructure/repositories/HttpTeamRepository';
+import { HttpProjectRepository } from '@infrastructure/repositories/HttpProjectRepository';
 
 import {
   AuthenticateUser,
@@ -63,6 +64,29 @@ import {
   CancelTeamInvitation,
   GetTeamActivity,
 } from '@application/use-cases/teams/TeamUseCases';
+import {
+  SearchProjects,
+  GetProject,
+  ChangeProjectStatus,
+  CreateProject,
+  UpdateProject,
+  DeleteProject,
+  ListProjectStages,
+  AddProjectStage,
+  ListProjectDocuments,
+  UploadProjectDocument,
+  DeleteProjectDocument,
+  EvaluateProject,
+  ListProjectEvaluations,
+  AddProjectComment,
+  GetProjectTeamCandidates,
+  ListProjectTimeline,
+  ListProjectKpis,
+  RecordProjectKpi,
+  AssignProjectMentor,
+  AddProjectMember,
+  RemoveProjectMember,
+} from '@application/use-cases/projects/ProjectUseCases';
 
 // ── Repositorios concretos (infraestructura) ──
 const authRepository = new HttpAuthRepository();
@@ -71,6 +95,7 @@ const innovationLineRepository = new HttpInnovationLineRepository();
 const userRepository = new HttpUserRepository();
 const accessRepository = new HttpAccessRepository();
 const teamRepository = new HttpTeamRepository();
+const projectRepository = new HttpProjectRepository();
 
 // ── Casos de uso (aplicación), agrupados por dominio ──
 export const container = {
@@ -123,6 +148,29 @@ export const container = {
     inviteBulk: new InviteTeamMembersBulk(teamRepository),
     cancelInvitation: new CancelTeamInvitation(teamRepository),
     getActivity: new GetTeamActivity(teamRepository),
+  },
+  projects: {
+    search: new SearchProjects(projectRepository),
+    getById: new GetProject(projectRepository),
+    changeStatus: new ChangeProjectStatus(projectRepository),
+    create: new CreateProject(projectRepository),
+    update: new UpdateProject(projectRepository),
+    remove: new DeleteProject(projectRepository),
+    listStages: new ListProjectStages(projectRepository),
+    addStage: new AddProjectStage(projectRepository),
+    listDocuments: new ListProjectDocuments(projectRepository),
+    uploadDocument: new UploadProjectDocument(projectRepository),
+    deleteDocument: new DeleteProjectDocument(projectRepository),
+    evaluate: new EvaluateProject(projectRepository),
+    listEvaluations: new ListProjectEvaluations(projectRepository),
+    addComment: new AddProjectComment(projectRepository),
+    getTeamCandidates: new GetProjectTeamCandidates(projectRepository),
+    listTimeline: new ListProjectTimeline(projectRepository),
+    listKpis: new ListProjectKpis(projectRepository),
+    recordKpi: new RecordProjectKpi(projectRepository),
+    assignMentor: new AssignProjectMentor(projectRepository),
+    addMember: new AddProjectMember(projectRepository),
+    removeMember: new RemoveProjectMember(projectRepository),
   },
 } as const;
 

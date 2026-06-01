@@ -1,8 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { ApiClientError } from '../../../lib/api';
 import { useAuthStore } from '../../../store/useAuthStore';
-import { getProjectTeamCandidates } from '../api/projectsApi';
-import { linkTeamProject } from '../api/teamsApi';
+import { container } from '@infrastructure/di/container';
 import type { AdminProjectSummary, AdminTeamSearchParams, AdminTeamSummary, PageResponse } from '../types';
 
 type Feedback = { type: 'success' | 'error'; message: string } | null;
@@ -32,8 +31,7 @@ export function useProjectTeamCandidates(project: AdminProjectSummary | null, op
       if (!project) return;
       setIsLoading(true);
       try {
-        const response = await getProjectTeamCandidates(
-          accessToken,
+        const response = await container.projects.getTeamCandidates.execute(
           project.id,
           { search: filters.search, page: filters.page, size: filters.size, sort: filters.sort },
           signal,
@@ -67,7 +65,7 @@ export function useProjectTeamCandidates(project: AdminProjectSummary | null, op
       if (!project) return;
       setMutatingTeamId(team.id);
       try {
-        await linkTeamProject(accessToken!, team.id, project.id);
+        await container.teams.linkProject.execute(team.id, project.id);
         setFeedback({ type: 'success', message: `Proyecto asignado correctamente al equipo "${team.name}".` });
         void loadTeams();
       } catch (error) {
