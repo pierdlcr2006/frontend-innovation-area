@@ -1,40 +1,14 @@
 import projectImageFallback from '../../../assets/hero.png';
-import type { CurrentUser } from '../../auth/types';
+import type { CurrentUser } from '../../../types/auth';
 import type {
+  ParticipantDashboardProject,
+  ParticipantProjectCard,
   ProjectMemberResponse,
   ProjectResponse,
   ProjectStageResponse,
   ProjectSummaryResponse,
 } from '../types';
 import type { DeliverableDetail, MyTeamProject, ProjectData, SchedulePhase, TeamMember } from '../../../lib/mockData';
-
-export type ParticipantProjectCard = {
-  id: string;
-  title: string;
-  code: string;
-  image: string;
-  progress: number;
-  status: string;
-  statusVariant: 'success' | 'warning' | 'info' | 'neutral';
-  deadline: string;
-  tasksCount: number;
-  messagesCount: number;
-  team: Array<{ name: string; avatar: string }>;
-};
-
-export type ParticipantDashboardProject = {
-  id: string;
-  title: string;
-  stage: string;
-  progress: number;
-  phase: string;
-  image: string;
-  mentor: {
-    name: string;
-    avatar: string;
-    online: boolean;
-  };
-};
 
 const statusLabels: Record<string, string> = {
   DRAFT: 'Borrador',
@@ -45,7 +19,7 @@ const statusLabels: Record<string, string> = {
   INCUBATION: 'En incubación',
   COMPLETED: 'Completado',
   ARCHIVED: 'Archivado',
-  
+
   // Legacy / fallback compatibility
   ACTIVE: 'En incubación',
   REVIEW: 'En revisión',

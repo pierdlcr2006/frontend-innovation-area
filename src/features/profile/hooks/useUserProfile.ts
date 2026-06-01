@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { ApiClientError } from '../../../lib/api';
 import { useAuthStore } from '../../../store/useAuthStore';
-import * as profileApi from '../api/profileApi';
+import { container } from '@infrastructure/di/container';
 import type { UserProfile, UpdateProfilePayload } from '../types';
 
 type ProfileState = {
@@ -40,7 +40,7 @@ export function useUserProfile() {
 
     setState((current) => ({ ...current, isLoading: true, error: null, success: false }));
 
-    return profileApi.fetchProfile(accessToken)
+    return container.profile.getProfile.execute()
       .then((profile) => setState((current) => ({ ...current, profile, isLoading: false })))
       .catch((error) => {
         if (signal?.aborted) return;
@@ -62,7 +62,7 @@ export function useUserProfile() {
 
     setState((current) => ({ ...current, isSaving: true, error: null, success: false }));
     try {
-      const updatedProfile = await profileApi.updateProfile(accessToken, payload);
+      const updatedProfile = await container.profile.updateProfile.execute(payload);
       setState((current) => ({ ...current, profile: updatedProfile, isSaving: false, success: true }));
 
       // Sincronizar cambios en el Auth Store local

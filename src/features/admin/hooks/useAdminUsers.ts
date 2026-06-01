@@ -2,7 +2,7 @@ import { useCallback, useDeferredValue, useEffect, useMemo, useState } from 'rea
 import { ApiClientError } from '../../../lib/api';
 import { USER_MANAGEMENT_PERMISSIONS } from '../../../lib/roles';
 import { useAuthStore } from '../../../store/useAuthStore';
-import * as usersApi from '../api/usersApi';
+import { container } from '@infrastructure/di/container';
 import type { AccessRoleSummary, CreateUserPayload, PageResponse, SearchUsersParams, UpdateUserPayload, UserDetail, UserStatus, UserSummary } from '../types';
 
 type UsersState = {
@@ -74,7 +74,7 @@ export function useAdminUsers(filters: SearchUsersParams) {
 
     setState((current) => ({ ...current, isLoading: true, error: null }));
 
-    return usersApi.searchUsers(accessToken, query, signal)
+    return container.users.search.execute(query, signal)
       .then((page) => setState((current) => ({ ...current, page, isLoading: false })))
       .catch((error) => {
         if (signal?.aborted) return;
@@ -96,7 +96,7 @@ export function useAdminUsers(filters: SearchUsersParams) {
 
     setState((current) => ({ ...current, isLoadingRoles: true, rolesError: null }));
 
-    return usersApi.listAccessRoles(accessToken, signal)
+    return container.access.listRoles.execute(signal)
       .then((roles) => setState((current) => ({ ...current, roles, isLoadingRoles: false })))
       .catch((error) => {
         if (signal?.aborted) return;
@@ -127,7 +127,7 @@ export function useAdminUsers(filters: SearchUsersParams) {
     if (!accessToken) return null;
     setState((current) => ({ ...current, isMutating: true, error: null }));
     try {
-      const user = await usersApi.getUserById(accessToken, userId);
+      const user = await container.users.getDetail.execute(userId);
       setState((current) => ({ ...current, selectedUser: user, isMutating: false }));
       return user;
     } catch (error) {
@@ -141,23 +141,15 @@ export function useAdminUsers(filters: SearchUsersParams) {
 
     const current = new Set(currentRoleCodes);
     const next = new Set(nextRoleCodes);
-    const toAssign = [...next].filter((roleCode) => !current.has(roleCode));
-    const toRemove = [...current].filter((roleCode) => !next.has(roleCode));
+    const hasChanges =
+      [...next].some((roleCode) => !current.has(roleCode)) ||
+      [...current].some((roleCode) => !next.has(roleCode));
 
-    if (!toAssign.length && !toRemove.length) return state.selectedUser;
+    if (!hasChanges) return state.selectedUser;
 
     setState((currentState) => ({ ...currentState, isMutating: true, error: null }));
     try {
-      let updatedUser: UserDetail | null = null;
-
-      for (const roleCode of toRemove) {
-        updatedUser = await usersApi.removeUserRole(accessToken, userId, roleCode);
-      }
-
-      for (const roleCode of toAssign) {
-        updatedUser = await usersApi.assignUserRole(accessToken, userId, roleCode);
-      }
-
+      const updatedUser = await container.users.syncRoles.execute(userId, currentRoleCodes, nextRoleCodes);
       setState((currentState) => ({ ...currentState, selectedUser: updatedUser ?? currentState.selectedUser, isMutating: false }));
       await loadUsers();
       return updatedUser;
@@ -182,11 +174,11 @@ export function useAdminUsers(filters: SearchUsersParams) {
     selectUser,
     clearSelectedUser: () => setState((current) => ({ ...current, selectedUser: null })),
     clearError: () => setState((current) => ({ ...current, error: null })),
-    createUser: (payload: CreateUserPayload) => runMutation(() => usersApi.createUser(accessToken!, payload)),
-    updateUser: (userId: string, payload: UpdateUserPayload) => runMutation(() => usersApi.updateUser(accessToken!, userId, payload)),
-    changeStatus: (userId: string, status: UserStatus) => runMutation(() => usersApi.changeUserStatus(accessToken!, userId, status)),
-    assignRole: (userId: string, roleCode: string) => runMutation(() => usersApi.assignUserRole(accessToken!, userId, roleCode)),
-    removeRole: (userId: string, roleCode: string) => runMutation(() => usersApi.removeUserRole(accessToken!, userId, roleCode)),
+    createUser: (payload: CreateUserPayload) => runMutation(() => container.users.create.execute(payload)),
+    updateUser: (userId: string, payload: UpdateUserPayload) => runMutation(() => container.users.update.execute(userId, payload)),
+    changeStatus: (userId: string, status: UserStatus) => runMutation(() => container.users.changeStatus.execute(userId, status)),
+    assignRole: (userId: string, roleCode: string) => runMutation(() => container.users.assignRole.execute(userId, roleCode)),
+    removeRole: (userId: string, roleCode: string) => runMutation(() => container.users.removeRole.execute(userId, roleCode)),
     syncRoles,
   };
 }

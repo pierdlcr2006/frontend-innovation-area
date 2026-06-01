@@ -27,7 +27,8 @@ import { OptionImageCard } from '../../../components/ui/OptionImageCard.tsx';
 import { MOCK_EVALUATIONS, type Evaluation } from '../../../lib/mockData.ts';
 import { RubricTable } from '../../../components/projects/RubricTable.tsx';
 import { SearchInput } from '../../../components/ui/SearchInput.tsx';
-import { CertificatePreview } from '../components/CertificatePreview.tsx';
+import { CertificatePreview } from '../../../components/participant/CertificatePreview.tsx';
+import type { CertificateView } from '../types.ts';
 
 const TABS = [
   { 
@@ -413,9 +414,9 @@ function HistoryTab() {
 function CertificatesTab() {
   const [downloadingAll, setDownloadingAll] = useState(false);
   const [downloadingId, setDownloadingId] = useState<string | null>(null);
-  const [selectedCert, setSelectedCert] = useState<any>(null);
+  const [selectedCert, setSelectedCert] = useState<CertificateView | null>(null);
 
-  const certs = [
+  const certs: CertificateView[] = [
     { 
       id: 'CDI-2024-001', 
       title: 'Líder de Proyecto Innovación Tecnológica', 

@@ -1,14 +1,6 @@
-import { useCallback, useEffect, useState } from 'react';
 import { Inbox } from 'lucide-react';
-import { getProjectTeamCandidates } from '../../features/admin/api/projectsApi';
-import { linkTeamProject } from '../../features/admin/api/teamsApi';
-import type {
-  AdminTeamSearchParams,
-  AdminTeamSummary,
-  AdminProjectSummary,
-  PageResponse,
-} from '../../features/admin/types';
-import { useAuthStore } from '../../store/useAuthStore';
+import type { AdminProjectSummary, AdminTeamSummary } from '../../features/admin/types';
+import { useProjectTeamCandidates } from '../../features/admin/hooks/useProjectTeamCandidates';
 import { AdminEmptyState } from './AdminEmptyState';
 import { FeedbackAlert } from '../ui/FeedbackAlert';
 import { Button } from '../ui/Button';
@@ -34,92 +26,31 @@ export function AdminProjectTeamAssignmentModal({
   onOpenChange,
   project,
 }: AdminProjectTeamAssignmentModalProps) {
-  const accessToken = useAuthStore((state) => state.session?.accessToken ?? null);
-  const [teamFilters, setTeamFilters] = useState<AdminTeamSearchParams>({
-    page: 0,
-    size: 10,
-    sort: 'name,asc',
-  });
-  const [teamsPage, setTeamsPage] = useState<PageResponse<AdminTeamSummary> | null>(null);
-  const [isTeamsLoading, setIsTeamsLoading] = useState(false);
-  const [mutatingTeamId, setMutatingTeamId] = useState<string | null>(null);
-  const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
-
-  const teams = teamsPage?.content ?? [];
-
-  // Load candidate teams list
-  const loadTeams = useCallback(
-    async (signal?: AbortSignal) => {
-      if (!project) return;
-      setIsTeamsLoading(true);
-
-      try {
-        const response = await getProjectTeamCandidates(
-          accessToken,
-          project.id,
-          {
-            search: teamFilters.search,
-            page: teamFilters.page,
-            size: teamFilters.size,
-            sort: teamFilters.sort,
-          },
-          signal
-        );
-        setTeamsPage(response);
-      } catch (error) {
-        if (signal?.aborted) return;
-        setFeedback({
-          type: 'error',
-          message: error instanceof Error ? error.message : 'No se pudieron cargar los equipos candidatos.',
-        });
-      } finally {
-        if (!signal?.aborted) setIsTeamsLoading(false);
-      }
-    },
-    [accessToken, teamFilters, project]
-  );
-
-  useEffect(() => {
-    if (!open || !project) return undefined;
-    const controller = new AbortController();
-    void loadTeams(controller.signal);
-    return () => controller.abort();
-  }, [open, loadTeams, project]);
+  const {
+    teams,
+    teamsPage,
+    filters: teamFilters,
+    isLoading: isTeamsLoading,
+    mutatingTeamId,
+    feedback,
+    dismissFeedback,
+    setSearch: updateSearchFilter,
+    goToPreviousPage,
+    goToNextPage,
+    assignTeam,
+    reset,
+  } = useProjectTeamCandidates(project, open);
 
   // Clear states when closing
   const handleOpenChange = (isOpen: boolean) => {
     onOpenChange(isOpen);
     if (!isOpen) {
-      setTeamsPage(null);
-      setTeamFilters({ page: 0, size: 10, sort: 'name,asc' });
-      setFeedback(null);
+      reset();
     }
   };
 
-  const handleAssignTeam = async (team: AdminTeamSummary) => {
-    if (!project) return;
-
-    setMutatingTeamId(team.id);
-    try {
-      await linkTeamProject(accessToken!, team.id, project.id);
-      setFeedback({
-        type: 'success',
-        message: `Proyecto asignado correctamente al equipo "${team.name}".`,
-      });
-      // Refresh candidates list immediately
-      void loadTeams();
-    } catch (error) {
-      setFeedback({
-        type: 'error',
-        message: error instanceof Error ? error.message : 'No se pudo asignar el equipo.',
-      });
-    } finally {
-      setMutatingTeamId(null);
-    }
-  };
-
-  const updateSearchFilter = (search: string) => {
-    setTeamFilters((current) => ({ ...current, search, page: 0 }));
+  const handleAssignTeam = (team: AdminTeamSummary) => {
+    void assignTeam(team);
   };
 
   return (
@@ -139,7 +70,7 @@ export function AdminProjectTeamAssignmentModal({
             <FeedbackAlert
               type={feedback.type}
               message={feedback.message}
-              onDismiss={() => setFeedback(null)}
+              onDismiss={dismissFeedback}
             />
           </div>
         )}
@@ -234,12 +165,7 @@ export function AdminProjectTeamAssignmentModal({
                 variant="ghost"
                 size="sm"
                 disabled={teamsPage?.first ?? true}
-                onClick={() =>
-                  setTeamFilters((current) => ({
-                    ...current,
-                    page: Math.max((current.page ?? 0) - 1, 0),
-                  }))
-                }
+                onClick={goToPreviousPage}
                 className="min-h-11 px-4 normal-case tracking-normal"
               >
                 Anterior
@@ -249,12 +175,7 @@ export function AdminProjectTeamAssignmentModal({
                 variant="ghost"
                 size="sm"
                 disabled={teamsPage?.last ?? true}
-                onClick={() =>
-                  setTeamFilters((current) => ({
-                    ...current,
-                    page: (current.page ?? 0) + 1,
-                  }))
-                }
+                onClick={goToNextPage}
                 className="min-h-11 px-4 normal-case tracking-normal"
               >
                 Siguiente

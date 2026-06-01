@@ -130,7 +130,7 @@ export function AdminProjectAssignmentsPage() {
             onChange: (value) =>
               setFilters((current) => ({
                 ...current,
-                status: value === 'all' ? undefined : (value as any),
+                status: value === 'all' ? undefined : value,
                 page: 0,
               })),
           },

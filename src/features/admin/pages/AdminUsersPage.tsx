@@ -169,14 +169,14 @@ export function AdminUsersPage() {
             value: filters.userType || 'all',
             placeholder: 'Tipo',
             options: USER_TYPES,
-            onChange: (value) => setFilters((current) => ({ ...current, userType: value === 'all' ? undefined : (value as any), page: 0 })),
+            onChange: (value) => setFilters((current) => ({ ...current, userType: value === 'all' ? undefined : value, page: 0 })),
           },
           {
             ariaLabel: 'Filtrar usuarios por estado',
             value: filters.status || 'all',
             placeholder: 'Estado',
             options: USER_STATUSES,
-            onChange: (value) => setFilters((current) => ({ ...current, status: value === 'all' ? undefined : (value as any), page: 0 })),
+            onChange: (value) => setFilters((current) => ({ ...current, status: value === 'all' ? undefined : value, page: 0 })),
           },
         ]}
         action={(

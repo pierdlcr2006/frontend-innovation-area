@@ -1,8 +1,10 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ApiClientError } from '../../../lib/api';
 import { useAuthStore } from '../../../store/useAuthStore';
 import * as projectsApi from '../api/projectsApi';
+import { toProjectDetail, toSchedulePhases } from '../api/projectAdapters';
 import type { ProjectResponse } from '../types';
+import type { ProjectData, SchedulePhase } from '../../../lib/mockData';
 
 type ProjectState = {
   project: ProjectResponse | null;
@@ -18,6 +20,7 @@ function getErrorMessage(error: unknown): string {
 
 export function useParticipantProject(projectId?: string | null) {
   const accessToken = useAuthStore((state) => state.session?.accessToken ?? null);
+  const currentUser = useAuthStore((state) => state.session?.user ?? null);
   const [state, setState] = useState<ProjectState>({
     project: null,
     isLoading: true,
@@ -53,8 +56,19 @@ export function useParticipantProject(projectId?: string | null) {
     return () => controller.abort();
   }, [loadProject]);
 
+  const projectDetail = useMemo<ProjectData | null>(
+    () => (state.project ? toProjectDetail(state.project, currentUser) : null),
+    [state.project, currentUser],
+  );
+
+  const schedulePhases = useMemo<SchedulePhase[]>(
+    () => (state.project ? toSchedulePhases(state.project) : []),
+    [state.project],
+  );
+
   return {
-    project: state.project,
+    project: projectDetail,
+    schedulePhases,
     isLoading: state.isLoading,
     error: state.error,
     reload: () => loadProject(),

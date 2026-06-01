@@ -59,7 +59,7 @@ export function AdminProjectDocumentsPanel({
 
   const stats = useMemo(() => ({
     totalSize: documents.reduce((total, document) => total + (document.size || 0), 0),
-    types: new Set(documents.map((document) => document.documentType || document.fileType || 'file')).size,
+    types: new Set(documents.map((document) => document.documentType)).size,
   }), [documents]);
 
   const handleFileChange = async (event: React.ChangeEvent<HTMLInputElement>) => {

@@ -1,0 +1,129 @@
+/**
+ * Composition root (raíz de composición).
+ *
+ * Único lugar donde se instancian las implementaciones concretas de los
+ * repositorios y los casos de uso de aplicación. La capa de presentación
+ * obtiene los casos de uso desde aquí (`container.<dominio>.<caso>.execute()`);
+ * nunca instancia infraestructura ni repositorios por su cuenta.
+ *
+ * A medida que se migran los dominios se añaden aquí sus repositorios y casos
+ * de uso, manteniendo la regla de dependencias hacia adentro.
+ */
+import { HttpAuthRepository } from '@infrastructure/repositories/HttpAuthRepository';
+import { HttpProfileRepository } from '@infrastructure/repositories/HttpProfileRepository';
+import { HttpInnovationLineRepository } from '@infrastructure/repositories/HttpInnovationLineRepository';
+import { HttpUserRepository } from '@infrastructure/repositories/HttpUserRepository';
+import { HttpAccessRepository } from '@infrastructure/repositories/HttpAccessRepository';
+import { HttpTeamRepository } from '@infrastructure/repositories/HttpTeamRepository';
+
+import {
+  AuthenticateUser,
+  ExchangeOAuthCode,
+  LogoutUser,
+  GetCurrentUser,
+  GetGoogleOAuthUrl,
+} from '@application/use-cases/auth/AuthUseCases';
+import { GetProfile, UpdateProfile } from '@application/use-cases/profile/ProfileUseCases';
+import {
+  ListInnovationLines,
+  CreateInnovationLine,
+} from '@application/use-cases/innovation-lines/InnovationLineUseCases';
+import {
+  SearchUsers,
+  GetUserDetail,
+  CreateUser,
+  UpdateUser,
+  ChangeUserStatus,
+  AssignUserRole,
+  RemoveUserRole,
+  ListUserRoles,
+  SyncUserRoles,
+} from '@application/use-cases/users/UserUseCases';
+import {
+  ListAccessRoles,
+  GetAccessRole,
+  ListAccessPermissions,
+  UpdateRolePermissions,
+} from '@application/use-cases/users/AccessUseCases';
+import {
+  SearchTeams,
+  GetTeam,
+  CreateTeam,
+  UpdateTeam,
+  DeleteTeam,
+  ListTeamProjects,
+  LinkTeamProject,
+  UnlinkTeamProject,
+  ListTeamInvitations,
+  SearchInvitationCandidates,
+  ListTeamMembers,
+  UpdateTeamMemberRole,
+  RemoveTeamMember,
+  InviteTeamMembersBulk,
+  CancelTeamInvitation,
+  GetTeamActivity,
+} from '@application/use-cases/teams/TeamUseCases';
+
+// ── Repositorios concretos (infraestructura) ──
+const authRepository = new HttpAuthRepository();
+const profileRepository = new HttpProfileRepository();
+const innovationLineRepository = new HttpInnovationLineRepository();
+const userRepository = new HttpUserRepository();
+const accessRepository = new HttpAccessRepository();
+const teamRepository = new HttpTeamRepository();
+
+// ── Casos de uso (aplicación), agrupados por dominio ──
+export const container = {
+  auth: {
+    authenticate: new AuthenticateUser(authRepository),
+    exchangeOAuthCode: new ExchangeOAuthCode(authRepository),
+    logout: new LogoutUser(authRepository),
+    getCurrentUser: new GetCurrentUser(authRepository),
+    getGoogleOAuthUrl: new GetGoogleOAuthUrl(authRepository),
+  },
+  profile: {
+    getProfile: new GetProfile(profileRepository),
+    updateProfile: new UpdateProfile(profileRepository),
+  },
+  innovationLines: {
+    list: new ListInnovationLines(innovationLineRepository),
+    create: new CreateInnovationLine(innovationLineRepository),
+  },
+  users: {
+    search: new SearchUsers(userRepository),
+    getDetail: new GetUserDetail(userRepository),
+    create: new CreateUser(userRepository),
+    update: new UpdateUser(userRepository),
+    changeStatus: new ChangeUserStatus(userRepository),
+    assignRole: new AssignUserRole(userRepository),
+    removeRole: new RemoveUserRole(userRepository),
+    listRoles: new ListUserRoles(userRepository),
+    syncRoles: new SyncUserRoles(userRepository),
+  },
+  access: {
+    listRoles: new ListAccessRoles(accessRepository),
+    getRole: new GetAccessRole(accessRepository),
+    listPermissions: new ListAccessPermissions(accessRepository),
+    updateRolePermissions: new UpdateRolePermissions(accessRepository),
+  },
+  teams: {
+    search: new SearchTeams(teamRepository),
+    getById: new GetTeam(teamRepository),
+    create: new CreateTeam(teamRepository),
+    update: new UpdateTeam(teamRepository),
+    remove: new DeleteTeam(teamRepository),
+    listProjects: new ListTeamProjects(teamRepository),
+    linkProject: new LinkTeamProject(teamRepository),
+    unlinkProject: new UnlinkTeamProject(teamRepository),
+    listInvitations: new ListTeamInvitations(teamRepository),
+    searchInvitationCandidates: new SearchInvitationCandidates(teamRepository),
+    listMembers: new ListTeamMembers(teamRepository),
+    updateMemberRole: new UpdateTeamMemberRole(teamRepository),
+    removeMember: new RemoveTeamMember(teamRepository),
+    inviteBulk: new InviteTeamMembersBulk(teamRepository),
+    cancelInvitation: new CancelTeamInvitation(teamRepository),
+    getActivity: new GetTeamActivity(teamRepository),
+  },
+} as const;
+
+export type AppContainer = typeof container;

@@ -19,6 +19,7 @@ import { gsap } from '../../../lib/gsapConfig.ts';
 import { useGSAP } from '@gsap/react';
 import { useProjectsStore } from '../../../store/useProjectsStore.ts';
 import { MOCK_PROJECTS_DETAIL, type ProjectData } from '../../../lib/mockData.ts';
+import type { ParticipantProjectCard } from '../types.ts';
 
 type ProjectDeliverableItem = {
   id: string;
@@ -71,20 +72,6 @@ export function ProjectsPage() {
     </PageWrapper>
   );
 }
-
-type ParticipantProjectCard = {
-  id: string;
-  title: string;
-  code: string;
-  image: string;
-  progress: number;
-  status: string;
-  statusVariant: 'success' | 'warning' | 'info' | 'neutral';
-  deadline: string;
-  tasksCount: number;
-  messagesCount: number;
-  team: Array<{ name: string; avatar: string }>;
-};
 
 function toMockProjectCard(project: ProjectData): ParticipantProjectCard {
   return {

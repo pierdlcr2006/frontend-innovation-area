@@ -19,6 +19,7 @@ import {
   SelectValue 
 } from '../ui/Select';
 import type { CSSProperties, ReactNode } from 'react';
+import type { AdminProjectSummary, UserStatus, UserSummary } from '../../features/admin/types';
 import { ConfirmationModal } from '../ui/ConfirmationModal';
 import { Loading } from '../ui/Spinner';
 import { Button } from '../ui/Button';
@@ -32,8 +33,7 @@ import {
   InnovationLineStatusBadge 
 } from './AdminStatusBadge';
 import { AdminEmptyState } from './AdminEmptyState';
-import { useAuthStore } from '../../store/useAuthStore';
-import * as usersApi from '../../features/admin/api/usersApi';
+import { useAdminUserDetails } from '../../features/admin/hooks/useAdminUserDetails';
 import { cn, getInnovationLineLabel } from '../../lib/utils';
 
 export type AdminDataTableColumn<T> = {
@@ -230,11 +230,11 @@ function formatDate(value: string | null | undefined) {
 
 // User toggle actions inline sub-component
 function UserRowActions({ user, capabilities, onView, onEdit, onStatusChange }: {
-  user: any;
+  user: UserSummary;
   capabilities?: { canUpdate: boolean; canDisable: boolean };
-  onEdit?: (user: any) => void;
-  onView?: (user: any) => void;
-  onStatusChange?: (userId: string, status: any) => Promise<void> | void;
+  onEdit?: (user: UserSummary) => void;
+  onView?: (user: UserSummary) => void;
+  onStatusChange?: (userId: string, status: UserStatus) => Promise<void> | void;
 }) {
   const [visualActive, setVisualActive] = useState(user.status === 'ACTIVE');
   const [isPending, setIsPending] = useState(false);
@@ -307,7 +307,7 @@ function ProjectStatusSelect({
   onStatusChange,
   isMutating = false,
 }: {
-  project: any;
+  project: AdminProjectSummary;
   onStatusChange?: (projectId: string, status: string) => Promise<void> | void;
   isMutating?: boolean;
 }) {
@@ -340,7 +340,7 @@ function ProjectStatusSelect({
   );
 }
 
-function ProjectDates({ project, align = 'left' }: { project: any; align?: 'left' | 'right' }) {
+function ProjectDates({ project, align = 'left' }: { project: AdminProjectSummary; align?: 'left' | 'right' }) {
   return (
     <div className={`text-xs font-semibold text-[var(--text-muted)] ${align === 'right' ? 'text-right' : 'text-left'}`}>
       <p>
@@ -381,7 +381,9 @@ type AdminTableProps = {
     canUpdate: boolean;
     canDisable: boolean;
   };
-  onStatusChange?: (userId: string, status: any) => Promise<void> | void;
+  // Polimórfico: usuarios usan UserStatus y proyectos un status libre; tipado
+  // estricto pendiente para el núcleo genérico de la tabla (deuda documentada).
+  onStatusChange?: (id: string, status: any) => Promise<void> | void;
 
   // Teams Specific
   tourId?: string;
@@ -402,14 +404,15 @@ export function AdminTable({
   onStatusChange,
   tourId,
 }: AdminTableProps) {
-  // Authentication context for User detail fetching
-  const accessToken = useAuthStore((state) => state.session?.accessToken ?? null);
-
-  // Users detail overlay state
-  const [selectedUserId, setSelectedUserId] = useState<string | null>(null);
-  const [userDetails, setUserDetails] = useState<Record<string, any>>({});
-  const [loadingUserId, setLoadingUserId] = useState<string | null>(null);
-  const [detailError, setDetailError] = useState<string | null>(null);
+  // Users detail overlay state (orquestado por el use-case hook)
+  const {
+    selectedUserId,
+    details,
+    isDetailLoading,
+    detailError,
+    viewDetail: handleUserViewDetail,
+    closeDetail,
+  } = useAdminUserDetails();
 
   // Projects delete overlay state
   const [projectToDelete, setProjectToDelete] = useState<any>(null);
@@ -424,40 +427,13 @@ export function AdminTable({
       }
     };
 
-    const handleCloseDetail = () => {
-      setSelectedUserId(null);
-      setDetailError(null);
-    };
-
     window.addEventListener('cdi:onboarding:admin-users-open-detail', handleOpenDetail);
-    window.addEventListener('cdi:onboarding:admin-users-close-detail', handleCloseDetail);
+    window.addEventListener('cdi:onboarding:admin-users-close-detail', closeDetail);
     return () => {
       window.removeEventListener('cdi:onboarding:admin-users-open-detail', handleOpenDetail);
-      window.removeEventListener('cdi:onboarding:admin-users-close-detail', handleCloseDetail);
+      window.removeEventListener('cdi:onboarding:admin-users-close-detail', closeDetail);
     };
-  }, [type, items, accessToken]);
-
-  const handleUserViewDetail = async (user: any) => {
-    setSelectedUserId(user.id);
-    setDetailError(null);
-
-    if (userDetails[user.id]) return;
-
-    if (!accessToken) {
-      setDetailError('Sesión no disponible para consultar el detalle del usuario.');
-      return;
-    }
-
-    setLoadingUserId(user.id);
-    try {
-      const detailData = await usersApi.getUserById(accessToken, user.id);
-      setUserDetails(prev => ({ ...prev, [user.id]: detailData }));
-    } catch (error) {
-      setDetailError(error instanceof Error ? error.message : 'No se pudo cargar el detalle del usuario.');
-    } finally {
-      setLoadingUserId(null);
-    }
-  };
+  }, [type, items, handleUserViewDetail, closeDetail]);
 
   const handleConfirmProjectDelete = async () => {
     if (!projectToDelete || !onDelete) return;
@@ -925,8 +901,6 @@ export function AdminTable({
 
   // User detail state selectors
   const selectedUser = items.find(u => u.id === selectedUserId);
-  const details = selectedUserId ? userDetails[selectedUserId] : null;
-  const isDetailLoading = selectedUserId ? loadingUserId === selectedUserId : false;
 
   return (
     <>
@@ -951,8 +925,7 @@ export function AdminTable({
           open={selectedUserId !== null}
           onOpenChange={(open) => {
             if (!open) {
-              setSelectedUserId(null);
-              setDetailError(null);
+              closeDetail();
             }
           }}
           type="user"

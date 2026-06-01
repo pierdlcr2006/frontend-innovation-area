@@ -2,7 +2,8 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ApiClientError } from '../../../lib/api';
 import { useAuthStore } from '../../../store/useAuthStore';
 import * as projectsApi from '../api/projectsApi';
-import type { PageResponse, ProjectSearchParams, ProjectSummaryResponse } from '../types';
+import { toProjectCard } from '../api/projectAdapters';
+import type { PageResponse, ParticipantProjectCard, ProjectSearchParams, ProjectSummaryResponse } from '../types';
 
 type UseParticipantProjectsOptions = {
   search?: string;
@@ -89,9 +90,14 @@ export function useParticipantProjects(options: UseParticipantProjectsOptions = 
     return () => controller.abort();
   }, [loadProjects]);
 
+  const projects = useMemo<ParticipantProjectCard[]>(
+    () => state.page.content.map(toProjectCard),
+    [state.page.content],
+  );
+
   return {
     page: state.page,
-    projects: state.page.content,
+    projects,
     isLoading: state.isLoading,
     error: state.error,
     reload: () => loadProjects(),

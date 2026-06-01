@@ -1,30 +1,14 @@
-export type PageResponse<T> = {
-  content: T[];
-  page: number;
-  size: number;
-  totalElements: number;
-  totalPages: number;
-  first: boolean;
-  last: boolean;
-};
+// Barrel legado de tipos participant → fuente de verdad en dominio/shared.
+// Permanecen aquí los DTOs de transporte (wire) que aún no migran a infraestructura.
+export type { PageResponse } from '@shared/pagination';
+export type { ProjectSearchParams } from '@domain/repositories/inputs';
+export type {
+  CertificateView,
+  ParticipantProjectCard,
+  ParticipantDashboardProject,
+} from '@domain/entities/participant-project';
 
-export type ProjectSearchParams = {
-  search?: string;
-  status?: string;
-  innovationLineCode?: string;
-  campusCode?: string;
-  careerCode?: string;
-  ownerId?: string;
-  memberId?: string;
-  mentorId?: string;
-  tag?: string;
-  createdFrom?: string;
-  createdTo?: string;
-  page?: number;
-  size?: number;
-  sort?: string;
-};
-
+// ── DTOs de transporte (wire) — migran a infrastructure en una fase posterior ──
 export type ProjectSummaryResponse = {
   id: string;
   name: string;

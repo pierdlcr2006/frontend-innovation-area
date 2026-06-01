@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ApiClientError } from '../../../lib/api';
 import { USER_MANAGEMENT_PERMISSIONS } from '../../../lib/roles';
 import { useAuthStore } from '../../../store/useAuthStore';
-import * as usersApi from '../api/usersApi';
+import { container } from '@infrastructure/di/container';
 import type { AccessPermissionSummary, AccessRoleSummary } from '../types';
 
 type AccessState = {
@@ -56,15 +56,15 @@ export function useAccessManagement() {
     setState((current) => ({ ...current, isLoading: true, error: null }));
 
     return Promise.all([
-      usersApi.listAccessRoles(accessToken, signal),
-      usersApi.listAccessPermissions(accessToken, signal),
+      container.access.listRoles.execute(signal),
+      container.access.listPermissions.execute(signal),
     ])
       .then(async ([roles, availablePermissions]) => {
         const activeRoles = roles.filter((role) => role.active);
-        
+
         // Fetch detailed permissions for all active roles in parallel
         const roleDetails = await Promise.all(
-          activeRoles.map((role) => usersApi.getAccessRole(accessToken, role.code, signal))
+          activeRoles.map((role) => container.access.getRole.execute(role.code, signal))
         );
 
         const initialRolePermissions: Record<string, string[]> = {};
@@ -146,7 +146,7 @@ export function useAccessManagement() {
       // Save each changed role in parallel
       const updatedRoles = await Promise.all(
         changedRoles.map((roleCode) =>
-          usersApi.updateRolePermissions(accessToken, roleCode, state.rolePermissions[roleCode] ?? [])
+          container.access.updateRolePermissions.execute(roleCode, state.rolePermissions[roleCode] ?? [])
         )
       );
 

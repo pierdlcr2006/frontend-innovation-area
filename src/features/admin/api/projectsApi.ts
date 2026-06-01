@@ -9,6 +9,7 @@ import type {
   ProjectDocument,
   ProjectEvaluation,
   ProjectTimelineEvent,
+  ProjectTimelineEventDto,
   ProjectKpi,
   PageResponse,
   CreateProjectPayload,
@@ -486,6 +487,20 @@ export async function getProjectTeamCandidates(
   );
 }
 
+// Adapter: mapea el DTO del endpoint /timeline al modelo de dominio que usa la UI.
+function toProjectTimelineEvent(dto: ProjectTimelineEventDto, projectId: string): ProjectTimelineEvent {
+  return {
+    id: dto.id,
+    projectId,
+    eventType: dto.type ?? 'INFO',
+    eventDescription: dto.description ?? 'Sin descripción',
+    metadata: null,
+    triggeredBy: dto.actorId ?? dto.actor?.id ?? '',
+    triggeredByName: dto.actor?.fullName ?? 'Sistema',
+    createdAt: dto.occurredAt ?? new Date().toISOString(),
+  };
+}
+
 export async function listProjectTimeline(
   accessToken: string | null,
   projectId: string,
@@ -495,11 +510,12 @@ export async function listProjectTimeline(
     return mockTimeline[projectId] || [];
   }
   try {
-    return await apiRequest<ProjectTimelineEvent[]>(`/v1/projects/${projectId}/timeline`, {
+    const dtos = await apiRequest<ProjectTimelineEventDto[]>(`/v1/projects/${projectId}/timeline`, {
       method: 'GET',
       accessToken,
       signal,
     });
+    return (dtos ?? []).map((dto) => toProjectTimelineEvent(dto, projectId));
   } catch {
     return mockTimeline[projectId] || [];
   }

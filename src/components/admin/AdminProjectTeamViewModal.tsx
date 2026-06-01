@@ -1,11 +1,6 @@
-import { useCallback, useEffect, useState } from 'react';
 import { Users, Info } from 'lucide-react';
-import { searchTeams, unlinkTeamProject } from '../../features/admin/api/teamsApi';
-import type {
-  AdminTeamSummary,
-  AdminProjectSummary,
-} from '../../features/admin/types';
-import { useAuthStore } from '../../store/useAuthStore';
+import type { AdminProjectSummary } from '../../features/admin/types';
+import { useProjectAssignedTeam } from '../../features/admin/hooks/useProjectAssignedTeam';
 import { AdminEmptyState } from './AdminEmptyState';
 import { AdminStatusBadge } from './AdminStatusBadge';
 import { Badge } from '../ui/Badge';
@@ -30,65 +25,19 @@ export function AdminProjectTeamViewModal({
   onOpenChange,
   project,
 }: AdminProjectTeamViewModalProps) {
-  const accessToken = useAuthStore((state) => state.session?.accessToken ?? null);
-  const [assignedTeam, setAssignedTeam] = useState<AdminTeamSummary | null>(null);
-  const [isLoading, setIsLoading] = useState(false);
-  const [isUnlinking, setIsUnlinking] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  const loadTeamData = useCallback(async () => {
-    if (!accessToken || !project) return;
-    setIsLoading(true);
-    setError(null);
-    setAssignedTeam(null);
-
-    try {
-      // Find team linked to project
-      const response = await searchTeams(accessToken, {
-        projectId: project.id,
-        size: 1,
-      });
-
-      const team = response.content?.[0] ?? null;
-      setAssignedTeam(team);
-    } catch (err) {
-      setError(
-        err instanceof Error ? err.message : 'No se pudo cargar la información del equipo.'
-      );
-    } finally {
-      setIsLoading(false);
-    }
-  }, [accessToken, project]);
-
-  useEffect(() => {
-    if (open && project) {
-      void loadTeamData();
-    }
-  }, [open, project, loadTeamData]);
+  const { assignedTeam, isLoading, isUnlinking, error, unlink, reset } = useProjectAssignedTeam(project, open);
 
   const handleOpenChange = (isOpen: boolean) => {
     onOpenChange(isOpen);
     if (!isOpen) {
-      setAssignedTeam(null);
-      setError(null);
+      reset();
     }
   };
 
   const handleUnlinkTeam = async () => {
-    if (!accessToken || !project || !assignedTeam) return;
-
-    setIsUnlinking(true);
-    setError(null);
-    try {
-      await unlinkTeamProject(accessToken, assignedTeam.id, project.id);
-      setAssignedTeam(null);
+    const ok = await unlink();
+    if (ok) {
       handleOpenChange(false); // Close modal on success
-    } catch (err) {
-      setError(
-        err instanceof Error ? err.message : 'No se pudo desasignar el equipo.'
-      );
-    } finally {
-      setIsUnlinking(false);
     }
   };
 

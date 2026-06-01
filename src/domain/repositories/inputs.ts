@@ -1,0 +1,161 @@
+// Inputs de comando/consulta que forman parte del contrato de los repositorios.
+import type { UserStatus, UserType, UserProvider } from '../value-objects/identity';
+import type { TeamInvitationRole } from '../value-objects/collaboration';
+
+// ── Users / Access ──
+export type SearchUsersParams = {
+  search?: string;
+  userType?: string;
+  status?: string;
+  campusCode?: string;
+  careerCode?: string;
+  areaCode?: string;
+  roleCode?: string;
+  page?: number;
+  size?: number;
+  sort?: string;
+};
+
+export type CreateUserPayload = {
+  firstName: string;
+  lastName: string;
+  institutionalEmail: string;
+  personalEmail?: string;
+  phone?: string;
+  photoUrl?: string;
+  campusCode?: string;
+  careerCode?: string;
+  areaCode?: string;
+  userType: UserType;
+  status?: UserStatus;
+  provider?: UserProvider;
+};
+
+export type UpdateUserPayload = Omit<CreateUserPayload, 'institutionalEmail' | 'status' | 'provider'>;
+
+export type AdminUserFormValues = CreateUserPayload & {
+  roleCodes: string[];
+};
+
+// ── Projects ──
+export type AdminProjectSearchParams = {
+  search?: string;
+  status?: string;
+  innovationLineCode?: string;
+  campusCode?: string;
+  careerCode?: string;
+  page?: number;
+  size?: number;
+  sort?: string;
+};
+
+export type CreateProjectPayload = {
+  name: string;
+  description: string;
+  executiveSummary?: string;
+  innovationLineCode: string;
+  campusCode: string;
+  careerCode: string;
+  startDate: string;
+  endDate: string;
+  visibility?: string;
+  tags?: string[];
+};
+
+export type UpdateProjectPayload = CreateProjectPayload;
+
+export type AddMemberPayload = {
+  fullName: string;
+  email: string;
+  role: string;
+};
+
+export type ProjectDocumentMetadataPayload = {
+  fileName: string;
+  fileUrl: string;
+  contentType: string;
+  size: number;
+  documentType: string;
+};
+
+// ── Innovation lines ──
+export type CreateInnovationLinePayload = {
+  code: string;
+  name: string;
+  description: string;
+};
+
+// ── Teams ──
+export type AdminTeamSearchParams = {
+  search?: string;
+  campusCode?: string;
+  status?: string;
+  memberId?: string;
+  projectId?: string;
+  tag?: string;
+  page?: number;
+  size?: number;
+  sort?: string;
+};
+
+export type CreateTeamPayload = {
+  name: string;
+  description: string;
+  campusCode: string;
+  tags: string[];
+};
+
+export type UpdateTeamPayload = CreateTeamPayload;
+
+export type InviteTeamMemberPayload = {
+  invitedUserId: string;
+  role?: TeamInvitationRole;
+  message?: string;
+  expiresInDays?: number;
+};
+
+export type BulkInviteTeamMembersPayload = {
+  members: Array<{
+    userId: string;
+    role: TeamInvitationRole;
+  }>;
+  message?: string;
+  expiresInDays?: number;
+};
+
+// ── Participant projects ──
+export type ProjectSearchParams = {
+  search?: string;
+  status?: string;
+  innovationLineCode?: string;
+  campusCode?: string;
+  careerCode?: string;
+  ownerId?: string;
+  memberId?: string;
+  mentorId?: string;
+  tag?: string;
+  createdFrom?: string;
+  createdTo?: string;
+  page?: number;
+  size?: number;
+  sort?: string;
+};
+
+// ── Profile ──
+export type UpdateProfilePayload = {
+  firstName: string;
+  lastName: string;
+  personalEmail: string | null;
+  phone: string | null;
+  photoUrl: string | null;
+  campusCode: string | null;
+  careerCode: string | null;
+  areaCode: string | null;
+  userType: UserType;
+};
+
+// ── Auth ──
+export type LoginCredentials = {
+  email: string;
+  password: string;
+};

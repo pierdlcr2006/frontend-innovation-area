@@ -1,11 +1,2 @@
-/* src/lib/gsapConfig.ts */
-import { gsap } from 'gsap';
-import { useGSAP } from '@gsap/react';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { TextPlugin } from 'gsap/TextPlugin';
-import { Flip } from 'gsap/Flip';
-
-gsap.registerPlugin(useGSAP, ScrollTrigger, TextPlugin, Flip);
-gsap.config({ nullTargetWarn: false });
-
-export { gsap, useGSAP, ScrollTrigger, TextPlugin, Flip };
+// Shim legado → la config de GSAP vive en @infrastructure/config/gsapConfig.
+export { gsap, useGSAP, ScrollTrigger, TextPlugin, Flip } from '@infrastructure/config/gsapConfig';

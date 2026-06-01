@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AdminAuditTimeline } from '../../../components/admin/AdminAuditTimeline';
 import { AdminDashboardQuickActions } from '../../../components/admin/AdminDashboardQuickActions';
@@ -6,87 +6,24 @@ import { AdminUserDirectoryPanel } from '../../../components/admin/AdminUserDire
 import { PageWrapper } from '../../../components/layout/PageWrapper';
 import { FeedbackAlert } from '../../../components/ui/FeedbackAlert';
 import { StaggerList } from '../../../components/animations/StaggerList';
-import { useAuthStore } from '../../../store/useAuthStore';
-import {
-  MOCK_ADMIN_ROLE_PERMISSIONS_COUNT_FALLBACK,
-  MOCK_ADMIN_ROLES_FALLBACK,
-  MOCK_ADMIN_USERS_FALLBACK,
-} from '../../../lib/mockData';
-import * as usersApi from '../api/usersApi';
-import type { UserSummary, AccessRoleSummary } from '../types';
+import { useAdminDashboard } from '../hooks/useAdminDashboard';
 
 export function AdminDashboardPage() {
   const navigate = useNavigate();
-  const session = useAuthStore((state) => state.session);
-  const accessToken = session?.accessToken ?? null;
+  const {
+    users,
+    roles,
+    rolePermissionsCount,
+    isLoading,
+    usingMockData,
+    isUpdating,
+    reload: loadDashboardData,
+    changeStatus: handleStatusChange,
+  } = useAdminDashboard();
 
-  const [users, setUsers] = useState<UserSummary[]>([]);
-  const [roles, setRoles] = useState<AccessRoleSummary[]>([]);
-  const [rolePermissionsCount, setRolePermissionsCount] = useState<Record<string, number>>({});
-  const [isLoading, setIsLoading] = useState(true);
-  const [isUpdating, setIsUpdating] = useState<string | null>(null);
-  const [usingMockData, setUsingMockData] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [activeTab, setActiveTab] = useState<'active' | 'disabled'>('active');
   const [expandedItemId, setExpandedItemId] = useState<string | null>(null);
-
-  const loadDashboardData = useCallback(async (signal?: AbortSignal) => {
-    if (!accessToken) {
-      setUsers(MOCK_ADMIN_USERS_FALLBACK);
-      setRoles(MOCK_ADMIN_ROLES_FALLBACK);
-      setRolePermissionsCount(MOCK_ADMIN_ROLE_PERMISSIONS_COUNT_FALLBACK);
-      setUsingMockData(true);
-      setIsLoading(false);
-      return;
-    }
-
-    setIsLoading(true);
-
-    try {
-      const usersPage = await usersApi.searchUsers(accessToken, { size: 100, sort: 'lastName,asc' }, signal);
-      const rolesList = await usersApi.listAccessRoles(accessToken, signal);
-
-      if (signal?.aborted) return;
-
-      const fetchedUsers = usersPage.content || [];
-      const fetchedRoles = rolesList || [];
-
-      setUsers(fetchedUsers);
-      setRoles(fetchedRoles);
-      setUsingMockData(false);
-
-      const counts: Record<string, number> = {};
-      for (const role of fetchedRoles) {
-        try {
-          const roleDetail = await usersApi.getAccessRole(accessToken, role.code, signal);
-          counts[role.code] = roleDetail.permissions.length;
-        } catch (error) {
-          console.warn(`Error loading permissions for role ${role.code}:`, error);
-          counts[role.code] = 12;
-        }
-      }
-
-      if (signal?.aborted) return;
-      setRolePermissionsCount(counts);
-    } catch (error) {
-      console.warn('Could not load backend data. Falling back to local demonstration data.', error);
-      if (signal?.aborted) return;
-      setUsers(MOCK_ADMIN_USERS_FALLBACK);
-      setRoles(MOCK_ADMIN_ROLES_FALLBACK);
-      setRolePermissionsCount(MOCK_ADMIN_ROLE_PERMISSIONS_COUNT_FALLBACK);
-      setUsingMockData(true);
-    } finally {
-      if (!signal?.aborted) {
-        setIsLoading(false);
-      }
-    }
-  }, [accessToken]);
-
-  useEffect(() => {
-    const controller = new AbortController();
-    void loadDashboardData(controller.signal);
-    return () => controller.abort();
-  }, [loadDashboardData]);
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -108,25 +45,6 @@ export function AdminDashboardPage() {
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [navigate]);
-
-  const handleStatusChange = async (userId: string, nextStatus: 'ACTIVE' | 'DISABLED') => {
-    setIsUpdating(userId);
-    try {
-      if (usingMockData) {
-        await new Promise((resolve) => window.setTimeout(resolve, 600));
-        setUsers((previousUsers) =>
-          previousUsers.map((user) => (user.id === userId ? { ...user, status: nextStatus } : user)),
-        );
-      } else {
-        await usersApi.changeUserStatus(accessToken!, userId, nextStatus);
-        await loadDashboardData();
-      }
-    } catch (error) {
-      console.error('Error changing status:', error);
-    } finally {
-      setIsUpdating(null);
-    }
-  };
 
   const activeUsers = users.filter((user) => user.status === 'ACTIVE');
   const disabledUsers = users.filter((user) => user.status === 'DISABLED' || user.status === 'PENDING');

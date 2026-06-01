@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ApiClientError } from '../../../lib/api';
 import { useAuthStore } from '../../../store/useAuthStore';
-import * as innovationLinesApi from '../api/innovationLinesApi';
+import { container } from '@infrastructure/di/container';
 import type { CreateInnovationLinePayload, InnovationLine } from '../types';
 
 type InnovationLinesState = {
@@ -44,7 +44,7 @@ export function useInnovationLines() {
 
     setState((current) => ({ ...current, isLoading: true, error: null }));
 
-    return innovationLinesApi.listInnovationLines(accessToken, signal)
+    return container.innovationLines.list.execute(signal)
       .then((lines) => {
         if (signal?.aborted) return;
         setState((current) => ({ ...current, lines, isLoading: false }));
@@ -75,7 +75,7 @@ export function useInnovationLines() {
     setState((current) => ({ ...current, isMutating: true, error: null }));
 
     try {
-      const line = await innovationLinesApi.createInnovationLine(accessToken, payload);
+      const line = await container.innovationLines.create.execute(payload);
       setState((current) => ({
         ...current,
         lines: [line, ...current.lines],

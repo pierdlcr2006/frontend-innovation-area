@@ -11,9 +11,8 @@ import { FadeIn } from '../../../components/animations/FadeIn.tsx';
 import { TypingText } from '../../../components/animations/TypingText.tsx';
 import { TechBackground } from '../../../components/animations/TechBackground.tsx';
 import { OctagonLoader } from '../../../components/animations/OctagonLoader.tsx';
-import * as authApi from '../api/authApi.ts';
+import { useLogin } from '../hooks/useLogin.ts';
 import type { LoginCredentials } from '../types.ts';
-import { useAuthStore } from '../../../store/useAuthStore.ts';
 
 type FieldErrors = Partial<Record<keyof LoginCredentials, string>>;
 
@@ -74,7 +73,7 @@ export function LoginPage() {
   const searchParams = new URLSearchParams(location.search);
   const redirectState = location.state as { from?: string } | null;
   const redirectTo = redirectState?.from ?? '/dashboard';
-  const setSession = useAuthStore((state) => state.setSession);
+  const { login, startGoogleLogin } = useLogin();
   const [isAuthenticating, setIsAuthenticating] = useState(false);
   const [isAuthenticationReady, setIsAuthenticationReady] = useState(false);
   const [isLoaderReady, setIsLoaderReady] = useState(false);
@@ -118,8 +117,7 @@ export function LoginPage() {
     setFormError(null);
 
     try {
-      const response = await authApi.login(credentials);
-      setSession(response);
+      await login(credentials);
       setIsAuthenticating(true);
       setIsAuthenticationReady(true);
     } catch (error) {
@@ -131,7 +129,7 @@ export function LoginPage() {
   };
 
   const handleGoogleLogin = () => {
-    window.location.assign(authApi.getGoogleOAuthUrl());
+    startGoogleLogin();
   };
 
   useGSAP(() => {

@@ -1,8 +1,6 @@
-import { useCallback, useEffect, useState } from 'react';
 import { Inbox } from 'lucide-react';
-import { listProjectTimeline } from '../../features/admin/api/projectsApi';
 import type { AdminProjectSummary } from '../../features/admin/types';
-import { useAuthStore } from '../../store/useAuthStore';
+import { useProjectTimeline } from '../../features/admin/hooks/useProjectTimeline';
 import { AdminEmptyState } from './AdminEmptyState';
 import { Badge } from '../ui/Badge';
 import {
@@ -25,37 +23,7 @@ export function AdminProjectTimelineModal({
   onOpenChange,
   project,
 }: AdminProjectTimelineModalProps) {
-  const accessToken = useAuthStore((state) => state.session?.accessToken ?? null);
-  const [timeline, setTimeline] = useState<any[]>([]);
-  const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  const loadTimeline = useCallback(async (signal?: AbortSignal) => {
-    if (!project) return;
-    setIsLoading(true);
-    setError(null);
-    try {
-      const data = await listProjectTimeline(accessToken, project.id, signal);
-      if (signal?.aborted) return;
-      setTimeline(data || []);
-    } catch (err) {
-      if (signal?.aborted) return;
-      setError(err instanceof Error ? err.message : 'No se pudo cargar la línea de tiempo.');
-    } finally {
-      if (!signal?.aborted) setIsLoading(false);
-    }
-  }, [accessToken, project]);
-
-  useEffect(() => {
-    if (open && project) {
-      const controller = new AbortController();
-      void loadTimeline(controller.signal);
-      return () => controller.abort();
-    } else {
-      setTimeline([]);
-      setError(null);
-    }
-  }, [open, project, loadTimeline]);
+  const { events: timeline, isLoading, error } = useProjectTimeline(project, open);
 
   const formatDateTime = (dateStr: string) => {
     try {
@@ -104,12 +72,11 @@ export function AdminProjectTimelineModal({
                   minHeightClassName="min-h-[200px]"
                 />
               ) : (
-                timeline.map((event: any) => {
-                  const description = event.description || event.eventDescription || 'Sin descripción';
-                  const type = event.type || event.eventType || 'INFO';
-                  const actorName = event.actor?.fullName || event.triggeredByName || 'Sistema';
-                  const actorEmail = event.actor?.institutionalEmail || '';
-                  const occurredAt = event.occurredAt || event.createdAt || new Date().toISOString();
+                timeline.map((event) => {
+                  const description = event.eventDescription || 'Sin descripción';
+                  const type = event.eventType || 'INFO';
+                  const actorName = event.triggeredByName || 'Sistema';
+                  const occurredAt = event.createdAt || new Date().toISOString();
 
                   return (
                     <div
@@ -122,7 +89,7 @@ export function AdminProjectTimelineModal({
                             {description}
                           </p>
                           <p className="mt-1 text-[length:var(--text-xs)] font-semibold text-[var(--text-muted)]">
-                            Por: {actorName} {actorEmail ? `(${actorEmail})` : ''}
+                            Por: {actorName}
                           </p>
                           <div className="mt-[var(--space-2)] flex flex-wrap gap-[var(--space-2)]">
                             <Badge variant="role" size="sm" appearance="soft">

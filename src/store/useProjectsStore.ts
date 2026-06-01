@@ -1,14 +1,2 @@
-/* src/store/useProjectsStore.ts */
-import { create } from 'zustand';
-
-export type ViewType = 'grid' | 'list' | 'deliverables';
-
-interface ProjectsState {
-  viewMode: ViewType;
-  setViewMode: (view: ViewType) => void;
-}
-
-export const useProjectsStore = create<ProjectsState>((set) => ({
-  viewMode: 'grid',
-  setViewMode: (view) => set({ viewMode: view }),
-}));
+// Shim legado → el store de proyectos vive en @infrastructure/store.
+export { useProjectsStore, type ViewType } from '@infrastructure/store/useProjectsStore';

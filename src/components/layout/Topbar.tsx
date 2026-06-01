@@ -6,7 +6,7 @@ import { useGSAP } from '@gsap/react';
 import { gsap } from '../../lib/gsapConfig.ts';
 import { cn } from '../../lib/utils.ts';
 import { useAuthStore } from '../../store/useAuthStore.ts';
-import * as authApi from '../../features/auth/api/authApi.ts';
+import { useLogout } from '../../features/auth/hooks/useLogout.ts';
 import { TourHelpButton } from '../onboarding/TourHelpButton.tsx';
 import { getOnboardingTourByPath } from '../../lib/onboardingTours.ts';
 
@@ -19,7 +19,7 @@ export function Topbar({ onToggleSidebar }: TopbarProps) {
   const navigate = useNavigate();
   const location = useLocation();
   const session = useAuthStore((state) => state.session);
-  const clearSession = useAuthStore((state) => state.clearSession);
+  const logout = useLogout();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
   const [notifications, setNotifications] = useState([
@@ -101,15 +101,8 @@ export function Topbar({ onToggleSidebar }: TopbarProps) {
   }, { dependencies: [isNotificationsOpen] });
 
   const handleLogout = () => {
-    const activeSession = session;
-
     setIsMenuOpen(false);
-    clearSession();
-
-    if (activeSession) {
-      void authApi.logout(activeSession.refreshToken, activeSession.accessToken).catch(() => undefined);
-    }
-
+    logout();
     navigate('/login', { replace: true });
   };
 

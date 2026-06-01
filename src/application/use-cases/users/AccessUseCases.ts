@@ -1,0 +1,46 @@
+import type {
+  AccessPermissionSummary,
+  AccessRoleDetail,
+  AccessRoleSummary,
+} from '@domain/entities/user';
+import type { IAccessRepository } from '@domain/repositories/IUserRepository';
+
+export class ListAccessRoles {
+  private readonly repository: IAccessRepository;
+  constructor(repository: IAccessRepository) {
+    this.repository = repository;
+  }
+  execute(signal?: AbortSignal): Promise<AccessRoleSummary[]> {
+    return this.repository.listAccessRoles(signal);
+  }
+}
+
+export class GetAccessRole {
+  private readonly repository: IAccessRepository;
+  constructor(repository: IAccessRepository) {
+    this.repository = repository;
+  }
+  execute(roleCode: string, signal?: AbortSignal): Promise<AccessRoleDetail> {
+    return this.repository.getAccessRole(roleCode, signal);
+  }
+}
+
+export class ListAccessPermissions {
+  private readonly repository: IAccessRepository;
+  constructor(repository: IAccessRepository) {
+    this.repository = repository;
+  }
+  execute(signal?: AbortSignal): Promise<AccessPermissionSummary[]> {
+    return this.repository.listAccessPermissions(signal);
+  }
+}
+
+export class UpdateRolePermissions {
+  private readonly repository: IAccessRepository;
+  constructor(repository: IAccessRepository) {
+    this.repository = repository;
+  }
+  execute(roleCode: string, permissionCodes: string[]): Promise<AccessRoleDetail> {
+    return this.repository.updateRolePermissions(roleCode, permissionCodes);
+  }
+}
