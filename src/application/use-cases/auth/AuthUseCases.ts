@@ -1,6 +1,6 @@
 import type { CurrentUser } from '@domain/entities/user';
-import type { AuthSessionResult, IAuthRepository } from '@domain/repositories/IAuthRepository';
-import type { LoginCredentials } from '@domain/repositories/inputs';
+import type { AuthSessionResult, IAuthRepository } from '@application/ports/IAuthRepository';
+import type { LoginCredentials } from '@application/dtos';
 
 // Caso de uso: autenticar con credenciales.
 export class AuthenticateUser {

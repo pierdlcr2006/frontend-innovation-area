@@ -1,8 +1,8 @@
 import { apiRequest } from '@infrastructure/api/httpClient';
 import { getAccessToken } from './session';
 import type { UserProfile } from '@domain/entities/user';
-import type { IProfileRepository } from '@domain/repositories/IProfileRepository';
-import type { UpdateProfilePayload } from '@domain/repositories/inputs';
+import type { IProfileRepository } from '@application/ports/IProfileRepository';
+import type { UpdateProfilePayload } from '@application/dtos';
 
 export class HttpProfileRepository implements IProfileRepository {
   getProfile(): Promise<UserProfile> {

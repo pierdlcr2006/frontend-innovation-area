@@ -1,0 +1,65 @@
+import { useMemo } from 'react';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '../ui/Select';
+import { cn } from '@shared/utils';
+import type { SelectOption } from './userFormConfig';
+
+interface AdminSelectFieldProps<T extends string> {
+  label: string;
+  value: T;
+  values?: T[];
+  options?: SelectOption<T>[];
+  className?: string;
+  labelClassName?: string;
+  triggerClassName?: string;
+  onChange: (value: T) => void;
+}
+
+const optionLabelSorter = new Intl.Collator('es', {
+  sensitivity: 'base',
+  numeric: true,
+});
+
+export function AdminSelectField<T extends string>({
+  label,
+  value,
+  values = [],
+  options,
+  className,
+  labelClassName,
+  triggerClassName,
+  onChange,
+}: AdminSelectFieldProps<T>) {
+  const items = useMemo(
+    () =>
+      [...(options ?? values.map((item) => ({ value: item, label: item })))].sort((left, right) =>
+        optionLabelSorter.compare(left.label, right.label)
+      ),
+    [options, values]
+  );
+
+  return (
+    <div className={cn("space-y-1.5", className)}>
+      <p className={cn("ml-1 text-xs font-black uppercase tracking-[var(--tracking-label)] text-[var(--text-primary)]", labelClassName)}>
+        {label}
+      </p>
+      <Select value={value} onValueChange={(next) => onChange(next as T)}>
+        <SelectTrigger className={cn("h-[50px] bg-[var(--surface-base)] text-[var(--text-primary)]", triggerClassName)}>
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          {items.map((item) => (
+            <SelectItem key={item.value} value={item.value}>
+              {item.label}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+    </div>
+  );
+}

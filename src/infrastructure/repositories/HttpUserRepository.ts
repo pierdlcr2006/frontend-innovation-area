@@ -2,8 +2,8 @@ import { apiRequest } from '@infrastructure/api/httpClient';
 import { getAccessToken } from './session';
 import type { PageResponse } from '@shared/pagination';
 import type { RoleSummary, UserDetail, UserSummary } from '@domain/entities/user';
-import type { IUserRepository } from '@domain/repositories/IUserRepository';
-import type { CreateUserPayload, SearchUsersParams, UpdateUserPayload } from '@domain/repositories/inputs';
+import type { IUserRepository } from '@application/ports/IUserRepository';
+import type { CreateUserPayload, SearchUsersParams, UpdateUserPayload } from '@application/dtos';
 import type { UserStatus } from '@domain/value-objects/identity';
 
 function toQueryString(params: SearchUsersParams): string {

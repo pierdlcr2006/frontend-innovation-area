@@ -18,8 +18,8 @@ import type {
   IProjectRepository,
   ProjectTeamCandidatesParams,
   RecordProjectKpiPayload,
-} from '@domain/repositories/IProjectRepository';
-import type { AddMemberPayload, AdminProjectSearchParams, CreateProjectPayload, UpdateProjectPayload } from '@domain/repositories/inputs';
+} from '@application/ports/IProjectRepository';
+import type { AddMemberPayload, AdminProjectSearchParams, CreateProjectPayload, UpdateProjectPayload } from '@application/dtos';
 
 export class SearchProjects {
   private readonly repo: IProjectRepository;

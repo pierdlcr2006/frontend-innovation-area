@@ -1,6 +1,6 @@
 import type { UserProfile } from '@domain/entities/user';
-import type { IProfileRepository } from '@domain/repositories/IProfileRepository';
-import type { UpdateProfilePayload } from '@domain/repositories/inputs';
+import type { IProfileRepository } from '@application/ports/IProfileRepository';
+import type { UpdateProfilePayload } from '@application/dtos';
 
 export class GetProfile {
   private readonly profileRepository: IProfileRepository;

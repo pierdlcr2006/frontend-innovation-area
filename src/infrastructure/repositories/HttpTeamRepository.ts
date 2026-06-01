@@ -10,14 +10,14 @@ import type {
   TeamInvitationCandidate,
   TeamMember,
 } from '@domain/entities/team';
-import type { ITeamRepository } from '@domain/repositories/ITeamRepository';
+import type { ITeamRepository } from '@application/ports/ITeamRepository';
 import type {
   AdminTeamSearchParams,
   BulkInviteTeamMembersPayload,
   CreateTeamPayload,
   SearchUsersParams,
   UpdateTeamPayload,
-} from '@domain/repositories/inputs';
+} from '@application/dtos';
 
 function toQueryString(params: AdminTeamSearchParams | SearchUsersParams): string {
   const searchParams = new URLSearchParams();

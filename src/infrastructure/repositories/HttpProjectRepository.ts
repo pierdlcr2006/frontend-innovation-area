@@ -1,4 +1,4 @@
-import * as projectsApi from '../../features/admin/api/projectsApi';
+import * as projectsApi from '@infrastructure/api/projectsApi';
 import { getAccessToken } from './session';
 import type { PageResponse } from '@shared/pagination';
 import type {
@@ -20,8 +20,8 @@ import type {
   IProjectRepository,
   ProjectTeamCandidatesParams,
   RecordProjectKpiPayload,
-} from '@domain/repositories/IProjectRepository';
-import type { AddMemberPayload, AdminProjectSearchParams, CreateProjectPayload, UpdateProjectPayload } from '@domain/repositories/inputs';
+} from '@application/ports/IProjectRepository';
+import type { AddMemberPayload, AdminProjectSearchParams, CreateProjectPayload, UpdateProjectPayload } from '@application/dtos';
 
 /**
  * Implementación del contrato IProjectRepository. Delega en el módulo HTTP de

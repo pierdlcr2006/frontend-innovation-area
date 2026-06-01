@@ -3,7 +3,7 @@ import type {
   AccessRoleDetail,
   AccessRoleSummary,
 } from '@domain/entities/user';
-import type { IAccessRepository } from '@domain/repositories/IUserRepository';
+import type { IAccessRepository } from '@application/ports/IUserRepository';
 
 export class ListAccessRoles {
   private readonly repository: IAccessRepository;

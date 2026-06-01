@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import type { CurrentUser } from '@domain/entities/user';
-import type { AuthSessionResult as AuthResponse } from '@domain/repositories/IAuthRepository';
+import type { AuthSessionResult as AuthResponse } from '@application/ports/IAuthRepository';
 
 type AuthSession = AuthResponse & {
   expiresAt: number;

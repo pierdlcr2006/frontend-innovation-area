@@ -1,0 +1,44 @@
+import type { PageResponse } from '@shared/pagination';
+import type {
+  AdminProjectDetail,
+  AdminProjectMember,
+  AdminProjectStage,
+  AdminProjectSummary,
+  ProjectComment,
+  ProjectEvaluation,
+  ProjectKpi,
+  ProjectTimelineEvent,
+  ProjectDocument,
+} from '@domain/entities/project';
+import type { AdminTeamSummary } from '@domain/entities/team';
+import type { AddMemberPayload, AdminProjectSearchParams, CreateProjectPayload, UpdateProjectPayload } from '@application/dtos';
+
+export type AddProjectStagePayload = { name: string; description?: string; startDate?: string; endDate?: string; orderIndex: number };
+export type EvaluateProjectPayload = { score: number; feedback: string };
+export type RecordProjectKpiPayload = { name: string; targetValue: number; currentValue: number };
+export type AddProjectCommentPayload = { content: string };
+export type ProjectTeamCandidatesParams = { search?: string; campusCode?: string; tag?: string; page?: number; size?: number; sort?: string };
+
+export interface IProjectRepository {
+  searchProjects(params: AdminProjectSearchParams, signal?: AbortSignal): Promise<PageResponse<AdminProjectSummary>>;
+  getProjectById(projectId: string, signal?: AbortSignal): Promise<AdminProjectDetail>;
+  changeProjectStatus(projectId: string, status: string, reason?: string): Promise<AdminProjectSummary>;
+  createProject(payload: CreateProjectPayload): Promise<AdminProjectSummary>;
+  updateProject(projectId: string, payload: UpdateProjectPayload): Promise<AdminProjectSummary>;
+  deleteProject(projectId: string): Promise<void>;
+  listProjectStages(projectId: string, signal?: AbortSignal): Promise<AdminProjectStage[]>;
+  addProjectStage(projectId: string, payload: AddProjectStagePayload): Promise<AdminProjectStage>;
+  listProjectDocuments(projectId: string, signal?: AbortSignal): Promise<ProjectDocument[]>;
+  uploadProjectDocumentFile(projectId: string, file: File, documentType: string): Promise<ProjectDocument>;
+  deleteProjectDocument(projectId: string, documentId: string): Promise<void>;
+  evaluateProject(projectId: string, payload: EvaluateProjectPayload): Promise<ProjectEvaluation>;
+  listProjectEvaluations(projectId: string, signal?: AbortSignal): Promise<ProjectEvaluation[]>;
+  addProjectComment(projectId: string, payload: AddProjectCommentPayload): Promise<ProjectComment>;
+  getProjectTeamCandidates(projectId: string, params: ProjectTeamCandidatesParams, signal?: AbortSignal): Promise<PageResponse<AdminTeamSummary>>;
+  listProjectTimeline(projectId: string, signal?: AbortSignal): Promise<ProjectTimelineEvent[]>;
+  listProjectKpis(projectId: string, signal?: AbortSignal): Promise<ProjectKpi[]>;
+  recordProjectKpi(projectId: string, payload: RecordProjectKpiPayload): Promise<ProjectKpi>;
+  assignProjectMentor(projectId: string, mentorUserId: string): Promise<AdminProjectDetail>;
+  addProjectMember(projectId: string, payload: AddMemberPayload): Promise<AdminProjectMember>;
+  removeProjectMember(projectId: string, userId: string): Promise<void>;
+}

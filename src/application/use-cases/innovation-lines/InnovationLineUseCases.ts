@@ -1,6 +1,6 @@
 import type { InnovationLine } from '@domain/entities/project';
-import type { IInnovationLineRepository } from '@domain/repositories/IInnovationLineRepository';
-import type { CreateInnovationLinePayload } from '@domain/repositories/inputs';
+import type { IInnovationLineRepository } from '@application/ports/IInnovationLineRepository';
+import type { CreateInnovationLinePayload } from '@application/dtos';
 
 export class ListInnovationLines {
   private readonly repository: IInnovationLineRepository;
