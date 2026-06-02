@@ -300,9 +300,10 @@ export function Sidebar({ className, forceOpen = false, onItemClick, ...props }:
                 />
               </button>
 
-              <div style={{ maxHeight: (isExpanded && isAdminEventsOpen) ? 120 : 0, overflow: 'hidden', transition: 'max-height 300ms ease' }}>
+              <div style={{ maxHeight: (isExpanded && isAdminEventsOpen) ? 160 : 0, overflow: 'hidden', transition: 'max-height 300ms ease' }}>
                 <div className="ml-5.5 relative space-y-0.5 border-l border-[var(--border-default)] pb-2 pl-4 pt-1">
                   <TeamSubItem to="/admin/events" label="Creación de eventos" active={location.pathname === '/admin/events'} onClick={onItemClick} />
+                  <TeamSubItem to="/admin/events/editions" label="Ediciones" active={location.pathname === '/admin/events/editions'} onClick={onItemClick} />
                 </div>
               </div>
             </div>

@@ -93,10 +93,13 @@ export function AdminToolbar({
 
             <div data-tour={filtersTourId} className={cn(
               'flex flex-col gap-[var(--space-3)] sm:flex-row sm:items-center',
-              (isManyFilters && hasAction) ? 'sm:flex-1' : 'sm:shrink-0'
+              isManyFilters ? 'sm:flex-wrap sm:flex-1' : (hasAction ? 'sm:flex-1' : 'sm:shrink-0')
             )}>
               {filters.map((filter) => (
-                <div key={filter.ariaLabel} className="w-full sm:w-[180px] sm:shrink-0">
+                <div
+                  key={filter.ariaLabel}
+                  className={cn('w-full', isManyFilters ? 'sm:min-w-[150px] sm:flex-1' : 'sm:w-[180px] sm:shrink-0')}
+                >
                   <Select value={filter.value} onValueChange={filter.onChange}>
                     <SelectTrigger
                       aria-label={filter.ariaLabel}

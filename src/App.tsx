@@ -14,6 +14,7 @@ import { AdminProjectDocumentsPage } from './presentation/pages/admin/AdminProje
 import { AdminRoadmapPage } from './presentation/pages/admin/AdminRoadmapPage.tsx';
 import { AdminInnovationLinesPage } from './presentation/pages/admin/AdminInnovationLinesPage.tsx';
 import { AdminEventsPage } from './presentation/pages/admin/AdminEventsPage.tsx';
+import { AdminEventEditionsPage } from './presentation/pages/admin/AdminEventEditionsPage.tsx';
 import { AdminTeamsPage } from './presentation/pages/admin/AdminTeamsPage.tsx';
 import { AdminParticipantsPage } from './presentation/pages/admin/AdminParticipantsPage.tsx';
 import { ProjectsPage } from './presentation/pages/participant/ProjectsPage.tsx';
@@ -65,6 +66,7 @@ function App() {
               <Route path="/admin/teams/participants" element={<RoleGuard allowedProfiles={['admin']}><AdminParticipantsPage /></RoleGuard>} />
               <Route path="/admin/innovation-lines" element={<RoleGuard allowedProfiles={['admin']}><AdminInnovationLinesPage /></RoleGuard>} />
               <Route path="/admin/events" element={<RoleGuard allowedProfiles={['admin']}><AdminEventsPage /></RoleGuard>} />
+              <Route path="/admin/events/editions" element={<RoleGuard allowedProfiles={['admin']}><AdminEventEditionsPage /></RoleGuard>} />
               <Route path="/plan/cronograma" element={<CronogramaPage />} />
               <Route path="/plan/propuestas" element={<PropuestasPage />} />
               <Route path="/trayectoria" element={<TrayectoriaPage />} />

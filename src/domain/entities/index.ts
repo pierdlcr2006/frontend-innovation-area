@@ -40,7 +40,7 @@ export type {
   CertificateView,
 } from './participant-project';
 
-export type { InnovationEvent } from './event';
+export type { InnovationEvent, EventEdition, EventEditionEvent, EventEditionListItem } from './event';
 
 export type {
   KanbanLabel,

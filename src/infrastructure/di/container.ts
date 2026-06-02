@@ -88,7 +88,7 @@ import {
   AddProjectMember,
   RemoveProjectMember,
 } from '@application/use-cases/projects/ProjectUseCases';
-import { ListEvents, CreateEvent } from '@application/use-cases/events/EventUseCases';
+import { ListEvents, CreateEvent, SearchEventEditions, CreateEventEdition, ChangeEditionStatus } from '@application/use-cases/events/EventUseCases';
 
 // ── Repositorios concretos (infraestructura) ──
 const authRepository = new HttpAuthRepository();
@@ -178,6 +178,9 @@ export const container = {
   events: {
     list: new ListEvents(eventRepository),
     create: new CreateEvent(eventRepository),
+    searchEditions: new SearchEventEditions(eventRepository),
+    createEdition: new CreateEventEdition(eventRepository),
+    changeEditionStatus: new ChangeEditionStatus(eventRepository),
   },
 } as const;
 

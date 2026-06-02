@@ -166,3 +166,26 @@ export type CreateEventPayload = {
   name: string;
   description: string;
 };
+
+export type CreateEventEditionPayload = {
+  name: string;
+  year: number;
+  period: string;
+  startDate: string;
+  endDate: string;
+  status: string;
+};
+
+export type EventEditionSearchParams = {
+  eventId?: string;
+  eventType?: string;
+  status?: string;
+  period?: string;
+  year?: number;
+  activeOnly?: boolean;
+  includePast?: boolean;
+  search?: string;
+  page?: number;
+  size?: number;
+  sort?: string;
+};
