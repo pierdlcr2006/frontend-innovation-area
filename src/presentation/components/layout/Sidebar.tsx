@@ -15,7 +15,8 @@ import {
   ClipboardList,
   KeyRound,
   UserCog,
-  Layers3
+  Layers3,
+  CalendarDays
 } from 'lucide-react';
 import { cn } from '@shared/utils';
 import { MOCK_CONVOCATORIAS } from '@presentation/mocks/mockData';
@@ -55,6 +56,7 @@ export function Sidebar({ className, forceOpen = false, onItemClick, ...props }:
   const [isPostulacionesOpen, setIsPostulacionesOpen] = useState(false);
   const [isAdminProjectsOpen, setIsAdminProjectsOpen] = useState(() => location.pathname.startsWith('/admin/projects'));
   const [isAdminTeamsOpen,    setIsAdminTeamsOpen]    = useState(() => location.pathname.startsWith('/admin/teams'));
+  const [isAdminEventsOpen,   setIsAdminEventsOpen]   = useState(() => location.pathname.startsWith('/admin/events'));
   const [isEquipoOpen,        setIsEquipoOpen]        = useState(false);
   const [isSeguimientoOpen,   setIsSeguimientoOpen]   = useState(false);
   const [isAsesorOpen,        setIsAsesorOpen]        = useState(false);
@@ -256,6 +258,54 @@ export function Sidebar({ className, forceOpen = false, onItemClick, ...props }:
               isExpanded={isExpanded}
               onClick={onItemClick}
             />
+            <div className="flex flex-col">
+              <button
+                type="button"
+                onClick={(event) => {
+                  event.preventDefault();
+                  if (isExpanded) setIsAdminEventsOpen((current) => !current);
+                }}
+                title={!isExpanded ? 'Gestión de eventos' : undefined}
+                aria-expanded={isExpanded && isAdminEventsOpen}
+                className={cn(
+                  'mt-0.5 flex h-10 w-full cursor-pointer items-center rounded-xl text-sm font-medium transition-all',
+                  isExpanded ? 'gap-3 px-3' : 'justify-center',
+                  location.pathname.startsWith('/admin/events')
+                    ? 'bg-[var(--color-brand-100)] text-[var(--sidebar-item-active-text)]'
+                    : 'text-[var(--sidebar-item-text)] hover:bg-[var(--sidebar-item-hover-bg)] hover:text-[var(--text-primary)]'
+                )}
+              >
+                <span className="flex shrink-0 items-center justify-center" style={{ width: 20 }}>
+                  <CalendarDays size={20} />
+                </span>
+                <span
+                  className="flex-1 overflow-hidden whitespace-nowrap text-left"
+                  style={{
+                    opacity: isExpanded ? 1 : 0,
+                    maxWidth: isExpanded ? 160 : 0,
+                    transition: 'opacity 180ms ease, max-width 280ms ease',
+                  }}
+                >
+                  Gestión de eventos
+                </span>
+                <ChevronDown
+                  size={14}
+                  className="shrink-0"
+                  style={{
+                    display: isExpanded ? 'block' : 'none',
+                    opacity: isExpanded ? 1 : 0,
+                    transform: isAdminEventsOpen ? 'rotate(180deg)' : 'rotate(0deg)',
+                    transition: 'opacity 180ms ease, transform 280ms ease',
+                  }}
+                />
+              </button>
+
+              <div style={{ maxHeight: (isExpanded && isAdminEventsOpen) ? 120 : 0, overflow: 'hidden', transition: 'max-height 300ms ease' }}>
+                <div className="ml-5.5 relative space-y-0.5 border-l border-[var(--border-default)] pb-2 pl-4 pt-1">
+                  <TeamSubItem to="/admin/events" label="Creación de eventos" active={location.pathname === '/admin/events'} onClick={onItemClick} />
+                </div>
+              </div>
+            </div>
             <NavItem
               to="/admin/access"
               icon={<KeyRound size={20} />}

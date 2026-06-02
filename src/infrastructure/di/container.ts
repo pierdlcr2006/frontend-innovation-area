@@ -16,6 +16,7 @@ import { HttpUserRepository } from '@infrastructure/repositories/HttpUserReposit
 import { HttpAccessRepository } from '@infrastructure/repositories/HttpAccessRepository';
 import { HttpTeamRepository } from '@infrastructure/repositories/HttpTeamRepository';
 import { HttpProjectRepository } from '@infrastructure/repositories/HttpProjectRepository';
+import { HttpEventRepository } from '@infrastructure/repositories/HttpEventRepository';
 
 import {
   AuthenticateUser,
@@ -87,6 +88,7 @@ import {
   AddProjectMember,
   RemoveProjectMember,
 } from '@application/use-cases/projects/ProjectUseCases';
+import { ListEvents, CreateEvent } from '@application/use-cases/events/EventUseCases';
 
 // ── Repositorios concretos (infraestructura) ──
 const authRepository = new HttpAuthRepository();
@@ -96,6 +98,7 @@ const userRepository = new HttpUserRepository();
 const accessRepository = new HttpAccessRepository();
 const teamRepository = new HttpTeamRepository();
 const projectRepository = new HttpProjectRepository();
+const eventRepository = new HttpEventRepository();
 
 // ── Casos de uso (aplicación), agrupados por dominio ──
 export const container = {
@@ -171,6 +174,10 @@ export const container = {
     assignMentor: new AssignProjectMentor(projectRepository),
     addMember: new AddProjectMember(projectRepository),
     removeMember: new RemoveProjectMember(projectRepository),
+  },
+  events: {
+    list: new ListEvents(eventRepository),
+    create: new CreateEvent(eventRepository),
   },
 } as const;
 

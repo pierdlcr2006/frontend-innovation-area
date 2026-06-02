@@ -159,3 +159,10 @@ export type LoginCredentials = {
   email: string;
   password: string;
 };
+
+// ── Eventos de innovación ──
+export type CreateEventPayload = {
+  type: string;
+  name: string;
+  description: string;
+};

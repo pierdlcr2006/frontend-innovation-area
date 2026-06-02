@@ -1,12 +1,13 @@
 import { useEffect, useState, useMemo } from 'react';
-import { 
-  UsersRound, 
-  Shield, 
-  FolderKanban, 
-  Layers3, 
-  Eye, 
-  Pencil, 
-  Trash2 
+import {
+  UsersRound,
+  Shield,
+  FolderKanban,
+  Layers3,
+  CalendarDays,
+  Eye,
+  Pencil,
+  Trash2
 } from 'lucide-react';
 import { Badge } from '../ui/Badge';
 import { Switch } from '../ui/Switch';
@@ -356,7 +357,7 @@ function ProjectDates({ project, align = 'left' }: { project: AdminProjectSummar
 }
 
 type AdminTableProps = {
-  type: 'users' | 'teams' | 'projects' | 'innovation_lines';
+  type: 'users' | 'teams' | 'projects' | 'innovation_lines' | 'events';
   items: any[];
   isLoading: boolean;
   isCompact: boolean;
@@ -683,6 +684,44 @@ export function AdminTable({
             render: (line) => <InnovationLineStatusBadge active={line.active} />,
           },
         ];
+
+      case 'events':
+        return [
+          {
+            key: 'type',
+            header: 'Tipo',
+            render: (event) => (
+              <Badge variant="role" size="sm" appearance="soft">
+                {event.type || 'Evento'}
+              </Badge>
+            ),
+          },
+          {
+            key: 'name',
+            header: 'Nombre',
+            render: (event) => (
+              <p className="text-[length:var(--text-sm)] font-semibold text-[var(--text-primary)] break-words">
+                {event.name}
+              </p>
+            ),
+          },
+          {
+            key: 'description',
+            header: 'Descripción',
+            render: (event) => (
+              <p className="text-[length:var(--text-sm)] font-normal leading-5 text-[var(--text-secondary)]">
+                {event.description || 'Sin descripción registrada.'}
+              </p>
+            ),
+          },
+          {
+            key: 'status',
+            header: 'Estado',
+            headerClassName: 'text-right',
+            cellClassName: 'flex justify-end',
+            render: (event) => <InnovationLineStatusBadge active={event.active} />,
+          },
+        ];
     }
   }, [type, capabilities, onEdit, onView, onDelete, onStatusChange, isMutating]);
 
@@ -697,6 +736,8 @@ export function AdminTable({
         return '2fr 1fr 130px 130px 130px 140px';
       case 'innovation_lines':
         return '140px minmax(180px,1fr) minmax(220px,1.5fr) 110px';
+      case 'events':
+        return 'minmax(230px,0.9fr) minmax(190px,1.1fr) minmax(240px,1.8fr) 120px';
     }
   }, [type]);
 
@@ -740,6 +781,14 @@ export function AdminTable({
             icon={<Layers3 size={30} aria-hidden="true" />}
             title="Aún no hay líneas registradas"
             description="Crea la primera línea para clasificar los proyectos institucionales."
+          />
+        );
+      case 'events':
+        return (
+          <AdminEmptyState
+            icon={<CalendarDays size={30} aria-hidden="true" />}
+            title="Aún no hay eventos registrados"
+            description="Crea el primer evento de innovación para empezar a gestionarlos."
           />
         );
     }
@@ -882,6 +931,27 @@ export function AdminTable({
                 {item.code}
               </span>
               <p className="mt-0.5 text-[length:var(--text-sm)] font-bold text-[var(--text-primary)] break-words">
+                {item.name}
+              </p>
+            </div>
+            <InnovationLineStatusBadge active={item.active} />
+          </div>
+          {item.description && (
+            <p className="text-[length:var(--text-xs)] leading-relaxed text-[var(--text-secondary)] border-t border-[var(--border-subtle)] pt-[var(--space-3)]">
+              {item.description}
+            </p>
+          )}
+        </Card>
+      );
+    }
+
+    if (type === 'events') {
+      return (
+        <Card className="space-y-[var(--space-3)] border border-[var(--border-subtle)] bg-[var(--surface-base)] p-[var(--space-4)]">
+          <div className="flex items-start justify-between gap-[var(--space-3)]">
+            <div className="min-w-0 flex-1">
+              <Badge variant="role" size="sm" appearance="soft">{item.type || 'Evento'}</Badge>
+              <p className="mt-1 text-[length:var(--text-sm)] font-bold text-[var(--text-primary)] break-words">
                 {item.name}
               </p>
             </div>

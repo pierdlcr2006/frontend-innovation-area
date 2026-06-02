@@ -157,7 +157,7 @@ function parseTags(value: string) {
 interface AdminFormModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  type: 'user' | 'team' | 'project' | 'innovation_line' | 'stage';
+  type: 'user' | 'team' | 'project' | 'innovation_line' | 'stage' | 'event';
   initialData?: any;
   isSaving: boolean;
   
@@ -201,6 +201,7 @@ export function AdminFormModal({
     endDate: getTodayDate(),
   });
   const [lineValues, setLineValues] = useState({ code: '', name: '', description: '' });
+  const [eventValues, setEventValues] = useState({ type: '', name: '', description: '' });
   const [stageValues, setStageValues] = useState({
     name: '',
     description: '',
@@ -245,6 +246,12 @@ export function AdminFormModal({
           name: initialData?.name ?? '',
           description: initialData?.description ?? '',
         });
+      } else if (type === 'event') {
+        setEventValues({
+          type: initialData?.type ?? '',
+          name: initialData?.name ?? '',
+          description: initialData?.description ?? '',
+        });
       } else if (type === 'stage') {
         setStageValues({
           name: initialData?.name ?? '',
@@ -280,8 +287,15 @@ export function AdminFormModal({
         endDate: submitted && !stageValues.endDate ? 'Ingresa una fecha de fin.' : '',
       };
     }
+    if (type === 'event') {
+      return {
+        type: submitted && !eventValues.type.trim() ? 'Ingresa un tipo de evento.' : '',
+        name: submitted && !eventValues.name.trim() ? 'Ingresa un nombre.' : '',
+        description: submitted && !eventValues.description.trim() ? 'Ingresa una descripción.' : '',
+      };
+    }
     return {};
-  }, [teamValues, lineValues, stageValues, submitted, type]);
+  }, [teamValues, lineValues, stageValues, eventValues, submitted, type]);
 
   const hasErrors = Object.values(errors).some(Boolean);
 
@@ -374,6 +388,19 @@ export function AdminFormModal({
         if (result !== null) {
           onOpenChange(false);
         }
+      } else if (type === 'event') {
+        if (hasErrors || !eventValues.type.trim() || !eventValues.name.trim() || !eventValues.description.trim()) return;
+
+        const payload = {
+          type: eventValues.type.trim().toUpperCase(),
+          name: eventValues.name.trim(),
+          description: eventValues.description.trim(),
+        };
+
+        const result = await onSubmit(payload, initialData?.id);
+        if (result !== null) {
+          onOpenChange(false);
+        }
       } else if (type === 'stage') {
         const { name, description, startDate, endDate, orderIndex } = stageValues;
         if (!name || !startDate || !endDate || orderIndex === undefined) return;
@@ -430,6 +457,12 @@ export function AdminFormModal({
         return {
           title: 'Crear línea de innovación',
           description: 'Registra el código, nombre y descripción que usarán los proyectos para su clasificación.',
+          sizeClass: 'max-w-[620px]',
+        };
+      case 'event':
+        return {
+          title: isEdit ? 'Editar evento' : 'Crear evento de innovación',
+          description: 'Registra el tipo, nombre y descripción del evento de innovación.',
           sizeClass: 'max-w-[620px]',
         };
       case 'stage':
@@ -681,6 +714,51 @@ export function AdminFormModal({
       );
     }
 
+    if (type === 'event') {
+      const setField = (field: string, val: any) => {
+        setEventValues((current) => ({ ...current, [field]: val }));
+      };
+      return (
+        <div className="grid grid-cols-1 gap-[var(--space-4)]">
+          <div data-modal-step>
+            <Input
+              label="Tipo"
+              value={eventValues.type}
+              onChange={(e) => setField('type', e.target.value.toUpperCase())}
+              placeholder="Ej: HACKATHON, INNOVATION_CHALLENGE, PITCH_COMPETITION"
+              error={errors.type}
+              labelClassName="font-semibold"
+              className="h-[46px] rounded-[var(--radius-md)] border-[var(--border-default)] bg-[var(--surface-base)] text-[length:var(--text-sm)] shadow-[var(--shadow-xs)] placeholder:text-[var(--text-muted)]"
+            />
+          </div>
+
+          <div data-modal-step>
+            <Input
+              label="Nombre"
+              value={eventValues.name}
+              onChange={(e) => setField('name', e.target.value)}
+              placeholder="Nombre del evento"
+              error={errors.name}
+              labelClassName="font-semibold"
+              className="h-[46px] rounded-[var(--radius-md)] border-[var(--border-default)] bg-[var(--surface-base)] text-[length:var(--text-sm)] shadow-[var(--shadow-xs)] placeholder:text-[var(--text-muted)]"
+            />
+          </div>
+
+          <div data-modal-step>
+            <Textarea
+              label="Descripción"
+              value={eventValues.description}
+              onChange={(e) => setField('description', e.target.value)}
+              placeholder="Describe el evento de innovación"
+              error={errors.description}
+              labelClassName="font-semibold"
+              className="min-h-[46px] rounded-[var(--radius-md)] border-[var(--border-default)] bg-[var(--surface-base)] py-[var(--space-3)] text-[length:var(--text-sm)] shadow-[var(--shadow-xs)] placeholder:text-[var(--text-muted)]"
+            />
+          </div>
+        </div>
+      );
+    }
+
     if (type === 'stage') {
       const setField = (field: string, val: any) => {
         setStageValues((current) => ({ ...current, [field]: val }));
@@ -796,6 +874,9 @@ export function AdminFormModal({
     } else if (type === 'innovation_line') {
       label = 'Crear línea';
       IconComponent = Plus;
+    } else if (type === 'event') {
+      label = isEdit ? 'Guardar evento' : 'Crear evento';
+      IconComponent = isEdit ? Save : Plus;
     } else if (type === 'stage') {
       label = isEdit ? 'Guardar Cambios' : 'Añadir Etapa';
       IconComponent = isEdit ? Save : Plus;
