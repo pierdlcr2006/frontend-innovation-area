@@ -1,6 +1,7 @@
 import { ApiClientError } from '@shared/errors';
 export { ApiClientError } from '@shared/errors';
 import env from '@infrastructure/config/env';
+import { useAuthStore } from '@infrastructure/store/useAuthStore';
 
 type ApiEnvelope<T> = {
   success: boolean;
@@ -53,6 +54,12 @@ export async function apiRequest<T>(path: string, options: ApiRequestOptions = {
 
   if (!response.ok) {
     const errorPayload = payload as ApiErrorEnvelope | null;
+
+    // Token expirado / no autorizado: limpiar la sesión. El AuthGuard detecta la
+    // ausencia de sesión y redirige a /login (sin mostrar datos de relleno).
+    if (response.status === 401 && useAuthStore.getState().session) {
+      useAuthStore.getState().clearSession();
+    }
 
     throw new ApiClientError(
       errorPayload?.message ?? 'No pudimos completar la solicitud.',

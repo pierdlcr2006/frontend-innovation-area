@@ -15,7 +15,7 @@ export function AdminDashboardPage() {
     roles,
     rolePermissionsCount,
     isLoading,
-    usingMockData,
+    error,
     isUpdating,
     reload: loadDashboardData,
     changeStatus: handleStatusChange,
@@ -62,11 +62,10 @@ export function AdminDashboardPage() {
       ]}
     >
       <StaggerList className="flex flex-col gap-[var(--space-8)] pb-12" stagger={0.06}>
-        {usingMockData && (
+        {error && (
           <FeedbackAlert
             type="error"
-            message="Modo demostración local: la conexión con el backend no está disponible. Mostrando datos ficticios interactivos de auditoría."
-            className="border-[var(--color-warning)] bg-[var(--color-warning-bg)] text-[var(--color-warning)]"
+            message={error}
           />
         )}
 

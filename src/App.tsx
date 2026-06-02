@@ -30,6 +30,7 @@ import { PropuestasPage } from './presentation/pages/participant/PropuestasPage.
 import { CronogramaPage } from './presentation/pages/participant/CronogramaPage.tsx';
 import { TrayectoriaPage } from './presentation/pages/participant/TrayectoriaPage.tsx';
 import { UserProfilePage } from './presentation/pages/profile/UserProfilePage.tsx';
+import { NotFoundPage } from './presentation/pages/NotFoundPage.tsx';
 
 /**
  * App — Root routing.
@@ -82,6 +83,9 @@ function App() {
 
           {/* Root redirect */}
           <Route path="/" element={<Navigate to="/login" replace />} />
+
+          {/* Catch-all 404 */}
+          <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </div>
     </Router>

@@ -1,6 +1,5 @@
-/* src/lib/mockData.ts */
+/* src/presentation/mocks/mockData.ts */
 import type { Milestone } from '../components/projects/ProjectMilestoneTimeline';
-import type { AccessRoleSummary, UserSummary } from '@domain';
 
 export interface Deliverable {
   id: string;
@@ -129,28 +128,6 @@ export const MOCK_CONVOCATORIAS: Convocatoria[] = [
     category: 'Educación'
   }
 ];
-
-export const MOCK_ADMIN_USERS_FALLBACK: UserSummary[] = [
-  { id: 'usr-1', fullName: 'Javier Montenegro', institutionalEmail: 'j.montenegro@tecsup.edu.pe', userType: 'TEACHER', status: 'PENDING', roles: ['TEACHER'] },
-  { id: 'usr-2', fullName: 'Mariana Rosales', institutionalEmail: 'mariana.rosales@tecsup.edu.pe', userType: 'STUDENT', status: 'PENDING', roles: ['STUDENT'] },
-  { id: 'usr-3', fullName: 'Roberto Lizarzaburu', institutionalEmail: 'r.lizarzaburu@tecsup.edu.pe', userType: 'COORDINATOR', status: 'PENDING', roles: ['COORDINATOR'] },
-  { id: 'usr-4', fullName: 'Ana García', institutionalEmail: 'ana.garcia@tecsup.edu.pe', userType: 'COORDINATOR', status: 'ACTIVE', roles: ['COORDINATOR'] },
-  { id: 'usr-5', fullName: 'Administrador CDI', institutionalEmail: 'admin@tecsup.edu.pe', userType: 'ADMIN', status: 'ACTIVE', roles: ['ADMIN'] },
-];
-
-export const MOCK_ADMIN_ROLES_FALLBACK: AccessRoleSummary[] = [
-  { code: 'ADMIN', name: 'Administrador', active: true, description: 'Acceso total a la configuración y auditoría' },
-  { code: 'COORDINATOR', name: 'Coordinador', active: true, description: 'Gestión operativa de convocatorias y proyectos' },
-  { code: 'TEACHER', name: 'Docente', active: true, description: 'Evaluación y asesoramiento técnico' },
-  { code: 'STUDENT', name: 'Participante', active: true, description: 'Acceso a postulaciones y diario de proyectos' },
-];
-
-export const MOCK_ADMIN_ROLE_PERMISSIONS_COUNT_FALLBACK: Record<string, number> = {
-  ADMIN: 24,
-  COORDINATOR: 14,
-  TEACHER: 8,
-  STUDENT: 6,
-};
 
 export const MOCK_PROJECTS_DETAIL: Record<string, ProjectData> = {
   '1': {

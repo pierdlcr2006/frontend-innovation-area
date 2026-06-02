@@ -1,10 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { useAuthStore } from '@infrastructure/store/useAuthStore';
-import {
-  MOCK_ADMIN_ROLE_PERMISSIONS_COUNT_FALLBACK,
-  MOCK_ADMIN_ROLES_FALLBACK,
-  MOCK_ADMIN_USERS_FALLBACK,
-} from '@presentation/mocks/mockData';
+import { ApiClientError } from '@shared/errors';
 import { container } from '@infrastructure/di/container';
 import type { AccessRoleSummary, UserStatus, UserSummary } from '@domain';
 
@@ -13,41 +8,35 @@ type DashboardState = {
   roles: AccessRoleSummary[];
   rolePermissionsCount: Record<string, number>;
   isLoading: boolean;
-  usingMockData: boolean;
+  error: string | null;
 };
 
 const DEFAULT_ROLE_PERMISSIONS = 12;
 
+function getErrorMessage(error: unknown): string {
+  if (error instanceof ApiClientError) return error.message;
+  if (error instanceof Error) return error.message;
+  return 'No pudimos cargar la información del panel.';
+}
+
 /**
- * Use-case hook del dashboard admin: carga usuarios + roles + conteo de
- * permisos (con fallback a datos mock) y orquesta el cambio de estado de
- * usuario. La página sólo compone presentación y estado de UI (tabs/búsqueda).
+ * Use-case hook del dashboard admin: carga usuarios + roles + conteo de permisos
+ * desde el backend y orquesta el cambio de estado de usuario. Sin datos mock: si
+ * la sesión expira, el cliente HTTP la limpia y el AuthGuard redirige a /login.
  */
 export function useAdminDashboard() {
-  const accessToken = useAuthStore((state) => state.session?.accessToken ?? null);
   const [state, setState] = useState<DashboardState>({
     users: [],
     roles: [],
     rolePermissionsCount: {},
     isLoading: true,
-    usingMockData: false,
+    error: null,
   });
   const [isUpdating, setIsUpdating] = useState<string | null>(null);
 
   const loadDashboardData = useCallback(
     async (signal?: AbortSignal) => {
-      if (!accessToken) {
-        setState({
-          users: MOCK_ADMIN_USERS_FALLBACK,
-          roles: MOCK_ADMIN_ROLES_FALLBACK,
-          rolePermissionsCount: MOCK_ADMIN_ROLE_PERMISSIONS_COUNT_FALLBACK,
-          isLoading: false,
-          usingMockData: true,
-        });
-        return;
-      }
-
-      setState((current) => ({ ...current, isLoading: true }));
+      setState((current) => ({ ...current, isLoading: true, error: null }));
 
       try {
         const usersPage = await container.users.search.execute({ size: 100, sort: 'lastName,asc' }, signal);
@@ -75,21 +64,20 @@ export function useAdminDashboard() {
           roles: fetchedRoles,
           rolePermissionsCount: counts,
           isLoading: false,
-          usingMockData: false,
+          error: null,
         });
       } catch (error) {
-        console.warn('Could not load backend data. Falling back to local demonstration data.', error);
         if (signal?.aborted) return;
         setState({
-          users: MOCK_ADMIN_USERS_FALLBACK,
-          roles: MOCK_ADMIN_ROLES_FALLBACK,
-          rolePermissionsCount: MOCK_ADMIN_ROLE_PERMISSIONS_COUNT_FALLBACK,
+          users: [],
+          roles: [],
+          rolePermissionsCount: {},
           isLoading: false,
-          usingMockData: true,
+          error: getErrorMessage(error),
         });
       }
     },
-    [accessToken],
+    [],
   );
 
   useEffect(() => {
@@ -102,23 +90,15 @@ export function useAdminDashboard() {
     async (userId: string, nextStatus: UserStatus) => {
       setIsUpdating(userId);
       try {
-        if (state.usingMockData) {
-          await new Promise((resolve) => window.setTimeout(resolve, 600));
-          setState((current) => ({
-            ...current,
-            users: current.users.map((user) => (user.id === userId ? { ...user, status: nextStatus } : user)),
-          }));
-        } else {
-          await container.users.changeStatus.execute(userId, nextStatus);
-          await loadDashboardData();
-        }
+        await container.users.changeStatus.execute(userId, nextStatus);
+        await loadDashboardData();
       } catch (error) {
         console.error('Error changing status:', error);
       } finally {
         setIsUpdating(null);
       }
     },
-    [accessToken, state.usingMockData, loadDashboardData],
+    [loadDashboardData],
   );
 
   return {
@@ -126,7 +106,7 @@ export function useAdminDashboard() {
     roles: state.roles,
     rolePermissionsCount: state.rolePermissionsCount,
     isLoading: state.isLoading,
-    usingMockData: state.usingMockData,
+    error: state.error,
     isUpdating,
     reload: () => loadDashboardData(),
     changeStatus,
