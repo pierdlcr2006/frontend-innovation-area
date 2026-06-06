@@ -21,6 +21,7 @@ import { HttpIntelligenceRepository } from '@infrastructure/repositories/HttpInt
 
 import {
   AuthenticateUser,
+  RefreshSession,
   ExchangeOAuthCode,
   LogoutUser,
   GetCurrentUser,
@@ -114,6 +115,7 @@ const intelligenceRepository = new HttpIntelligenceRepository();
 export const container = {
   auth: {
     authenticate: new AuthenticateUser(authRepository),
+    refresh: new RefreshSession(authRepository),
     exchangeOAuthCode: new ExchangeOAuthCode(authRepository),
     logout: new LogoutUser(authRepository),
     getCurrentUser: new GetCurrentUser(authRepository),

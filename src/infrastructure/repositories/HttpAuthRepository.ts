@@ -1,4 +1,6 @@
 import { apiRequest, getApiUrl } from '@infrastructure/api/httpClient';
+import { refreshSession } from '@infrastructure/api/sessionRefresh';
+import { ApiClientError } from '@shared/errors';
 import type { CurrentUser } from '@domain/entities/user';
 import type { AuthSessionResult, IAuthRepository } from '@application/ports/IAuthRepository';
 import type { LoginCredentials } from '@application/dtos';
@@ -16,11 +18,14 @@ export class HttpAuthRepository implements IAuthRepository {
     });
   }
 
-  refresh(refreshToken: string): Promise<AuthSessionResult> {
-    return apiRequest<AuthSessionResult>('/v1/auth/refresh', {
-      method: 'POST',
-      body: { refreshToken },
-    });
+  async refresh(refreshToken: string): Promise<AuthSessionResult> {
+    // Delegado al coordinador single-flight para compartir una única petición de
+    // refresco con el interceptor del httpClient (evita rotaciones en paralelo).
+    const session = await refreshSession(refreshToken);
+    if (!session) {
+      throw new ApiClientError('No se pudo refrescar la sesión.', 401);
+    }
+    return session;
   }
 
   exchangeOAuth2Code(code: string): Promise<AuthSessionResult> {
@@ -34,6 +39,7 @@ export class HttpAuthRepository implements IAuthRepository {
     return apiRequest<void>('/v1/auth/logout', {
       method: 'POST',
       accessToken,
+      skipAuthRefresh: true,
       body: { refreshToken },
     });
   }

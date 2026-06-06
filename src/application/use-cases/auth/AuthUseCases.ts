@@ -13,6 +13,17 @@ export class AuthenticateUser {
   }
 }
 
+// Caso de uso: refrescar la sesión (rotar refresh token y emitir nuevo access).
+export class RefreshSession {
+  private readonly authRepository: IAuthRepository;
+  constructor(authRepository: IAuthRepository) {
+    this.authRepository = authRepository;
+  }
+  execute(refreshToken: string): Promise<AuthSessionResult> {
+    return this.authRepository.refresh(refreshToken);
+  }
+}
+
 // Caso de uso: intercambiar el código OAuth2 por una sesión.
 export class ExchangeOAuthCode {
   private readonly authRepository: IAuthRepository;

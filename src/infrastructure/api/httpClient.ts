@@ -2,6 +2,7 @@ import { ApiClientError } from '@shared/errors';
 export { ApiClientError } from '@shared/errors';
 import env from '@infrastructure/config/env';
 import { useAuthStore } from '@infrastructure/store/useAuthStore';
+import { refreshSession } from '@infrastructure/api/sessionRefresh';
 
 type ApiEnvelope<T> = {
   success: boolean;
@@ -18,6 +19,8 @@ type ApiErrorEnvelope = {
 type ApiRequestOptions = Omit<RequestInit, 'body'> & {
   body?: unknown;
   accessToken?: string | null;
+  /** Desactiva el refresco automático de sesión (para /auth/login, /auth/refresh, etc.). */
+  skipAuthRefresh?: boolean;
 };
 
 
@@ -38,25 +41,55 @@ async function parseJson<T>(response: Response): Promise<T | null> {
 }
 
 export async function apiRequest<T>(path: string, options: ApiRequestOptions = {}): Promise<T> {
-  const { body, accessToken, headers, ...requestOptions } = options;
-  const response = await fetch(`${API_BASE_URL}${path}`, {
-    ...requestOptions,
-    headers: {
-      Accept: 'application/json',
-      ...(body ? { 'Content-Type': 'application/json' } : {}),
-      ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
-      ...headers,
-    },
-    body: body ? JSON.stringify(body) : undefined,
-  });
+  const { body, accessToken, headers, skipAuthRefresh = false, ...requestOptions } = options;
+
+  // Solo intervienen refrescos en peticiones autenticadas (con accessToken).
+  const isAuthenticatedRequest = Boolean(accessToken) && !skipAuthRefresh;
+
+  // (B) Pre-emptivo: si la sesión sigue activa pero el access token está por
+  // expirar (ventana de seguridad), refrescar ANTES de enviar para evitar el 401.
+  let token = accessToken;
+  if (isAuthenticatedRequest) {
+    const store = useAuthStore.getState();
+    if (store.session && store.isAccessTokenExpired()) {
+      await refreshSession();
+      token = useAuthStore.getState().session?.accessToken ?? token;
+    }
+  }
+
+  const sendRequest = (authToken?: string | null) =>
+    fetch(`${API_BASE_URL}${path}`, {
+      ...requestOptions,
+      headers: {
+        Accept: 'application/json',
+        ...(body ? { 'Content-Type': 'application/json' } : {}),
+        ...(authToken ? { Authorization: `Bearer ${authToken}` } : {}),
+        ...headers,
+      },
+      body: body ? JSON.stringify(body) : undefined,
+    });
+
+  let response = await sendRequest(token);
+
+  // (A) Reactivo: 401 con sesión activa → intentar refrescar (single-flight) y
+  // reintentar la petición original UNA vez con el nuevo token. Solo si el
+  // refresco falla se cierra la sesión.
+  if (response.status === 401 && isAuthenticatedRequest && useAuthStore.getState().session) {
+    const refreshed = await refreshSession();
+    if (refreshed?.accessToken) {
+      response = await sendRequest(refreshed.accessToken);
+    } else {
+      useAuthStore.getState().clearSession();
+    }
+  }
 
   const payload = await parseJson<ApiEnvelope<T> | ApiErrorEnvelope>(response);
 
   if (!response.ok) {
     const errorPayload = payload as ApiErrorEnvelope | null;
 
-    // Token expirado / no autorizado: limpiar la sesión. El AuthGuard detecta la
-    // ausencia de sesión y redirige a /login (sin mostrar datos de relleno).
+    // 401 persistente tras el intento de refresco: limpiar la sesión. El
+    // AuthGuard detecta la ausencia de sesión y redirige a /login.
     if (response.status === 401 && useAuthStore.getState().session) {
       useAuthStore.getState().clearSession();
     }
