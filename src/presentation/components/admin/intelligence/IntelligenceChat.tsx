@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
+import { useGSAP } from '@gsap/react';
+import { gsap } from '@infrastructure/config/gsapConfig';
 import { useMediaQuery } from 'react-responsive';
 import { isMobile, isTablet } from 'react-device-detect';
 import { Database, MessagesSquare, Sparkles, PanelLeft, PanelLeftClose } from 'lucide-react';
@@ -35,7 +37,20 @@ export function IntelligenceChat({ projectId, projectName }: IntelligenceChatPro
   const [showSessionsOnMobile, setShowSessionsOnMobile] = useState(false);
   const [isHistoryOpen, setIsHistoryOpen] = useState(true);
 
+  const rootRef = useRef<HTMLDivElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
+  // Cantidad previa de mensajes: para bajar al fondo SOLO cuando se carga la
+  // conversación o el usuario envía un mensaje, nunca durante el streaming.
+  const prevMessageCountRef = useRef(0);
+
+  // Animación de entrada del main (aparición = "desaparición a la inversa").
+  useGSAP(() => {
+    if (!rootRef.current) return;
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    gsap.from(rootRef.current, prefersReduced
+      ? { opacity: 0, duration: 0.08, clearProps: 'all' }
+      : { opacity: 0, scale: 0.96, y: 12, duration: 0.45, ease: 'power3.out', clearProps: 'all' });
+  }, { scope: rootRef });
 
   useEffect(() => {
     if (chat.error) setFeedback({ type: 'error', message: chat.error });
@@ -47,10 +62,22 @@ export function IntelligenceChat({ projectId, projectName }: IntelligenceChatPro
     return () => window.clearTimeout(timer);
   }, [feedback]);
 
+  // Scroll libre: NO hay auto-seguimiento durante la respuesta. Solo se baja al
+  // fondo al cargar la conversación o cuando el usuario envía un mensaje; mientras
+  // la IA escribe, el usuario controla el scroll por completo.
   useEffect(() => {
     const el = scrollRef.current;
-    if (el) el.scrollTop = el.scrollHeight;
-  }, [chat.messages, chat.displayedStreamingContent]);
+    if (!el) return;
+    const count = chat.messages.length;
+    const prev = prevMessageCountRef.current;
+    prevMessageCountRef.current = count;
+    if (count <= prev) return;
+    const isInitialLoad = prev === 0;
+    const lastIsUser = chat.messages[count - 1]?.role === 'USER';
+    if (isInitialLoad || lastIsUser) {
+      el.scrollTop = el.scrollHeight;
+    }
+  }, [chat.messages]);
 
   const ask = (question: string) => {
     const clean = question.trim();
@@ -144,7 +171,7 @@ export function IntelligenceChat({ projectId, projectName }: IntelligenceChatPro
         <FeedbackAlert type={feedback.type} message={feedback.message} onDismiss={() => setFeedback(null)} />
       )}
 
-      <div className="flex h-[calc(100dvh-12rem)] min-h-[520px] w-full gap-[var(--space-4)] overflow-hidden">
+      <div ref={rootRef} className="flex h-[calc(100dvh-12rem)] min-h-[520px] w-full gap-[var(--space-4)] overflow-hidden">
         <section
           className={cn(
             'relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-[var(--radius-xl)] border border-[var(--border-default)]/30 bg-[var(--surface-base)]/40 shadow-[var(--shadow-card)] backdrop-blur-md transition-all duration-300',
