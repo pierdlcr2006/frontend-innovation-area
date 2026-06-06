@@ -80,31 +80,37 @@ export function Sidebar({ className, forceOpen = false, onItemClick, ...props }:
       {...props}
     >
       {/* ══════════════ LOGO AREA ══════════════ */}
-      <div className="h-20 flex items-center justify-center shrink-0 border-b border-[var(--border-subtle)] px-4 overflow-hidden">
+      <div className={cn(
+        'h-24 flex items-center shrink-0 border-b border-[var(--border-subtle)] overflow-hidden',
+        isExpanded ? 'justify-start pl-5 pr-4' : 'justify-center px-4',
+      )}>
         {/* logo-2.png: ícono solo — visible cuando colapsado */}
         <img
           src="/logo-2.png"
           alt="CDI"
           className="shrink-0 object-contain"
           style={{
-            height: 51,
-            width:  44,
+            height: 56,
+            width:  'auto',
             opacity:    isExpanded ? 0 : 1,
             position:   isExpanded ? 'absolute' : 'relative',
             transition: 'opacity 180ms ease',
             pointerEvents: 'none',
           }}
         />
-        {/* logo.png: logo completo — visible cuando expandido */}
+        {/* logo.png: logo completo — visible cuando expandido (misma altura que el colapsado) */}
         <img
           src="/logo.png"
           alt="CDI Logo completo"
           className="object-contain"
           style={{
-            height:   'auto',
-            maxHeight: 300,
+            height:   65,
+            maxHeight: 65,
             width:    isExpanded ? 'auto' : 0,
-            maxWidth: isExpanded ? 300 : 0,
+            maxWidth: isExpanded ? 340 : 0,
+            // Compensa el padding interno del PNG para alinear su ícono con la
+            // columna de iconos del nav (ajustable si hace falta más/menos).
+            marginLeft: isExpanded ? -14 : 0,
             opacity:  isExpanded ? 1 : 0,
             transition: 'opacity 220ms ease 60ms, max-width 280ms cubic-bezier(0.4,0,0.2,1)',
             overflow: 'hidden',
