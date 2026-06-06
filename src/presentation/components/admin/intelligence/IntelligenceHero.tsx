@@ -1,5 +1,6 @@
 import { type ReactNode } from 'react';
 import { IntelligenceComposer } from './IntelligenceComposer';
+import { TypewriterHeroTitle } from './TypewriterHeroTitle';
 
 interface IntelligenceHeroProps {
   value: string;
@@ -47,19 +48,8 @@ export function IntelligenceHero({
           }}
         />
 
-        {/* Título principal con palabra en cursiva y degradado de azul de marca */}
-        <h1 className="text-center text-4xl font-extrabold leading-tight tracking-[var(--tracking-tight)] text-[var(--text-primary)] md:text-5xl lg:text-6xl max-w-[800px]">
-          ¿Qué vas a{' '}
-          <span className="bg-gradient-to-r from-[var(--color-brand-500)] to-[var(--color-brand-600)] bg-clip-text italic text-transparent">
-            analizar
-          </span>{' '}
-          hoy?
-        </h1>
-
-        {/* Subtítulo */}
-        <p className="mt-[var(--space-3)] max-w-[540px] text-center text-sm font-semibold text-[var(--text-secondary)] md:text-base leading-relaxed">
-          Analiza los formatos y ahorra tiempo de una forma eficiente.
-        </p>
+        {/* Título + subtítulo con efecto de escritura (aislado para evitar lag) */}
+        <TypewriterHeroTitle />
 
         {/* Caja del Composer */}
         <div className="mt-8 w-full">

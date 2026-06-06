@@ -3,7 +3,7 @@ import { useGSAP } from '@gsap/react';
 import { gsap } from '@infrastructure/config/gsapConfig';
 import { useMediaQuery } from 'react-responsive';
 import { isMobile, isTablet } from 'react-device-detect';
-import { Database, MessagesSquare, Sparkles, PanelLeft, PanelLeftClose } from 'lucide-react';
+import { Database, MessagesSquare, PanelLeft, PanelLeftClose } from 'lucide-react';
 import { Button } from '../../ui/Button';
 import { Spinner } from '../../ui/Spinner';
 import { FeedbackAlert } from '../../ui/FeedbackAlert';
@@ -35,7 +35,7 @@ export function IntelligenceChat({ projectId, projectName }: IntelligenceChatPro
   const [feedback, setFeedback] = useState<FeedbackState>(null);
   const [isKnowledgeOpen, setIsKnowledgeOpen] = useState(false);
   const [showSessionsOnMobile, setShowSessionsOnMobile] = useState(false);
-  const [isHistoryOpen, setIsHistoryOpen] = useState(true);
+  const [isHistoryOpen, setIsHistoryOpen] = useState(false);
 
   const rootRef = useRef<HTMLDivElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -99,19 +99,6 @@ export function IntelligenceChat({ projectId, projectName }: IntelligenceChatPro
   const hasConversation = chat.messages.length > 0 || chat.isStreaming;
   const placeholder = '¿Qué quieres saber sobre este proyecto de innovación?';
 
-  // Chip de alcance de solo lectura con el proyecto fijado.
-  const projectChip = (
-    <div
-      className="inline-flex h-9 max-w-[230px] items-center gap-2 rounded-full border border-[var(--border-default)] bg-[var(--surface-subtle)] px-3"
-      title={projectName || undefined}
-    >
-      <Sparkles size={14} className="shrink-0 text-[var(--color-accent-600)]" aria-hidden="true" />
-      <span className="truncate text-[length:var(--text-xs)] font-bold text-[var(--text-primary)]">
-        {projectName || 'Proyecto'}
-      </span>
-    </div>
-  );
-
   const scopeControls = (
     <>
       {isNarrow && (
@@ -126,7 +113,6 @@ export function IntelligenceChat({ projectId, projectName }: IntelligenceChatPro
           <span className="hidden sm:inline">Conversaciones</span>
         </Button>
       )}
-      {projectChip}
       <Button
         type="button"
         variant="ghost"
@@ -140,29 +126,17 @@ export function IntelligenceChat({ projectId, projectName }: IntelligenceChatPro
     </>
   );
 
-  const historyButton = !isNarrow ? (
-    <Button
+  // Botón-icono de historial (sin tooltip) al estilo de las acciones de tabla.
+  const historyIcon = isNarrow ? <PanelLeft size={16} aria-hidden="true" /> : (isHistoryOpen ? <PanelLeftClose size={16} aria-hidden="true" /> : <PanelLeft size={16} aria-hidden="true" />);
+  const historyButton = (
+    <button
       type="button"
-      variant="ghost"
-      size="sm"
-      onClick={() => setIsHistoryOpen((open) => !open)}
-      className="min-h-9 gap-1.5 rounded-full border border-[var(--border-default)] bg-[var(--surface-base)] px-3 py-1 normal-case text-[var(--text-secondary)] shadow-[var(--shadow-xs)] transition-all hover:bg-[var(--surface-subtle)] hover:text-[var(--text-primary)] cursor-pointer"
-      title={isHistoryOpen ? 'Ocultar historial' : 'Mostrar historial'}
+      onClick={() => (isNarrow ? setShowSessionsOnMobile(true) : setIsHistoryOpen((open) => !open))}
+      aria-label="Historial"
+      className="flex min-h-[40px] min-w-[40px] cursor-pointer items-center justify-center rounded-full border border-transparent bg-[var(--surface-subtle)] text-[var(--text-primary)] shadow-[var(--shadow-xs)] transition-all hover:bg-[var(--color-brand-100)]"
     >
-      {isHistoryOpen ? <PanelLeftClose size={15} /> : <PanelLeft size={15} />}
-      <span className="hidden md:inline text-xs font-semibold">Historial</span>
-    </Button>
-  ) : (
-    <Button
-      type="button"
-      variant="ghost"
-      size="sm"
-      onClick={() => setShowSessionsOnMobile(true)}
-      className="min-h-9 gap-1.5 rounded-full border border-[var(--border-default)] bg-[var(--surface-base)] px-3 py-1 normal-case text-[var(--text-secondary)] shadow-[var(--shadow-xs)] transition-all hover:bg-[var(--surface-subtle)] hover:text-[var(--text-primary)] cursor-pointer"
-    >
-      <PanelLeft size={15} />
-      <span className="hidden sm:inline text-xs font-semibold">Historial</span>
-    </Button>
+      {historyIcon}
+    </button>
   );
 
   return (
@@ -171,7 +145,7 @@ export function IntelligenceChat({ projectId, projectName }: IntelligenceChatPro
         <FeedbackAlert type={feedback.type} message={feedback.message} onDismiss={() => setFeedback(null)} />
       )}
 
-      <div ref={rootRef} className="flex h-[calc(100dvh-12rem)] min-h-[520px] w-full gap-[var(--space-4)] overflow-hidden">
+      <div ref={rootRef} className="flex h-[calc(100dvh-9rem)] min-h-[560px] w-full gap-[var(--space-4)] overflow-hidden">
         <section
           className={cn(
             'relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-[var(--radius-xl)] border border-[var(--border-default)]/30 bg-[var(--surface-base)]/40 shadow-[var(--shadow-card)] backdrop-blur-md transition-all duration-300',
@@ -203,7 +177,6 @@ export function IntelligenceChat({ projectId, projectName }: IntelligenceChatPro
                 onStop={chat.stopStreaming}
                 isStreaming={chat.isStreaming}
                 onKnowledgeClick={() => setIsKnowledgeOpen(true)}
-                scopeSelect={projectChip}
                 placeholder={placeholder}
               />
             </>
@@ -226,7 +199,12 @@ export function IntelligenceChat({ projectId, projectName }: IntelligenceChatPro
                 className="relative z-10 min-h-0 flex-1 space-y-[var(--space-4)] overflow-y-auto custom-scrollbar-minimal bg-transparent p-[var(--space-4)] md:p-[var(--space-5)]"
               >
                 {chat.messages.map((message) => (
-                  <IntelligenceMessageBubble key={message.id} role={message.role} content={message.content} />
+                  <IntelligenceMessageBubble
+                    key={message.id}
+                    role={message.role}
+                    content={message.content}
+                    onAskSuggestion={ask}
+                  />
                 ))}
                 {chat.isStreaming && (
                   <IntelligenceMessageBubble role="ASSISTANT" content={chat.displayedStreamingContent ?? ''} isStreaming />
