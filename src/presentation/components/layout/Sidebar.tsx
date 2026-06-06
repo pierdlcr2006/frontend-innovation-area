@@ -314,6 +314,14 @@ export function Sidebar({ className, forceOpen = false, onItemClick, ...props }:
               </div>
             </div>
             <NavItem
+              to="/admin/postulaciones"
+              icon={<ClipboardList size={20} />}
+              label="Postulaciones"
+              active={location.pathname.startsWith('/admin/postulaciones')}
+              isExpanded={isExpanded}
+              onClick={onItemClick}
+            />
+            <NavItem
               to="/admin/access"
               icon={<KeyRound size={20} />}
               label="Roles y permisos"
