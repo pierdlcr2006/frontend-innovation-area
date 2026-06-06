@@ -1,5 +1,5 @@
 /* src/features/auth/pages/LoginPage.tsx */
-import { type ChangeEvent, type FormEvent, useRef, useState } from 'react';
+import { type ChangeEvent, type FormEvent, useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { User, Lock } from 'lucide-react';
 import { useGSAP } from '@gsap/react';
@@ -10,7 +10,7 @@ import { Input } from '../../components/ui/Input.tsx';
 import { FadeIn } from '../../components/animations/FadeIn.tsx';
 import { TypingText } from '../../components/animations/TypingText.tsx';
 import { TechBackground } from '../../components/animations/TechBackground.tsx';
-import { OctagonLoader } from '../../components/animations/OctagonLoader.tsx';
+import { ConcentricLoader } from '../../components/ui/ConcentricLoader.tsx';
 import { useLogin } from '../../hooks/auth/useLogin.ts';
 import type { LoginCredentials } from '@application/dtos';
 
@@ -169,6 +169,15 @@ export function LoginPage() {
     }, 0);
 
   }, { dependencies: [isAuthenticating], scope: containerRef });
+
+  // Navega al destino cuando la autenticación está lista y la transición del
+  // panel terminó (antes lo disparaba el onComplete del OctagonLoader). Se deja
+  // un breve margen para que el loader concéntrico se aprecie.
+  useEffect(() => {
+    if (!isAuthenticating || !isAuthenticationReady || !isLoaderReady) return undefined;
+    const id = window.setTimeout(() => navigate(redirectTo, { replace: true }), 700);
+    return () => window.clearTimeout(id);
+  }, [isAuthenticating, isAuthenticationReady, isLoaderReady, navigate, redirectTo]);
 
   return (
     <div ref={containerRef} className="min-h-screen relative font-display bg-[var(--color-dark-panel-from)] overflow-hidden overflow-x-hidden">
@@ -338,14 +347,13 @@ export function LoginPage() {
       {/* Octagon Loader Overlay */}
       {isAuthenticating && (
         <div 
-          ref={loaderContainerRef} 
-          className="absolute top-0 bottom-0 z-50 overflow-hidden bg-[var(--color-dark-panel-from)] shadow-[var(--shadow-modal)]"
+          ref={loaderContainerRef}
+          className="absolute top-0 bottom-0 z-50 overflow-hidden bg-[var(--color-brand-600)] shadow-[var(--shadow-modal)]"
           style={{ width: '0%', left: '100%' }} // Initial state before animation
         >
-          <OctagonLoader
-            isComplete={isAuthenticationReady && isLoaderReady}
-            onComplete={() => navigate(redirectTo, { replace: true })}
-          />
+          <div className="flex h-full w-full items-center justify-center">
+            <ConcentricLoader />
+          </div>
         </div>
       )}
     </div>
