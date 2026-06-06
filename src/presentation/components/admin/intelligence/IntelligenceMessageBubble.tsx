@@ -43,13 +43,17 @@ type Block =
   | { kind: 'bullet'; text: string }
   | { kind: 'question'; text: string };
 
-// Separa la sección "Razonamiento y Fuente" (va en un desplegable) del resto.
+// Etiqueta de la sección de razonamiento: "Razonamiento", "Razonamiento y
+// fuente(s)", con o sin **negrita** y dos puntos. Debe estar al inicio de línea.
+const REASONING_LABEL = /^\s*\**\s*razonamiento(\s+y\s+fuentes?)?\s*:?\s*\**/i;
+
+// Separa la sección de razonamiento/fuente (va en un desplegable) del resto.
 function splitReasoning(content: string): { main: string; reasoning: string | null } {
   const lines = content.split('\n');
-  const idx = lines.findIndex((l) => /razonamiento\s*y\s*fuente/i.test(l));
+  const idx = lines.findIndex((l) => REASONING_LABEL.test(l) && /razonamiento/i.test(l));
   if (idx === -1) return { main: content, reasoning: null };
   const main = lines.slice(0, idx).join('\n').trim();
-  const afterLabel = lines[idx].replace(/.*razonamiento\s*y\s*fuente\s*:?/i, '').trim();
+  const afterLabel = lines[idx].replace(REASONING_LABEL, '').trim();
   const rest = lines.slice(idx + 1).join('\n').trim();
   const reasoning = [afterLabel, rest].filter(Boolean).join('\n').trim();
   return { main, reasoning: reasoning || null };
@@ -68,7 +72,9 @@ function parseBlocks(content: string): Block[] {
       continue;
     }
 
-    const bullet = line.match(/^[*\-•]\s+(.*)$/);
+    // Viñetas (*, -, •) y listas numeradas (1. / 2) ) — las que terminan en "?"
+    // se tratan como preguntas sugeridas (botones).
+    const bullet = line.match(/^(?:[*\-•]|\d{1,2}[.)])\s+(.*)$/);
     if (bullet) {
       const text = cleanInline(bullet[1]);
       if (!text) continue;
