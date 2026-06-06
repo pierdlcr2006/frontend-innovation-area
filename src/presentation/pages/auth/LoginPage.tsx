@@ -1,7 +1,7 @@
 /* src/features/auth/pages/LoginPage.tsx */
 import { type ChangeEvent, type FormEvent, useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { User, Lock } from 'lucide-react';
+import { User, Lock, Eye, EyeOff } from 'lucide-react';
 import { useGSAP } from '@gsap/react';
 import { gsap } from '@infrastructure/config/gsapConfig';
 import { ApiClientError } from '@shared/errors';
@@ -78,6 +78,7 @@ export function LoginPage() {
   const [isAuthenticationReady, setIsAuthenticationReady] = useState(false);
   const [isLoaderReady, setIsLoaderReady] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
   const [formValues, setFormValues] = useState<LoginCredentials>({
     email: '',
     password: '',
@@ -236,13 +237,24 @@ export function LoginPage() {
               <FadeIn delay={0.3}>
                 <Input
                   label="CONTRASEÑA"
-                  type="password"
+                  type={showPassword ? 'text' : 'password'}
                   value={formValues.password}
                   onChange={handleFieldChange('password')}
                   error={fieldErrors.password}
                   autoComplete="current-password"
                   placeholder="••••••••"
                   icon={<Lock size={20} />}
+                  trailing={
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword((v) => !v)}
+                      aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+                      aria-pressed={showPassword}
+                      className="flex size-9 items-center justify-center rounded-full text-[var(--text-primary)]/60 transition-colors hover:bg-[var(--surface-subtle)] hover:text-[var(--text-primary)] cursor-pointer"
+                    >
+                      {showPassword ? <Eye size={20} aria-hidden="true" /> : <EyeOff size={20} aria-hidden="true" />}
+                    </button>
+                  }
                   labelClassName="text-[var(--text-primary)] text-[10px] font-bold tracking-[var(--tracking-label)]"
                   className="h-[56px] lg:bg-[var(--surface-base)] text-[var(--text-primary)] placeholder:text-[var(--text-primary)]/40 border-[var(--text-primary)]/20 rounded-[var(--radius-md)] focus:border-[var(--text-primary)] transition-all"
                 />

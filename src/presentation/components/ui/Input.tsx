@@ -5,13 +5,15 @@ import { cn } from '@shared/utils';
 export interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
   label?: string;
   icon?: React.ReactNode;
+  /** Adorno a la derecha del input (ej. botón mostrar/ocultar contraseña). */
+  trailing?: React.ReactNode;
   error?: string;
   labelClassName?: string;
   iconClassName?: string;
 }
 
 const Input = forwardRef<HTMLInputElement, InputProps>(
-  ({ className, label, icon, error, labelClassName, iconClassName, ...props }, ref) => {
+  ({ className, label, icon, trailing, error, labelClassName, iconClassName, ...props }, ref) => {
     return (
       <div className="w-full space-y-1.5">
         {label && (
@@ -38,11 +40,17 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
               "focus:border-[var(--text-primary)] focus:ring-2 focus:ring-[var(--text-primary)]/10 text-[var(--text-primary)]",
               "placeholder:text-[var(--text-primary)]",
               icon && "pl-12",
+              trailing && "pr-12",
               error && "border-[var(--color-danger)] focus:border-[var(--color-danger)] focus:ring-[var(--color-danger-bg)]",
               className
             )}
             {...props}
           />
+          {trailing && (
+            <div className="absolute right-3 top-1/2 -translate-y-1/2">
+              {trailing}
+            </div>
+          )}
         </div>
         {error && <p className="text-[11px] text-[var(--color-danger)] ml-4">{error}</p>}
       </div>
