@@ -190,6 +190,26 @@ export type EventEditionSearchParams = {
   sort?: string;
 };
 
+// ── Postulaciones (project applications) ──
+export type ApplicationSearchParams = {
+  q?: string;
+  status?: string;
+  originType?: string;
+  eventEditionId?: string;
+  callId?: string;
+  challengeId?: string;
+  campusCode?: string;
+  innovationLineCode?: string;
+  page?: number;
+  size?: number;
+};
+
+export type ReviewApplicationInput = {
+  decision: string;
+  score?: number;
+  comments?: string;
+};
+
 // ── Project Intelligence (chat RAG) ──
 export type StartChatSessionInput = {
   title?: string;

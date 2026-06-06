@@ -18,6 +18,7 @@ import { HttpTeamRepository } from '@infrastructure/repositories/HttpTeamReposit
 import { HttpProjectRepository } from '@infrastructure/repositories/HttpProjectRepository';
 import { HttpEventRepository } from '@infrastructure/repositories/HttpEventRepository';
 import { HttpIntelligenceRepository } from '@infrastructure/repositories/HttpIntelligenceRepository';
+import { HttpApplicationRepository } from '@infrastructure/repositories/HttpApplicationRepository';
 
 import {
   AuthenticateUser,
@@ -99,6 +100,11 @@ import {
   ListKnowledgeChunks,
   ReindexKnowledge,
 } from '@application/use-cases/intelligence/IntelligenceUseCases';
+import {
+  SearchApplications,
+  GetApplication,
+  ReviewApplication,
+} from '@application/use-cases/applications/ApplicationUseCases';
 
 // ── Repositorios concretos (infraestructura) ──
 const authRepository = new HttpAuthRepository();
@@ -110,6 +116,7 @@ const teamRepository = new HttpTeamRepository();
 const projectRepository = new HttpProjectRepository();
 const eventRepository = new HttpEventRepository();
 const intelligenceRepository = new HttpIntelligenceRepository();
+const applicationRepository = new HttpApplicationRepository();
 
 // ── Casos de uso (aplicación), agrupados por dominio ──
 export const container = {
@@ -201,6 +208,11 @@ export const container = {
     streamAnswer: new StreamChatAnswer(intelligenceRepository),
     listKnowledgeChunks: new ListKnowledgeChunks(intelligenceRepository),
     reindexKnowledge: new ReindexKnowledge(intelligenceRepository),
+  },
+  applications: {
+    search: new SearchApplications(applicationRepository),
+    getById: new GetApplication(applicationRepository),
+    review: new ReviewApplication(applicationRepository),
   },
 } as const;
 

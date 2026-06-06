@@ -94,3 +94,55 @@ export function InnovationLineStatusBadge({ active, ...props }: { active: boolea
     </Badge>
   );
 }
+
+// ── Postulaciones (project applications) ──
+export const APPLICATION_STATUS_OPTIONS = [
+  { value: 'DRAFT', label: 'Borrador' },
+  { value: 'SUBMITTED', label: 'Enviada' },
+  { value: 'UNDER_REVIEW', label: 'En revisión' },
+  { value: 'PRE_SELECTED', label: 'Preseleccionada' },
+  { value: 'ACCEPTED', label: 'Aceptada' },
+  { value: 'REJECTED', label: 'Rechazada' },
+  { value: 'WITHDRAWN', label: 'Retirada' },
+  { value: 'CONVERTED_TO_PROJECT', label: 'Convertida en proyecto' },
+];
+
+export const APPLICATION_ORIGIN_OPTIONS = [
+  { value: 'OPEN_CALL', label: 'Convocatoria abierta' },
+  { value: 'TEACHER_REFERRAL', label: 'Referido por docente' },
+  { value: 'CHALLENGE', label: 'Reto' },
+];
+
+const applicationStatusVariant: Record<string, 'success' | 'warning' | 'danger' | 'neutral' | 'info' | 'role'> = {
+  DRAFT: 'neutral',
+  SUBMITTED: 'info',
+  UNDER_REVIEW: 'warning',
+  PRE_SELECTED: 'role',
+  ACCEPTED: 'success',
+  REJECTED: 'danger',
+  WITHDRAWN: 'neutral',
+  CONVERTED_TO_PROJECT: 'success',
+};
+
+const applicationStatusLabel = APPLICATION_STATUS_OPTIONS.reduce<Record<string, string>>((labels, option) => {
+  labels[option.value] = option.label;
+  return labels;
+}, {});
+
+const applicationOriginLabel = APPLICATION_ORIGIN_OPTIONS.reduce<Record<string, string>>((labels, option) => {
+  labels[option.value] = option.label;
+  return labels;
+}, {});
+
+export function applicationOriginText(origin: string): string {
+  return applicationOriginLabel[String(origin).toUpperCase()] ?? origin;
+}
+
+export function ApplicationStatusBadge({ status, ...props }: { status: string } & Omit<BadgeProps, 'children' | 'variant'>) {
+  const normalized = String(status).toUpperCase();
+  return (
+    <Badge variant={applicationStatusVariant[normalized] ?? 'neutral'} {...props} appearance="soft">
+      {applicationStatusLabel[normalized] ?? status}
+    </Badge>
+  );
+}
