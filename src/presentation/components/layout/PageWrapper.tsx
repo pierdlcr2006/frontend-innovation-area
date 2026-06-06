@@ -1,8 +1,8 @@
-import { type ReactNode, useRef } from 'react';
+import { type ReactNode, useEffect, useRef } from 'react';
 import { useGSAP } from '@gsap/react';
 import { gsap } from '@infrastructure/config/gsapConfig';
 import { cn } from '@shared/utils';
-import { Breadcrumbs } from '../ui/Breadcrumbs.tsx';
+import { useUIStore } from '@infrastructure/store/useUIStore';
 
 interface PageWrapperProps {
   children: ReactNode;
@@ -17,6 +17,18 @@ interface PageWrapperProps {
 
 export function PageWrapper({ children, className, title, subtitle, titleIcon, breadcrumbs, action, fullWidth }: PageWrapperProps) {
   const containerRef = useRef<HTMLDivElement>(null);
+  const setHeaderBreadcrumbs = useUIStore((state) => state.setHeaderBreadcrumbs);
+
+  // Publica los breadcrumbs en el header (Topbar). Se limpia al desmontar o al
+  // cambiar de contenido. La clave evita actualizaciones en cada render.
+  const breadcrumbsKey = breadcrumbs
+    ? JSON.stringify(breadcrumbs.map((b) => [b.label, b.href, b.active]))
+    : '';
+  useEffect(() => {
+    setHeaderBreadcrumbs(breadcrumbs ?? null);
+    return () => setHeaderBreadcrumbs(null);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [breadcrumbsKey]);
 
   useGSAP(() => {
     if (!containerRef.current) return;
@@ -41,9 +53,8 @@ export function PageWrapper({ children, className, title, subtitle, titleIcon, b
         className
       )}
     >
-      {(title || subtitle || titleIcon || breadcrumbs || action) && (
+      {(title || subtitle || titleIcon || action) && (
         <div className={cn("page-header flex flex-col gap-4 mb-8", fullWidth ? "p-4 lg:p-6 pb-0 mb-3" : "")}>
-          {breadcrumbs && <Breadcrumbs items={breadcrumbs as any} />}
           {(title || subtitle || titleIcon || action) && (
             <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
               <div className="flex flex-col">

@@ -6,8 +6,10 @@ import { useGSAP } from '@gsap/react';
 import { gsap } from '@infrastructure/config/gsapConfig';
 import { cn } from '@shared/utils';
 import { useAuthStore } from '@infrastructure/store/useAuthStore';
+import { useUIStore } from '@infrastructure/store/useUIStore';
 import { useLogout } from '../../hooks/auth/useLogout.ts';
 import { TourHelpButton } from '../onboarding/TourHelpButton.tsx';
+import { Breadcrumbs } from '../ui/Breadcrumbs.tsx';
 import { getOnboardingTourByPath } from '@presentation/mocks/onboardingTours';
 
 
@@ -19,6 +21,7 @@ export function Topbar({ onToggleSidebar }: TopbarProps) {
   const navigate = useNavigate();
   const location = useLocation();
   const session = useAuthStore((state) => state.session);
+  const headerBreadcrumbs = useUIStore((state) => state.headerBreadcrumbs);
   const logout = useLogout();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
@@ -119,22 +122,25 @@ export function Topbar({ onToggleSidebar }: TopbarProps) {
           <Menu size={24} />
         </button>
         
-        <div className="hidden sm:flex items-center gap-3 text-sm font-medium">
-          <span className="text-[var(--text-primary)] font-bold">{sectionTitle}</span>
-          {tourDef && (
-            <TourHelpButton 
-              tourKey={tourDef.key} 
-              label={`Repetir guía de ${sectionTitle.toLowerCase()}`}
-            />
-          )}
-        </div>
+        {headerBreadcrumbs && headerBreadcrumbs.length > 0 && (
+          <div className="hidden sm:flex items-center">
+            <Breadcrumbs items={headerBreadcrumbs} />
+          </div>
+        )}
       </div>
       
       {/* Actions */}
       <div className="flex items-center gap-4 lg:gap-6">
-        
+
+        {tourDef && (
+          <TourHelpButton
+            tourKey={tourDef.key}
+            label={`Repetir guía de ${sectionTitle.toLowerCase()}`}
+          />
+        )}
+
         <div className="relative">
-          <button 
+          <button
             onClick={() => setIsNotificationsOpen(!isNotificationsOpen)}
             className="relative text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors p-2 rounded-full hover:bg-[var(--surface-subtle)]"
           >
