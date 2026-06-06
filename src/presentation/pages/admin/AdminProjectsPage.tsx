@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useMediaQuery } from 'react-responsive';
 import { isMobile, isTablet } from 'react-device-detect';
 import { Plus } from 'lucide-react';
+import { IntelligenceChat } from '../../components/admin/intelligence/IntelligenceChat';
 import { PageWrapper } from '../../components/layout/PageWrapper';
 import { AdminToolbar } from '../../components/admin/AdminToolbar';
 import { AdminTable } from '../../components/admin/AdminTable';
@@ -59,8 +60,11 @@ export function AdminProjectsPage() {
   const [projectForEdit, setProjectForEdit] = useState<AdminProjectSummary | null>(null);
   const [projectForDetail, setProjectForDetail] = useState<AdminProjectSummary | null>(null);
   const [feedback, setFeedback] = useState<FeedbackState>(null);
+  // Proyecto enviado al chat IA: cuando está activo, el contenido principal se
+  // reemplaza por la interfaz de chat (en vez de navegar a otra ruta).
+  const [aiProject, setAiProject] = useState<AdminProjectSummary | null>(null);
   const isNarrow = useMediaQuery({ query: '(max-width: 1023px)' }) || isMobile || isTablet;
-  
+
   const projects = useAdminProjects(filters);
 
   useEffect(() => {
@@ -180,6 +184,23 @@ export function AdminProjectsPage() {
     setIsEditModalOpen(true);
   };
 
+  // Vista de chat IA embebida: reemplaza el main de la página al pulsar la acción
+  // "IA" de un proyecto. La navegación (breadcrumb) refleja la ruta hasta el chat.
+  if (aiProject) {
+    return (
+      <PageWrapper
+        breadcrumbs={[
+          { label: 'Dashboard', href: '/dashboard' },
+          { label: 'Creación de proyectos', onClick: (e) => { e.preventDefault(); setAiProject(null); } },
+          { label: `${aiProject.name} · Chat IA`, active: true },
+        ]}
+        className="pb-6"
+      >
+        <IntelligenceChat key={aiProject.id} projectId={aiProject.id} projectName={aiProject.name} />
+      </PageWrapper>
+    );
+  }
+
   return (
     <PageWrapper
       breadcrumbs={[
@@ -255,6 +276,7 @@ export function AdminProjectsPage() {
         onStatusChange={handleStatusChange}
         onView={handleViewDetail}
         onEdit={handleEditClick}
+        onChatWithAI={(project: AdminProjectSummary) => setAiProject(project)}
         isMutating={projects.isMutating}
       />
 

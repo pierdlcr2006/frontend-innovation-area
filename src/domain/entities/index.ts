@@ -43,6 +43,16 @@ export type {
 export type { InnovationEvent, EventEdition, EventEditionEvent, EventEditionListItem } from './event';
 
 export type {
+  ChatSessionStatus,
+  ChatMessageRole,
+  ChatSession,
+  ChatMessage,
+  ChatSource,
+  ProjectKnowledgeChunk,
+  ProjectKnowledgeReindex,
+} from './intelligence';
+
+export type {
   KanbanLabel,
   KanbanChecklistItem,
   KanbanChecklist,

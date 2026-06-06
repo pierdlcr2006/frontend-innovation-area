@@ -7,7 +7,8 @@ import {
   CalendarDays,
   Eye,
   Pencil,
-  Trash2
+  Trash2,
+  Sparkles
 } from 'lucide-react';
 import { Badge } from '../ui/Badge';
 import { Switch } from '../ui/Switch';
@@ -376,6 +377,8 @@ type AdminTableProps = {
   onView?: (item: any) => void;
   onEdit?: (item: any) => void;
   onDelete?: (item: any) => void | Promise<void>;
+  // Projects: enviar el proyecto al chat de IA (con el proyecto preseleccionado)
+  onChatWithAI?: (item: any) => void;
 
   // Users Specific
   capabilities?: {
@@ -401,6 +404,7 @@ export function AdminTable({
   onView,
   onEdit,
   onDelete,
+  onChatWithAI,
   capabilities,
   onStatusChange,
   tourId,
@@ -637,6 +641,7 @@ export function AdminTable({
                 <AdminRowActions
                   align="center"
                   actions={[
+                    ...(onChatWithAI ? [{ key: 'ai', label: 'Consultar con IA', icon: <Sparkles size={15} aria-hidden="true" />, onClick: () => onChatWithAI(project) }] : []),
                     ...(onView ? [{ key: 'view', label: 'Ver detalle de proyecto', icon: <Eye size={15} aria-hidden="true" />, onClick: () => onView(project) }] : []),
                     ...(onEdit ? [{ key: 'edit', label: 'Editar proyecto', icon: <Pencil size={15} aria-hidden="true" />, onClick: () => onEdit(project) }] : []),
                     ...(onDelete ? [{ key: 'delete', label: 'Eliminar proyecto', icon: <Trash2 size={15} aria-hidden="true" />, tone: 'danger' as const, onClick: () => setProjectToDelete(project) }] : []),
@@ -723,7 +728,7 @@ export function AdminTable({
           },
         ];
     }
-  }, [type, capabilities, onEdit, onView, onDelete, onStatusChange, isMutating]);
+  }, [type, capabilities, onEdit, onView, onDelete, onChatWithAI, onStatusChange, isMutating]);
 
   // 2. Generate empty state and layout sizing
   const gridTemplateColumns = useMemo(() => {
@@ -733,7 +738,7 @@ export function AdminTable({
       case 'teams':
         return 'minmax(240px,1.5fr) 120px 130px minmax(180px,1fr) 220px';
       case 'projects':
-        return '2fr 1fr 130px 130px 130px 140px';
+        return '2fr 1fr 130px 120px 120px 210px';
       case 'innovation_lines':
         return '140px minmax(180px,1fr) minmax(220px,1.5fr) 110px';
       case 'events':
@@ -912,6 +917,7 @@ export function AdminTable({
             <AdminRowActions
               showLabels
               actions={[
+                ...(onChatWithAI ? [{ key: 'ai', label: 'Consultar con IA', icon: <Sparkles size={14} aria-hidden="true" />, onClick: () => onChatWithAI(item) }] : []),
                 ...(onView ? [{ key: 'view', label: 'Ver', icon: <Eye size={14} aria-hidden="true" />, onClick: () => onView(item) }] : []),
                 ...(onEdit ? [{ key: 'edit', label: 'Editar', icon: <Pencil size={14} aria-hidden="true" />, onClick: () => onEdit(item) }] : []),
                 ...(onDelete ? [{ key: 'delete', label: 'Eliminar', icon: <Trash2 size={14} aria-hidden="true" />, tone: 'danger' as const, onClick: () => setProjectToDelete(item) }] : []),

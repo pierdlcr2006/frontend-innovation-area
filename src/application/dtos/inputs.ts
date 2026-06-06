@@ -189,3 +189,14 @@ export type EventEditionSearchParams = {
   size?: number;
   sort?: string;
 };
+
+// ── Project Intelligence (chat RAG) ──
+export type StartChatSessionInput = {
+  title?: string;
+};
+
+export type StreamChatInput = {
+  question: string;
+  projectId?: string;
+  campusCode?: string;
+};

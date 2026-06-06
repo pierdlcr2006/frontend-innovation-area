@@ -17,6 +17,7 @@ import { HttpAccessRepository } from '@infrastructure/repositories/HttpAccessRep
 import { HttpTeamRepository } from '@infrastructure/repositories/HttpTeamRepository';
 import { HttpProjectRepository } from '@infrastructure/repositories/HttpProjectRepository';
 import { HttpEventRepository } from '@infrastructure/repositories/HttpEventRepository';
+import { HttpIntelligenceRepository } from '@infrastructure/repositories/HttpIntelligenceRepository';
 
 import {
   AuthenticateUser,
@@ -89,6 +90,14 @@ import {
   RemoveProjectMember,
 } from '@application/use-cases/projects/ProjectUseCases';
 import { ListEvents, CreateEvent, SearchEventEditions, CreateEventEdition, ChangeEditionStatus } from '@application/use-cases/events/EventUseCases';
+import {
+  ListChatSessions,
+  CreateChatSession,
+  ListChatMessages,
+  StreamChatAnswer,
+  ListKnowledgeChunks,
+  ReindexKnowledge,
+} from '@application/use-cases/intelligence/IntelligenceUseCases';
 
 // ── Repositorios concretos (infraestructura) ──
 const authRepository = new HttpAuthRepository();
@@ -99,6 +108,7 @@ const accessRepository = new HttpAccessRepository();
 const teamRepository = new HttpTeamRepository();
 const projectRepository = new HttpProjectRepository();
 const eventRepository = new HttpEventRepository();
+const intelligenceRepository = new HttpIntelligenceRepository();
 
 // ── Casos de uso (aplicación), agrupados por dominio ──
 export const container = {
@@ -181,6 +191,14 @@ export const container = {
     searchEditions: new SearchEventEditions(eventRepository),
     createEdition: new CreateEventEdition(eventRepository),
     changeEditionStatus: new ChangeEditionStatus(eventRepository),
+  },
+  intelligence: {
+    listSessions: new ListChatSessions(intelligenceRepository),
+    createSession: new CreateChatSession(intelligenceRepository),
+    listMessages: new ListChatMessages(intelligenceRepository),
+    streamAnswer: new StreamChatAnswer(intelligenceRepository),
+    listKnowledgeChunks: new ListKnowledgeChunks(intelligenceRepository),
+    reindexKnowledge: new ReindexKnowledge(intelligenceRepository),
   },
 } as const;
 
