@@ -91,7 +91,20 @@ import {
   AddProjectMember,
   RemoveProjectMember,
 } from '@application/use-cases/projects/ProjectUseCases';
-import { ListEvents, CreateEvent, SearchEventEditions, SearchPublicEventEditions, CreateEventEdition, ChangeEditionStatus } from '@application/use-cases/events/EventUseCases';
+import {
+  ListEvents,
+  CreateEvent,
+  SearchEventEditions,
+  SearchPublicEventEditions,
+  CreateEventEdition,
+  ChangeEditionStatus,
+  ListEventCalls,
+  CreateEventCall,
+  ChangeCallStatus,
+  ListEventChallenges,
+  CreateEventChallenge,
+  ChangeChallengeStatus,
+} from '@application/use-cases/events/EventUseCases';
 import {
   ListChatSessions,
   CreateChatSession,
@@ -208,6 +221,12 @@ export const container = {
     searchPublicEditions: new SearchPublicEventEditions(eventRepository),
     createEdition: new CreateEventEdition(eventRepository),
     changeEditionStatus: new ChangeEditionStatus(eventRepository),
+    listCalls: new ListEventCalls(eventRepository),
+    createCall: new CreateEventCall(eventRepository),
+    changeCallStatus: new ChangeCallStatus(eventRepository),
+    listChallenges: new ListEventChallenges(eventRepository),
+    createChallenge: new CreateEventChallenge(eventRepository),
+    changeChallengeStatus: new ChangeChallengeStatus(eventRepository),
   },
   intelligence: {
     listSessions: new ListChatSessions(intelligenceRepository),

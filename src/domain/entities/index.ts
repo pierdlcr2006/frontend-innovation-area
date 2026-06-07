@@ -52,6 +52,8 @@ export type {
 
 export type { InnovationEvent, EventEdition, EventEditionEvent, EventEditionListItem } from './event';
 
+export type { EventScopeStatus, EventCall, EventChallenge } from './event-scope';
+
 export type {
   ChatSessionStatus,
   ChatMessageRole,

@@ -1,7 +1,15 @@
 import type { InnovationEvent, EventEdition, EventEditionListItem } from '@domain/entities/event';
+import type { EventCall, EventChallenge } from '@domain/entities/event-scope';
 import type { PageResponse } from '@shared/pagination';
 import type { IEventRepository } from '@application/ports/IEventRepository';
-import type { CreateEventPayload, CreateEventEditionPayload, EventEditionSearchParams, PublicEventEditionSearchParams } from '@application/dtos';
+import type {
+  CreateEventPayload,
+  CreateEventEditionPayload,
+  EventEditionSearchParams,
+  PublicEventEditionSearchParams,
+  CreateCallPayload,
+  CreateChallengePayload,
+} from '@application/dtos';
 
 export class ListEvents {
   private readonly repo: IEventRepository;
@@ -48,5 +56,55 @@ export class ChangeEditionStatus {
   constructor(repo: IEventRepository) { this.repo = repo; }
   execute(eventId: string, editionId: string, status: string): Promise<EventEdition> {
     return this.repo.changeEditionStatus(eventId, editionId, status);
+  }
+}
+
+// ── Convocatorias (calls) ──
+export class ListEventCalls {
+  private readonly repo: IEventRepository;
+  constructor(repo: IEventRepository) { this.repo = repo; }
+  execute(editionId: string, signal?: AbortSignal): Promise<EventCall[]> {
+    return this.repo.listCalls(editionId, signal);
+  }
+}
+
+export class CreateEventCall {
+  private readonly repo: IEventRepository;
+  constructor(repo: IEventRepository) { this.repo = repo; }
+  execute(editionId: string, payload: CreateCallPayload): Promise<EventCall> {
+    return this.repo.createCall(editionId, payload);
+  }
+}
+
+export class ChangeCallStatus {
+  private readonly repo: IEventRepository;
+  constructor(repo: IEventRepository) { this.repo = repo; }
+  execute(editionId: string, callId: string, status: string): Promise<EventCall> {
+    return this.repo.changeCallStatus(editionId, callId, status);
+  }
+}
+
+// ── Retos (challenges) ──
+export class ListEventChallenges {
+  private readonly repo: IEventRepository;
+  constructor(repo: IEventRepository) { this.repo = repo; }
+  execute(editionId: string, signal?: AbortSignal): Promise<EventChallenge[]> {
+    return this.repo.listChallenges(editionId, signal);
+  }
+}
+
+export class CreateEventChallenge {
+  private readonly repo: IEventRepository;
+  constructor(repo: IEventRepository) { this.repo = repo; }
+  execute(editionId: string, payload: CreateChallengePayload): Promise<EventChallenge> {
+    return this.repo.createChallenge(editionId, payload);
+  }
+}
+
+export class ChangeChallengeStatus {
+  private readonly repo: IEventRepository;
+  constructor(repo: IEventRepository) { this.repo = repo; }
+  execute(editionId: string, challengeId: string, status: string): Promise<EventChallenge> {
+    return this.repo.changeChallengeStatus(editionId, challengeId, status);
   }
 }

@@ -190,6 +190,26 @@ export type EventEditionSearchParams = {
   sort?: string;
 };
 
+// Crear convocatoria (call) y reto (challenge) de una edición.
+export type CreateCallPayload = {
+  title: string;
+  startDate: string;
+  endDate: string;
+  description?: string;
+  rules?: string;
+  requirements?: string;
+  maxTeamSize?: number;
+};
+
+export type CreateChallengePayload = {
+  title: string;
+  problemStatement: string;
+  description?: string;
+  expectedOutcome?: string;
+  sponsor?: string;
+  innovationLineCode?: string;
+};
+
 // Convocatorias públicas visibles al participante (GET /v1/event-editions/public).
 export type PublicEventEditionSearchParams = {
   eventType?: string;

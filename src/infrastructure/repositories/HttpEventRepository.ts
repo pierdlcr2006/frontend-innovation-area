@@ -1,11 +1,20 @@
 import { apiRequest } from '@infrastructure/api/httpClient';
 import { getAccessToken } from './session';
 import type { InnovationEvent, EventEdition, EventEditionListItem } from '@domain/entities/event';
+import type { EventCall, EventChallenge } from '@domain/entities/event-scope';
 import type { PageResponse } from '@shared/pagination';
 import type { IEventRepository } from '@application/ports/IEventRepository';
-import type { CreateEventPayload, CreateEventEditionPayload, EventEditionSearchParams, PublicEventEditionSearchParams } from '@application/dtos';
+import type {
+  CreateEventPayload,
+  CreateEventEditionPayload,
+  EventEditionSearchParams,
+  PublicEventEditionSearchParams,
+  CreateCallPayload,
+  CreateChallengePayload,
+} from '@application/dtos';
 
 const EVENTS_PATH = '/v1/events';
+const EDITIONS_PATH = '/v1/event-editions';
 
 function toQueryString(params: Record<string, unknown>): string {
   const searchParams = new URLSearchParams();
@@ -61,6 +70,56 @@ export class HttpEventRepository implements IEventRepository {
 
   changeEditionStatus(eventId: string, editionId: string, status: string): Promise<EventEdition> {
     return apiRequest<EventEdition>(`${EVENTS_PATH}/${eventId}/editions/${editionId}/status`, {
+      method: 'PATCH',
+      accessToken: getAccessToken(),
+      body: { status },
+    });
+  }
+
+  // ── Convocatorias (calls) ──
+  listCalls(editionId: string, signal?: AbortSignal): Promise<EventCall[]> {
+    return apiRequest<EventCall[]>(`${EDITIONS_PATH}/${editionId}/calls`, {
+      method: 'GET',
+      accessToken: getAccessToken(),
+      signal,
+    });
+  }
+
+  createCall(editionId: string, payload: CreateCallPayload): Promise<EventCall> {
+    return apiRequest<EventCall>(`${EDITIONS_PATH}/${editionId}/calls`, {
+      method: 'POST',
+      accessToken: getAccessToken(),
+      body: payload,
+    });
+  }
+
+  changeCallStatus(editionId: string, callId: string, status: string): Promise<EventCall> {
+    return apiRequest<EventCall>(`${EDITIONS_PATH}/${editionId}/calls/${callId}/status`, {
+      method: 'PATCH',
+      accessToken: getAccessToken(),
+      body: { status },
+    });
+  }
+
+  // ── Retos (challenges) ──
+  listChallenges(editionId: string, signal?: AbortSignal): Promise<EventChallenge[]> {
+    return apiRequest<EventChallenge[]>(`${EDITIONS_PATH}/${editionId}/challenges`, {
+      method: 'GET',
+      accessToken: getAccessToken(),
+      signal,
+    });
+  }
+
+  createChallenge(editionId: string, payload: CreateChallengePayload): Promise<EventChallenge> {
+    return apiRequest<EventChallenge>(`${EDITIONS_PATH}/${editionId}/challenges`, {
+      method: 'POST',
+      accessToken: getAccessToken(),
+      body: payload,
+    });
+  }
+
+  changeChallengeStatus(editionId: string, challengeId: string, status: string): Promise<EventChallenge> {
+    return apiRequest<EventChallenge>(`${EDITIONS_PATH}/${editionId}/challenges/${challengeId}/status`, {
       method: 'PATCH',
       accessToken: getAccessToken(),
       body: { status },
