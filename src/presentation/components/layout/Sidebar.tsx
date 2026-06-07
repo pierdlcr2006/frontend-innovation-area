@@ -19,7 +19,6 @@ import {
   CalendarDays
 } from 'lucide-react';
 import { cn } from '@shared/utils';
-import { MOCK_CONVOCATORIAS } from '@presentation/mocks/mockData';
 import { getUserProfile } from '@shared/roles';
 
 /*
@@ -53,7 +52,6 @@ export function Sidebar({ className, forceOpen = false, onItemClick, ...props }:
   const [isHovered, setIsHovered] = useState(false);
 
   const [isPlanOpen,           setIsPlanOpen]          = useState(false);
-  const [isPostulacionesOpen, setIsPostulacionesOpen] = useState(false);
   const [isAdminProjectsOpen, setIsAdminProjectsOpen] = useState(() => location.pathname.startsWith('/admin/projects'));
   const [isAdminTeamsOpen,    setIsAdminTeamsOpen]    = useState(() => location.pathname.startsWith('/admin/teams'));
   const [isAdminEventsOpen,   setIsAdminEventsOpen]   = useState(() => location.pathname.startsWith('/admin/events'));
@@ -398,61 +396,24 @@ export function Sidebar({ className, forceOpen = false, onItemClick, ...props }:
           </div>
         </div>
 
-        {/* ── Postulaciones dropdown ── */}
-        <div className="flex flex-col">
-          <button
-            onClick={(e) => {
-              e.preventDefault();
-              if (isExpanded) setIsPostulacionesOpen(p => !p);
-            }}
-            title={!isExpanded ? 'Postulaciones' : undefined}
-            className={cn(
-              'flex items-center rounded-xl text-sm font-medium transition-all w-full mt-0.5 h-10 cursor-pointer',
-              isExpanded ? 'px-3 gap-3' : 'justify-center',
-              location.pathname.startsWith('/convocatorias')
-                ? 'bg-[var(--color-brand-100)] text-[var(--color-brand-700)]'
-                : 'text-[var(--sidebar-item-text)] hover:bg-[var(--sidebar-item-hover-bg)] hover:text-[var(--text-primary)]'
-            )}
-          >
-            <span className="shrink-0 flex items-center justify-center" style={{ width: 20 }}>
-              <Megaphone size={20} />
-            </span>
-            <span
-              className="flex-1 text-left whitespace-nowrap overflow-hidden"
-              style={{ opacity: isExpanded ? 1 : 0, maxWidth: isExpanded ? 160 : 0, transition: 'opacity 180ms ease, max-width 280ms ease' }}
-            >
-              Postulaciones
-            </span>
-            <ChevronDown
-              size={14}
-              className="shrink-0"
-              style={{
-                display:   isExpanded ? 'block' : 'none',
-                opacity:   isExpanded ? 1 : 0,
-                transform: isPostulacionesOpen ? 'rotate(180deg)' : 'rotate(0deg)',
-                transition: 'opacity 180ms ease, transform 280ms ease',
-              }}
-            />
-          </button>
+        {/* ── Convocatorias ── */}
+        <NavItem
+          to="/convocatorias"
+          icon={<Megaphone size={20} />}
+          label="Convocatorias"
+          active={location.pathname.startsWith('/convocatorias')}
+          isExpanded={isExpanded}
+          onClick={onItemClick}
+        />
 
-          <div style={{ maxHeight: (isExpanded && isPostulacionesOpen) ? 500 : 0, overflow: 'hidden', transition: 'max-height 300ms ease' }}>
-            <div className="ml-5.5 pl-4 pt-1 pb-1 space-y-0.5 relative border-l border-[var(--border-default)]">
-              {MOCK_CONVOCATORIAS.map((conv) => (
-                <Link
-                  key={conv.id}
-                  to={`/convocatorias/${conv.id}`}
-                  onClick={onItemClick}
-                  className={cn(
-                    'flex cursor-pointer items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors hover:bg-[var(--sidebar-item-hover-bg)]',
-                    location.pathname === `/convocatorias/${conv.id}` && 'bg-[var(--color-brand-100)] text-[var(--color-brand-700)]'
-                  )}
-                >
-                  <span className="truncate">{conv.title}</span>
-                </Link>
-              ))}
-            </div>
-          </div>
-        </div>
+        <NavItem
+          to="/postulaciones"
+          icon={<ClipboardList size={20} />}
+          label="Postulaciones"
+          active={location.pathname.startsWith('/postulaciones')}
+          isExpanded={isExpanded}
+          onClick={onItemClick}
+        />
 
         {/* ── Mi Equipo nested dropdown ── */}
         <div className="flex flex-col">

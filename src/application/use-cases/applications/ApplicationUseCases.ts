@@ -1,7 +1,13 @@
 import type { ApplicationSummary, ApplicationDetail } from '@domain/entities/application';
 import type { PageResponse } from '@shared/pagination';
 import type { IApplicationRepository } from '@application/ports/IApplicationRepository';
-import type { ApplicationSearchParams, ReviewApplicationInput } from '@application/dtos';
+import type {
+  ApplicationSearchParams,
+  ReviewApplicationInput,
+  CreateApplicationPayload,
+  UploadApplicationDocumentInput,
+  SubmitEditionApplicationInput,
+} from '@application/dtos';
 
 export class SearchApplications {
   private readonly repo: IApplicationRepository;
@@ -24,5 +30,61 @@ export class ReviewApplication {
   constructor(repo: IApplicationRepository) { this.repo = repo; }
   execute(applicationId: string, input: ReviewApplicationInput): Promise<ApplicationDetail> {
     return this.repo.reviewApplication(applicationId, input);
+  }
+}
+
+export class ListMyApplications {
+  private readonly repo: IApplicationRepository;
+  constructor(repo: IApplicationRepository) { this.repo = repo; }
+  execute(signal?: AbortSignal): Promise<ApplicationSummary[]> {
+    return this.repo.listMyApplications(signal);
+  }
+}
+
+export class CreateApplication {
+  private readonly repo: IApplicationRepository;
+  constructor(repo: IApplicationRepository) { this.repo = repo; }
+  execute(payload: CreateApplicationPayload): Promise<ApplicationDetail> {
+    return this.repo.createApplication(payload);
+  }
+}
+
+export class WithdrawApplication {
+  private readonly repo: IApplicationRepository;
+  constructor(repo: IApplicationRepository) { this.repo = repo; }
+  execute(applicationId: string): Promise<ApplicationDetail> {
+    return this.repo.withdrawApplication(applicationId);
+  }
+}
+
+export class SubmitApplication {
+  private readonly repo: IApplicationRepository;
+  constructor(repo: IApplicationRepository) { this.repo = repo; }
+  execute(applicationId: string): Promise<ApplicationDetail> {
+    return this.repo.submitApplication(applicationId);
+  }
+}
+
+export class UploadApplicationDocument {
+  private readonly repo: IApplicationRepository;
+  constructor(repo: IApplicationRepository) { this.repo = repo; }
+  execute(applicationId: string, input: UploadApplicationDocumentInput): Promise<ApplicationDetail> {
+    return this.repo.uploadApplicationDocument(applicationId, input);
+  }
+}
+
+export class SubmitPitchOpenCallApplication {
+  private readonly repo: IApplicationRepository;
+  constructor(repo: IApplicationRepository) { this.repo = repo; }
+  execute(editionId: string, input: SubmitEditionApplicationInput): Promise<ApplicationDetail> {
+    return this.repo.submitPitchOpenCall(editionId, input);
+  }
+}
+
+export class SubmitInnovationChallengeApplication {
+  private readonly repo: IApplicationRepository;
+  constructor(repo: IApplicationRepository) { this.repo = repo; }
+  execute(editionId: string, input: SubmitEditionApplicationInput): Promise<ApplicationDetail> {
+    return this.repo.submitInnovationChallenge(editionId, input);
   }
 }

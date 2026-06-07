@@ -3,11 +3,11 @@ import { getAccessToken } from './session';
 import type { InnovationEvent, EventEdition, EventEditionListItem } from '@domain/entities/event';
 import type { PageResponse } from '@shared/pagination';
 import type { IEventRepository } from '@application/ports/IEventRepository';
-import type { CreateEventPayload, CreateEventEditionPayload, EventEditionSearchParams } from '@application/dtos';
+import type { CreateEventPayload, CreateEventEditionPayload, EventEditionSearchParams, PublicEventEditionSearchParams } from '@application/dtos';
 
 const EVENTS_PATH = '/v1/events';
 
-function toQueryString(params: EventEditionSearchParams): string {
+function toQueryString(params: Record<string, unknown>): string {
   const searchParams = new URLSearchParams();
   Object.entries(params).forEach(([key, value]) => {
     if (value !== undefined && value !== null && value !== '') {
@@ -37,6 +37,14 @@ export class HttpEventRepository implements IEventRepository {
 
   searchEditions(params: EventEditionSearchParams, signal?: AbortSignal): Promise<PageResponse<EventEditionListItem>> {
     return apiRequest<PageResponse<EventEditionListItem>>(`/v1/event-editions${toQueryString(params)}`, {
+      method: 'GET',
+      accessToken: getAccessToken(),
+      signal,
+    });
+  }
+
+  searchPublicEditions(params: PublicEventEditionSearchParams, signal?: AbortSignal): Promise<PageResponse<EventEditionListItem>> {
+    return apiRequest<PageResponse<EventEditionListItem>>(`/v1/event-editions/public${toQueryString(params)}`, {
       method: 'GET',
       accessToken: getAccessToken(),
       signal,

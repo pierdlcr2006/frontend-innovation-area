@@ -91,7 +91,7 @@ import {
   AddProjectMember,
   RemoveProjectMember,
 } from '@application/use-cases/projects/ProjectUseCases';
-import { ListEvents, CreateEvent, SearchEventEditions, CreateEventEdition, ChangeEditionStatus } from '@application/use-cases/events/EventUseCases';
+import { ListEvents, CreateEvent, SearchEventEditions, SearchPublicEventEditions, CreateEventEdition, ChangeEditionStatus } from '@application/use-cases/events/EventUseCases';
 import {
   ListChatSessions,
   CreateChatSession,
@@ -104,6 +104,13 @@ import {
   SearchApplications,
   GetApplication,
   ReviewApplication,
+  ListMyApplications,
+  CreateApplication,
+  WithdrawApplication,
+  SubmitApplication,
+  UploadApplicationDocument,
+  SubmitPitchOpenCallApplication,
+  SubmitInnovationChallengeApplication,
 } from '@application/use-cases/applications/ApplicationUseCases';
 
 // ── Repositorios concretos (infraestructura) ──
@@ -198,6 +205,7 @@ export const container = {
     list: new ListEvents(eventRepository),
     create: new CreateEvent(eventRepository),
     searchEditions: new SearchEventEditions(eventRepository),
+    searchPublicEditions: new SearchPublicEventEditions(eventRepository),
     createEdition: new CreateEventEdition(eventRepository),
     changeEditionStatus: new ChangeEditionStatus(eventRepository),
   },
@@ -213,6 +221,13 @@ export const container = {
     search: new SearchApplications(applicationRepository),
     getById: new GetApplication(applicationRepository),
     review: new ReviewApplication(applicationRepository),
+    listMine: new ListMyApplications(applicationRepository),
+    create: new CreateApplication(applicationRepository),
+    withdraw: new WithdrawApplication(applicationRepository),
+    submit: new SubmitApplication(applicationRepository),
+    uploadDocument: new UploadApplicationDocument(applicationRepository),
+    submitPitchOpenCall: new SubmitPitchOpenCallApplication(applicationRepository),
+    submitInnovationChallenge: new SubmitInnovationChallengeApplication(applicationRepository),
   },
 } as const;
 

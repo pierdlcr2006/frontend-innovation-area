@@ -22,6 +22,8 @@ import { ProjectsPage } from './presentation/pages/participant/ProjectsPage.tsx'
 import { ProjectDetailPage } from './presentation/pages/participant/ProjectDetailPage.tsx';
 import { DeliverableDetailPage } from './presentation/pages/participant/DeliverableDetailPage.tsx';
 import { ConvocatoriaDetailPage } from './presentation/pages/participant/ConvocatoriaDetailPage.tsx';
+import { ConvocatoriasPage } from './presentation/pages/participant/ConvocatoriasPage.tsx';
+import { MyApplicationsPage } from './presentation/pages/participant/MyApplicationsPage.tsx';
 import { TeamMembersPage } from './presentation/pages/participant/TeamMembersPage.tsx';
 import { TeamChatPage } from './presentation/pages/participant/TeamChatPage.tsx';
 import { TeamFilesPage } from './presentation/pages/participant/TeamFilesPage.tsx';
@@ -75,7 +77,9 @@ function App() {
               <Route path="/projects" element={<ProjectsPage />} />
               <Route path="/projects/:id" element={<ProjectDetailPage />} />
               <Route path="/projects/:projectId/deliverables/:deliverableId" element={<DeliverableDetailPage />} />
+              <Route path="/convocatorias" element={<ConvocatoriasPage />} />
               <Route path="/convocatorias/:id" element={<ConvocatoriaDetailPage />} />
+              <Route path="/postulaciones" element={<MyApplicationsPage />} />
               <Route path="/team/members" element={<TeamMembersPage />} />
               <Route path="/team/chat" element={<TeamChatPage />} />
               <Route path="/team/files" element={<TeamFilesPage />} />

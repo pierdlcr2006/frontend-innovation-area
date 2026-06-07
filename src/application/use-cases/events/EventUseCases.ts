@@ -1,7 +1,7 @@
 import type { InnovationEvent, EventEdition, EventEditionListItem } from '@domain/entities/event';
 import type { PageResponse } from '@shared/pagination';
 import type { IEventRepository } from '@application/ports/IEventRepository';
-import type { CreateEventPayload, CreateEventEditionPayload, EventEditionSearchParams } from '@application/dtos';
+import type { CreateEventPayload, CreateEventEditionPayload, EventEditionSearchParams, PublicEventEditionSearchParams } from '@application/dtos';
 
 export class ListEvents {
   private readonly repo: IEventRepository;
@@ -24,6 +24,14 @@ export class SearchEventEditions {
   constructor(repo: IEventRepository) { this.repo = repo; }
   execute(params: EventEditionSearchParams, signal?: AbortSignal): Promise<PageResponse<EventEditionListItem>> {
     return this.repo.searchEditions(params, signal);
+  }
+}
+
+export class SearchPublicEventEditions {
+  private readonly repo: IEventRepository;
+  constructor(repo: IEventRepository) { this.repo = repo; }
+  execute(params: PublicEventEditionSearchParams, signal?: AbortSignal): Promise<PageResponse<EventEditionListItem>> {
+    return this.repo.searchPublicEditions(params, signal);
   }
 }
 

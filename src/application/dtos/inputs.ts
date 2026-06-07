@@ -190,6 +190,17 @@ export type EventEditionSearchParams = {
   sort?: string;
 };
 
+// Convocatorias públicas visibles al participante (GET /v1/event-editions/public).
+export type PublicEventEditionSearchParams = {
+  eventType?: string;
+  period?: string;
+  year?: number;
+  search?: string;
+  page?: number;
+  size?: number;
+  sort?: string;
+};
+
 // ── Postulaciones (project applications) ──
 export type ApplicationSearchParams = {
   q?: string;
@@ -208,6 +219,37 @@ export type ReviewApplicationInput = {
   decision: string;
   score?: number;
   comments?: string;
+};
+
+export type CreateApplicationPayload = {
+  title: string;
+  solution: string;
+  originType: string;
+  campusCode: string;
+  problem?: string;
+  expectedImpact?: string;
+  innovationLineCode?: string;
+  careerCode?: string;
+  eventEditionId?: string;
+  callId?: string;
+  challengeId?: string;
+};
+
+export type UploadApplicationDocumentInput = {
+  file: File;
+  documentType?: string;
+};
+
+// Postulación a una edición (Pitch Competition open-call / Innovation Challenge).
+// Multipart: parte JSON `application` + parte `file`.
+export type SubmitEditionApplicationInput = {
+  title: string;
+  solution: string;
+  campusCode: string;
+  problem?: string;
+  expectedImpact?: string;
+  careerCode?: string;
+  file: File;
 };
 
 // ── Project Intelligence (chat RAG) ──
