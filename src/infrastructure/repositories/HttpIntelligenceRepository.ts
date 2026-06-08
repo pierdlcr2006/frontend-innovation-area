@@ -14,7 +14,7 @@ import type {
 import type { StartChatSessionInput, StreamChatInput } from '@application/dtos';
 
 const CHAT_PATH = '/v1/intelligence/chat';
-const KNOWLEDGE_PATH = (projectId: string) => `/v1/intelligence/projects/${projectId}/knowledge`;
+const KNOWLEDGE_PATH = (applicationId: string) => `/v1/intelligence/applications/${applicationId}/knowledge`;
 
 // Forma cruda de cada evento SSE del stream RAG (mapea ChatStreamEventResponse).
 type ChatStreamEventWire = {
@@ -31,9 +31,9 @@ function getErrorMessage(error: unknown): string {
 }
 
 export class HttpIntelligenceRepository implements IIntelligenceRepository {
-  listSessions(projectId?: string, signal?: AbortSignal): Promise<ChatSession[]> {
-    const path = projectId 
-      ? `/v1/intelligence/projects/${projectId}/chat/sessions`
+  listSessions(applicationId?: string, signal?: AbortSignal): Promise<ChatSession[]> {
+    const path = applicationId
+      ? `/v1/intelligence/applications/${applicationId}/chat/sessions`
       : `${CHAT_PATH}/sessions`;
     return apiRequest<ChatSession[]>(path, {
       method: 'GET',
@@ -42,8 +42,8 @@ export class HttpIntelligenceRepository implements IIntelligenceRepository {
     });
   }
 
-  createSession(projectId: string, input: StartChatSessionInput): Promise<ChatSession> {
-    return apiRequest<ChatSession>(`/v1/intelligence/projects/${projectId}/chat/sessions`, {
+  createSession(applicationId: string, input: StartChatSessionInput): Promise<ChatSession> {
+    return apiRequest<ChatSession>(`/v1/intelligence/applications/${applicationId}/chat/sessions`, {
       method: 'POST',
       accessToken: getAccessToken(),
       body: input.title ? { title: input.title } : {},
@@ -154,16 +154,16 @@ export class HttpIntelligenceRepository implements IIntelligenceRepository {
     return () => controller.abort();
   }
 
-  listKnowledgeChunks(projectId: string, signal?: AbortSignal): Promise<ProjectKnowledgeChunk[]> {
-    return apiRequest<ProjectKnowledgeChunk[]>(`${KNOWLEDGE_PATH(projectId)}/chunks`, {
+  listKnowledgeChunks(applicationId: string, signal?: AbortSignal): Promise<ProjectKnowledgeChunk[]> {
+    return apiRequest<ProjectKnowledgeChunk[]>(`${KNOWLEDGE_PATH(applicationId)}/chunks`, {
       method: 'GET',
       accessToken: getAccessToken(),
       signal,
     });
   }
 
-  reindexKnowledge(projectId: string): Promise<ProjectKnowledgeReindex> {
-    return apiRequest<ProjectKnowledgeReindex>(`${KNOWLEDGE_PATH(projectId)}/reindex`, {
+  reindexKnowledge(applicationId: string): Promise<ProjectKnowledgeReindex> {
+    return apiRequest<ProjectKnowledgeReindex>(`${KNOWLEDGE_PATH(applicationId)}/reindex`, {
       method: 'POST',
       accessToken: getAccessToken(),
     });

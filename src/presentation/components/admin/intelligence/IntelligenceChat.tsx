@@ -16,19 +16,19 @@ import { useIntelligenceChat } from '../../../hooks/admin/useIntelligenceChat';
 import { cn } from '@shared/utils';
 
 interface IntelligenceChatProps {
-  projectId: string;
-  projectName: string;
+  applicationId: string;
+  applicationName: string;
 }
 
 type FeedbackState = { type: 'success' | 'error'; message: string } | null;
 
 /**
  * Experiencia de chat IA (RAG) embebible: se monta dentro de la página de
- * Gestión de proyectos al pulsar la acción "IA" de una fila. El proyecto queda
- * fijo (pasado por props) y no se puede cambiar desde aquí.
+ * Postulaciones al pulsar la acción "IA" de una fila. La postulación queda fija
+ * (pasada por props) y el RAG consulta su documento de propuesta indexado.
  */
-export function IntelligenceChat({ projectId, projectName }: IntelligenceChatProps) {
-  const chat = useIntelligenceChat(projectId);
+export function IntelligenceChat({ applicationId, applicationName }: IntelligenceChatProps) {
+  const chat = useIntelligenceChat(applicationId);
   const isNarrow = useMediaQuery({ query: '(max-width: 1023px)' }) || isMobile || isTablet;
 
   const [draft, setDraft] = useState('');
@@ -83,7 +83,7 @@ export function IntelligenceChat({ projectId, projectName }: IntelligenceChatPro
     const clean = question.trim();
     if (!clean) return;
     setDraft('');
-    void chat.sendQuestion(clean, { projectId });
+    void chat.sendQuestion(clean, { applicationId });
   };
 
   const handleSelectSession = (sessionId: string) => {
@@ -97,7 +97,7 @@ export function IntelligenceChat({ projectId, projectName }: IntelligenceChatPro
   };
 
   const hasConversation = chat.messages.length > 0 || chat.isStreaming;
-  const placeholder = '¿Qué quieres saber sobre este proyecto de innovación?';
+  const placeholder = '¿Qué quieres saber sobre esta postulación?';
 
   const scopeControls = (
     <>
@@ -250,8 +250,8 @@ export function IntelligenceChat({ projectId, projectName }: IntelligenceChatPro
       <IntelligenceKnowledgeModal
         open={isKnowledgeOpen}
         onOpenChange={setIsKnowledgeOpen}
-        projectId={projectId}
-        projectName={projectName}
+        applicationId={applicationId}
+        applicationName={applicationName}
         onReindexed={(chunks) => setFeedback({ type: 'success', message: `Conocimiento reindexado: ${chunks} fragmento${chunks === 1 ? '' : 's'}.` })}
         onError={(message) => setFeedback({ type: 'error', message })}
       />

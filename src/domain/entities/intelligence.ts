@@ -1,5 +1,5 @@
-// Entidades del agregado Project Intelligence (chat RAG sobre el conocimiento
-// indexado de los proyectos de innovación).
+// Entidades del agregado Application Intelligence (chat RAG sobre el conocimiento
+// indexado de las postulaciones — el documento de propuesta subido).
 
 export type ChatSessionStatus = 'ACTIVE' | 'ARCHIVED';
 export type ChatMessageRole = 'USER' | 'ASSISTANT' | 'SYSTEM';
@@ -7,7 +7,7 @@ export type ChatMessageRole = 'USER' | 'ASSISTANT' | 'SYSTEM';
 export type ChatSession = {
   id: string;
   userId: string;
-  projectId?: string;
+  applicationId?: string;
   title: string | null;
   status: ChatSessionStatus;
   createdAt: string;
@@ -25,8 +25,8 @@ export type ChatMessage = {
 // Fragmento de conocimiento citado como fuente de una respuesta del asistente.
 export type ChatSource = {
   chunkId: string;
-  projectId: string;
-  projectName: string;
+  applicationId: string;
+  applicationTitle: string;
   sourceType: string;
   sourceId: string;
   sourceName: string;
@@ -39,11 +39,11 @@ export type ChatSource = {
   snippet: string;
 };
 
-// Fragmento vectorizado del conocimiento de un proyecto (índice RAG).
+// Fragmento vectorizado del conocimiento de una postulación (índice RAG).
 export type ProjectKnowledgeChunk = {
   id: string;
-  projectId: string;
-  projectName: string;
+  applicationId: string;
+  applicationTitle: string;
   sourceType: string;
   sourceId: string;
   sourceName: string;
@@ -57,9 +57,9 @@ export type ProjectKnowledgeChunk = {
   snippet: string;
 };
 
-// Resultado de reindexar el conocimiento de un proyecto.
+// Resultado de reindexar el conocimiento de una postulación.
 export type ProjectKnowledgeReindex = {
-  projectId: string;
+  applicationId: string;
   sourcesIndexed: number;
   chunksIndexed: number;
   embeddingModel: string;

@@ -5,9 +5,11 @@ import { Input } from '../ui/Input';
 import { Button } from '../ui/Button';
 import { CancelButton } from '../ui/CancelButton';
 import { Loading } from '../ui/Spinner';
+import { FeedbackAlert } from '../ui/FeedbackAlert';
 import { AdminSelectField } from '../admin/AdminSelectField';
 import { MemberPicker } from './MemberPicker';
 import { container } from '@infrastructure/di/container';
+import { ApiClientError } from '@shared/errors';
 import type { ApplicationSummary } from '@domain';
 import type { UpdateApplicationInput } from '@application/dtos';
 
@@ -36,13 +38,15 @@ export function EditApplicationModal({ open, onOpenChange, application, isSaving
   const [members, setMembers] = useState<string[]>([]);
   const [submitted, setSubmitted] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
-  // Prefill desde el detalle al abrir.
+  // Prefill desde el detalle al abrir: GET /v1/applications/{applicationId}.
   useEffect(() => {
     if (!open || !application) return undefined;
     const controller = new AbortController();
     setIsLoading(true);
     setSubmitted(false);
+    setLoadError(null);
     container.applications.getById
       .execute(application.id, controller.signal)
       .then((detail) => {
@@ -54,10 +58,15 @@ export function EditApplicationModal({ open, onOpenChange, application, isSaving
           campusCode: detail.campusCode ?? 'LIMA',
           careerCode: detail.careerCode ?? '',
         });
-        setMembers(detail.members.map((m) => m.userId));
+        // El backend reincorpora al postulante automáticamente; si lo enviamos
+        // de nuevo en `members` viola la restricción única (application_id,user_id).
+        setMembers(detail.members.map((m) => m.userId).filter((uid) => uid !== detail.applicantUserId));
       })
-      .catch(() => { /* el detalle puede fallar por bug backend; se deja vacío */ })
-      .finally(() => setIsLoading(false));
+      .catch((err) => {
+        if (controller.signal.aborted) return;
+        setLoadError(err instanceof ApiClientError && err.message ? err.message : 'No se pudieron cargar los datos de la postulación.');
+      })
+      .finally(() => { if (!controller.signal.aborted) setIsLoading(false); });
     return () => controller.abort();
   }, [open, application]);
 
@@ -102,6 +111,11 @@ export function EditApplicationModal({ open, onOpenChange, application, isSaving
         ) : (
           <form onSubmit={handleSubmit} className="flex max-h-[70vh] flex-col overflow-y-auto custom-scrollbar-minimal">
             <div className="grid grid-cols-1 gap-[var(--space-4)] px-[var(--space-6)] py-[var(--space-5)] sm:grid-cols-2">
+              {loadError && (
+                <div className="sm:col-span-2">
+                  <FeedbackAlert type="error" message={loadError} />
+                </div>
+              )}
               <div className="sm:col-span-2">
                 <Input label="Título" value={values.title} onChange={(e) => setField('title', e.target.value)} error={errors.title} labelClassName="font-semibold" className={inputClass} />
               </div>

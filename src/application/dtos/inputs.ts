@@ -305,6 +305,6 @@ export type StartChatSessionInput = {
 
 export type StreamChatInput = {
   question: string;
-  projectId?: string;
+  applicationId?: string;
   campusCode?: string;
 };

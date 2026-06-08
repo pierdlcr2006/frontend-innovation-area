@@ -4,7 +4,7 @@ import { translateApiError } from '@shared/errorMessages';
 import { container } from '@infrastructure/di/container';
 import type { ChatSession, ChatMessage, ChatSource } from '@domain';
 
-type SendScope = { projectId?: string; campusCode?: string };
+type SendScope = { applicationId?: string; campusCode?: string };
 
 function getErrorMessage(error: unknown): string {
   if (error instanceof ApiClientError && error.message) return error.message;
@@ -21,7 +21,7 @@ function deriveTitle(question: string): string {
  * historial de una sesión y orquesta el streaming RAG (tokens + fuentes) vía el
  * container. La UI solo renderiza estado y dispara acciones.
  */
-export function useIntelligenceChat(selectedProjectId?: string) {
+export function useIntelligenceChat(selectedApplicationId?: string) {
   const [sessions, setSessions] = useState<ChatSession[]>([]);
   const [activeSessionId, setActiveSessionId] = useState<string | null>(null);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
@@ -38,15 +38,15 @@ export function useIntelligenceChat(selectedProjectId?: string) {
   const cancelRef = useRef<(() => void) | null>(null);
   const isNetworkDoneRef = useRef(false);
   const finishedSessionIdRef = useRef<string | null>(null);
-  const activeProjectIdRef = useRef<string | undefined>(undefined);
+  const activeApplicationIdRef = useRef<string | undefined>(undefined);
   const streamingContentRef = useRef('');
   const displayedStreamingContentRef = useRef('');
   const displayedSegmentCountRef = useRef(0);
 
-  const loadSessions = useCallback(async (projectId?: string, signal?: AbortSignal, silent = false) => {
+  const loadSessions = useCallback(async (applicationId?: string, signal?: AbortSignal, silent = false) => {
     if (!silent) setIsLoadingSessions(true);
     try {
-      const result = await container.intelligence.listSessions.execute(projectId, signal);
+      const result = await container.intelligence.listSessions.execute(applicationId, signal);
       if (signal?.aborted) return;
       setSessions(result ?? []);
     } catch (err) {
@@ -79,12 +79,12 @@ export function useIntelligenceChat(selectedProjectId?: string) {
 
   useEffect(() => {
     const controller = new AbortController();
-    void loadSessions(selectedProjectId, controller.signal);
+    void loadSessions(selectedApplicationId, controller.signal);
     return () => {
       controller.abort();
       cancelRef.current?.();
     };
-  }, [selectedProjectId, loadSessions]);
+  }, [selectedApplicationId, loadSessions]);
 
   // Bucle del efecto typewriter (revelado carácter a carácter con cadencia
   // estable). El backend puede entregar los tokens muy rápido o en bloques
@@ -140,7 +140,7 @@ export function useIntelligenceChat(selectedProjectId?: string) {
           ]);
         }
         // Refresca el panel de sesiones (título/fecha) sin spinner.
-        void loadSessions(activeProjectIdRef.current, undefined, true);
+        void loadSessions(activeApplicationIdRef.current, undefined, true);
       }
     }, TICK_MS);
 
@@ -177,14 +177,14 @@ export function useIntelligenceChat(selectedProjectId?: string) {
     if (!trimmed || isStreaming) return;
     setError(null);
 
-    const activeProjectId = scope.projectId || selectedProjectId;
+    const activeApplicationId = scope.applicationId || selectedApplicationId;
     let sessionId = activeSessionId;
     try {
       if (!sessionId) {
-        if (!activeProjectId) {
-          throw new Error('Debes seleccionar un proyecto para iniciar la conversación.');
+        if (!activeApplicationId) {
+          throw new Error('Debes seleccionar una postulación para iniciar la conversación.');
         }
-        const session = await container.intelligence.createSession.execute(activeProjectId, { title: deriveTitle(trimmed) });
+        const session = await container.intelligence.createSession.execute(activeApplicationId, { title: deriveTitle(trimmed) });
         sessionId = session.id;
         setSessions((prev) => [session, ...prev]);
         setActiveSessionId(session.id);
@@ -210,14 +210,14 @@ export function useIntelligenceChat(selectedProjectId?: string) {
     setIsStreaming(true);
     isNetworkDoneRef.current = false;
     finishedSessionIdRef.current = null;
-    activeProjectIdRef.current = undefined;
+    activeApplicationIdRef.current = undefined;
     displayedStreamingContentRef.current = '';
     displayedSegmentCountRef.current = 0;
 
     const finishedSessionId = sessionId;
     cancelRef.current = container.intelligence.streamAnswer.execute(
       sessionId,
-      { question: trimmed, projectId: activeProjectId, campusCode: scope.campusCode },
+      { question: trimmed, applicationId: activeApplicationId, campusCode: scope.campusCode },
       {
         onToken: (token) => setStreamingContent((prev) => (prev ?? '') + token),
         onSources: (sources) => setStreamingSources(sources),
@@ -225,7 +225,7 @@ export function useIntelligenceChat(selectedProjectId?: string) {
           cancelRef.current = null;
           isNetworkDoneRef.current = true;
           finishedSessionIdRef.current = finishedSessionId;
-          activeProjectIdRef.current = activeProjectId;
+          activeApplicationIdRef.current = activeApplicationId;
         },
         onError: (message) => {
           cancelRef.current = null;
@@ -237,7 +237,7 @@ export function useIntelligenceChat(selectedProjectId?: string) {
         },
       },
     );
-  }, [activeSessionId, isStreaming, loadMessages, loadSessions, selectedProjectId]);
+  }, [activeSessionId, isStreaming, loadMessages, loadSessions, selectedApplicationId]);
 
   const stopStreaming = useCallback(() => {
     cancelRef.current?.();

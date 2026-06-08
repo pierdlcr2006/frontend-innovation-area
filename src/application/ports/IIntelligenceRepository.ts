@@ -20,14 +20,14 @@ export interface ChatStreamHandlers {
 }
 
 export interface IIntelligenceRepository {
-  listSessions(projectId?: string, signal?: AbortSignal): Promise<ChatSession[]>;
-  createSession(projectId: string, input: StartChatSessionInput): Promise<ChatSession>;
+  listSessions(applicationId?: string, signal?: AbortSignal): Promise<ChatSession[]>;
+  createSession(applicationId: string, input: StartChatSessionInput): Promise<ChatSession>;
   listMessages(sessionId: string, signal?: AbortSignal): Promise<ChatMessage[]>;
   /**
    * Inicia el streaming de la respuesta del asistente. Devuelve una función para
    * cancelar el stream en curso (abortar la petición).
    */
   streamAnswer(sessionId: string, input: StreamChatInput, handlers: ChatStreamHandlers): () => void;
-  listKnowledgeChunks(projectId: string, signal?: AbortSignal): Promise<ProjectKnowledgeChunk[]>;
-  reindexKnowledge(projectId: string): Promise<ProjectKnowledgeReindex>;
+  listKnowledgeChunks(applicationId: string, signal?: AbortSignal): Promise<ProjectKnowledgeChunk[]>;
+  reindexKnowledge(applicationId: string): Promise<ProjectKnowledgeReindex>;
 }

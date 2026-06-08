@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useMediaQuery } from 'react-responsive';
 import { isMobile, isTablet } from 'react-device-detect';
-import { Eye, FilePen, Inbox } from 'lucide-react';
+import { Eye, FilePen, Inbox, Sparkles } from 'lucide-react';
 import { PageWrapper } from '../../components/layout/PageWrapper';
 import { AdminToolbar } from '../../components/admin/AdminToolbar';
 import { AdminDataTable, AdminDataTableFooter } from '../../components/admin/AdminTable';
@@ -19,6 +19,7 @@ import {
 import { Badge } from '../../components/ui/Badge';
 import { ApplicationDetailModal } from '../../components/admin/ApplicationDetailModal';
 import { ApplicationReviewModal } from '../../components/admin/ApplicationReviewModal';
+import { IntelligenceChat } from '../../components/admin/intelligence/IntelligenceChat';
 import { useAdminApplications } from '../../hooks/admin/useAdminApplications';
 import { ApiClientError } from '@shared/errors';
 import { getInnovationLineLabel } from '@shared/utils';
@@ -59,6 +60,8 @@ export function AdminApplicationsPage() {
   const [feedback, setFeedback] = useState<FeedbackState>(null);
   const [isDetailOpen, setIsDetailOpen] = useState(false);
   const [reviewTarget, setReviewTarget] = useState<ApplicationSummary | null>(null);
+  // Postulación seleccionada para el asistente IA (reemplaza el main de la página).
+  const [aiApplication, setAiApplication] = useState<ApplicationSummary | null>(null);
 
   useEffect(() => {
     if (!feedback) return undefined;
@@ -106,6 +109,7 @@ export function AdminApplicationsPage() {
             onClick: () => setReviewTarget(app),
           },
           { key: 'view', label: 'Revisar postulación', icon: <Eye size={15} aria-hidden="true" />, onClick: () => openDetail(app) },
+          { key: 'ai', label: 'Asistente IA', icon: <Sparkles size={15} aria-hidden="true" />, onClick: () => setAiApplication(app) },
         ]}
       />
     );
@@ -201,6 +205,23 @@ export function AdminApplicationsPage() {
       <div className="border-t border-[var(--border-subtle)] pt-3">{rowActions(app)}</div>
     </Card>
   );
+
+  // Vista de chat IA embebida: reemplaza el main al pulsar la acción "Asistente IA"
+  // de una fila. El RAG consulta el documento de propuesta indexado de la postulación.
+  if (aiApplication) {
+    return (
+      <PageWrapper
+        breadcrumbs={[
+          { label: 'Dashboard', href: '/dashboard' },
+          { label: 'Postulaciones', onClick: (e) => { e.preventDefault(); setAiApplication(null); } },
+          { label: `${aiApplication.title} · Asistente IA`, active: true },
+        ]}
+        className="pb-6"
+      >
+        <IntelligenceChat key={aiApplication.id} applicationId={aiApplication.id} applicationName={aiApplication.title} />
+      </PageWrapper>
+    );
+  }
 
   return (
     <>

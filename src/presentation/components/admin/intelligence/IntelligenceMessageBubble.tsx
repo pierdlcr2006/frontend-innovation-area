@@ -43,17 +43,40 @@ type Block =
   | { kind: 'bullet'; text: string }
   | { kind: 'question'; text: string };
 
-// Etiqueta de la sección de razonamiento: "Razonamiento", "Razonamiento y
-// fuente(s)", con o sin **negrita** y dos puntos. Debe estar al inicio de línea.
-const REASONING_LABEL = /^\s*\**\s*razonamiento(\s+y\s+fuentes?)?\s*:?\s*\**/i;
+// Encabezado de la sección que va al desplegable. El modelo la titula de varias
+// formas: "Razonamiento", "Razonamiento y fuente(s)", "Fuentes", "Fuentes de
+// información", con o sin **negrita**, ## o dos puntos. Debe ser un encabezado de
+// línea (solo la etiqueta) o llevar dos puntos, para no confundir una frase que
+// empiece con "Fuentes ...".
+const REASONING_HEADER = /^\s*#{0,6}\s*\**\s*(?:razonamiento(?:\s+y\s+fuentes?)?|fuentes?(?:\s+de\s+informaci[oó]n)?)\s*\**\s*(:)?\s*(.*)$/i;
+
+// Si la línea es el encabezado de la sección, devuelve el texto que venga en la
+// misma línea tras los dos puntos (o ''); si no lo es, devuelve null.
+function reasoningHeaderRest(line: string): string | null {
+  const match = line.match(REASONING_HEADER);
+  if (!match) return null;
+  const hasColon = Boolean(match[1]);
+  const rest = (match[2] ?? '').trim();
+  // Encabezado válido: línea = solo etiqueta, o etiqueta seguida de dos puntos.
+  if (rest.length === 0 || hasColon) return rest;
+  return null;
+}
 
 // Separa la sección de razonamiento/fuente (va en un desplegable) del resto.
 function splitReasoning(content: string): { main: string; reasoning: string | null } {
   const lines = content.split('\n');
-  const idx = lines.findIndex((l) => REASONING_LABEL.test(l) && /razonamiento/i.test(l));
+  let idx = -1;
+  let afterLabel = '';
+  for (let i = 0; i < lines.length; i += 1) {
+    const rest = reasoningHeaderRest(lines[i]);
+    if (rest !== null) {
+      idx = i;
+      afterLabel = rest;
+      break;
+    }
+  }
   if (idx === -1) return { main: content, reasoning: null };
   const main = lines.slice(0, idx).join('\n').trim();
-  const afterLabel = lines[idx].replace(REASONING_LABEL, '').trim();
   const rest = lines.slice(idx + 1).join('\n').trim();
   const reasoning = [afterLabel, rest].filter(Boolean).join('\n').trim();
   return { main, reasoning: reasoning || null };

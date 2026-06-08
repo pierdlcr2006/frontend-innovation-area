@@ -28,7 +28,7 @@ export function IntelligenceSourceList({ sources }: IntelligenceSourceListProps)
           >
             <div className="flex items-center justify-between gap-[var(--space-2)]">
               <span className="truncate text-[length:var(--text-xs)] font-black text-[var(--text-primary)]">
-                {source.projectName}
+                {source.applicationTitle}
               </span>
               <Badge variant="role" size="sm" appearance="soft">{sourceTypeLabel(source.sourceType)}</Badge>
             </div>

@@ -10,11 +10,11 @@ function getErrorMessage(error: unknown): string {
 }
 
 /**
- * Hook del panel de conocimiento: lista los fragmentos vectorizados de un
- * proyecto y permite reindexarlos. Solo se activa cuando hay un proyecto en el
- * alcance (`projectId`).
+ * Hook del panel de conocimiento: lista los fragmentos vectorizados de una
+ * postulación (el documento de propuesta indexado) y permite reindexarlos. Solo
+ * se activa cuando hay una postulación en el alcance (`applicationId`).
  */
-export function useProjectKnowledge(projectId: string | null) {
+export function useApplicationKnowledge(applicationId: string | null) {
   const [chunks, setChunks] = useState<ProjectKnowledgeChunk[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [isReindexing, setIsReindexing] = useState(false);
@@ -36,22 +36,22 @@ export function useProjectKnowledge(projectId: string | null) {
   }, []);
 
   useEffect(() => {
-    if (!projectId) {
+    if (!applicationId) {
       setChunks([]);
       setError(null);
       return;
     }
     const controller = new AbortController();
-    void loadChunks(projectId, controller.signal);
+    void loadChunks(applicationId, controller.signal);
     return () => controller.abort();
-  }, [projectId, loadChunks]);
+  }, [applicationId, loadChunks]);
 
   const reindex = useCallback(async (): Promise<ProjectKnowledgeReindex | null> => {
-    if (!projectId) return null;
+    if (!applicationId) return null;
     setIsReindexing(true);
     try {
-      const result = await container.intelligence.reindexKnowledge.execute(projectId);
-      await loadChunks(projectId);
+      const result = await container.intelligence.reindexKnowledge.execute(applicationId);
+      await loadChunks(applicationId);
       return result;
     } catch (err) {
       setError(getErrorMessage(err));
@@ -59,14 +59,14 @@ export function useProjectKnowledge(projectId: string | null) {
     } finally {
       setIsReindexing(false);
     }
-  }, [projectId, loadChunks]);
+  }, [applicationId, loadChunks]);
 
   return {
     chunks,
     isLoading,
     isReindexing,
     error,
-    reload: () => (projectId ? loadChunks(projectId) : Promise.resolve()),
+    reload: () => (applicationId ? loadChunks(applicationId) : Promise.resolve()),
     reindex,
   };
 }

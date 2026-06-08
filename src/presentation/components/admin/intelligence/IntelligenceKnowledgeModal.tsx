@@ -10,32 +10,32 @@ import { Button } from '../../ui/Button';
 import { Badge } from '../../ui/Badge';
 import { Spinner } from '../../ui/Spinner';
 import { AdminEmptyState } from '../AdminEmptyState';
-import { useProjectKnowledge } from '../../../hooks/admin/useProjectKnowledge';
+import { useApplicationKnowledge } from '../../../hooks/admin/useApplicationKnowledge';
 import { sourceTypeLabel, formatDateTime } from './intelligenceLabels';
 
 interface IntelligenceKnowledgeModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  projectId: string | null;
-  projectName: string;
+  applicationId: string | null;
+  applicationName: string;
   onReindexed?: (chunksIndexed: number) => void;
   onError?: (message: string) => void;
 }
 
 /**
- * Modal del conocimiento indexado de un proyecto: lista los fragmentos
+ * Modal del conocimiento indexado de una postulación: lista los fragmentos
  * vectorizados (GET .../knowledge/chunks) y permite reindexarlos
  * (POST .../knowledge/reindex) para el RAG.
  */
 export function IntelligenceKnowledgeModal({
   open,
   onOpenChange,
-  projectId,
-  projectName,
+  applicationId,
+  applicationName,
   onReindexed,
   onError,
 }: IntelligenceKnowledgeModalProps) {
-  const knowledge = useProjectKnowledge(open ? projectId : null);
+  const knowledge = useApplicationKnowledge(open ? applicationId : null);
 
   const handleReindex = async () => {
     try {
@@ -55,7 +55,7 @@ export function IntelligenceKnowledgeModal({
             Conocimiento indexado
           </ModalTitle>
           <ModalDescription className="text-[length:var(--text-sm)] font-semibold text-[var(--text-muted)]">
-            Fragmentos vectorizados de <span className="font-bold text-[var(--text-primary)]">{projectName}</span> usados por el asistente RAG.
+            Fragmentos vectorizados de <span className="font-bold text-[var(--text-primary)]">{applicationName}</span> usados por el asistente RAG.
           </ModalDescription>
         </ModalHeader>
 
@@ -68,7 +68,7 @@ export function IntelligenceKnowledgeModal({
             variant="navy"
             size="sm"
             onClick={handleReindex}
-            disabled={knowledge.isReindexing || !projectId}
+            disabled={knowledge.isReindexing || !applicationId}
             className="min-h-11 gap-2 rounded-full px-[var(--space-4)] normal-case"
           >
             <RefreshCw size={15} className={knowledge.isReindexing ? 'animate-spin motion-reduce:animate-none' : ''} aria-hidden="true" />
@@ -85,7 +85,7 @@ export function IntelligenceKnowledgeModal({
             <AdminEmptyState
               icon={<Inbox size={24} aria-hidden="true" />}
               title="Sin conocimiento indexado"
-              description="Este proyecto aún no tiene fragmentos vectorizados. Usa 'Reindexar' para generarlos."
+              description="Esta postulación aún no tiene fragmentos vectorizados. Usa 'Reindexar' para generarlos."
               minHeightClassName="min-h-[220px]"
             />
           ) : (
