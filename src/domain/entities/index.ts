@@ -32,6 +32,8 @@ export type {
   ApplicationDetail,
 } from './application';
 
+export type { MemberCandidate } from './member-candidate';
+
 export type {
   AdminTeamSummary,
   AdminTeamDetail,

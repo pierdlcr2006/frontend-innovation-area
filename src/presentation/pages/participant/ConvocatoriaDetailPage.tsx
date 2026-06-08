@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useParams, useLocation } from 'react-router-dom';
 import {
   CheckCircle2,
@@ -7,6 +7,9 @@ import {
   Send,
   Circle,
   Megaphone,
+  Pencil,
+  Lock,
+  Trash2,
 } from 'lucide-react';
 
 import { PageWrapper } from '../../components/layout/PageWrapper.tsx';
@@ -15,17 +18,31 @@ import { Button } from '../../components/ui/Button.tsx';
 import { Loading } from '../../components/ui/Spinner.tsx';
 import { AdminEmptyState } from '../../components/admin/AdminEmptyState.tsx';
 import { FeedbackAlert } from '../../components/ui/FeedbackAlert.tsx';
+import { ConfirmationModal } from '../../components/ui/ConfirmationModal.tsx';
 import { PostulacionFormModal } from '../../components/participant/PostulacionFormModal.tsx';
+import { EditApplicationModal } from '../../components/participant/EditApplicationModal.tsx';
 import { container } from '@infrastructure/di/container';
 import { ApiClientError } from '@shared/errors';
 import { cn } from '@shared/utils';
 import { gsap } from '@infrastructure/config/gsapConfig';
 import { useGSAP } from '@gsap/react';
 import { Inbox } from 'lucide-react';
-import type { EventEditionListItem } from '@domain';
-import type { SubmitEditionApplicationInput } from '@application/dtos';
+import type { EventEditionListItem, ApplicationSummary } from '@domain';
+import type { SubmitEditionApplicationInput, UpdateApplicationInput } from '@application/dtos';
 
 type FeedbackState = { type: 'success' | 'error'; message: string } | null;
+
+// Editable y retirable solo cuando NO está en revisión (estado SUBMITTED).
+const APPLICATION_STATUS_LABELS: Record<string, string> = {
+  DRAFT: 'Borrador',
+  SUBMITTED: 'Enviada',
+  UNDER_REVIEW: 'En revisión',
+  PRE_SELECTED: 'Preseleccionada',
+  ACCEPTED: 'Aceptada',
+  REJECTED: 'Rechazada',
+  WITHDRAWN: 'Retirada',
+  CONVERTED_TO_PROJECT: 'Convertida a proyecto',
+};
 
 const EVENT_TYPE_LABELS: Record<string, string> = {
   PITCH_COMPETITION: 'Pitch Competition',
@@ -53,10 +70,30 @@ export function ConvocatoriaDetailPage() {
   const [edition, setEdition] = useState<EventEditionListItem | null>(stateEdition);
   const [isLoading, setIsLoading] = useState(!stateEdition);
   const [isPostularOpen, setIsPostularOpen] = useState(false);
+  const [isEditOpen, setIsEditOpen] = useState(false);
+  const [isWithdrawOpen, setIsWithdrawOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [myApp, setMyApp] = useState<ApplicationSummary | null>(null);
   const [feedback, setFeedback] = useState<FeedbackState>(null);
 
   const containerRef = useRef<HTMLDivElement>(null);
+
+  // Postulación propia del usuario para esta edición (define el estado del botón).
+  const loadMyApp = useCallback(async (editionId: string, signal?: AbortSignal) => {
+    try {
+      const app = await container.applications.getMyEdition.execute(editionId, signal);
+      if (!signal?.aborted) setMyApp(app ?? null);
+    } catch {
+      if (!signal?.aborted) setMyApp(null);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!edition) return undefined;
+    const controller = new AbortController();
+    void loadMyApp(edition.id, controller.signal);
+    return () => controller.abort();
+  }, [edition, loadMyApp]);
 
   // Si se entra por URL directa (sin estado), se resuelve la edición desde el
   // listado público (no existe endpoint público de detalle por id).
@@ -97,6 +134,7 @@ export function ConvocatoriaDetailPage() {
         await container.applications.submitPitchOpenCall.execute(edition.id, input);
       }
       setFeedback({ type: 'success', message: 'Postulación enviada correctamente.' });
+      await loadMyApp(edition.id);
       return true;
     } catch (error) {
       setIsPostularOpen(false);
@@ -105,6 +143,40 @@ export function ConvocatoriaDetailPage() {
       return null;
     } finally {
       setIsSubmitting(false);
+    }
+  };
+
+  const handleUpdateApplication = async (applicationId: string, input: UpdateApplicationInput) => {
+    if (!edition) return null;
+    setIsSubmitting(true);
+    try {
+      await container.applications.update.execute(applicationId, input);
+      setFeedback({ type: 'success', message: 'Postulación actualizada.' });
+      await loadMyApp(edition.id);
+      return true;
+    } catch (error) {
+      setIsEditOpen(false);
+      const message = error instanceof ApiClientError && error.message ? error.message : 'No se pudo actualizar la postulación.';
+      setFeedback({ type: 'error', message });
+      return null;
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleWithdraw = async () => {
+    if (!edition || !myApp) return;
+    setIsSubmitting(true);
+    try {
+      await container.applications.withdraw.execute(myApp.id);
+      setFeedback({ type: 'success', message: 'Postulación retirada.' });
+      await loadMyApp(edition.id);
+    } catch (error) {
+      const message = error instanceof ApiClientError && error.message ? error.message : 'No se pudo retirar la postulación.';
+      setFeedback({ type: 'error', message });
+    } finally {
+      setIsSubmitting(false);
+      setIsWithdrawOpen(false);
     }
   };
 
@@ -230,10 +302,53 @@ export function ConvocatoriaDetailPage() {
                 <DetailItem icon={<Calendar size={20} />} label="CIERRE" value={formatDate(edition.endDate)} />
                 <DetailItem icon={<Circle size={20} />} label="ESTADO" value={STATUS_LABELS[edition.status] ?? edition.status} />
               </div>
-              <Button onClick={() => setIsPostularOpen(true)} className="group h-14 w-full gap-3 rounded-2xl">
-                Postular
-                <Send size={18} className="transition-transform group-hover:-translate-y-1 group-hover:translate-x-1" />
-              </Button>
+              {(() => {
+                const appStatus = myApp ? String(myApp.status).toUpperCase() : null;
+                // Solo SUBMITTED permite editar/retirar; cualquier otro estado bloquea.
+                const isSubmittedState = appStatus === 'SUBMITTED';
+
+                if (!myApp) {
+                  return (
+                    <Button onClick={() => setIsPostularOpen(true)} className="group h-14 w-full gap-3 rounded-2xl">
+                      Postular
+                      <Send size={18} className="transition-transform group-hover:-translate-y-1 group-hover:translate-x-1" />
+                    </Button>
+                  );
+                }
+
+                if (isSubmittedState) {
+                  return (
+                    <div className="flex flex-col gap-3">
+                      <Button onClick={() => setIsEditOpen(true)} className="group h-14 w-full gap-3 rounded-2xl">
+                        Editar postulación
+                        <Pencil size={18} className="transition-transform group-hover:rotate-12" />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        onClick={() => setIsWithdrawOpen(true)}
+                        className="h-12 w-full gap-2 rounded-2xl border border-[var(--color-danger)]/20 normal-case text-[var(--color-danger)] hover:bg-[var(--color-danger-bg)]"
+                      >
+                        <Trash2 size={16} aria-hidden="true" />
+                        Retirar postulación
+                      </Button>
+                    </div>
+                  );
+                }
+
+                return (
+                  <div className="flex flex-col gap-2">
+                    <Button disabled className="h-14 w-full gap-3 rounded-2xl disabled:cursor-not-allowed disabled:opacity-60">
+                      <Lock size={18} aria-hidden="true" />
+                      {appStatus === 'WITHDRAWN' ? 'Postulación retirada' : `Postulación: ${APPLICATION_STATUS_LABELS[appStatus ?? ''] ?? appStatus}`}
+                    </Button>
+                    <p className="text-center text-[length:var(--text-xs)] font-semibold text-[var(--text-muted)]">
+                      {appStatus === 'WITHDRAWN'
+                        ? 'Retiraste tu postulación para esta convocatoria.'
+                        : 'Tu postulación está en evaluación; no puede editarse ni retirarse.'}
+                    </p>
+                  </div>
+                );
+              })()}
             </Card>
           </div>
         </div>
@@ -242,9 +357,29 @@ export function ConvocatoriaDetailPage() {
       <PostulacionFormModal
         open={isPostularOpen}
         onOpenChange={setIsPostularOpen}
+        editionId={edition.id}
         editionName={edition.name}
         isSaving={isSubmitting}
         onSubmit={handleSubmitApplication}
+      />
+
+      <EditApplicationModal
+        open={isEditOpen}
+        onOpenChange={setIsEditOpen}
+        application={myApp}
+        isSaving={isSubmitting}
+        onSubmit={handleUpdateApplication}
+      />
+
+      <ConfirmationModal
+        open={isWithdrawOpen}
+        title="Retirar postulación"
+        description={`¿Seguro que deseas retirar "${myApp?.title ?? ''}"? Quedará fuera del proceso de evaluación.`}
+        confirmLabel="Retirar"
+        variant="danger"
+        isConfirming={isSubmitting}
+        onOpenChange={setIsWithdrawOpen}
+        onConfirm={handleWithdraw}
       />
     </PageWrapper>
   );

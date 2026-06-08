@@ -88,15 +88,28 @@ export function AdminApplicationsPage() {
     }
   };
 
-  const rowActions = (app: ApplicationSummary) => (
-    <AdminRowActions
-      align="center"
-      actions={[
-        { key: 'review', label: 'Revisar postulación', icon: <FilePen size={15} aria-hidden="true" />, onClick: () => setReviewTarget(app) },
-        { key: 'view', label: 'Ver detalle', icon: <Eye size={15} aria-hidden="true" />, onClick: () => openDetail(app) },
-      ]}
-    />
-  );
+  // Una postulación retirada o en estado final ya no se puede evaluar.
+  const EVALUATION_BLOCKED = ['WITHDRAWN', 'ACCEPTED', 'REJECTED', 'CONVERTED_TO_PROJECT'];
+
+  const rowActions = (app: ApplicationSummary) => {
+    const blocked = EVALUATION_BLOCKED.includes(String(app.status).toUpperCase());
+    return (
+      <AdminRowActions
+        align="center"
+        actions={[
+          {
+            key: 'review',
+            label: 'Evaluar postulación',
+            icon: <FilePen size={15} aria-hidden="true" />,
+            disabled: blocked,
+            tooltip: blocked ? 'No se puede evaluar (retirada o finalizada)' : undefined,
+            onClick: () => setReviewTarget(app),
+          },
+          { key: 'view', label: 'Revisar postulación', icon: <Eye size={15} aria-hidden="true" />, onClick: () => openDetail(app) },
+        ]}
+      />
+    );
+  };
 
   const columns = useMemo<AdminDataTableColumn<ApplicationSummary>[]>(() => [
     {

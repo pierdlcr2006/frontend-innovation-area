@@ -16,7 +16,6 @@ import { AdminInnovationLinesPage } from './presentation/pages/admin/AdminInnova
 import { AdminEventsPage } from './presentation/pages/admin/AdminEventsPage.tsx';
 import { AdminEventEditionsPage } from './presentation/pages/admin/AdminEventEditionsPage.tsx';
 import { AdminApplicationsPage } from './presentation/pages/admin/AdminApplicationsPage.tsx';
-import { AdminEditionScopePage } from './presentation/pages/admin/AdminEditionScopePage.tsx';
 import { AdminTeamsPage } from './presentation/pages/admin/AdminTeamsPage.tsx';
 import { AdminParticipantsPage } from './presentation/pages/admin/AdminParticipantsPage.tsx';
 import { ProjectsPage } from './presentation/pages/participant/ProjectsPage.tsx';
@@ -72,23 +71,22 @@ function App() {
               <Route path="/admin/events" element={<RoleGuard allowedProfiles={['admin']}><AdminEventsPage /></RoleGuard>} />
               <Route path="/admin/events/editions" element={<RoleGuard allowedProfiles={['admin']}><AdminEventEditionsPage /></RoleGuard>} />
               <Route path="/admin/postulaciones" element={<RoleGuard allowedProfiles={['admin']}><AdminApplicationsPage /></RoleGuard>} />
-              <Route path="/admin/events/convocatorias-retos" element={<RoleGuard allowedProfiles={['admin']}><AdminEditionScopePage /></RoleGuard>} />
-              <Route path="/plan/cronograma" element={<CronogramaPage />} />
-              <Route path="/plan/propuestas" element={<PropuestasPage />} />
-              <Route path="/trayectoria" element={<TrayectoriaPage />} />
-              <Route path="/projects" element={<ProjectsPage />} />
-              <Route path="/projects/:id" element={<ProjectDetailPage />} />
-              <Route path="/projects/:projectId/deliverables/:deliverableId" element={<DeliverableDetailPage />} />
-              <Route path="/convocatorias" element={<ConvocatoriasPage />} />
-              <Route path="/convocatorias/:id" element={<ConvocatoriaDetailPage />} />
-              <Route path="/postulaciones" element={<MyApplicationsPage />} />
-              <Route path="/team/members" element={<TeamMembersPage />} />
-              <Route path="/team/chat" element={<TeamChatPage />} />
-              <Route path="/team/files" element={<TeamFilesPage />} />
-              <Route path="/seguimiento/bitacora" element={<BitacoraPage />} />
-              <Route path="/seguimiento/diarios" element={<DiariosPage />} />
-              <Route path="/asesor/chat" element={<AsesorChatPage />} />
-              <Route path="/asesor/sesiones" element={<AsesorSessionsPage />} />
+              <Route path="/plan/cronograma" element={<RoleGuard allowedProfiles={['participant']}><CronogramaPage /></RoleGuard>} />
+              <Route path="/plan/propuestas" element={<RoleGuard allowedProfiles={['participant']}><PropuestasPage /></RoleGuard>} />
+              <Route path="/trayectoria" element={<RoleGuard allowedProfiles={['participant']}><TrayectoriaPage /></RoleGuard>} />
+              <Route path="/projects" element={<RoleGuard allowedProfiles={['participant']}><ProjectsPage /></RoleGuard>} />
+              <Route path="/projects/:id" element={<RoleGuard allowedProfiles={['participant']}><ProjectDetailPage /></RoleGuard>} />
+              <Route path="/projects/:projectId/deliverables/:deliverableId" element={<RoleGuard allowedProfiles={['participant']}><DeliverableDetailPage /></RoleGuard>} />
+              <Route path="/convocatorias" element={<RoleGuard allowedProfiles={['participant']}><ConvocatoriasPage /></RoleGuard>} />
+              <Route path="/convocatorias/:id" element={<RoleGuard allowedProfiles={['participant']}><ConvocatoriaDetailPage /></RoleGuard>} />
+              <Route path="/postulaciones" element={<RoleGuard allowedProfiles={['participant']}><MyApplicationsPage /></RoleGuard>} />
+              <Route path="/team/members" element={<RoleGuard allowedProfiles={['participant']}><TeamMembersPage /></RoleGuard>} />
+              <Route path="/team/chat" element={<RoleGuard allowedProfiles={['participant']}><TeamChatPage /></RoleGuard>} />
+              <Route path="/team/files" element={<RoleGuard allowedProfiles={['participant']}><TeamFilesPage /></RoleGuard>} />
+              <Route path="/seguimiento/bitacora" element={<RoleGuard allowedProfiles={['participant']}><BitacoraPage /></RoleGuard>} />
+              <Route path="/seguimiento/diarios" element={<RoleGuard allowedProfiles={['participant']}><DiariosPage /></RoleGuard>} />
+              <Route path="/asesor/chat" element={<RoleGuard allowedProfiles={['participant']}><AsesorChatPage /></RoleGuard>} />
+              <Route path="/asesor/sesiones" element={<RoleGuard allowedProfiles={['participant']}><AsesorSessionsPage /></RoleGuard>} />
               <Route path="/profile" element={<UserProfilePage />} />
             </Route>
           </Route>

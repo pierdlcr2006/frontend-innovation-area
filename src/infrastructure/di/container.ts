@@ -124,6 +124,9 @@ import {
   UploadApplicationDocument,
   SubmitPitchOpenCallApplication,
   SubmitInnovationChallengeApplication,
+  UpdateApplication,
+  SearchApplicationMemberCandidates,
+  GetMyEditionApplication,
 } from '@application/use-cases/applications/ApplicationUseCases';
 
 // ── Repositorios concretos (infraestructura) ──
@@ -247,6 +250,9 @@ export const container = {
     uploadDocument: new UploadApplicationDocument(applicationRepository),
     submitPitchOpenCall: new SubmitPitchOpenCallApplication(applicationRepository),
     submitInnovationChallenge: new SubmitInnovationChallengeApplication(applicationRepository),
+    update: new UpdateApplication(applicationRepository),
+    searchMemberCandidates: new SearchApplicationMemberCandidates(applicationRepository),
+    getMyEdition: new GetMyEditionApplication(applicationRepository),
   },
 } as const;
 

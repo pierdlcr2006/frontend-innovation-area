@@ -14,11 +14,19 @@ interface EventEditionDetailModalProps {
   edition: EventEditionListItem | null;
 }
 
+const START_OF_TODAY = new Date(new Date().setHours(0, 0, 0, 0)).getTime();
+
 function formatDate(value?: string | null): string {
   if (!value) return 'Sin fecha';
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return value;
   return new Intl.DateTimeFormat('es-PE', { day: '2-digit', month: 'short', year: 'numeric' }).format(date);
+}
+
+// Una edición es pasada si su fecha de fin es anterior a hoy.
+function isPast(endDate?: string | null): boolean {
+  const end = endDate ? new Date(endDate).getTime() : NaN;
+  return !Number.isNaN(end) && end < START_OF_TODAY;
 }
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
@@ -58,6 +66,15 @@ export function EventEditionDetailModal({ open, onOpenChange, edition }: EventEd
               <Field label="Periodo">{edition.period}</Field>
               <Field label="Fecha de inicio">{formatDate(edition.startDate)}</Field>
               <Field label="Fecha de fin">{formatDate(edition.endDate)}</Field>
+              <div className="sm:col-span-2">
+                <Field label="Vigencia">
+                  {isPast(edition.endDate) ? (
+                    <Badge variant="neutral" size="sm" appearance="soft">Pasada</Badge>
+                  ) : (
+                    <Badge variant="success" size="sm" appearance="soft">Vigente</Badge>
+                  )}
+                </Field>
+              </div>
             </div>
           </div>
         )}

@@ -1,6 +1,7 @@
 import { apiRequest, getApiUrl, ApiClientError } from '@infrastructure/api/httpClient';
 import { getAccessToken } from './session';
 import type { ApplicationSummary, ApplicationDetail } from '@domain/entities/application';
+import type { MemberCandidate } from '@domain/entities/member-candidate';
 import type { PageResponse } from '@shared/pagination';
 import type { IApplicationRepository } from '@application/ports/IApplicationRepository';
 import type {
@@ -9,11 +10,14 @@ import type {
   CreateApplicationPayload,
   UploadApplicationDocumentInput,
   SubmitEditionApplicationInput,
+  UpdateApplicationInput,
+  MemberCandidateSearchParams,
 } from '@application/dtos';
 
 const APPLICATIONS_PATH = '/v1/applications';
+const EDITIONS_PATH = '/v1/event-editions';
 
-function toQueryString(params: ApplicationSearchParams): string {
+function toQueryString(params: Record<string, unknown>): string {
   const search = new URLSearchParams();
   Object.entries(params).forEach(([key, value]) => {
     if (value !== undefined && value !== null && value !== '') {
@@ -79,6 +83,40 @@ export class HttpApplicationRepository implements IApplicationRepository {
     });
   }
 
+  // Edición de una postulación propia en estado SUBMITTED (JSON). El documento no
+  // se reemplaza aquí (el endpoint no lo soporta todavía); `file` se ignora.
+  updateApplication(applicationId: string, input: UpdateApplicationInput): Promise<ApplicationDetail> {
+    const body = {
+      title: input.title,
+      solution: input.solution,
+      campusCode: input.campusCode,
+      ...(input.problem ? { problem: input.problem } : {}),
+      ...(input.expectedImpact ? { expectedImpact: input.expectedImpact } : {}),
+      ...(input.careerCode ? { careerCode: input.careerCode } : {}),
+      members: (input.members ?? []).map((userId) => ({ userId })),
+    };
+    return apiRequest<ApplicationDetail>(`${APPLICATIONS_PATH}/${applicationId}`, {
+      method: 'PATCH',
+      accessToken: getAccessToken(),
+      body,
+    });
+  }
+
+  searchMemberCandidates(editionId: string, params: MemberCandidateSearchParams, signal?: AbortSignal): Promise<PageResponse<MemberCandidate>> {
+    return apiRequest<PageResponse<MemberCandidate>>(
+      `${EDITIONS_PATH}/${editionId}/applications/member-candidates${toQueryString(params)}`,
+      { method: 'GET', accessToken: getAccessToken(), signal },
+    );
+  }
+
+  // Devuelve la postulación propia para la edición, o null si no existe (data: null).
+  getMyEditionApplication(editionId: string, signal?: AbortSignal): Promise<ApplicationSummary | null> {
+    return apiRequest<ApplicationSummary | null>(
+      `${EDITIONS_PATH}/${editionId}/applications/me`,
+      { method: 'GET', accessToken: getAccessToken(), signal },
+    );
+  }
+
   /**
    * Subida del documento de propuesta: es multipart/form-data, por lo que se usa
    * `fetch` crudo (apiRequest serializa a JSON). El navegador fija el boundary.
@@ -121,7 +159,7 @@ export class HttpApplicationRepository implements IApplicationRepository {
    * apiRequest serializa a JSON y aquí se requiere FormData con un blob JSON.
    */
   private async submitEditionApplication(path: string, input: SubmitEditionApplicationInput): Promise<ApplicationDetail> {
-    const { file, ...rest } = input;
+    const { file, members, ...rest } = input;
     const application = {
       title: rest.title,
       solution: rest.solution,
@@ -129,6 +167,7 @@ export class HttpApplicationRepository implements IApplicationRepository {
       ...(rest.problem ? { problem: rest.problem } : {}),
       ...(rest.expectedImpact ? { expectedImpact: rest.expectedImpact } : {}),
       ...(rest.careerCode ? { careerCode: rest.careerCode } : {}),
+      ...(members && members.length ? { members: members.map((userId) => ({ userId })) } : {}),
     };
 
     const formData = new FormData();

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { container } from '@infrastructure/di/container';
 import { ApiClientError } from '@shared/errors';
 import type { ApplicationSummary } from '@domain';
-import type { CreateApplicationPayload, UploadApplicationDocumentInput } from '@application/dtos';
+import type { CreateApplicationPayload, UploadApplicationDocumentInput, UpdateApplicationInput } from '@application/dtos';
 
 function getErrorMessage(error: unknown): string {
   if (error instanceof ApiClientError && error.message) return error.message;
@@ -65,6 +65,12 @@ export function useMyApplications() {
   const uploadDocument = useCallback((applicationId: string, input: UploadApplicationDocumentInput) =>
     withMutation(() => container.applications.uploadDocument.execute(applicationId, input)), [withMutation]);
 
+  const update = useCallback((applicationId: string, input: UpdateApplicationInput) =>
+    withMutation(() => container.applications.update.execute(applicationId, input)), [withMutation]);
+
+  const getDetail = useCallback((applicationId: string, signal?: AbortSignal) =>
+    container.applications.getById.execute(applicationId, signal), []);
+
   return {
     applications,
     isLoading,
@@ -75,5 +81,7 @@ export function useMyApplications() {
     withdraw,
     submit,
     uploadDocument,
+    update,
+    getDetail,
   };
 }

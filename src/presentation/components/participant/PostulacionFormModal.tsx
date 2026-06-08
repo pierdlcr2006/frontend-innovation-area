@@ -11,11 +11,13 @@ import { Input } from '../ui/Input';
 import { Button } from '../ui/Button';
 import { CancelButton } from '../ui/CancelButton';
 import { AdminSelectField } from '../admin/AdminSelectField';
+import { MemberPicker } from './MemberPicker';
 import type { SubmitEditionApplicationInput } from '@application/dtos';
 
 interface PostulacionFormModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  editionId: string;
   editionName: string;
   isSaving: boolean;
   onSubmit: (input: SubmitEditionApplicationInput) => Promise<unknown>;
@@ -32,9 +34,10 @@ const labelClass = 'ml-1 text-xs font-black uppercase tracking-[var(--tracking-l
 
 const emptyValues = { title: '', problem: '', solution: '', expectedImpact: '', campusCode: 'LIMA', careerCode: '' };
 
-export function PostulacionFormModal({ open, onOpenChange, editionName, isSaving, onSubmit }: PostulacionFormModalProps) {
+export function PostulacionFormModal({ open, onOpenChange, editionId, editionName, isSaving, onSubmit }: PostulacionFormModalProps) {
   const [values, setValues] = useState(emptyValues);
   const [file, setFile] = useState<File | null>(null);
+  const [members, setMembers] = useState<string[]>([]);
   const [submitted, setSubmitted] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -42,6 +45,7 @@ export function PostulacionFormModal({ open, onOpenChange, editionName, isSaving
     if (open) {
       setValues(emptyValues);
       setFile(null);
+      setMembers([]);
       setSubmitted(false);
     }
   }, [open]);
@@ -66,6 +70,7 @@ export function PostulacionFormModal({ open, onOpenChange, editionName, isSaving
       ...(values.problem.trim() ? { problem: values.problem.trim() } : {}),
       ...(values.expectedImpact.trim() ? { expectedImpact: values.expectedImpact.trim() } : {}),
       ...(values.careerCode.trim() ? { careerCode: values.careerCode.trim() } : {}),
+      ...(members.length ? { members } : {}),
       file,
     };
     const result = await onSubmit(input);
@@ -142,6 +147,10 @@ export function PostulacionFormModal({ open, onOpenChange, editionName, isSaving
                 </span>
               </button>
               {errors.file && <p className="ml-1 mt-1 text-[length:var(--text-xs)] font-bold text-[var(--color-danger)]">{errors.file}</p>}
+            </div>
+
+            <div className="sm:col-span-2">
+              <MemberPicker editionId={editionId} value={members} onChange={setMembers} />
             </div>
           </div>
 

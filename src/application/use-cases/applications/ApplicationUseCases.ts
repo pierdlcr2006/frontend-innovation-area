@@ -1,4 +1,5 @@
 import type { ApplicationSummary, ApplicationDetail } from '@domain/entities/application';
+import type { MemberCandidate } from '@domain/entities/member-candidate';
 import type { PageResponse } from '@shared/pagination';
 import type { IApplicationRepository } from '@application/ports/IApplicationRepository';
 import type {
@@ -7,6 +8,8 @@ import type {
   CreateApplicationPayload,
   UploadApplicationDocumentInput,
   SubmitEditionApplicationInput,
+  UpdateApplicationInput,
+  MemberCandidateSearchParams,
 } from '@application/dtos';
 
 export class SearchApplications {
@@ -86,5 +89,29 @@ export class SubmitInnovationChallengeApplication {
   constructor(repo: IApplicationRepository) { this.repo = repo; }
   execute(editionId: string, input: SubmitEditionApplicationInput): Promise<ApplicationDetail> {
     return this.repo.submitInnovationChallenge(editionId, input);
+  }
+}
+
+export class UpdateApplication {
+  private readonly repo: IApplicationRepository;
+  constructor(repo: IApplicationRepository) { this.repo = repo; }
+  execute(applicationId: string, input: UpdateApplicationInput): Promise<ApplicationDetail> {
+    return this.repo.updateApplication(applicationId, input);
+  }
+}
+
+export class SearchApplicationMemberCandidates {
+  private readonly repo: IApplicationRepository;
+  constructor(repo: IApplicationRepository) { this.repo = repo; }
+  execute(editionId: string, params: MemberCandidateSearchParams, signal?: AbortSignal): Promise<PageResponse<MemberCandidate>> {
+    return this.repo.searchMemberCandidates(editionId, params, signal);
+  }
+}
+
+export class GetMyEditionApplication {
+  private readonly repo: IApplicationRepository;
+  constructor(repo: IApplicationRepository) { this.repo = repo; }
+  execute(editionId: string, signal?: AbortSignal): Promise<ApplicationSummary | null> {
+    return this.repo.getMyEditionApplication(editionId, signal);
   }
 }

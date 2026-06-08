@@ -261,7 +261,8 @@ export type UploadApplicationDocumentInput = {
 };
 
 // Postulación a una edición (Pitch Competition open-call / Innovation Challenge).
-// Multipart: parte JSON `application` + parte `file`.
+// Multipart: parte JSON `application` + parte `file`. `members` son userIds de
+// integrantes adicionales (el postulante se agrega automáticamente en backend).
 export type SubmitEditionApplicationInput = {
   title: string;
   solution: string;
@@ -269,7 +270,32 @@ export type SubmitEditionApplicationInput = {
   problem?: string;
   expectedImpact?: string;
   careerCode?: string;
+  members?: string[];
   file: File;
+};
+
+// Edición de una postulación propia mientras está SUBMITTED (PATCH JSON).
+// `file` queda preparado para cuando el endpoint soporte reemplazar el documento;
+// hoy no se envía.
+export type UpdateApplicationInput = {
+  title: string;
+  solution: string;
+  campusCode: string;
+  problem?: string;
+  expectedImpact?: string;
+  careerCode?: string;
+  members?: string[];
+  file?: File;
+};
+
+// Búsqueda de integrantes elegibles para una edición.
+export type MemberCandidateSearchParams = {
+  q?: string;
+  campusCode?: string;
+  careerCode?: string;
+  page?: number;
+  size?: number;
+  sort?: string;
 };
 
 // ── Project Intelligence (chat RAG) ──
