@@ -13,6 +13,13 @@ export const USER_MANAGEMENT_PERMISSIONS = {
   assignRole: 'ROLE_ASSIGN',
 } as const;
 
+export const USER_IMPORT_PERMISSIONS = {
+  template: 'USER_IMPORT_TEMPLATE',
+  read: 'USER_IMPORT_READ',
+  validate: 'USER_IMPORT_VALIDATE',
+  confirm: 'USER_IMPORT_CONFIRM',
+} as const;
+
 const ADMIN_ROLES = new Set<string>(ROLE_CODES.admin);
 
 export function getUserProfile(roles: string[] = []): UserProfile {

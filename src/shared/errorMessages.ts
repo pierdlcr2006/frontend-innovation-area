@@ -189,6 +189,33 @@ export function translateRoleError(error: ApiErrorInput, action: 'create' | 'upd
 }
 
 /**
+ * Traduce un error específicamente para la importación masiva de usuarios.
+ */
+export function translateUserImportError(error: ApiErrorInput, action: 'validate' | 'confirm' | 'template' = 'validate'): string {
+  if (error instanceof ApiClientError) {
+    if (error.status === 400 || error.status === 422) {
+      return action === 'validate'
+        ? 'El archivo no tiene el formato esperado. Descarga la plantilla e intenta de nuevo.'
+        : 'No se pudo procesar la solicitud. Revisa el estado de la importación.';
+    }
+    if (error.status === 403) {
+      return 'No tienes permisos para gestionar la importación masiva de usuarios.';
+    }
+    if (error.status === 413) {
+      return 'El archivo excede el tamaño máximo permitido.';
+    }
+  }
+  return translateApiError(
+    error,
+    action === 'validate'
+      ? 'No se pudo validar el archivo. Intenta de nuevo.'
+      : action === 'confirm'
+        ? 'No se pudo confirmar la importación. Intenta de nuevo.'
+        : 'No se pudo descargar la plantilla. Intenta de nuevo.'
+  );
+}
+
+/**
  * Traduce un error específicamente para el dominio de Usuarios.
  */
 export function translateUserError(error: ApiErrorInput, action: 'create' | 'update' | 'status' | 'role' = 'create'): string {

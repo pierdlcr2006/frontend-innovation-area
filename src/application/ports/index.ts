@@ -6,3 +6,4 @@ export type * from './IProfileRepository';
 export type * from './IProjectRepository';
 export type * from './ITeamRepository';
 export type * from './IUserRepository';
+export type * from './IUserImportRepository';

@@ -9,6 +9,7 @@ import { RoleDashboard } from './presentation/components/auth/RoleDashboard.tsx'
 import { RoleGuard } from './presentation/components/auth/RoleGuard.tsx';
 import { AppShell } from './presentation/components/layout/AppShell.tsx';
 import { AdminUsersPage } from './presentation/pages/admin/AdminUsersPage.tsx';
+import { AdminUserImportPage } from './presentation/pages/admin/AdminUserImportPage.tsx';
 import { AdminAccessPage } from './presentation/pages/admin/AdminAccessPage.tsx';
 import { AdminRolesPage } from './presentation/pages/admin/AdminRolesPage.tsx';
 import { AdminRoleFormPage } from './presentation/pages/admin/AdminRoleFormPage.tsx';
@@ -64,6 +65,7 @@ function App() {
             <Route element={<AppShell />}>
               <Route path="/dashboard" element={<RoleDashboard />} />
               <Route path="/admin/users" element={<RoleGuard allowedProfiles={['admin']}><AdminUsersPage /></RoleGuard>} />
+              <Route path="/admin/users/import" element={<RoleGuard allowedProfiles={['admin']}><AdminUserImportPage /></RoleGuard>} />
               <Route path="/admin/access" element={<RoleGuard allowedProfiles={['admin']}><AdminAccessPage /></RoleGuard>} />
               <Route path="/admin/access/:roleCode" element={<RoleGuard allowedProfiles={['admin']}><AdminAccessPage /></RoleGuard>} />
               <Route path="/admin/roles" element={<RoleGuard allowedProfiles={['admin']}><AdminRolesPage /></RoleGuard>} />

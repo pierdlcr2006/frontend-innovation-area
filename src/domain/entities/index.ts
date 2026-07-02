@@ -9,6 +9,14 @@ export type {
   UserProfile,
 } from './user';
 
+export type {
+  UserImportBatchStatus,
+  UserImportRowStatus,
+  UserImportBatch,
+  UserImportRowError,
+  UserImportRow,
+} from './userImport';
+
 export type { MfaStatus, MfaSetup, MfaActivation } from './mfa';
 
 export type {

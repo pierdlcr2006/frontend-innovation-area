@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { useMediaQuery } from 'react-responsive';
 import { isMobile, isTablet } from 'react-device-detect';
-import { Plus } from 'lucide-react';
+import { Plus, Upload } from 'lucide-react';
 import { PageWrapper } from '../../components/layout/PageWrapper';
 import { AdminFormModal } from '../../components/admin/AdminFormModal';
 import { AdminToolbar } from '../../components/admin/AdminToolbar';
@@ -9,6 +10,8 @@ import { AdminTable } from '../../components/admin/AdminTable';
 import { Button } from '../../components/ui/Button';
 import { FeedbackAlert } from '../../components/ui/FeedbackAlert';
 import { useAdminUsers } from '../../hooks/admin/useAdminUsers';
+import { USER_IMPORT_PERMISSIONS } from '@shared/roles';
+import { useAuthStore } from '@infrastructure/store/useAuthStore';
 import { translateUserError } from '@shared/errorMessages';
 import type { UserStatus, UserSummary, UserType } from '@domain';
 import type { CreateUserPayload, SearchUsersParams, UpdateUserPayload } from '@application/dtos';
@@ -36,11 +39,25 @@ const USER_STATUSES: Array<{ value: UserStatus | 'all'; label: string }> = [
 ];
 
 export function AdminUsersPage() {
+  const navigate = useNavigate();
+  const location = useLocation();
   const [filters, setFilters] = useState<SearchUsersParams>({ page: 0, size: 5, sort: 'lastName,asc' });
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [feedback, setFeedback] = useState<FeedbackState>(null);
+  const [feedback, setFeedback] = useState<FeedbackState>(
+    (location.state as { feedback?: FeedbackState })?.feedback ?? null
+  );
   const isNarrow = useMediaQuery({ query: '(max-width: 1023px)' }) || isMobile || isTablet;
   const users = useAdminUsers(filters);
+  const grantedPermissions = useAuthStore((state) => state.session?.user.permissions ?? []);
+  const canImportUsers = grantedPermissions.includes(USER_IMPORT_PERMISSIONS.validate);
+
+  useEffect(() => {
+    if (location.state) {
+      window.history.replaceState({}, '');
+      users.reload();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(() => {
     if (!feedback) return undefined;
@@ -181,10 +198,25 @@ export function AdminUsersPage() {
           },
         ]}
         action={(
-          <Button type="button" variant="navy" fullWidth disabled={!users.capabilities.canCreate || users.isMutating} onClick={openCreateModal} className="h-[54px] min-w-full border border-[var(--surface-base)] shadow-[var(--shadow-card)] ring-1 ring-[var(--border-default)] xl:min-w-[210px]">
-            <Plus size={17} aria-hidden="true" />
-            Nuevo usuario
-          </Button>
+          <div className="flex w-full flex-col gap-[var(--space-2)] sm:w-auto sm:flex-row">
+            {canImportUsers && (
+              <Button
+                type="button"
+                variant="outlined"
+                fullWidth
+                disabled={users.isMutating}
+                onClick={() => navigate('/admin/users/import')}
+                className="h-[54px] min-w-full border-2 border-[var(--border-default)] shadow-[var(--shadow-xs)] sm:w-auto xl:min-w-[200px]"
+              >
+                <Upload size={17} aria-hidden="true" />
+                Importar usuarios
+              </Button>
+            )}
+            <Button type="button" variant="navy" fullWidth disabled={!users.capabilities.canCreate || users.isMutating} onClick={openCreateModal} className="h-[54px] min-w-full border border-[var(--surface-base)] shadow-[var(--shadow-card)] ring-1 ring-[var(--border-default)] xl:min-w-[210px]">
+              <Plus size={17} aria-hidden="true" />
+              Nuevo usuario
+            </Button>
+          </div>
         )}
       />
 

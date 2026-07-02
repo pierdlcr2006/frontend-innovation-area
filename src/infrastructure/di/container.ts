@@ -19,6 +19,7 @@ import { HttpProjectRepository } from '@infrastructure/repositories/HttpProjectR
 import { HttpEventRepository } from '@infrastructure/repositories/HttpEventRepository';
 import { HttpIntelligenceRepository } from '@infrastructure/repositories/HttpIntelligenceRepository';
 import { HttpApplicationRepository } from '@infrastructure/repositories/HttpApplicationRepository';
+import { HttpUserImportRepository } from '@infrastructure/repositories/HttpUserImportRepository';
 
 import {
   AuthenticateUser,
@@ -140,6 +141,13 @@ import {
   SearchApplicationMemberCandidates,
   GetMyEditionApplication,
 } from '@application/use-cases/applications/ApplicationUseCases';
+import {
+  DownloadUserImportTemplate,
+  ValidateUserImport,
+  GetUserImportBatch,
+  ListUserImportRows,
+  ConfirmUserImport,
+} from '@application/use-cases/users/UserImportUseCases';
 
 // ── Repositorios concretos (infraestructura) ──
 const authRepository = new HttpAuthRepository();
@@ -152,6 +160,7 @@ const projectRepository = new HttpProjectRepository();
 const eventRepository = new HttpEventRepository();
 const intelligenceRepository = new HttpIntelligenceRepository();
 const applicationRepository = new HttpApplicationRepository();
+const userImportRepository = new HttpUserImportRepository();
 
 // ── Casos de uso (aplicación), agrupados por dominio ──
 export const container = {
@@ -189,6 +198,13 @@ export const container = {
     removeRole: new RemoveUserRole(userRepository),
     listRoles: new ListUserRoles(userRepository),
     syncRoles: new SyncUserRoles(userRepository),
+    imports: {
+      downloadTemplate: new DownloadUserImportTemplate(userImportRepository),
+      validate: new ValidateUserImport(userImportRepository),
+      getBatch: new GetUserImportBatch(userImportRepository),
+      listRows: new ListUserImportRows(userImportRepository),
+      confirm: new ConfirmUserImport(userImportRepository),
+    },
   },
   access: {
     listRoles: new ListAccessRoles(accessRepository),
