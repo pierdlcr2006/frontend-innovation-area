@@ -10,6 +10,8 @@ import { RoleGuard } from './presentation/components/auth/RoleGuard.tsx';
 import { AppShell } from './presentation/components/layout/AppShell.tsx';
 import { AdminUsersPage } from './presentation/pages/admin/AdminUsersPage.tsx';
 import { AdminAccessPage } from './presentation/pages/admin/AdminAccessPage.tsx';
+import { AdminRolesPage } from './presentation/pages/admin/AdminRolesPage.tsx';
+import { AdminRoleFormPage } from './presentation/pages/admin/AdminRoleFormPage.tsx';
 import { AdminProjectsPage } from './presentation/pages/admin/AdminProjectsPage.tsx';
 import { AdminProjectAssignmentsPage } from './presentation/pages/admin/AdminProjectAssignmentsPage.tsx';
 import { AdminProjectDocumentsPage } from './presentation/pages/admin/AdminProjectDocumentsPage.tsx';
@@ -64,6 +66,9 @@ function App() {
               <Route path="/admin/users" element={<RoleGuard allowedProfiles={['admin']}><AdminUsersPage /></RoleGuard>} />
               <Route path="/admin/access" element={<RoleGuard allowedProfiles={['admin']}><AdminAccessPage /></RoleGuard>} />
               <Route path="/admin/access/:roleCode" element={<RoleGuard allowedProfiles={['admin']}><AdminAccessPage /></RoleGuard>} />
+              <Route path="/admin/roles" element={<RoleGuard allowedProfiles={['admin']}><AdminRolesPage /></RoleGuard>} />
+              <Route path="/admin/roles/new" element={<RoleGuard allowedProfiles={['admin']}><AdminRoleFormPage /></RoleGuard>} />
+              <Route path="/admin/roles/:roleCode/edit" element={<RoleGuard allowedProfiles={['admin']}><AdminRoleFormPage /></RoleGuard>} />
               <Route path="/admin/projects" element={<RoleGuard allowedProfiles={['admin']}><AdminProjectsPage /></RoleGuard>} />
               <Route path="/admin/projects/roadmap" element={<RoleGuard allowedProfiles={['admin']}><AdminRoadmapPage /></RoleGuard>} />
               <Route path="/admin/projects/documents" element={<RoleGuard allowedProfiles={['admin']}><AdminProjectDocumentsPage /></RoleGuard>} />

@@ -14,6 +14,7 @@ import {
   Trophy,
   ClipboardList,
   KeyRound,
+  ShieldCheck,
   UserCog,
   Layers3,
   CalendarDays
@@ -322,8 +323,16 @@ export function Sidebar({ className, forceOpen = false, onItemClick, ...props }:
             <NavItem
               to="/admin/access"
               icon={<KeyRound size={20} />}
-              label="Roles y permisos"
+              label="Matriz de permisos"
               active={location.pathname.startsWith('/admin/access')}
+              isExpanded={isExpanded}
+              onClick={onItemClick}
+            />
+            <NavItem
+              to="/admin/roles"
+              icon={<ShieldCheck size={20} />}
+              label="Roles"
+              active={location.pathname.startsWith('/admin/roles')}
               isExpanded={isExpanded}
               onClick={onItemClick}
             />

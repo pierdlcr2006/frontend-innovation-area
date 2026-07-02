@@ -6,6 +6,7 @@ import type {
   AccessRoleSummary,
 } from '@domain/entities/user';
 import type { IAccessRepository } from '@application/ports/IUserRepository';
+import type { CreateRolePayload, UpdateRolePayload } from '@application/dtos';
 
 export class HttpAccessRepository implements IAccessRepository {
   listAccessRoles(signal?: AbortSignal): Promise<AccessRoleSummary[]> {
@@ -37,6 +38,22 @@ export class HttpAccessRepository implements IAccessRepository {
       method: 'PUT',
       accessToken: getAccessToken(),
       body: { permissions: permissionCodes },
+    });
+  }
+
+  createRole(payload: CreateRolePayload): Promise<AccessRoleDetail> {
+    return apiRequest<AccessRoleDetail>('/v1/access/roles', {
+      method: 'POST',
+      accessToken: getAccessToken(),
+      body: payload,
+    });
+  }
+
+  updateRole(roleCode: string, payload: UpdateRolePayload): Promise<AccessRoleDetail> {
+    return apiRequest<AccessRoleDetail>(`/v1/access/roles/${roleCode}`, {
+      method: 'PUT',
+      accessToken: getAccessToken(),
+      body: payload,
     });
   }
 }

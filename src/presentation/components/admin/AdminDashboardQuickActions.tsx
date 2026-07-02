@@ -22,7 +22,7 @@ const QUICK_ACTIONS: QuickAction[] = [
   },
   {
     label: 'Seguridad',
-    title: 'Roles y Permisos',
+    title: 'Matriz de Permisos',
     description: 'Audita privilegios por rol y controla qué capacidades quedan activas por perfil.',
     icon: <KeyRound size={18} aria-hidden="true" />,
     actionLabel: 'Revisar permisos',

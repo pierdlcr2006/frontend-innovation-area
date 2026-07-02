@@ -9,9 +9,7 @@ type AccessState = {
   roles: AccessRoleSummary[];
   permissions: AccessPermissionSummary[];
   rolePermissions: Record<string, string[]>;
-  originalRolePermissions: Record<string, string[]>;
   isLoading: boolean;
-  isSaving: boolean;
   error: string | null;
 };
 
@@ -23,24 +21,21 @@ function getErrorMessage(error: unknown): string {
 
 export function useAccessManagement() {
   const accessToken = useAuthStore((state) => state.session?.accessToken ?? null);
-  const permissions = useAuthStore((state) => state.session?.user.permissions ?? []);
+  const grantedPermissions = useAuthStore((state) => state.session?.user.permissions ?? []);
   const [state, setState] = useState<AccessState>({
     roles: [],
     permissions: [],
     rolePermissions: {},
-    originalRolePermissions: {},
     isLoading: true,
-    isSaving: false,
     error: null,
   });
 
   const capabilities = useMemo(() => {
-    const grants = new Set(permissions);
+    const grants = new Set(grantedPermissions);
     return {
       canReadRoles: grants.has(USER_MANAGEMENT_PERMISSIONS.readRoles),
-      canAssignRole: grants.has(USER_MANAGEMENT_PERMISSIONS.assignRole),
     };
-  }, [permissions]);
+  }, [grantedPermissions]);
 
   const loadAccessCatalog = useCallback((signal?: AbortSignal) => {
     if (!accessToken) {
@@ -62,19 +57,14 @@ export function useAccessManagement() {
       .then(async ([roles, availablePermissions]) => {
         const activeRoles = roles.filter((role) => role.active);
 
-        // Fetch detailed permissions for all active roles in parallel
         const roleDetails = await Promise.all(
           activeRoles.map((role) => container.access.getRole.execute(role.code, signal))
         );
 
-        const initialRolePermissions: Record<string, string[]> = {};
-        const initialOriginalRolePermissions: Record<string, string[]> = {};
-
+        const rolePermissions: Record<string, string[]> = {};
         roleDetails.forEach((detail) => {
           if (detail) {
-            const sortedCodes = detail.permissions.map((p) => p.code).sort();
-            initialRolePermissions[detail.code] = sortedCodes;
-            initialOriginalRolePermissions[detail.code] = [...sortedCodes];
+            rolePermissions[detail.code] = detail.permissions.map((p) => p.code).sort();
           }
         });
 
@@ -82,8 +72,7 @@ export function useAccessManagement() {
           ...current,
           roles,
           permissions: availablePermissions,
-          rolePermissions: initialRolePermissions,
-          originalRolePermissions: initialOriginalRolePermissions,
+          rolePermissions,
           isLoading: false,
         }));
       })
@@ -94,7 +83,6 @@ export function useAccessManagement() {
           roles: [],
           permissions: [],
           rolePermissions: {},
-          originalRolePermissions: {},
           isLoading: false,
           error: getErrorMessage(error),
         }));
@@ -107,96 +95,14 @@ export function useAccessManagement() {
     return () => controller.abort();
   }, [loadAccessCatalog]);
 
-  const toggleRolePermission = useCallback((roleCode: string, permissionCode: string) => {
-    setState((current) => {
-      const currentCodes = current.rolePermissions[roleCode] ?? [];
-      const updated = currentCodes.includes(permissionCode)
-        ? currentCodes.filter((code) => code !== permissionCode)
-        : [...currentCodes, permissionCode];
-      return {
-        ...current,
-        rolePermissions: {
-          ...current.rolePermissions,
-          [roleCode]: updated.sort(),
-        },
-      };
-    });
-  }, []);
-
-  const saveAllPermissions = useCallback(async () => {
-    if (!accessToken) return null;
-
-    setState((current) => ({ ...current, isSaving: true, error: null }));
-    try {
-      // Find roles that have changes
-      const changedRoles = Object.keys(state.rolePermissions).filter((roleCode) => {
-        const currentCodes = state.rolePermissions[roleCode] ?? [];
-        const originalCodes = state.originalRolePermissions[roleCode] ?? [];
-        return (
-          currentCodes.length !== originalCodes.length ||
-          currentCodes.some((val, i) => val !== originalCodes[i])
-        );
-      });
-
-      if (changedRoles.length === 0) {
-        setState((current) => ({ ...current, isSaving: false }));
-        return [];
-      }
-
-      // Save each changed role in parallel
-      const updatedRoles = await Promise.all(
-        changedRoles.map((roleCode) =>
-          container.access.updateRolePermissions.execute(roleCode, state.rolePermissions[roleCode] ?? [])
-        )
-      );
-
-      setState((current) => {
-        const nextOriginal = { ...current.originalRolePermissions };
-        const nextCurrent = { ...current.rolePermissions };
-
-        updatedRoles.forEach((detail) => {
-          if (detail) {
-            const sortedCodes = detail.permissions.map((p) => p.code).sort();
-            nextOriginal[detail.code] = sortedCodes;
-            nextCurrent[detail.code] = [...sortedCodes];
-          }
-        });
-
-        return {
-          ...current,
-          originalRolePermissions: nextOriginal,
-          rolePermissions: nextCurrent,
-          isSaving: false,
-        };
-      });
-
-      return updatedRoles;
-    } catch (error) {
-      setState((current) => ({ ...current, isSaving: false, error: getErrorMessage(error) }));
-      throw error;
-    }
-  }, [accessToken, state.rolePermissions, state.originalRolePermissions]);
-
-  const hasUnsavedChanges = useMemo(() => {
-    return Object.keys(state.rolePermissions).some((roleCode) => {
-      const currentCodes = state.rolePermissions[roleCode] ?? [];
-      const originalCodes = state.originalRolePermissions[roleCode] ?? [];
-      return (
-        currentCodes.length !== originalCodes.length ||
-        currentCodes.some((val, i) => val !== originalCodes[i])
-      );
-    });
-  }, [state.rolePermissions, state.originalRolePermissions]);
-
-  const reload = useCallback(() => loadAccessCatalog(), [loadAccessCatalog]);
-
   return {
-    ...state,
+    roles: state.roles,
+    permissions: state.permissions,
+    rolePermissions: state.rolePermissions,
+    isLoading: state.isLoading,
+    error: state.error,
     capabilities,
-    reload,
-    toggleRolePermission,
-    saveAllPermissions,
-    hasUnsavedChanges,
+    reload: () => loadAccessCatalog(),
     clearError: () => setState((current) => ({ ...current, error: null })),
   };
 }

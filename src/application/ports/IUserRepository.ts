@@ -8,7 +8,7 @@ import type {
   UserSummary,
 } from '@domain/entities/user';
 import type { UserStatus } from '@domain/value-objects/identity';
-import type { CreateUserPayload, SearchUsersParams, UpdateUserPayload } from '@application/dtos';
+import type { CreateRolePayload, CreateUserPayload, SearchUsersParams, UpdateRolePayload, UpdateUserPayload } from '@application/dtos';
 
 export interface IUserRepository {
   searchUsers(params: SearchUsersParams, signal?: AbortSignal): Promise<PageResponse<UserSummary>>;
@@ -26,4 +26,6 @@ export interface IAccessRepository {
   getAccessRole(roleCode: string, signal?: AbortSignal): Promise<AccessRoleDetail>;
   listAccessPermissions(signal?: AbortSignal): Promise<AccessPermissionSummary[]>;
   updateRolePermissions(roleCode: string, permissionCodes: string[]): Promise<AccessRoleDetail>;
+  createRole(payload: CreateRolePayload): Promise<AccessRoleDetail>;
+  updateRole(roleCode: string, payload: UpdateRolePayload): Promise<AccessRoleDetail>;
 }

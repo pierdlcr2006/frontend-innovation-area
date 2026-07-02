@@ -59,6 +59,8 @@ import {
   GetAccessRole,
   ListAccessPermissions,
   UpdateRolePermissions,
+  CreateRole,
+  UpdateRole,
 } from '@application/use-cases/users/AccessUseCases';
 import {
   SearchTeams,
@@ -193,6 +195,8 @@ export const container = {
     getRole: new GetAccessRole(accessRepository),
     listPermissions: new ListAccessPermissions(accessRepository),
     updateRolePermissions: new UpdateRolePermissions(accessRepository),
+    createRole: new CreateRole(accessRepository),
+    updateRole: new UpdateRole(accessRepository),
   },
   teams: {
     search: new SearchTeams(teamRepository),

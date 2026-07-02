@@ -163,7 +163,7 @@ interface AdminFormModalProps {
   type: 'user' | 'team' | 'project' | 'innovation_line' | 'stage' | 'event';
   initialData?: any;
   isSaving: boolean;
-  
+
   // User Specific
   roles?: AccessRoleSummary[];
   isLoadingRoles?: boolean;

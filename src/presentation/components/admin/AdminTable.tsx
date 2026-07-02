@@ -358,7 +358,7 @@ function ProjectDates({ project, align = 'left' }: { project: AdminProjectSummar
 }
 
 type AdminTableProps = {
-  type: 'users' | 'teams' | 'projects' | 'innovation_lines' | 'events';
+  type: 'users' | 'teams' | 'projects' | 'innovation_lines' | 'events' | 'roles';
   items: any[];
   isLoading: boolean;
   isCompact: boolean;
@@ -727,6 +727,53 @@ export function AdminTable({
             render: (event) => <InnovationLineStatusBadge active={event.active} />,
           },
         ];
+
+      case 'roles':
+        return [
+          {
+            key: 'code',
+            header: 'Código',
+            render: (role) => (
+              <span className="font-mono text-[length:var(--text-xs)] font-black uppercase tracking-[var(--tracking-label)] text-[var(--text-primary)] break-all">
+                {role.code}
+              </span>
+            ),
+          },
+          {
+            key: 'name',
+            header: 'Nombre',
+            render: (role) => (
+              <p className="text-[length:var(--text-sm)] font-semibold text-[var(--text-primary)] break-words">
+                {role.name}
+              </p>
+            ),
+          },
+          {
+            key: 'description',
+            header: 'Descripción',
+            render: (role) => (
+              <p className="text-[length:var(--text-sm)] font-normal leading-5 text-[var(--text-secondary)]">
+                {role.description || 'Sin descripción registrada.'}
+              </p>
+            ),
+          },
+          {
+            key: 'status',
+            header: 'Estado',
+            headerClassName: 'text-center',
+            cellClassName: 'flex justify-center',
+            render: (role) => <InnovationLineStatusBadge active={role.active} />,
+          },
+          {
+            key: 'actions',
+            header: 'Acciones',
+            headerClassName: 'text-right',
+            cellClassName: 'flex justify-end',
+            render: (role) => (
+              <AdminRowActions onEdit={onEdit ? () => onEdit(role) : undefined} />
+            ),
+          },
+        ];
     }
   }, [type, capabilities, onEdit, onView, onDelete, onChatWithAI, onStatusChange, isMutating]);
 
@@ -743,6 +790,8 @@ export function AdminTable({
         return '140px minmax(180px,1fr) minmax(220px,1.5fr) 110px';
       case 'events':
         return 'minmax(230px,0.9fr) minmax(190px,1.1fr) minmax(240px,1.8fr) 120px';
+      case 'roles':
+        return '150px minmax(160px,1fr) minmax(220px,1.5fr) 110px 90px';
     }
   }, [type]);
 
@@ -796,6 +845,14 @@ export function AdminTable({
             description="Crea el primer evento de innovación para empezar a gestionarlos."
           />
         );
+      case 'roles':
+        return (
+          <AdminEmptyState
+            icon={<Shield size={30} aria-hidden="true" />}
+            title="Aún no hay roles registrados"
+            description="Crea el primer rol institucional para asignarle permisos personalizados."
+          />
+        );
     }
   }, [type]);
 
@@ -807,6 +864,7 @@ export function AdminTable({
     if (type === 'users') label = 'usuarios';
     else if (type === 'teams') label = 'teams';
     else if (type === 'projects') label = 'proyectos';
+    else if (type === 'roles') label = 'roles';
 
     return (
       <AdminDataTableFooter
@@ -968,6 +1026,32 @@ export function AdminTable({
               {item.description}
             </p>
           )}
+        </Card>
+      );
+    }
+
+    if (type === 'roles') {
+      return (
+        <Card className="space-y-[var(--space-3)] border border-[var(--border-subtle)] bg-[var(--surface-base)] p-[var(--space-4)]">
+          <div className="flex items-start justify-between gap-[var(--space-3)]">
+            <div className="min-w-0 flex-1">
+              <span className="font-mono text-[length:var(--text-xs)] font-black uppercase tracking-[var(--tracking-label)] text-[var(--color-accent-600)] break-all">
+                {item.code}
+              </span>
+              <p className="mt-0.5 text-[length:var(--text-sm)] font-bold text-[var(--text-primary)] break-words">
+                {item.name}
+              </p>
+            </div>
+            <InnovationLineStatusBadge active={item.active} />
+          </div>
+          {item.description && (
+            <p className="text-[length:var(--text-xs)] leading-relaxed text-[var(--text-secondary)] border-t border-[var(--border-subtle)] pt-[var(--space-3)]">
+              {item.description}
+            </p>
+          )}
+          <div className="border-t border-[var(--border-subtle)] pt-[var(--space-3)]">
+            <AdminRowActions onEdit={onEdit ? () => onEdit(item) : undefined} />
+          </div>
         </Card>
       );
     }

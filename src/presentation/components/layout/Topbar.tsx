@@ -50,8 +50,10 @@ export function Topbar({ onToggleSidebar }: TopbarProps) {
   const sectionTitle = location.pathname.startsWith('/admin/users')
     ? 'Gestión de usuarios'
     : location.pathname.startsWith('/admin/access')
-      ? 'Roles y permisos'
-      : location.pathname.startsWith('/admin/projects')
+      ? 'Matriz de permisos'
+      : location.pathname.startsWith('/admin/roles')
+        ? 'Roles'
+        : location.pathname.startsWith('/admin/projects')
         ? location.pathname.startsWith('/admin/projects/documents')
           ? 'Documentos'
           : location.pathname.startsWith('/admin/projects/roadmap')

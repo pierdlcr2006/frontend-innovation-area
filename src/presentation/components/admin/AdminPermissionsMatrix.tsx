@@ -1,7 +1,6 @@
 import { useMemo } from 'react';
-import { KeyRound, LockKeyhole, FolderKey, ShieldCheck, UserCog, UsersRound } from 'lucide-react';
+import { Check, Minus, KeyRound, FolderKey, ShieldCheck, UserCog, UsersRound } from 'lucide-react';
 import { Loading } from '../ui/Spinner';
-import { Checkbox } from '../ui/Checkbox';
 import type { AccessPermissionSummary, AccessRoleSummary } from '@domain';
 
 const ROLE_DISPLAY_NAMES: Record<string, string> = {
@@ -59,28 +58,21 @@ interface AdminPermissionsMatrixProps {
   roles: AccessRoleSummary[];
   permissions: AccessPermissionSummary[];
   rolePermissions: Record<string, string[]>;
-  disabled: boolean;
   isLoading: boolean;
   emptyMessage?: string;
   tourId?: string;
   rolesTourId?: string;
-  togglesTourId?: string;
-  onTogglePermission: (roleCode: string, permissionCode: string) => void;
 }
 
 export function AdminPermissionsMatrix({
   roles,
   permissions,
   rolePermissions,
-  disabled,
   isLoading,
   emptyMessage = 'No hay permisos activos disponibles con los filtros actuales.',
   tourId,
   rolesTourId,
-  togglesTourId,
-  onTogglePermission,
 }: AdminPermissionsMatrixProps) {
-  
   const activeRoles = useMemo(() => {
     const list = roles.filter((r) => r.active);
     return [...list].sort((a, b) => {
@@ -91,7 +83,7 @@ export function AdminPermissionsMatrix({
       return orderA - orderB;
     });
   }, [roles]);
-  
+
   const groups = useMemo(() => groupPermissions(permissions), [permissions]);
 
   if (isLoading) {
@@ -120,19 +112,18 @@ export function AdminPermissionsMatrix({
 
   return (
     <div data-tour={tourId} className="w-full overflow-hidden rounded-[var(--radius-xl)] border border-[var(--border-default)] bg-[var(--surface-base)] shadow-[var(--shadow-card)]">
-      <div className="w-full overflow-x-auto overflow-y-auto max-h-[calc(100vh-260px)] scrollbar-thin">
+      <div className="w-full overflow-x-auto scrollbar-thin">
         <table className="w-full min-w-[800px] border-collapse text-left">
           <thead>
             <tr className="bg-[var(--surface-subtle)]/50">
-              {/* Sticky Corner Header */}
-              <th className="sticky top-0 left-0 z-30 min-w-[280px] bg-[var(--surface-subtle)] px-[var(--space-5)] py-[var(--space-4)] text-xs font-extrabold uppercase tracking-[var(--tracking-label)] text-[var(--text-secondary)] border-r border-b border-[var(--border-default)]">
+              <th className="sticky left-0 z-10 min-w-[280px] bg-[var(--surface-subtle)] px-[var(--space-5)] py-[var(--space-4)] text-xs font-extrabold uppercase tracking-[var(--tracking-label)] text-[var(--text-secondary)] border-r border-b border-[var(--border-default)]">
                 Permiso
               </th>
               {activeRoles.map((role) => (
                 <th
                   key={role.code}
                   data-tour={role.code === 'ADMIN' ? rolesTourId : undefined}
-                  className="sticky top-0 z-20 bg-[var(--surface-subtle)] px-[var(--space-4)] py-[var(--space-4)] text-center min-w-[120px] border-b border-[var(--border-default)]"
+                  className="bg-[var(--surface-subtle)] px-[var(--space-4)] py-[var(--space-4)] text-center min-w-[120px] border-b border-[var(--border-default)]"
                 >
                   <span className="block text-sm font-black text-[var(--color-brand-500)]">
                     {getRoleDisplayName(role.code, role.name)}
@@ -141,82 +132,66 @@ export function AdminPermissionsMatrix({
               ))}
             </tr>
           </thead>
-            {groups.map((group) => {
-              const ModuleIcon = getModuleIcon(group.module);
+          {groups.map((group) => {
+            const ModuleIcon = getModuleIcon(group.module);
 
-              return (
-                <tbody key={group.module}>
-                  {/* Group Header Row */}
-                  <tr className="bg-[var(--surface-subtle)]/30 border-b border-[var(--border-subtle)]">
-                    <td
-                      colSpan={activeRoles.length + 1}
-                      className="px-[var(--space-5)] py-[var(--space-3)] text-xs font-black uppercase tracking-[var(--tracking-label)] text-[var(--text-primary)]"
-                    >
-                      <div className="flex items-center gap-[var(--space-2)]">
-                        <span className="flex size-7 shrink-0 items-center justify-center rounded-[var(--radius-sm)] bg-[var(--color-brand-500)] text-[var(--text-inverse)]">
-                          <ModuleIcon size={14} aria-hidden="true" />
-                        </span>
-                        <span>{group.module}</span>
-                      </div>
+            return (
+              <tbody key={group.module}>
+                <tr className="bg-[var(--surface-subtle)]/30 border-b border-[var(--border-subtle)]">
+                  <td
+                    colSpan={activeRoles.length + 1}
+                    className="px-[var(--space-5)] py-[var(--space-3)] text-xs font-black uppercase tracking-[var(--tracking-label)] text-[var(--text-primary)]"
+                  >
+                    <div className="flex items-center gap-[var(--space-2)]">
+                      <span className="flex size-7 shrink-0 items-center justify-center rounded-[var(--radius-sm)] bg-[var(--color-brand-500)] text-[var(--text-inverse)]">
+                        <ModuleIcon size={14} aria-hidden="true" />
+                      </span>
+                      <span>{group.module}</span>
+                    </div>
+                  </td>
+                </tr>
+
+                {group.permissions.map((permission) => (
+                  <tr
+                    key={permission.code}
+                    className="group border-b border-[var(--border-subtle)] hover:bg-[var(--surface-subtle)]/20 transition-colors"
+                  >
+                    <td className="sticky left-0 z-10 bg-[var(--surface-base)] px-[var(--space-5)] py-[var(--space-4)] border-r border-[var(--border-default)] group-hover:bg-[var(--surface-subtle)]/30 transition-colors">
+                      <span className="block text-sm font-bold text-[var(--text-primary)]">
+                        {permission.description}
+                      </span>
+                      <span className="mt-[var(--space-1)] block font-mono text-[10px] font-bold text-[var(--text-muted)]">
+                        {permission.code}
+                      </span>
                     </td>
-                  </tr>
 
-                  {/* Permission Rows */}
-                  {group.permissions.map((permission) => {
-                    return (
-                      <tr
-                        key={permission.code}
-                        className="group border-b border-[var(--border-subtle)] hover:bg-[var(--surface-subtle)]/20 transition-colors"
-                      >
-                        {/* Sticky Permission Details Column */}
-                        <td className="sticky left-0 z-10 bg-[var(--surface-base)] px-[var(--space-5)] py-[var(--space-4)] border-r border-[var(--border-default)] group-hover:bg-[var(--surface-subtle)]/30 transition-colors">
-                          <span className="block text-sm font-bold text-[var(--text-primary)]">
-                            {permission.description}
-                          </span>
-                          <span className="mt-[var(--space-1)] block font-mono text-[10px] font-bold text-[var(--text-muted)]">
-                            {permission.code}
-                          </span>
-                        </td>
+                    {activeRoles.map((role) => {
+                      const hasPermission = rolePermissions[role.code]?.includes(permission.code) ?? false;
 
-                        {/* Interactive Checkbox cells for each Role */}
-                        {activeRoles.map((role) => {
-                          const isSuperAdmin = role.code === 'SUPER_ADMIN';
-                          const hasPermission = isSuperAdmin || (rolePermissions[role.code]?.includes(permission.code) ?? false);
-                          
-                          // SUPER_ADMIN has immutable permissions. Also respect parent disabled state.
-                          const inputDisabled = disabled || isSuperAdmin;
-
-                          return (
-                            <td
-                              key={role.code}
-                              className="px-[var(--space-4)] py-[var(--space-4)] text-center align-middle"
-                            >
-                              <div className="flex items-center justify-center min-h-[36px]">
-                                {inputDisabled && isSuperAdmin ? (
-                                  <div className="flex size-6 items-center justify-center rounded-full bg-[var(--color-brand-500)]/10 text-[var(--color-brand-500)]" title="Super Administrador tiene todos los permisos por defecto">
-                                    <LockKeyhole size={14} aria-hidden="true" />
-                                  </div>
-                                ) : (
-                                  <label className="relative flex items-center justify-center cursor-pointer p-2 rounded-full hover:bg-[var(--surface-subtle)] transition-colors">
-                                    <Checkbox
-                                      data-tour={role.code === 'ADMIN' && group.permissions[0]?.code === permission.code ? togglesTourId : undefined}
-                                      checked={hasPermission}
-                                      disabled={inputDisabled}
-                                      onChange={() => onTogglePermission(role.code, permission.code)}
-                                      aria-label={`Permiso ${permission.code} para ${role.name}`}
-                                    />
-                                  </label>
-                                )}
+                      return (
+                        <td
+                          key={role.code}
+                          className="px-[var(--space-4)] py-[var(--space-4)] text-center align-middle"
+                        >
+                          <div className="flex items-center justify-center min-h-[36px]">
+                            {hasPermission ? (
+                              <div className="flex size-6 items-center justify-center rounded-full bg-[var(--color-brand-500)] text-[var(--text-inverse)] shadow-[var(--shadow-xs)]">
+                                <Check size={14} aria-hidden="true" strokeWidth={3} />
                               </div>
-                            </td>
-                          );
-                        })}
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              );
-            })}
+                            ) : (
+                              <div className="flex size-6 items-center justify-center rounded-full bg-[var(--surface-subtle)] text-[var(--text-muted)]">
+                                <Minus size={14} aria-hidden="true" />
+                              </div>
+                            )}
+                          </div>
+                        </td>
+                      );
+                    })}
+                  </tr>
+                ))}
+              </tbody>
+            );
+          })}
         </table>
       </div>
     </div>

@@ -85,6 +85,19 @@ export type CreateInnovationLinePayload = {
   description: string;
 };
 
+// ── Access roles ──
+export type CreateRolePayload = {
+  code: string;
+  name: string;
+  description?: string;
+  permissions: string[];
+};
+
+export type UpdateRolePayload = {
+  name: string;
+  description?: string;
+};
+
 // ── Teams ──
 export type AdminTeamSearchParams = {
   search?: string;

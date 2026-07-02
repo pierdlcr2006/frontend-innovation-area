@@ -158,6 +158,37 @@ export function translateInnovationLineError(error: ApiErrorInput): string {
 }
 
 /**
+ * Traduce un error específicamente para el dominio de Roles institucionales.
+ */
+export function translateRoleError(error: ApiErrorInput, action: 'create' | 'update' = 'create'): string {
+  if (error instanceof ApiClientError) {
+    if (
+      error.status === 409 ||
+      error.code?.toUpperCase().includes('DUPLICATE') ||
+      error.code?.toUpperCase().includes('EXISTS') ||
+      error.code?.toUpperCase().includes('CONFLICT')
+    ) {
+      return 'El código del rol ya existe. Usa un código único.';
+    }
+    if (error.status === 400 || error.status === 422) {
+      return 'Los datos ingresados no son válidos. Revisa el código, nombre y permisos.';
+    }
+    if (error.status === 403) {
+      return 'No tienes permisos para gestionar roles institucionales.';
+    }
+    if (action === 'update') {
+      return 'No se pudo actualizar el rol. Verifica los datos e intenta de nuevo.';
+    }
+  }
+  return translateApiError(
+    error,
+    action === 'create'
+      ? 'No se pudo crear el rol. Intenta de nuevo.'
+      : 'No se pudo actualizar el rol. Intenta de nuevo.'
+  );
+}
+
+/**
  * Traduce un error específicamente para el dominio de Usuarios.
  */
 export function translateUserError(error: ApiErrorInput, action: 'create' | 'update' | 'status' | 'role' = 'create'): string {
