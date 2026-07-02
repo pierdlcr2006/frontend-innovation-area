@@ -72,7 +72,10 @@ const initialUserValues = {
   areaCode: '',
   userType: 'STUDENT' as const,
   status: 'ACTIVE' as const,
-  provider: 'GOOGLE' as const,
+  // Los usuarios creados por el admin nacen como LOCAL: reciben credencial de
+  // contraseña y pueden usar la recuperación. Las cuentas GOOGLE se
+  // autoprovisionan al iniciar sesión con OAuth, no se crean a mano.
+  provider: 'LOCAL' as const,
   roleCodes: [] as string[],
 };
 
@@ -90,7 +93,7 @@ function fromUser(user: any): typeof initialUserValues {
     areaCode: user.areaCode ?? '',
     userType: user.userType ?? 'STUDENT',
     status: user.status ?? 'ACTIVE',
-    provider: user.provider ?? 'GOOGLE',
+    provider: user.provider ?? 'LOCAL',
     roleCodes: user.roles ? user.roles.map((role: any) => typeof role === 'string' ? role : role.code) : [],
   };
 }

@@ -9,6 +9,8 @@ export type {
   UserProfile,
 } from './user';
 
+export type { MfaStatus, MfaSetup, MfaActivation } from './mfa';
+
 export type {
   AdminProjectSummary,
   AdminProjectMember,

@@ -2,6 +2,8 @@
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { LoginPage } from './presentation/pages/auth/LoginPage.tsx';
 import { OAuthCallbackPage } from './presentation/pages/auth/OAuthCallbackPage.tsx';
+import { ResetPasswordPage } from './presentation/pages/auth/ResetPasswordPage.tsx';
+import { PASSWORD_RESET_PATH } from '@shared/constants';
 import { AuthGuard } from './presentation/components/auth/AuthGuard.tsx';
 import { RoleDashboard } from './presentation/components/auth/RoleDashboard.tsx';
 import { RoleGuard } from './presentation/components/auth/RoleGuard.tsx';
@@ -53,6 +55,7 @@ function App() {
           <Route path="/login" element={<LoginPage />} />
           <Route path="/auth/login" element={<LoginPage />} />
           <Route path="/auth/oauth2/callback" element={<OAuthCallbackPage />} />
+          <Route path={PASSWORD_RESET_PATH} element={<ResetPasswordPage />} />
 
           {/* All authenticated pages share AppShell as layout */}
           <Route element={<AuthGuard />}>

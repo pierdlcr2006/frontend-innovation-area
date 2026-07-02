@@ -11,7 +11,10 @@ import { FadeIn } from '../../components/animations/FadeIn.tsx';
 import { TypingText } from '../../components/animations/TypingText.tsx';
 import { TechBackground } from '../../components/animations/TechBackground.tsx';
 import { ConcentricLoader } from '../../components/ui/ConcentricLoader.tsx';
+import { MfaChallengePanel } from '../../components/auth/MfaChallengePanel.tsx';
+import { ForgotPasswordPanel } from '../../components/auth/ForgotPasswordPanel.tsx';
 import { useLogin } from '../../hooks/auth/useLogin.ts';
+import { usePasswordRecovery } from '../../hooks/auth/usePasswordRecovery.ts';
 import type { LoginCredentials } from '@application/dtos';
 
 type FieldErrors = Partial<Record<keyof LoginCredentials, string>>;
@@ -73,7 +76,10 @@ export function LoginPage() {
   const searchParams = new URLSearchParams(location.search);
   const redirectState = location.state as { from?: string } | null;
   const redirectTo = redirectState?.from ?? '/dashboard';
-  const { login, startGoogleLogin } = useLogin();
+  const { login, verifyMfaChallenge, startGoogleLogin } = useLogin();
+  const { requestReset } = usePasswordRecovery();
+  const [showForgot, setShowForgot] = useState(false);
+  const [mfaChallengeId, setMfaChallengeId] = useState<string | null>(null);
   const [isAuthenticating, setIsAuthenticating] = useState(false);
   const [isAuthenticationReady, setIsAuthenticationReady] = useState(false);
   const [isLoaderReady, setIsLoaderReady] = useState(false);
@@ -118,7 +124,13 @@ export function LoginPage() {
     setFormError(null);
 
     try {
-      await login(credentials);
+      const outcome = await login(credentials);
+      if ('mfaRequired' in outcome && outcome.mfaRequired) {
+        // El backend exige segundo factor: mostramos el panel de verificación
+        // sin emitir todavía la sesión ni la animación de entrada.
+        setMfaChallengeId(outcome.mfaChallengeId);
+        return;
+      }
       setIsAuthenticating(true);
       setIsAuthenticationReady(true);
     } catch (error) {
@@ -127,6 +139,17 @@ export function LoginPage() {
     } finally {
       setIsSubmitting(false);
     }
+  };
+
+  const handleMfaSuccess = () => {
+    setMfaChallengeId(null);
+    setIsAuthenticating(true);
+    setIsAuthenticationReady(true);
+  };
+
+  const handleMfaBack = () => {
+    setMfaChallengeId(null);
+    setFormError(null);
   };
 
   const handleGoogleLogin = () => {
@@ -217,7 +240,21 @@ export function LoginPage() {
               </div>
             </FadeIn>
 
-            {/* Form */}
+            {/* MFA: segundo paso de verificación */}
+            {mfaChallengeId ? (
+              <MfaChallengePanel
+                challengeId={mfaChallengeId}
+                verify={verifyMfaChallenge}
+                onSuccess={handleMfaSuccess}
+                onBack={handleMfaBack}
+              />
+            ) : showForgot ? (
+              <ForgotPasswordPanel
+                requestReset={requestReset}
+                onBack={() => setShowForgot(false)}
+              />
+            ) : (
+            /* Form */
             <form className="space-y-6" onSubmit={handleLogin}>
               <FadeIn delay={0.2}>
                 <Input
@@ -301,12 +338,20 @@ export function LoginPage() {
 
               <FadeIn delay={0.5}>
                 <div className="flex flex-col sm:flex-row items-center justify-end gap-4 text-[10px] font-bold text-[var(--text-primary)]/70 px-1 uppercase tracking-wider">
-                  <a href="#" className="hover:text-[var(--text-primary)] transition-colors text-right">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowForgot(true);
+                      setFormError(null);
+                    }}
+                    className="hover:text-[var(--text-primary)] transition-colors text-right cursor-pointer uppercase tracking-wider"
+                  >
                     ¿Olvidaste tu contraseña?
-                  </a>
+                  </button>
                 </div>
               </FadeIn>
             </form>
+            )}
 
           </div>
 

@@ -13,3 +13,10 @@ export const PROJECT_STATUS = {
 export const USER_ROLES = ['admin', 'coordinator', 'mentor', 'participant'];
 
 export const HIERARCHY_LEVELS = ['sede', 'departamento', 'carrera', 'año'];
+
+// Validación de correo compartida por los formularios de autenticación.
+export const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+// Ruta del frontend que recibe el token del correo de recuperación. Centralizada
+// aquí para alinearla en un solo lugar con el enlace que emite el backend.
+export const PASSWORD_RESET_PATH = '/auth/password/reset';

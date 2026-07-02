@@ -27,7 +27,17 @@ import {
   LogoutUser,
   GetCurrentUser,
   GetGoogleOAuthUrl,
+  RequestPasswordReset,
+  ResetPassword,
 } from '@application/use-cases/auth/AuthUseCases';
+import {
+  GetMfaStatus,
+  SetupMfa,
+  VerifyMfaSetup,
+  RegenerateRecoveryCodes,
+  DisableMfa,
+  VerifyMfaChallenge,
+} from '@application/use-cases/auth/MfaUseCases';
 import { GetProfile, UpdateProfile } from '@application/use-cases/profile/ProfileUseCases';
 import {
   ListInnovationLines,
@@ -150,6 +160,14 @@ export const container = {
     logout: new LogoutUser(authRepository),
     getCurrentUser: new GetCurrentUser(authRepository),
     getGoogleOAuthUrl: new GetGoogleOAuthUrl(authRepository),
+    passwordForgot: new RequestPasswordReset(authRepository),
+    passwordReset: new ResetPassword(authRepository),
+    mfaStatus: new GetMfaStatus(authRepository),
+    mfaSetup: new SetupMfa(authRepository),
+    mfaVerifySetup: new VerifyMfaSetup(authRepository),
+    mfaRegenerateCodes: new RegenerateRecoveryCodes(authRepository),
+    mfaDisable: new DisableMfa(authRepository),
+    mfaChallengeVerify: new VerifyMfaChallenge(authRepository),
   },
   profile: {
     getProfile: new GetProfile(profileRepository),

@@ -160,6 +160,27 @@ export type LoginCredentials = {
   password: string;
 };
 
+// Solicitud de recuperación: el backend responde de forma genérica (anti-enumeración).
+export type ForgotPasswordInput = {
+  email: string;
+};
+
+// Restablecimiento con el token recibido por correo.
+export type ResetPasswordInput = {
+  token: string;
+  newPassword: string;
+};
+
+// ── MFA ──
+export type MfaCodeInput = {
+  code: string;
+};
+
+export type MfaChallengeInput = {
+  challengeId: string;
+  code: string;
+};
+
 // ── Eventos de innovación ──
 export type CreateEventPayload = {
   type: string;
