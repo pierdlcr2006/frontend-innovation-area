@@ -4,6 +4,7 @@ import { Sidebar } from './Sidebar.tsx';
 import { Topbar } from './Topbar.tsx';
 import { Loading } from '../ui/Spinner.tsx';
 import { OnboardingTourProvider } from '../onboarding/OnboardingTourProvider.tsx';
+import { UserImportProgressStack } from '../admin/UserImportProgressStack.tsx';
 
 interface AppShellProps {
   children?: ReactNode;
@@ -65,6 +66,8 @@ export function AppShell({ children }: AppShellProps) {
         </div>
         <OnboardingTourProvider />
       </main>
+
+      <UserImportProgressStack />
     </div>
   );
 }

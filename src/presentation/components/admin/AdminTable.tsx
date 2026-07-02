@@ -164,6 +164,9 @@ type AdminDataTableFooterProps = {
   isLoading?: boolean;
   variant?: 'table' | 'card';
   onPageChange: (page: number) => void;
+  /** Si se pasan junto con onSizeChange, muestra un selector de filas por página. */
+  pageSizeOptions?: number[];
+  onSizeChange?: (size: number) => void;
 };
 
 export function AdminDataTableFooter({
@@ -177,9 +180,12 @@ export function AdminDataTableFooter({
   isLoading = false,
   variant = 'table',
   onPageChange,
+  pageSizeOptions,
+  onSizeChange,
 }: AdminDataTableFooterProps) {
   const startRange = totalItems === 0 ? 0 : page * size + 1;
   const endRange = Math.min((page + 1) * size, totalItems);
+  const showSizeSelector = Boolean(pageSizeOptions?.length && onSizeChange);
 
   return (
     <div
@@ -189,12 +195,34 @@ export function AdminDataTableFooter({
         variant === 'card' && 'rounded-[var(--radius-xl)] border border-[var(--border-default)] bg-[var(--surface-base)] shadow-[var(--shadow-card)]',
       )}
     >
-      <div className="text-center text-xs font-bold text-[var(--text-muted)] sm:text-left">
-        Mostrando <span className="font-black text-[var(--text-primary)]">{startRange}</span> - <span className="font-black text-[var(--text-primary)]">{endRange}</span> de <span className="font-black text-[var(--text-primary)]">{totalItems}</span> {label}
-        {totalPages > 1 && (
-          <> · Página <span className="font-black text-[var(--text-primary)]">{page + 1}</span> de <span className="font-black text-[var(--text-primary)]">{totalPages}</span></>
+      <div className="flex flex-col items-center gap-[var(--space-2)] sm:flex-row sm:items-center sm:gap-[var(--space-4)]">
+        <div className="text-center text-xs font-bold text-[var(--text-muted)] sm:text-left">
+          Mostrando <span className="font-black text-[var(--text-primary)]">{startRange}</span> - <span className="font-black text-[var(--text-primary)]">{endRange}</span> de <span className="font-black text-[var(--text-primary)]">{totalItems}</span> {label}
+          {totalPages > 1 && (
+            <> · Página <span className="font-black text-[var(--text-primary)]">{page + 1}</span> de <span className="font-black text-[var(--text-primary)]">{totalPages}</span></>
+          )}
+        </div>
+
+        {showSizeSelector && (
+          <Select value={String(size)} onValueChange={(value) => onSizeChange!(Number(value))}>
+            <SelectTrigger
+              aria-label={`Filas por página de ${label}`}
+              disabled={isLoading}
+              className="h-[34px] w-[130px] rounded-[var(--radius-md)] border-[var(--border-default)] bg-[var(--surface-base)] text-xs shadow-[var(--shadow-xs)]"
+            >
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {pageSizeOptions!.map((option) => (
+                <SelectItem key={option} value={String(option)}>
+                  {option} filas
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         )}
       </div>
+
       <div className="flex justify-center gap-[var(--space-2)] sm:justify-end">
         <Button
           type="button"
@@ -371,6 +399,9 @@ type AdminTableProps = {
     last: boolean;
   };
   onPageChange?: (page: number) => void;
+  /** Si se pasan junto con onSizeChange, el footer muestra un selector de filas por página. */
+  pageSizeOptions?: number[];
+  onSizeChange?: (size: number) => void;
   isMutating?: boolean;
 
   // Common callbacks
@@ -400,6 +431,8 @@ export function AdminTable({
   isCompact,
   pageInfo,
   onPageChange,
+  pageSizeOptions,
+  onSizeChange,
   isMutating = false,
   onView,
   onEdit,
@@ -878,9 +911,11 @@ export function AdminTable({
         isLoading={isLoading || isMutating}
         variant={isCompact ? 'card' : 'table'}
         onPageChange={onPageChange}
+        pageSizeOptions={pageSizeOptions}
+        onSizeChange={onSizeChange}
       />
     );
-  }, [pageInfo, onPageChange, isLoading, isMutating, isCompact, type]);
+  }, [pageInfo, onPageChange, isLoading, isMutating, isCompact, type, pageSizeOptions, onSizeChange]);
 
   // 4. Compact Card Renderer (Responsive View)
   const renderCompactItem = (item: any, index: number) => {

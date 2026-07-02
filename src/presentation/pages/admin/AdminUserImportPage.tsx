@@ -1,39 +1,43 @@
-import { useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { Download, Loader2, Upload, CheckCircle2, XCircle } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
+import { Download, Upload } from 'lucide-react';
 import { PageWrapper } from '../../components/layout/PageWrapper';
 import { Card } from '../../components/ui/Card';
 import { Button } from '../../components/ui/Button';
 import { CancelButton } from '../../components/ui/CancelButton';
-import { Badge } from '../../components/ui/Badge';
 import { FeedbackAlert } from '../../components/ui/FeedbackAlert';
+import { Loading } from '../../components/ui/Spinner';
 import { AdminDataTable, AdminDataTableFooter } from '../../components/admin/AdminTable';
+import { UserImportBatchStatusBadge, UserImportRowStatusBadge } from '../../components/admin/AdminStatusBadge';
 import { useAdminUserImport } from '../../hooks/admin/useAdminUserImport';
-import type { UserImportBatchStatus, UserImportRow, UserImportRowStatus } from '@domain';
+import { useUserImportTrackerStore } from '@infrastructure/store/useUserImportTrackerStore';
+import type { UserImportRow, UserImportRowError } from '@domain';
 
-const ROWS_PAGE_SIZE = 10;
+const ROWS_PAGE_SIZE_OPTIONS = [10, 25, 50, 100];
 
-const BATCH_STATUS_LABELS: Record<UserImportBatchStatus, { label: string; variant: 'info' | 'warning' | 'success' | 'danger' }> = {
-  VALIDATED: { label: 'Validado', variant: 'info' },
-  PROCESSING: { label: 'Procesando', variant: 'warning' },
-  COMPLETED: { label: 'Completado', variant: 'success' },
-  COMPLETED_WITH_ERRORS: { label: 'Completado con errores', variant: 'warning' },
-  FAILED: { label: 'Falló', variant: 'danger' },
-};
-
-const ROW_STATUS_LABELS: Record<UserImportRowStatus, { label: string; variant: 'info' | 'warning' | 'success' | 'danger' }> = {
-  VALID: { label: 'Válido', variant: 'info' },
-  INVALID: { label: 'Inválido', variant: 'danger' },
-  CREATED: { label: 'Creado', variant: 'success' },
-  FAILED: { label: 'Falló', variant: 'danger' },
-  SKIPPED: { label: 'Omitido', variant: 'warning' },
-};
+// Los errores de validación ya llegan en español; los de creación ("system") son
+// texto crudo de excepción de base de datos y deben traducirse a algo legible.
+function formatRowError(error: UserImportRowError): string {
+  if (error.field !== 'system') return error.message;
+  const raw = error.message.toLowerCase();
+  if (raw.includes('dni') || raw.includes('unique') || raw.includes('duplicate')) {
+    return 'No se pudo crear: el DNI o correo ya está registrado.';
+  }
+  return 'No se pudo crear el usuario. Intenta de nuevo o contacta a soporte.';
+}
 
 export function AdminUserImportPage() {
   const navigate = useNavigate();
+  const { batchId } = useParams<{ batchId: string }>();
   const importState = useAdminUserImport();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [rowsSize, setRowsSize] = useState(10);
+
+  useEffect(() => {
+    if (batchId) void importState.loadBatch(batchId);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [batchId]);
 
   const handleValidate = async () => {
     if (!selectedFile) return;
@@ -42,39 +46,29 @@ export function AdminUserImportPage() {
 
   const handleConfirm = async () => {
     try {
-      await importState.confirm();
+      const batch = await importState.confirm();
+      if (!batch) return;
+      // El progreso se muestra en la notificación flotante (UserImportProgressStack),
+      // lo que permite seguir usando la interfaz mientras el batch procesa en segundo plano.
+      useUserImportTrackerStore.getState().trackBatch(batch);
+      navigate('/admin/users', {
+        state: { feedback: { type: 'success', message: 'La importación fue confirmada. Los usuarios se están creando en segundo plano.' } },
+      });
     } catch {
       // El error ya queda expuesto en importState.error
     }
   };
 
-  const handleFinish = () => {
-    navigate('/admin/users', {
-      state: { feedback: { type: 'success', message: 'La importación fue confirmada. Los usuarios se están creando en segundo plano.' } },
-    });
-  };
-
-  const pageInfo = {
-    upload: {
-      title: 'Importar usuarios',
-      description: 'Descarga la plantilla oficial, complétala y súbela para validar los datos antes de crear los usuarios.',
-    },
-    review: {
-      title: 'Revisar importación',
-      description: 'Verifica el resumen y las filas detectadas antes de confirmar la creación de usuarios.',
-    },
-    result: {
-      title: 'Importación en curso',
-      description: 'La creación de usuarios se ejecuta en segundo plano. Puedes salir de esta vista y revisar el resultado más tarde.',
-    },
-  }[importState.step];
+  const pageTitle = batchId
+    ? 'Detalle de importación'
+    : { upload: 'Importar usuarios', review: 'Revisar importación' }[importState.step];
 
   return (
     <PageWrapper
       breadcrumbs={[
         { label: 'Dashboard', href: '/dashboard' },
         { label: 'Gestión de usuarios', href: '/admin/users' },
-        { label: pageInfo.title, active: true },
+        { label: pageTitle, active: true },
       ]}
       className="pb-20"
     >
@@ -82,12 +76,11 @@ export function AdminUserImportPage() {
         <FeedbackAlert type="error" message={importState.error} onDismiss={importState.clearError} />
       )}
 
-      <Card className="mb-[var(--space-5)] space-y-[var(--space-1)]">
-        <h2 className="text-sm font-black uppercase tracking-[var(--tracking-label)] text-[var(--text-primary)]">{pageInfo.title}</h2>
-        <p className="text-sm text-[var(--text-muted)]">{pageInfo.description}</p>
-      </Card>
+      {batchId && importState.isLoadingBatch && !importState.batch && (
+        <Loading message="Cargando importación..." />
+      )}
 
-      {importState.step === 'upload' && (
+      {importState.step === 'upload' && !batchId && (
         <div className="flex flex-col gap-[var(--space-5)]">
           <Card className="space-y-[var(--space-3)]">
             <p className="text-xs font-black uppercase tracking-[var(--tracking-label)] text-[var(--text-primary)]">1. Descarga la plantilla</p>
@@ -99,7 +92,7 @@ export function AdminUserImportPage() {
               variant="outlined"
               disabled={!importState.capabilities.canDownloadTemplate || importState.isDownloadingTemplate}
               onClick={importState.downloadTemplate}
-              className="h-10 px-5 text-xs font-bold"
+              className="h-10 border-transparent px-5 text-xs font-bold shadow-[var(--shadow-card)]"
             >
               <Download size={16} aria-hidden="true" />
               {importState.isDownloadingTemplate ? 'Descargando...' : 'Descargar plantilla Excel'}
@@ -124,12 +117,12 @@ export function AdminUserImportPage() {
                 type="button"
                 variant="outlined"
                 onClick={() => fileInputRef.current?.click()}
-                className="h-10 px-5 text-xs font-bold"
+                className="h-10 border-transparent px-5 text-xs font-bold shadow-[var(--shadow-card)]"
               >
                 <Upload size={16} aria-hidden="true" />
                 Elegir archivo
               </Button>
-              <span className="text-sm text-[var(--text-muted)]">
+              <span className="text-sm font-semibold text-[var(--color-brand-500)]">
                 {selectedFile ? selectedFile.name : 'Ningún archivo seleccionado'}
               </span>
             </div>
@@ -159,7 +152,12 @@ export function AdminUserImportPage() {
             <SummaryStat label="Total" value={importState.batch.totalRows} />
             <SummaryStat label="Válidas" value={importState.batch.validRows} tone="success" />
             <SummaryStat label="Inválidas" value={importState.batch.invalidRows} tone="danger" />
-            <SummaryStat label="Estado" value={BATCH_STATUS_LABELS[importState.batch.status]?.label ?? importState.batch.status} isText />
+            <div className="rounded-[var(--radius-lg)] border border-[var(--border-default)] bg-[var(--surface-base)] px-[var(--space-4)] py-[var(--space-3)] shadow-[var(--shadow-xs)]">
+              <p className="text-[10px] font-black uppercase tracking-[var(--tracking-label)] text-[var(--text-muted)]">Estado</p>
+              <div className="mt-[var(--space-1)]">
+                <UserImportBatchStatusBadge status={importState.batch.status} />
+              </div>
+            </div>
           </div>
 
           <div className="overflow-x-auto">
@@ -177,17 +175,14 @@ export function AdminUserImportPage() {
                 {
                   key: 'status',
                   header: 'Estado',
-                  render: (row) => {
-                    const info = ROW_STATUS_LABELS[row.status];
-                    return <Badge variant={info?.variant ?? 'neutral'} appearance="feedback" size="sm">{info?.label ?? row.status}</Badge>;
-                  },
+                  render: (row) => <UserImportRowStatusBadge status={row.status} size="sm" />,
                 },
                 {
                   key: 'errors',
                   header: 'Errores',
                   render: (row) => (
                     row.errors.length > 0
-                      ? <span className="block text-xs font-semibold leading-relaxed text-[var(--color-danger)] break-words">{row.errors.map((e) => e.message).join(' · ')}</span>
+                      ? <span className="block text-xs font-semibold leading-relaxed text-[var(--color-danger)] break-words">{row.errors.map(formatRowError).join(' · ')}</span>
                       : <span className="text-xs text-[var(--text-muted)]">—</span>
                   ),
                 },
@@ -202,84 +197,59 @@ export function AdminUserImportPage() {
                   first={importState.rows.first}
                   last={importState.rows.last}
                   isLoading={importState.isLoadingRows}
-                  onPageChange={(page) => importState.loadRows(importState.batch!.id, page, ROWS_PAGE_SIZE)}
+                  onPageChange={(page) => importState.loadRows(importState.batch!.id, page, rowsSize)}
+                  pageSizeOptions={ROWS_PAGE_SIZE_OPTIONS}
+                  onSizeChange={(size) => {
+                    setRowsSize(size);
+                    importState.loadRows(importState.batch!.id, 0, size);
+                  }}
                 />
               )}
             />
           </div>
 
           <div className="flex flex-col-reverse gap-[var(--space-3)] sm:flex-row sm:items-center sm:justify-end">
-            <CancelButton
-              onClick={() => navigate('/admin/users')}
-              className="h-10 px-5 text-xs font-bold shadow-[var(--shadow-card)]"
-            />
-            <Button
-              type="button"
-              variant="navy"
-              disabled={!importState.capabilities.canConfirm || importState.isConfirming}
-              onClick={handleConfirm}
-              className="h-10 border border-[var(--border-brand)] px-5 text-xs font-bold text-[var(--text-inverse)] shadow-[var(--shadow-card)]"
-            >
-              {importState.isConfirming ? 'Confirmando...' : 'Confirmar importación'}
-            </Button>
-          </div>
-        </div>
-      )}
-
-      {importState.step === 'result' && importState.batch && (
-        <div className="flex flex-col gap-[var(--space-5)]">
-          <Card className="flex flex-col items-center gap-[var(--space-4)] p-[var(--space-6)] text-center">
-            {importState.batch.status === 'PROCESSING' ? (
+            {importState.batch.status === 'VALIDATED' ? (
               <>
-                <Loader2 size={32} className="animate-spin text-[var(--color-brand-500)]" aria-hidden="true" />
-                <p className="text-sm font-bold text-[var(--text-primary)]">Procesando importación en segundo plano...</p>
-              </>
-            ) : importState.batch.status === 'FAILED' ? (
-              <>
-                <XCircle size={32} className="text-[var(--color-danger)]" aria-hidden="true" />
-                <p className="text-sm font-bold text-[var(--text-primary)]">La importación falló.</p>
-                {importState.batch.errorMessage && (
-                  <p className="text-xs text-[var(--text-muted)]">{importState.batch.errorMessage}</p>
-                )}
+                <CancelButton
+                  onClick={() => navigate('/admin/users')}
+                  className="h-10 px-5 text-xs font-bold shadow-[var(--shadow-card)]"
+                />
+                <Button
+                  type="button"
+                  variant="navy"
+                  disabled={!importState.capabilities.canConfirm || importState.isConfirming}
+                  onClick={handleConfirm}
+                  className="h-10 border border-[var(--border-brand)] px-5 text-xs font-bold text-[var(--text-inverse)] shadow-[var(--shadow-card)]"
+                >
+                  {importState.isConfirming ? 'Confirmando...' : 'Confirmar importación'}
+                </Button>
               </>
             ) : (
-              <>
-                <CheckCircle2 size={32} className="text-[var(--color-success)]" aria-hidden="true" />
-                <p className="text-sm font-bold text-[var(--text-primary)]">
-                  {BATCH_STATUS_LABELS[importState.batch.status]?.label ?? importState.batch.status}
-                </p>
-              </>
+              <Button
+                type="button"
+                variant="navy"
+                onClick={() => navigate('/admin/users')}
+                className="h-10 border border-[var(--border-brand)] px-5 text-xs font-bold text-[var(--text-inverse)] shadow-[var(--shadow-card)]"
+              >
+                Volver a usuarios
+              </Button>
             )}
-            <div className="grid grid-cols-2 gap-[var(--space-3)]">
-              <SummaryStat label="Creados" value={importState.batch.createdRows} tone="success" />
-              <SummaryStat label="Fallidos" value={importState.batch.failedRows} tone="danger" />
-            </div>
-          </Card>
-
-          <div className="flex justify-end">
-            <Button
-              type="button"
-              variant="navy"
-              onClick={handleFinish}
-              className="h-10 border border-[var(--border-brand)] px-5 text-xs font-bold text-[var(--text-inverse)] shadow-[var(--shadow-card)]"
-            >
-              Volver a usuarios
-            </Button>
           </div>
         </div>
       )}
+
     </PageWrapper>
   );
 }
 
-function SummaryStat({ label, value, tone, isText }: { label: string; value: number | string; tone?: 'success' | 'danger'; isText?: boolean }) {
+function SummaryStat({ label, value, tone }: { label: string; value: number | string; tone?: 'success' | 'danger' }) {
   return (
     <div className="rounded-[var(--radius-lg)] border border-[var(--border-default)] bg-[var(--surface-base)] px-[var(--space-4)] py-[var(--space-3)] shadow-[var(--shadow-xs)]">
       <p className="text-[10px] font-black uppercase tracking-[var(--tracking-label)] text-[var(--text-muted)]">{label}</p>
       <p
         className={[
-          isText ? 'text-sm' : 'text-xl',
-          'font-black',
+          'text-xl font-black',
           tone === 'success' ? 'text-[var(--color-success)]' : tone === 'danger' ? 'text-[var(--color-danger)]' : 'text-[var(--text-primary)]',
         ].join(' ')}
       >

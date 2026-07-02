@@ -3,6 +3,7 @@ import type { UserType } from '@domain';
 export type SelectOption<T extends string = string> = {
   value: T;
   label: string;
+  disabled?: boolean;
 };
 
 export const NO_SELECTION_VALUE = '__NONE__';

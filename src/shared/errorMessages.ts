@@ -193,6 +193,15 @@ export function translateRoleError(error: ApiErrorInput, action: 'create' | 'upd
  */
 export function translateUserImportError(error: ApiErrorInput, action: 'validate' | 'confirm' | 'template' = 'validate'): string {
   if (error instanceof ApiClientError) {
+    if (error.code === 'USER_IMPORT_HAS_ERRORS') {
+      return 'No puedes confirmar la importación porque el archivo tiene filas inválidas. Corrígelas y vuelve a validar.';
+    }
+    if (error.code === 'USER_IMPORT_NO_VALID_ROWS') {
+      return 'El archivo no tiene filas válidas para importar.';
+    }
+    if (error.code === 'USER_IMPORT_TOO_MANY_ROWS') {
+      return 'El archivo supera el máximo de filas permitidas por importación.';
+    }
     if (error.status === 400 || error.status === 422) {
       return action === 'validate'
         ? 'El archivo no tiene el formato esperado. Descarga la plantilla e intenta de nuevo.'

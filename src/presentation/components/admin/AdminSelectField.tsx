@@ -37,7 +37,7 @@ export function AdminSelectField<T extends string>({
   onChange,
   placeholder,
 }: AdminSelectFieldProps<T>) {
-  const items = useMemo(
+  const items = useMemo<SelectOption<T>[]>(
     () =>
       [...(options ?? values.map((item) => ({ value: item, label: item })))].sort((left, right) =>
         optionLabelSorter.compare(left.label, right.label)
@@ -56,7 +56,7 @@ export function AdminSelectField<T extends string>({
         </SelectTrigger>
         <SelectContent>
           {items.map((item) => (
-            <SelectItem key={item.value} value={item.value}>
+            <SelectItem key={item.value} value={item.value} disabled={item.disabled}>
               {item.label}
             </SelectItem>
           ))}

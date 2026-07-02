@@ -6,16 +6,21 @@ import {
   USER_TYPE_FIELD_RULES,
   USER_TYPE_OPTIONS,
   normalizeOptionalSelect,
+  type SelectOption,
 } from './userFormConfig';
 import type { UserStatus, UserType } from '@domain';
 import type { AdminUserFormValues } from '@application/dtos';
 
+const STATUS_VALUES: UserStatus[] = ['ACTIVE', 'INACTIVE', 'DISABLED', 'PENDING'];
+
 interface AdminUserContextFieldsProps {
   values: AdminUserFormValues;
   setField: <K extends keyof AdminUserFormValues>(field: K, value: AdminUserFormValues[K]) => void;
+  /** Al crear un usuario nuevo, solo el estado por defecto es seleccionable; los demás quedan bloqueados. */
+  isEdit?: boolean;
 }
 
-export function AdminUserContextFields({ values, setField }: AdminUserContextFieldsProps) {
+export function AdminUserContextFields({ values, setField, isEdit = false }: AdminUserContextFieldsProps) {
   const rules = USER_TYPE_FIELD_RULES[values.userType];
   const labelClassName = "text-xs tracking-[var(--tracking-label)] text-[var(--text-muted)]";
   const inputClassName = "h-[48px] rounded-[var(--radius-lg)] border-[var(--border-default)] bg-[var(--surface-base)] px-[var(--space-4)] text-sm shadow-[var(--shadow-xs)] placeholder:text-[var(--text-muted)] focus:border-[var(--border-accent)] focus:ring-[var(--border-accent)]/10";
@@ -27,6 +32,13 @@ export function AdminUserContextFields({ values, setField }: AdminUserContextFie
     if (!USER_TYPE_FIELD_RULES[userType].showCareer) setField('careerCode', '');
     if (!USER_TYPE_FIELD_RULES[userType].showArea) setField('areaCode', '');
   };
+
+  const defaultStatus = values.status ?? 'ACTIVE';
+  const statusOptions: SelectOption<UserStatus>[] = STATUS_VALUES.map((status) => ({
+    value: status,
+    label: status,
+    disabled: !isEdit && status !== defaultStatus,
+  }));
 
   return (
     <>
@@ -47,7 +59,7 @@ export function AdminUserContextFields({ values, setField }: AdminUserContextFie
       {rules.showArea && (
         <Input label="Área" value={values.areaCode} labelClassName={labelClassName} className={inputClassName} onChange={(e) => setField('areaCode', e.target.value.toUpperCase())} />
       )}
-      <AdminSelectField<UserStatus> label="Estado" value={values.status ?? 'ACTIVE'} values={['ACTIVE', 'INACTIVE', 'DISABLED', 'PENDING']} labelClassName={labelClassName} triggerClassName={triggerClassName} onChange={(value) => setField('status', value)} />
+      <AdminSelectField<UserStatus> label="Estado" value={defaultStatus} options={statusOptions} labelClassName={labelClassName} triggerClassName={triggerClassName} onChange={(value) => setField('status', value)} />
     </>
   );
 }

@@ -146,3 +146,54 @@ export function ApplicationStatusBadge({ status, ...props }: { status: string } 
     </Badge>
   );
 }
+
+// ── Importación masiva de usuarios ──
+const userImportBatchStatusVariant: Record<string, 'success' | 'warning' | 'danger' | 'neutral' | 'info' | 'role'> = {
+  VALIDATED: 'info',
+  PROCESSING: 'warning',
+  COMPLETED: 'success',
+  COMPLETED_WITH_ERRORS: 'warning',
+  FAILED: 'danger',
+};
+
+const userImportBatchStatusLabel: Record<string, string> = {
+  VALIDATED: 'Validado',
+  PROCESSING: 'Procesando',
+  COMPLETED: 'Completado',
+  COMPLETED_WITH_ERRORS: 'Con errores',
+  FAILED: 'Falló',
+};
+
+export function UserImportBatchStatusBadge({ status, ...props }: { status: string } & Omit<BadgeProps, 'children' | 'variant'>) {
+  const normalized = String(status).toUpperCase();
+  return (
+    <Badge variant={userImportBatchStatusVariant[normalized] ?? 'neutral'} {...props} appearance="soft">
+      {userImportBatchStatusLabel[normalized] ?? status}
+    </Badge>
+  );
+}
+
+const userImportRowStatusVariant: Record<string, 'success' | 'warning' | 'danger' | 'neutral' | 'info' | 'role'> = {
+  VALID: 'info',
+  INVALID: 'danger',
+  CREATED: 'success',
+  FAILED: 'danger',
+  SKIPPED: 'warning',
+};
+
+const userImportRowStatusLabel: Record<string, string> = {
+  VALID: 'Válido',
+  INVALID: 'Inválido',
+  CREATED: 'Creado',
+  FAILED: 'Falló',
+  SKIPPED: 'Omitido',
+};
+
+export function UserImportRowStatusBadge({ status, ...props }: { status: string } & Omit<BadgeProps, 'children' | 'variant'>) {
+  const normalized = String(status).toUpperCase();
+  return (
+    <Badge variant={userImportRowStatusVariant[normalized] ?? 'neutral'} {...props} appearance="soft">
+      {userImportRowStatusLabel[normalized] ?? status}
+    </Badge>
+  );
+}

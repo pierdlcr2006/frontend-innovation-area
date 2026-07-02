@@ -66,6 +66,7 @@ function App() {
               <Route path="/dashboard" element={<RoleDashboard />} />
               <Route path="/admin/users" element={<RoleGuard allowedProfiles={['admin']}><AdminUsersPage /></RoleGuard>} />
               <Route path="/admin/users/import" element={<RoleGuard allowedProfiles={['admin']}><AdminUserImportPage /></RoleGuard>} />
+              <Route path="/admin/users/import/:batchId" element={<RoleGuard allowedProfiles={['admin']}><AdminUserImportPage /></RoleGuard>} />
               <Route path="/admin/access" element={<RoleGuard allowedProfiles={['admin']}><AdminAccessPage /></RoleGuard>} />
               <Route path="/admin/access/:roleCode" element={<RoleGuard allowedProfiles={['admin']}><AdminAccessPage /></RoleGuard>} />
               <Route path="/admin/roles" element={<RoleGuard allowedProfiles={['admin']}><AdminRolesPage /></RoleGuard>} />

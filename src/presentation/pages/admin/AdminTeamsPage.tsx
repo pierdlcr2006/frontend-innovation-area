@@ -196,6 +196,8 @@ export function AdminTeamsPage() {
         isCompact={isNarrow}
         isMutating={teams.isMutating}
         onPageChange={(page) => setFilters((current) => ({ ...current, page }))}
+        pageSizeOptions={[5, 10, 25, 50]}
+        onSizeChange={(size) => setFilters((current) => ({ ...current, size, page: 0 }))}
         onView={openDetailModal}
         onEdit={openEditModal}
         onDelete={setTeamToDelete}

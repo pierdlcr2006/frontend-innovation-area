@@ -231,6 +231,8 @@ export function AdminUsersPage() {
         onStatusChange={handleStatusChange}
         pageInfo={users.page}
         onPageChange={(page) => setFilters((current) => ({ ...current, page }))}
+        pageSizeOptions={[5, 10, 25, 50]}
+        onSizeChange={(size) => setFilters((current) => ({ ...current, size, page: 0 }))}
       />
 
       <AdminFormModal

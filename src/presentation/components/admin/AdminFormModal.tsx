@@ -505,7 +505,7 @@ export function AdminFormModal({
 
           <FormSection title="Acceso institucional" tourId="admin.users.form.access">
             <div data-modal-step className="grid grid-cols-1 gap-[var(--space-4)] sm:grid-cols-2">
-              <AdminUserContextFields values={userValues} setField={setField} />
+              <AdminUserContextFields values={userValues} setField={setField} isEdit={isEdit} />
             </div>
           </FormSection>
 

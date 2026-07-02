@@ -253,6 +253,8 @@ export function AdminProjectsPage() {
         isCompact={isNarrow}
         pageInfo={projects.page}
         onPageChange={(page) => setFilters((curr) => ({ ...curr, page }))}
+        pageSizeOptions={[5, 10, 25, 50]}
+        onSizeChange={(size) => setFilters((curr) => ({ ...curr, size, page: 0 }))}
         onDelete={handleDeleteProject}
         onStatusChange={handleStatusChange}
         onView={handleViewDetail}

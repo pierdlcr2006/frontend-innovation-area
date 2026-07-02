@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { translateUserImportError } from '@shared/errorMessages';
 import { USER_IMPORT_PERMISSIONS } from '@shared/roles';
 import { useAuthStore } from '@infrastructure/store/useAuthStore';
@@ -6,10 +6,7 @@ import { container } from '@infrastructure/di/container';
 import type { PageResponse } from '@shared/pagination';
 import type { UserImportBatch, UserImportRow } from '@domain';
 
-const TERMINAL_STATUSES = new Set(['COMPLETED', 'COMPLETED_WITH_ERRORS', 'FAILED']);
-const POLL_INTERVAL_MS = 2500;
-
-type ImportStep = 'upload' | 'review' | 'result';
+type ImportStep = 'upload' | 'review';
 
 type ImportState = {
   step: ImportStep;
@@ -19,6 +16,7 @@ type ImportState = {
   isValidating: boolean;
   isLoadingRows: boolean;
   isConfirming: boolean;
+  isLoadingBatch: boolean;
   error: string | null;
 };
 
@@ -32,9 +30,9 @@ export function useAdminUserImport() {
     isValidating: false,
     isLoadingRows: false,
     isConfirming: false,
+    isLoadingBatch: false,
     error: null,
   });
-  const pollTimerRef = useRef<number | null>(null);
 
   const capabilities = useMemo(() => {
     const grants = new Set(grantedPermissions);
@@ -45,15 +43,6 @@ export function useAdminUserImport() {
       canConfirm: grants.has(USER_IMPORT_PERMISSIONS.confirm),
     };
   }, [grantedPermissions]);
-
-  const clearPollTimer = useCallback(() => {
-    if (pollTimerRef.current !== null) {
-      window.clearTimeout(pollTimerRef.current);
-      pollTimerRef.current = null;
-    }
-  }, []);
-
-  useEffect(() => () => clearPollTimer(), [clearPollTimer]);
 
   const downloadTemplate = useCallback(async () => {
     setState((current) => ({ ...current, isDownloadingTemplate: true, error: null }));
@@ -81,6 +70,19 @@ export function useAdminUserImport() {
     }
   }, []);
 
+  const loadBatch = useCallback(async (batchId: string) => {
+    setState((current) => ({ ...current, isLoadingBatch: true, error: null }));
+    try {
+      const batch = await container.users.imports.getBatch.execute(batchId);
+      setState((current) => ({ ...current, batch, step: 'review', isLoadingBatch: false }));
+      void loadRows(batch.id, 0);
+      return batch;
+    } catch (error) {
+      setState((current) => ({ ...current, isLoadingBatch: false, error: translateUserImportError(error, 'validate') }));
+      return null;
+    }
+  }, [loadRows]);
+
   const validate = useCallback(async (file: File) => {
     setState((current) => ({ ...current, isValidating: true, error: null }));
     try {
@@ -94,40 +96,20 @@ export function useAdminUserImport() {
     }
   }, [loadRows]);
 
-  const pollBatch = useCallback((batchId: string) => {
-    clearPollTimer();
-    const tick = async () => {
-      try {
-        const batch = await container.users.imports.getBatch.execute(batchId);
-        setState((current) => ({ ...current, batch }));
-        if (!TERMINAL_STATUSES.has(batch.status)) {
-          pollTimerRef.current = window.setTimeout(tick, POLL_INTERVAL_MS);
-        }
-      } catch {
-        // Silenciar errores de polling: el usuario puede reintentar manualmente.
-      }
-    };
-    void tick();
-  }, [clearPollTimer]);
-
   const confirm = useCallback(async () => {
     if (!state.batch) return null;
     setState((current) => ({ ...current, isConfirming: true, error: null }));
     try {
       const batch = await container.users.imports.confirm.execute(state.batch.id);
-      setState((current) => ({ ...current, batch, step: 'result', isConfirming: false }));
-      if (!TERMINAL_STATUSES.has(batch.status)) {
-        pollBatch(batch.id);
-      }
+      setState((current) => ({ ...current, batch, isConfirming: false }));
       return batch;
     } catch (error) {
       setState((current) => ({ ...current, isConfirming: false, error: translateUserImportError(error, 'confirm') }));
       throw error;
     }
-  }, [state.batch, pollBatch]);
+  }, [state.batch]);
 
   const reset = useCallback(() => {
-    clearPollTimer();
     setState({
       step: 'upload',
       batch: null,
@@ -136,9 +118,10 @@ export function useAdminUserImport() {
       isValidating: false,
       isLoadingRows: false,
       isConfirming: false,
+      isLoadingBatch: false,
       error: null,
     });
-  }, [clearPollTimer]);
+  }, []);
 
   return {
     step: state.step,
@@ -148,11 +131,13 @@ export function useAdminUserImport() {
     isValidating: state.isValidating,
     isLoadingRows: state.isLoadingRows,
     isConfirming: state.isConfirming,
+    isLoadingBatch: state.isLoadingBatch,
     error: state.error,
     capabilities,
     downloadTemplate,
     validate,
     loadRows,
+    loadBatch,
     confirm,
     reset,
     clearError: () => setState((current) => ({ ...current, error: null })),
