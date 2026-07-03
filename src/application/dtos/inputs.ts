@@ -201,6 +201,13 @@ export type CreateEventPayload = {
   description: string;
 };
 
+// El tipo del evento es inmutable una vez creado; no viaja en la actualización.
+export type UpdateEventPayload = {
+  name: string;
+  description?: string;
+  active: boolean;
+};
+
 export type CreateEventEditionPayload = {
   name: string;
   year: number;
@@ -208,6 +215,16 @@ export type CreateEventEditionPayload = {
   startDate: string;
   endDate: string;
   status: string;
+};
+
+// Solo se puede actualizar una edición mientras está en estado DRAFT; el estado
+// se cambia por separado vía el endpoint de status.
+export type UpdateEventEditionPayload = {
+  name: string;
+  year: number;
+  period: string;
+  startDate: string;
+  endDate: string;
 };
 
 export type EventEditionSearchParams = {

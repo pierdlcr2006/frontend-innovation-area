@@ -4,7 +4,9 @@ import type { PageResponse } from '@shared/pagination';
 import type { IEventRepository } from '@application/ports/IEventRepository';
 import type {
   CreateEventPayload,
+  UpdateEventPayload,
   CreateEventEditionPayload,
+  UpdateEventEditionPayload,
   EventEditionSearchParams,
   PublicEventEditionSearchParams,
   CreateCallPayload,
@@ -24,6 +26,14 @@ export class CreateEvent {
   constructor(repo: IEventRepository) { this.repo = repo; }
   execute(payload: CreateEventPayload): Promise<InnovationEvent> {
     return this.repo.createEvent(payload);
+  }
+}
+
+export class UpdateEvent {
+  private readonly repo: IEventRepository;
+  constructor(repo: IEventRepository) { this.repo = repo; }
+  execute(eventId: string, payload: UpdateEventPayload): Promise<InnovationEvent> {
+    return this.repo.updateEvent(eventId, payload);
   }
 }
 
@@ -48,6 +58,14 @@ export class CreateEventEdition {
   constructor(repo: IEventRepository) { this.repo = repo; }
   execute(eventId: string, payload: CreateEventEditionPayload): Promise<EventEdition> {
     return this.repo.createEdition(eventId, payload);
+  }
+}
+
+export class UpdateEventEdition {
+  private readonly repo: IEventRepository;
+  constructor(repo: IEventRepository) { this.repo = repo; }
+  execute(eventId: string, editionId: string, payload: UpdateEventEditionPayload): Promise<EventEdition> {
+    return this.repo.updateEdition(eventId, editionId, payload);
   }
 }
 

@@ -9,7 +9,8 @@ import { FeedbackAlert } from '../../components/ui/FeedbackAlert';
 import { useAdminEvents } from '../../hooks/admin/useAdminEvents';
 import { ApiClientError } from '@shared/errors';
 import { translateApiError } from '@shared/errorMessages';
-import type { CreateEventPayload } from '@application/dtos';
+import type { InnovationEvent } from '@domain';
+import type { CreateEventPayload, UpdateEventPayload } from '@application/dtos';
 
 type EventStatusFilter = 'all' | 'active' | 'inactive';
 
@@ -20,7 +21,8 @@ type FeedbackState = {
 
 export function AdminEventsPage() {
   const isNarrow = useMediaQuery({ query: '(max-width: 1023px)' }) || isMobile || isTablet;
-  const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [selectedEvent, setSelectedEvent] = useState<InnovationEvent | null>(null);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<EventStatusFilter>('active');
   const [feedback, setFeedback] = useState<FeedbackState>(null);
@@ -49,18 +51,38 @@ export function AdminEventsPage() {
     ));
   }, [events.events, search, statusFilter]);
 
-  const handleCreateEvent = async (payload: CreateEventPayload) => {
+  const openCreateModal = () => {
+    setSelectedEvent(null);
+    setIsModalOpen(true);
+  };
+
+  const openEditModal = (event: InnovationEvent) => {
+    setSelectedEvent(event);
+    setIsModalOpen(true);
+  };
+
+  const closeModal = (open: boolean) => {
+    setIsModalOpen(open);
+    if (!open) setSelectedEvent(null);
+  };
+
+  const handleSubmit = async (payload: CreateEventPayload | UpdateEventPayload, eventId?: string) => {
     try {
-      const created = await events.createEvent(payload);
+      if (eventId) {
+        const updated = await events.updateEvent(eventId, payload as UpdateEventPayload);
+        setFeedback({ type: 'success', message: 'Evento actualizado correctamente.' });
+        return updated;
+      }
+      const created = await events.createEvent(payload as CreateEventPayload);
       setFeedback({ type: 'success', message: 'Evento creado correctamente.' });
       return created;
     } catch (error) {
-      setIsCreateModalOpen(false);
+      closeModal(false);
       // Mostrar el mensaje real del backend (p. ej. valores válidos de `type`);
       // si no lo hay, caer al traductor genérico.
       const message = error instanceof ApiClientError && error.message
         ? error.message
-        : translateApiError(error, 'No se pudo crear el evento. Intenta de nuevo.');
+        : translateApiError(error, eventId ? 'No se pudo actualizar el evento. Intenta de nuevo.' : 'No se pudo crear el evento. Intenta de nuevo.');
       setFeedback({ type: 'error', message });
       return null;
     }
@@ -104,7 +126,7 @@ export function AdminEventsPage() {
             },
           ]}
           actionLabel="Crear evento"
-          onAction={() => setIsCreateModalOpen(true)}
+          onAction={openCreateModal}
           actionDisabled={events.isMutating}
         />
 
@@ -113,15 +135,17 @@ export function AdminEventsPage() {
           items={filteredEvents}
           isLoading={events.isLoading}
           isCompact={isNarrow}
+          onEdit={openEditModal}
         />
       </PageWrapper>
 
       <AdminFormModal
-        open={isCreateModalOpen}
-        onOpenChange={setIsCreateModalOpen}
+        open={isModalOpen}
+        onOpenChange={closeModal}
         type="event"
+        initialData={selectedEvent}
         isSaving={events.isMutating}
-        onSubmit={handleCreateEvent}
+        onSubmit={handleSubmit}
       />
     </>
   );

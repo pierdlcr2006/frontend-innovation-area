@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ApiClientError } from '@shared/errors';
 import { container } from '@infrastructure/di/container';
 import type { EventEditionListItem, InnovationEvent } from '@domain';
-import type { CreateEventEditionPayload } from '@application/dtos';
+import type { CreateEventEditionPayload, UpdateEventEditionPayload } from '@application/dtos';
 
 type State = {
   editions: EventEditionListItem[];
@@ -61,6 +61,17 @@ export function useEventEditions() {
     }
   }, [loadAll]);
 
+  const updateEdition = useCallback(async (eventId: string, editionId: string, payload: UpdateEventEditionPayload) => {
+    setIsMutating(true);
+    try {
+      const edition = await container.events.updateEdition.execute(eventId, editionId, payload);
+      await loadAll();
+      return edition;
+    } finally {
+      setIsMutating(false);
+    }
+  }, [loadAll]);
+
   const changeStatus = useCallback(async (eventId: string, editionId: string, status: string) => {
     setIsMutating(true);
     try {
@@ -82,6 +93,7 @@ export function useEventEditions() {
     isMutating,
     reload: () => loadAll(),
     createEdition,
+    updateEdition,
     changeStatus,
   };
 }

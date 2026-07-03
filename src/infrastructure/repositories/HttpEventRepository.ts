@@ -6,7 +6,9 @@ import type { PageResponse } from '@shared/pagination';
 import type { IEventRepository } from '@application/ports/IEventRepository';
 import type {
   CreateEventPayload,
+  UpdateEventPayload,
   CreateEventEditionPayload,
+  UpdateEventEditionPayload,
   EventEditionSearchParams,
   PublicEventEditionSearchParams,
   CreateCallPayload,
@@ -44,6 +46,14 @@ export class HttpEventRepository implements IEventRepository {
     });
   }
 
+  updateEvent(eventId: string, payload: UpdateEventPayload): Promise<InnovationEvent> {
+    return apiRequest<InnovationEvent>(`${EVENTS_PATH}/${eventId}`, {
+      method: 'PUT',
+      accessToken: getAccessToken(),
+      body: payload,
+    });
+  }
+
   searchEditions(params: EventEditionSearchParams, signal?: AbortSignal): Promise<PageResponse<EventEditionListItem>> {
     return apiRequest<PageResponse<EventEditionListItem>>(`/v1/event-editions${toQueryString(params)}`, {
       method: 'GET',
@@ -63,6 +73,14 @@ export class HttpEventRepository implements IEventRepository {
   createEdition(eventId: string, payload: CreateEventEditionPayload): Promise<EventEdition> {
     return apiRequest<EventEdition>(`${EVENTS_PATH}/${eventId}/editions`, {
       method: 'POST',
+      accessToken: getAccessToken(),
+      body: payload,
+    });
+  }
+
+  updateEdition(eventId: string, editionId: string, payload: UpdateEventEditionPayload): Promise<EventEdition> {
+    return apiRequest<EventEdition>(`${EVENTS_PATH}/${eventId}/editions/${editionId}`, {
+      method: 'PUT',
       accessToken: getAccessToken(),
       body: payload,
     });

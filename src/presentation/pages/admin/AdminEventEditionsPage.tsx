@@ -1,7 +1,7 @@
 import { useMemo, useEffect, useState } from 'react';
 import { useMediaQuery } from 'react-responsive';
 import { isMobile, isTablet } from 'react-device-detect';
-import { CalendarDays, Eye, Inbox, SlidersHorizontal, Megaphone, Target, ListChecks } from 'lucide-react';
+import { CalendarDays, Eye, Inbox, SlidersHorizontal, Megaphone, Target, ListChecks, Pencil } from 'lucide-react';
 import { PageWrapper } from '../../components/layout/PageWrapper';
 import { AdminToolbar } from '../../components/admin/AdminToolbar';
 import type { AdminToolbarFilter } from '../../components/admin/AdminToolbar';
@@ -27,7 +27,7 @@ import { container } from '@infrastructure/di/container';
 import { ApiClientError } from '@shared/errors';
 import { translateApiError } from '@shared/errorMessages';
 import type { EventEditionListItem } from '@domain';
-import type { CreateEventEditionPayload, CreateCallPayload, CreateChallengePayload } from '@application/dtos';
+import type { CreateEventEditionPayload, UpdateEventEditionPayload, CreateCallPayload, CreateChallengePayload } from '@application/dtos';
 
 type FeedbackState = { type: 'success' | 'error'; message: string } | null;
 
@@ -87,7 +87,7 @@ export function AdminEventEditionsPage() {
   const [period, setPeriod] = useState(ALL);
   const [year, setYear] = useState(ALL);
   const [feedback, setFeedback] = useState<FeedbackState>(null);
-  const [isCreateOpen, setIsCreateOpen] = useState(false);
+  const [editionModal, setEditionModal] = useState<{ initialData: EventEditionListItem | null } | null>(null);
   const [detailEdition, setDetailEdition] = useState<EventEditionListItem | null>(null);
   const [statusEdition, setStatusEdition] = useState<EventEditionListItem | null>(null);
   // Gestión de convocatorias (calls) y retos (challenges) por edición.
@@ -166,16 +166,22 @@ export function AdminEventEditionsPage() {
 
   const hasActiveFilters = Boolean(search.trim()) || eventType !== ALL || status !== ALL || period !== ALL || year !== ALL;
 
-  const handleCreateEdition = async (eventId: string, payload: CreateEventEditionPayload) => {
+  const handleSubmitEdition = async (
+    eventId: string,
+    payload: CreateEventEditionPayload | UpdateEventEditionPayload,
+    editionId?: string,
+  ) => {
     try {
-      const created = await editions.createEdition(eventId, payload);
-      setFeedback({ type: 'success', message: 'Edición creada correctamente.' });
-      return created;
+      const saved = editionId
+        ? await editions.updateEdition(eventId, editionId, payload as UpdateEventEditionPayload)
+        : await editions.createEdition(eventId, payload as CreateEventEditionPayload);
+      setFeedback({ type: 'success', message: editionId ? 'Edición actualizada correctamente.' : 'Edición creada correctamente.' });
+      return saved;
     } catch (error) {
-      setIsCreateOpen(false);
+      setEditionModal(null);
       const message = error instanceof ApiClientError && error.message
         ? error.message
-        : translateApiError(error, 'No se pudo crear la edición. Intenta de nuevo.');
+        : translateApiError(error, editionId ? 'No se pudo actualizar la edición. Intenta de nuevo.' : 'No se pudo crear la edición. Intenta de nuevo.');
       setFeedback({ type: 'error', message });
       return null;
     }
@@ -246,8 +252,18 @@ export function AdminEventEditionsPage() {
     const hasCall = Boolean(scope?.call);
     const challengeCount = scope?.challenges.length ?? 0;
 
+    const isDraft = edition.status === 'DRAFT';
+
     const actions: AdminRowAction[] = [
       { key: 'view', label: 'Ver detalle', icon: <Eye size={15} aria-hidden="true" />, onClick: () => setDetailEdition(edition) },
+      {
+        key: 'edit',
+        label: 'Editar edición',
+        icon: <Pencil size={15} aria-hidden="true" />,
+        disabled: !isDraft,
+        tooltip: isDraft ? 'Editar edición' : 'Solo se puede editar en Borrador',
+        onClick: () => setEditionModal({ initialData: edition }),
+      },
       { key: 'status', label: 'Editar estado', icon: <SlidersHorizontal size={15} aria-hidden="true" />, onClick: () => setStatusEdition(edition) },
     ];
 
@@ -406,7 +422,7 @@ export function AdminEventEditionsPage() {
           }}
           filters={filters}
           actionLabel="Crear edición"
-          onAction={() => setIsCreateOpen(true)}
+          onAction={() => setEditionModal({ initialData: null })}
           actionDisabled={editions.isLoading || editions.events.length === 0}
         />
 
@@ -426,11 +442,12 @@ export function AdminEventEditionsPage() {
       </PageWrapper>
 
       <EventEditionFormModal
-        open={isCreateOpen}
-        onOpenChange={setIsCreateOpen}
+        open={editionModal !== null}
+        onOpenChange={(open) => { if (!open) setEditionModal(null); }}
         events={editions.events}
+        initialData={editionModal?.initialData ?? null}
         isSaving={editions.isMutating}
-        onSubmit={handleCreateEdition}
+        onSubmit={handleSubmitEdition}
       />
 
       <EventEditionDetailModal

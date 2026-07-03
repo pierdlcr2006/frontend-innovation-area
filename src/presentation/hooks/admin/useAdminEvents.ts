@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ApiClientError } from '@shared/errors';
 import { container } from '@infrastructure/di/container';
 import type { InnovationEvent } from '@domain';
-import type { CreateEventPayload } from '@application/dtos';
+import type { CreateEventPayload, UpdateEventPayload } from '@application/dtos';
 
 type EventsState = {
   events: InnovationEvent[];
@@ -65,6 +65,23 @@ export function useAdminEvents() {
     }
   }, []);
 
+  const updateEvent = useCallback(async (eventId: string, payload: UpdateEventPayload) => {
+    setState((current) => ({ ...current, isMutating: true, error: null }));
+    try {
+      const updated = await container.events.update.execute(eventId, payload);
+      setState((current) => ({
+        ...current,
+        events: current.events.map((event) => (event.id === updated.id ? updated : event)),
+        isMutating: false,
+      }));
+      return updated;
+    } catch (error) {
+      const message = getErrorMessage(error);
+      setState((current) => ({ ...current, isMutating: false, error: message }));
+      throw error instanceof Error ? error : new Error(message);
+    }
+  }, []);
+
   return {
     events: state.events,
     activeEvents,
@@ -73,6 +90,7 @@ export function useAdminEvents() {
     error: state.error,
     reload: () => loadEvents(),
     createEvent,
+    updateEvent,
     clearError: () => setState((current) => ({ ...current, error: null })),
   };
 }

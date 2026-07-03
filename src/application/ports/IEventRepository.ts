@@ -3,7 +3,9 @@ import type { EventCall, EventChallenge } from '@domain/entities/event-scope';
 import type { PageResponse } from '@shared/pagination';
 import type {
   CreateEventPayload,
+  UpdateEventPayload,
   CreateEventEditionPayload,
+  UpdateEventEditionPayload,
   EventEditionSearchParams,
   PublicEventEditionSearchParams,
   CreateCallPayload,
@@ -13,9 +15,11 @@ import type {
 export interface IEventRepository {
   listEvents(signal?: AbortSignal): Promise<InnovationEvent[]>;
   createEvent(payload: CreateEventPayload): Promise<InnovationEvent>;
+  updateEvent(eventId: string, payload: UpdateEventPayload): Promise<InnovationEvent>;
   searchEditions(params: EventEditionSearchParams, signal?: AbortSignal): Promise<PageResponse<EventEditionListItem>>;
   searchPublicEditions(params: PublicEventEditionSearchParams, signal?: AbortSignal): Promise<PageResponse<EventEditionListItem>>;
   createEdition(eventId: string, payload: CreateEventEditionPayload): Promise<EventEdition>;
+  updateEdition(eventId: string, editionId: string, payload: UpdateEventEditionPayload): Promise<EventEdition>;
   changeEditionStatus(eventId: string, editionId: string, status: string): Promise<EventEdition>;
 
   // ── Convocatorias (calls) ──

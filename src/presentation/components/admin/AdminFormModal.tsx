@@ -12,6 +12,7 @@ import { FeedbackAlert } from '../ui/FeedbackAlert';
 import { AdminUserContextFields } from './AdminUserContextFields';
 import { AdminUserRolePicker } from './AdminUserRolePicker';
 import { AdminSelectField } from './AdminSelectField';
+import { Switch } from '../ui/Switch';
 import { CAMPUS_OPTIONS, NO_SELECTION_VALUE } from './userFormConfig';
 import type { AccessRoleSummary } from '@domain';
 
@@ -145,6 +146,10 @@ const PROJECT_CAREER_OPTIONS = [
   { value: 'Mecatrónica Industrial', label: 'Mecatrónica Industrial' },
   { value: 'Tecnología Agrícola', label: 'Tecnología Agrícola' },
 ];
+const EVENT_TYPE_OPTIONS = [
+  { value: 'PITCH_COMPETITION', label: 'Pitch Competition' },
+  { value: 'INNOVATION_CHALLENGE', label: 'Innovation Challenge' },
+];
 
 function tagsToText(tags?: string[]) {
   return tags?.join(', ') ?? '';
@@ -204,7 +209,7 @@ export function AdminFormModal({
     endDate: getTodayDate(),
   });
   const [lineValues, setLineValues] = useState({ code: '', name: '', description: '' });
-  const [eventValues, setEventValues] = useState({ type: '', name: '', description: '' });
+  const [eventValues, setEventValues] = useState({ type: '', name: '', description: '', active: true });
   const [stageValues, setStageValues] = useState({
     name: '',
     description: '',
@@ -254,6 +259,7 @@ export function AdminFormModal({
           type: initialData?.type ?? '',
           name: initialData?.name ?? '',
           description: initialData?.description ?? '',
+          active: initialData?.active ?? true,
         });
       } else if (type === 'stage') {
         setStageValues({
@@ -394,11 +400,17 @@ export function AdminFormModal({
       } else if (type === 'event') {
         if (hasErrors || !eventValues.type.trim() || !eventValues.name.trim() || !eventValues.description.trim()) return;
 
-        const payload = {
-          type: eventValues.type.trim().toUpperCase(),
-          name: eventValues.name.trim(),
-          description: eventValues.description.trim(),
-        };
+        const payload = isEdit
+          ? {
+              name: eventValues.name.trim(),
+              description: eventValues.description.trim(),
+              active: eventValues.active,
+            }
+          : {
+              type: eventValues.type.trim().toUpperCase(),
+              name: eventValues.name.trim(),
+              description: eventValues.description.trim(),
+            };
 
         const result = await onSubmit(payload, initialData?.id);
         if (result !== null) {
@@ -465,7 +477,9 @@ export function AdminFormModal({
       case 'event':
         return {
           title: isEdit ? 'Editar evento' : 'Crear evento de innovación',
-          description: 'Registra el tipo, nombre y descripción del evento de innovación.',
+          description: isEdit
+            ? 'Actualiza el nombre, la descripción y el estado del evento. El tipo no se puede modificar una vez creado.'
+            : 'Registra el tipo, nombre y descripción del evento de innovación.',
           sizeClass: 'max-w-[620px]',
         };
       case 'stage':
@@ -724,15 +738,17 @@ export function AdminFormModal({
       return (
         <div className="grid grid-cols-1 gap-[var(--space-4)]">
           <div data-modal-step>
-            <Input
+            <AdminSelectField
               label="Tipo"
               value={eventValues.type}
-              onChange={(e) => setField('type', e.target.value.toUpperCase())}
-              placeholder="Ej: HACKATHON, INNOVATION_CHALLENGE, PITCH_COMPETITION"
-              error={errors.type}
+              options={EVENT_TYPE_OPTIONS}
+              onChange={(value) => setField('type', value)}
+              disabled={isEdit}
+              placeholder="Selecciona un tipo"
               labelClassName="font-semibold"
-              className="h-[46px] rounded-[var(--radius-md)] border-[var(--border-default)] bg-[var(--surface-base)] text-[length:var(--text-sm)] shadow-[var(--shadow-xs)] placeholder:text-[var(--text-muted)]"
+              triggerClassName="h-[46px] rounded-[var(--radius-md)] border-[var(--border-default)] bg-[var(--surface-base)] text-[length:var(--text-sm)] shadow-[var(--shadow-xs)]"
             />
+            {errors.type && <p className="mt-1 text-[length:var(--text-xs)] font-bold text-[var(--color-danger)]">{errors.type}</p>}
           </div>
 
           <div data-modal-step>
@@ -746,6 +762,16 @@ export function AdminFormModal({
               className="h-[46px] rounded-[var(--radius-md)] border-[var(--border-default)] bg-[var(--surface-base)] text-[length:var(--text-sm)] shadow-[var(--shadow-xs)] placeholder:text-[var(--text-muted)]"
             />
           </div>
+
+          {isEdit && (
+            <div data-modal-step className="flex items-center justify-between rounded-[var(--radius-md)] border border-[var(--border-default)] bg-[var(--surface-base)] px-[var(--space-4)] py-[var(--space-3)] shadow-[var(--shadow-xs)]">
+              <div>
+                <p className="text-xs font-black uppercase tracking-[var(--tracking-label)] text-[var(--text-primary)]">Evento activo</p>
+                <p className="text-xs text-[var(--text-muted)]">Los eventos inactivos no aceptan nuevas ediciones.</p>
+              </div>
+              <Switch checked={eventValues.active} onChange={(value) => setField('active', value)} />
+            </div>
+          )}
 
           <div data-modal-step>
             <Textarea

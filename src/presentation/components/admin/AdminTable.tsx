@@ -755,9 +755,18 @@ export function AdminTable({
           {
             key: 'status',
             header: 'Estado',
+            headerClassName: 'text-center',
+            cellClassName: 'flex justify-center',
+            render: (event) => <InnovationLineStatusBadge active={event.active} />,
+          },
+          {
+            key: 'actions',
+            header: 'Acciones',
             headerClassName: 'text-right',
             cellClassName: 'flex justify-end',
-            render: (event) => <InnovationLineStatusBadge active={event.active} />,
+            render: (event) => (
+              <AdminRowActions onEdit={onEdit ? () => onEdit(event) : undefined} />
+            ),
           },
         ];
 
@@ -822,7 +831,7 @@ export function AdminTable({
       case 'innovation_lines':
         return '140px minmax(180px,1fr) minmax(220px,1.5fr) 110px';
       case 'events':
-        return 'minmax(230px,0.9fr) minmax(190px,1.1fr) minmax(240px,1.8fr) 120px';
+        return 'minmax(230px,0.9fr) minmax(190px,1.1fr) minmax(240px,1.8fr) 110px 90px';
       case 'roles':
         return '150px minmax(160px,1fr) minmax(220px,1.5fr) 110px 90px';
     }
@@ -1061,6 +1070,9 @@ export function AdminTable({
               {item.description}
             </p>
           )}
+          <div className="border-t border-[var(--border-subtle)] pt-[var(--space-3)]">
+            <AdminRowActions onEdit={onEdit ? () => onEdit(item) : undefined} />
+          </div>
         </Card>
       );
     }

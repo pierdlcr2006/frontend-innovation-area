@@ -107,9 +107,11 @@ import {
 import {
   ListEvents,
   CreateEvent,
+  UpdateEvent,
   SearchEventEditions,
   SearchPublicEventEditions,
   CreateEventEdition,
+  UpdateEventEdition,
   ChangeEditionStatus,
   ListEventCalls,
   CreateEventCall,
@@ -258,9 +260,11 @@ export const container = {
   events: {
     list: new ListEvents(eventRepository),
     create: new CreateEvent(eventRepository),
+    update: new UpdateEvent(eventRepository),
     searchEditions: new SearchEventEditions(eventRepository),
     searchPublicEditions: new SearchPublicEventEditions(eventRepository),
     createEdition: new CreateEventEdition(eventRepository),
+    updateEdition: new UpdateEventEdition(eventRepository),
     changeEditionStatus: new ChangeEditionStatus(eventRepository),
     listCalls: new ListEventCalls(eventRepository),
     createCall: new CreateEventCall(eventRepository),

@@ -19,6 +19,7 @@ interface AdminSelectFieldProps<T extends string> {
   triggerClassName?: string;
   onChange: (value: T) => void;
   placeholder?: string;
+  disabled?: boolean;
 }
 
 const optionLabelSorter = new Intl.Collator('es', {
@@ -36,6 +37,7 @@ export function AdminSelectField<T extends string>({
   triggerClassName,
   onChange,
   placeholder,
+  disabled,
 }: AdminSelectFieldProps<T>) {
   const items = useMemo<SelectOption<T>[]>(
     () =>
@@ -50,7 +52,7 @@ export function AdminSelectField<T extends string>({
       <p className={cn("ml-1 text-xs font-black uppercase tracking-[var(--tracking-label)] text-[var(--text-primary)]", labelClassName)}>
         {label}
       </p>
-      <Select value={value} onValueChange={(next) => onChange(next as T)}>
+      <Select value={value} onValueChange={(next) => onChange(next as T)} disabled={disabled}>
         <SelectTrigger className={cn("h-[50px] bg-[var(--surface-base)] text-[var(--text-primary)]", triggerClassName)}>
           <SelectValue placeholder={placeholder} />
         </SelectTrigger>
