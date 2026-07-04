@@ -1,7 +1,7 @@
 import { type FormEvent, useEffect, useMemo, useState } from 'react';
 import { useMediaQuery } from 'react-responsive';
 import { isMobile } from 'react-device-detect';
-import { Save, UserPlus, Plus } from 'lucide-react';
+import { Save, Plus } from 'lucide-react';
 import { Button } from '../ui/Button';
 import { CancelButton } from '../ui/CancelButton';
 import { FormModalShell } from '../ui/FormModalShell';
@@ -9,11 +9,8 @@ import { Input } from '../ui/Input';
 import { Textarea } from '../ui/Textarea';
 import { Modal } from '../ui/Modal';
 import { FeedbackAlert } from '../ui/FeedbackAlert';
-import { AdminUserContextFields } from './AdminUserContextFields';
-import { AdminUserRolePicker } from './AdminUserRolePicker';
 import { AdminSelectField } from './AdminSelectField';
 import { CAMPUS_OPTIONS, NO_SELECTION_VALUE } from './userFormConfig';
-import type { AccessRoleSummary } from '@domain';
 
 // Project Form helpers
 function getTodayDate() {
@@ -59,72 +56,6 @@ function mapCampusCode(campus: string | null | undefined): string {
   return campus;
 }
 
-// User Form helpers
-const initialUserValues = {
-  firstName: '',
-  lastName: '',
-  institutionalEmail: '',
-  personalEmail: '',
-  phone: '',
-  photoUrl: '',
-  campusCode: '',
-  careerCode: '',
-  areaCode: '',
-  userType: 'STUDENT' as const,
-  status: 'ACTIVE' as const,
-  // Los usuarios creados por el admin nacen como LOCAL: reciben credencial de
-  // contraseña y pueden usar la recuperación. Las cuentas GOOGLE se
-  // autoprovisionan al iniciar sesión con OAuth, no se crean a mano.
-  provider: 'LOCAL' as const,
-  roleCodes: [] as string[],
-};
-
-function fromUser(user: any): typeof initialUserValues {
-  if (!user) return initialUserValues;
-  return {
-    firstName: user.firstName ?? '',
-    lastName: user.lastName ?? '',
-    institutionalEmail: user.institutionalEmail ?? '',
-    personalEmail: user.personalEmail ?? '',
-    phone: user.phone ?? '',
-    photoUrl: user.photoUrl ?? '',
-    campusCode: user.campusCode ?? '',
-    careerCode: user.careerCode ?? '',
-    areaCode: user.areaCode ?? '',
-    userType: user.userType ?? 'STUDENT',
-    status: user.status ?? 'ACTIVE',
-    provider: user.provider ?? 'LOCAL',
-    roleCodes: user.roles ? user.roles.map((role: any) => typeof role === 'string' ? role : role.code) : [],
-  };
-}
-
-function optionalText(value?: string) {
-  const trimmed = value?.trim();
-  return trimmed ? trimmed : undefined;
-}
-
-// Subcomponents
-function FormSection({
-  title,
-  children,
-  className = '',
-  tourId,
-}: {
-  title: string;
-  children: React.ReactNode;
-  className?: string;
-  tourId?: string;
-}) {
-  return (
-    <section data-modal-step data-tour={tourId} className={`rounded-[var(--radius-xl)] border border-[var(--border-default)] bg-[var(--surface-base)] p-[var(--space-4)] shadow-[var(--shadow-xs)] ${className}`}>
-      <h3 className="mb-[var(--space-4)] text-xs font-black uppercase tracking-[var(--tracking-label)] text-[var(--text-primary)]">
-        {title}
-      </h3>
-      {children}
-    </section>
-  );
-}
-
 // Team Options
 const TEAM_CAMPUS_OPTIONS = CAMPUS_OPTIONS.filter((option) => option.value !== NO_SELECTION_VALUE);
 const PROJECT_INNOVATION_LINE_OPTIONS = [
@@ -159,15 +90,9 @@ function parseTags(value: string) {
 interface AdminFormModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  type: 'user' | 'team' | 'project' | 'innovation_line' | 'stage';
+  type: 'team' | 'project' | 'innovation_line' | 'stage';
   initialData?: any;
   isSaving: boolean;
-
-  // User Specific
-  roles?: AccessRoleSummary[];
-  isLoadingRoles?: boolean;
-  canAssignRole?: boolean;
-  rolesError?: string | null;
 
   // Callbacks
   onSubmit: (payload: any, id?: string, extraData?: any) => Promise<any> | void;
@@ -179,17 +104,12 @@ export function AdminFormModal({
   type,
   initialData,
   isSaving,
-  roles = [],
-  isLoadingRoles = false,
-  canAssignRole = false,
-  rolesError = null,
   onSubmit,
 }: AdminFormModalProps) {
   const isCompact = useMediaQuery({ query: '(max-width: 767px)' }) || isMobile;
   const isEdit = Boolean(initialData);
 
   // Form States
-  const [userValues, setUserValues] = useState(initialUserValues);
   const [teamValues, setTeamValues] = useState({ name: '', description: '', campusCode: 'LIMA', tags: [] as string[] });
   const [teamTagsText, setTeamTagsText] = useState('');
   const [projectValues, setProjectValues] = useState({
@@ -220,9 +140,7 @@ export function AdminFormModal({
       setSubmitted(false);
       setError(null);
 
-      if (type === 'user') {
-        setUserValues(fromUser(initialData));
-      } else if (type === 'team') {
+      if (type === 'team') {
         setTeamValues({
           name: initialData?.name ?? '',
           description: initialData?.description ?? '',
@@ -294,37 +212,7 @@ export function AdminFormModal({
     setError(null);
 
     try {
-      if (type === 'user') {
-        const isRoleSelectionPending = canAssignRole && isLoadingRoles;
-        const shouldSelectRole = canAssignRole && roles.length > 0 && !isLoadingRoles && userValues.roleCodes.length === 0;
-        if (isRoleSelectionPending || shouldSelectRole) return;
-
-        const basePayload = {
-          firstName: userValues.firstName.trim(),
-          lastName: userValues.lastName.trim(),
-          personalEmail: optionalText(userValues.personalEmail),
-          phone: optionalText(userValues.phone),
-          photoUrl: optionalText(userValues.photoUrl),
-          campusCode: optionalText(userValues.campusCode),
-          careerCode: optionalText(userValues.careerCode),
-          areaCode: optionalText(userValues.areaCode),
-          userType: userValues.userType,
-        };
-
-        const payload = isEdit
-          ? { ...basePayload, status: userValues.status }
-          : {
-              ...basePayload,
-              institutionalEmail: userValues.institutionalEmail.trim(),
-              status: userValues.status,
-              provider: userValues.provider,
-            };
-
-        const result = await onSubmit(payload, initialData?.id, userValues.roleCodes);
-        if (result !== null) {
-          onOpenChange(false);
-        }
-      } else if (type === 'team') {
+      if (type === 'team') {
         if (hasErrors || !teamValues.name.trim() || !teamValues.description.trim() || !teamValues.campusCode.trim()) return;
 
         const payload = {
@@ -406,14 +294,6 @@ export function AdminFormModal({
   // Header Configuration
   const modalInfo = useMemo(() => {
     switch (type) {
-      case 'user':
-        return {
-          title: isEdit ? 'Editar usuario' : 'Nuevo usuario',
-          description: isEdit
-            ? 'Actualiza los datos institucionales y roles asignados sin cambiar el correo de acceso.'
-            : 'Registra el perfil institucional y asigna sus roles activos para habilitar accesos.',
-          sizeClass: 'max-w-[800px]',
-        };
       case 'team':
         return {
           title: isEdit ? 'Editar team' : 'Crear team',
@@ -447,50 +327,6 @@ export function AdminFormModal({
 
   // Form Fields rendering
   const renderFormFields = () => {
-    const inputClassName = "h-[48px] rounded-[var(--radius-lg)] border-[var(--border-default)] bg-[var(--surface-base)] px-[var(--space-4)] text-sm shadow-[var(--shadow-xs)] placeholder:text-[var(--text-muted)] focus:border-[var(--border-accent)] focus:ring-[var(--border-accent)]/10 disabled:bg-[var(--surface-subtle)] disabled:text-[var(--text-muted)]";
-    const labelClassName = "text-xs tracking-[var(--tracking-label)] text-[var(--text-muted)]";
-
-    if (type === 'user') {
-      const setField = (field: string, val: any) => {
-        setUserValues((current) => ({ ...current, [field]: val }));
-      };
-
-      return (
-        <div className="flex flex-col gap-[var(--space-5)]">
-          <FormSection title="Datos personales" tourId="admin.users.form.identity">
-            <div className="grid grid-cols-1 gap-[var(--space-4)] sm:grid-cols-2">
-              <Input label="Nombre" value={userValues.firstName} labelClassName={labelClassName} className={inputClassName} placeholder="Nombres" onChange={(e) => setField('firstName', e.target.value)} required />
-              <Input label="Apellido" value={userValues.lastName} labelClassName={labelClassName} className={inputClassName} placeholder="Apellidos" onChange={(e) => setField('lastName', e.target.value)} required />
-              <div className="sm:col-span-2">
-                <Input label="Correo institucional" value={userValues.institutionalEmail} labelClassName={labelClassName} className={inputClassName} placeholder="usuario@tecsup.edu.pe" onChange={(e) => setField('institutionalEmail', e.target.value)} disabled={isEdit} required={!isEdit} />
-              </div>
-              <Input label="Correo personal" value={userValues.personalEmail} labelClassName={labelClassName} className={inputClassName} placeholder="correo personal" onChange={(e) => setField('personalEmail', e.target.value)} />
-              <Input label="Teléfono" value={userValues.phone} labelClassName={labelClassName} className={inputClassName} placeholder="Número de contacto" onChange={(e) => setField('phone', e.target.value)} />
-            </div>
-          </FormSection>
-
-          <FormSection title="Acceso institucional" tourId="admin.users.form.access">
-            <div data-modal-step className="grid grid-cols-1 gap-[var(--space-4)] sm:grid-cols-2">
-              <AdminUserContextFields values={userValues} setField={setField} isEdit={isEdit} />
-            </div>
-          </FormSection>
-
-          {canAssignRole && (
-            <div data-modal-step data-tour="admin.users.form.roles">
-              <AdminUserRolePicker
-                roles={roles}
-                selectedRoleCodes={userValues.roleCodes}
-                isLoading={isLoadingRoles}
-                disabled={isSaving}
-                error={rolesError}
-                onChange={(roleCodes) => setField('roleCodes', roleCodes)}
-              />
-            </div>
-          )}
-        </div>
-      );
-    }
-
     if (type === 'team') {
       const setField = (field: string, val: any) => {
         setTeamValues((current) => ({ ...current, [field]: val }));
@@ -778,18 +614,12 @@ export function AdminFormModal({
     return null;
   };
 
-  const isRoleSelectionPending = type === 'user' && canAssignRole && isLoadingRoles;
-  const shouldSelectRole = type === 'user' && canAssignRole && roles.length > 0 && !isLoadingRoles && userValues.roleCodes.length === 0;
-
   // Footer Submit labels & icons
   const submitInfo = useMemo(() => {
     let label = isEdit ? 'Guardar cambios' : 'Crear';
     let IconComponent = isEdit ? Save : Plus;
 
-    if (type === 'user') {
-      label = isEdit ? 'Guardar cambios' : 'Crear usuario';
-      IconComponent = isEdit ? Save : UserPlus;
-    } else if (type === 'team') {
+    if (type === 'team') {
       label = isEdit ? 'Guardar team' : 'Crear team';
       IconComponent = isEdit ? Save : Plus;
     } else if (type === 'project') {
@@ -828,13 +658,7 @@ export function AdminFormModal({
             {renderFormFields()}
           </div>
 
-          {shouldSelectRole && (
-            <p data-modal-step className="border-t border-[var(--border-default)] bg-[var(--color-danger-bg)] px-[var(--space-5)] py-[var(--space-3)] text-xs font-bold text-[var(--color-danger)]">
-              Selecciona al menos un rol para guardar el usuario.
-            </p>
-          )}
-
-          <div data-modal-step data-tour={type === 'user' ? 'admin.users.form.submit' : type === 'project' ? 'admin.projects.form.submit' : undefined} className="flex flex-col-reverse gap-[var(--space-3)] border-t border-[var(--border-default)] bg-[var(--surface-base)] px-[var(--space-5)] py-[var(--space-4)] sm:flex-row sm:items-center sm:justify-end">
+          <div data-modal-step data-tour={type === 'project' ? 'admin.projects.form.submit' : undefined} className="flex flex-col-reverse gap-[var(--space-3)] border-t border-[var(--border-default)] bg-[var(--surface-base)] px-[var(--space-5)] py-[var(--space-4)] sm:flex-row sm:items-center sm:justify-end">
             <CancelButton
               onClick={() => onOpenChange(false)}
               className="h-9 px-4 text-xs font-bold shadow-none"
@@ -844,7 +668,7 @@ export function AdminFormModal({
             <Button
               type="submit"
               variant="navy"
-              disabled={isSaving || isRoleSelectionPending || shouldSelectRole}
+              disabled={isSaving}
               className="h-9 border border-[var(--border-brand)] px-4 text-xs font-bold text-[var(--text-inverse)] shadow-[var(--shadow-card)]"
             >
               <SubmitIcon size={16} aria-hidden="true" />

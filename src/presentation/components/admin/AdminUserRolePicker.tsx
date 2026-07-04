@@ -22,6 +22,14 @@ interface AdminUserRolePickerProps {
   onChange: (roleCodes: string[]) => void;
 }
 
+// El código de un rol asignado a un usuario (endpoint /v1/users/{id}) y el
+// código del catálogo institucional (endpoint /v1/access/roles) deberían ser
+// idénticos, pero se normalizan aquí para tolerar diferencias de mayúsculas o
+// espacios entre ambos endpoints y así no perder la marca de "seleccionado".
+function normalizeCode(code: string): string {
+  return code.trim().toUpperCase();
+}
+
 export function AdminUserRolePicker({
   roles,
   selectedRoleCodes,
@@ -30,12 +38,12 @@ export function AdminUserRolePicker({
   error,
   onChange,
 }: AdminUserRolePickerProps) {
-  const selected = new Set(selectedRoleCodes);
+  const selected = new Set(selectedRoleCodes.map(normalizeCode));
   const activeRoles = roles.filter((role) => role.active);
 
   const toggleRole = (roleCode: string) => {
-    if (selected.has(roleCode)) {
-      onChange(selectedRoleCodes.filter((code) => code !== roleCode));
+    if (selected.has(normalizeCode(roleCode))) {
+      onChange(selectedRoleCodes.filter((code) => normalizeCode(code) !== normalizeCode(roleCode)));
       return;
     }
 
@@ -84,7 +92,7 @@ export function AdminUserRolePicker({
       {!isLoading && !error && activeRoles.length > 0 && (
         <div className="mt-[var(--space-4)] grid grid-cols-1 gap-[var(--space-3)] md:grid-cols-2">
           {activeRoles.map((role) => {
-            const isSelected = selected.has(role.code);
+            const isSelected = selected.has(normalizeCode(role.code));
 
             return (
               <button

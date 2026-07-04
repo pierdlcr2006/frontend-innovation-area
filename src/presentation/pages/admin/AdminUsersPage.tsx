@@ -4,7 +4,6 @@ import { useMediaQuery } from 'react-responsive';
 import { isMobile, isTablet } from 'react-device-detect';
 import { Plus, Upload } from 'lucide-react';
 import { PageWrapper } from '../../components/layout/PageWrapper';
-import { AdminFormModal } from '../../components/admin/AdminFormModal';
 import { AdminToolbar } from '../../components/admin/AdminToolbar';
 import { AdminTable } from '../../components/admin/AdminTable';
 import { Button } from '../../components/ui/Button';
@@ -14,7 +13,7 @@ import { USER_IMPORT_PERMISSIONS } from '@shared/roles';
 import { useAuthStore } from '@infrastructure/store/useAuthStore';
 import { translateUserError } from '@shared/errorMessages';
 import type { UserStatus, UserSummary, UserType } from '@domain';
-import type { CreateUserPayload, SearchUsersParams, UpdateUserPayload } from '@application/dtos';
+import type { SearchUsersParams } from '@application/dtos';
 
 type FeedbackState = {
   type: 'success' | 'error';
@@ -42,7 +41,6 @@ export function AdminUsersPage() {
   const navigate = useNavigate();
   const location = useLocation();
   const [filters, setFilters] = useState<SearchUsersParams>({ page: 0, size: 5, sort: 'lastName,asc' });
-  const [isModalOpen, setIsModalOpen] = useState(false);
   const [feedback, setFeedback] = useState<FeedbackState>(
     (location.state as { feedback?: FeedbackState })?.feedback ?? null
   );
@@ -67,82 +65,24 @@ export function AdminUsersPage() {
 
   useEffect(() => {
     const handleOpenCreateModal = () => {
-      users.clearSelectedUser();
-      setIsModalOpen(true);
-    };
-
-    const handleCloseCreateModal = () => {
-      users.clearSelectedUser();
-      setIsModalOpen(false);
+      navigate('/admin/users/new');
     };
 
     const handleOpenEditModal = () => {
       const firstUser = users.page.content[0];
-      if (firstUser) {
-        void openEditModal(firstUser);
-      }
-    };
-
-    const handleCloseEditModal = () => {
-      closeModal(false);
+      if (firstUser) navigate(`/admin/users/${firstUser.id}/edit`);
     };
 
     window.addEventListener('cdi:onboarding:admin-users-open-create', handleOpenCreateModal);
-    window.addEventListener('cdi:onboarding:admin-users-close-create', handleCloseCreateModal);
     window.addEventListener('cdi:onboarding:admin-users-open-edit', handleOpenEditModal);
-    window.addEventListener('cdi:onboarding:admin-users-close-edit', handleCloseEditModal);
     return () => {
       window.removeEventListener('cdi:onboarding:admin-users-open-create', handleOpenCreateModal);
-      window.removeEventListener('cdi:onboarding:admin-users-close-create', handleCloseCreateModal);
       window.removeEventListener('cdi:onboarding:admin-users-open-edit', handleOpenEditModal);
-      window.removeEventListener('cdi:onboarding:admin-users-close-edit', handleCloseEditModal);
     };
-  }, [users]);
+  }, [users, navigate]);
 
-  const openCreateModal = () => {
-    users.clearSelectedUser();
-    setIsModalOpen(true);
-  };
-
-  const openEditModal = async (user: UserSummary) => {
-    const detail = await users.selectUser(user.id);
-    if (detail) setIsModalOpen(true);
-  };
-
-  const closeModal = (open: boolean) => {
-    setIsModalOpen(open);
-    if (!open) users.clearSelectedUser();
-  };
-
-  const handleSubmit = async (payload: CreateUserPayload | UpdateUserPayload, userId?: string, roleCodes?: string[]) => {
-    try {
-      if (userId) {
-        const { status, ...updatePayload } = payload as any;
-        const updated = await users.updateUser(userId, updatePayload as UpdateUserPayload);
-        if (users.selectedUser && users.selectedUser.status !== status) {
-          await users.changeStatus(userId, status);
-        }
-        if (users.capabilities.canAssignRole && roleCodes) {
-          await users.syncRoles(userId, updated.roles.map((role) => role.code), roleCodes);
-        }
-        setFeedback({ type: 'success', message: 'Usuario actualizado correctamente.' });
-      } else {
-        const created = await users.createUser(payload as CreateUserPayload);
-        if (users.capabilities.canAssignRole && roleCodes) {
-          await users.syncRoles(created.id, created.roles.map((role) => role.code), roleCodes);
-        }
-        setFeedback({ type: 'success', message: 'Usuario creado correctamente.' });
-      }
-      closeModal(false);
-    } catch (error) {
-      // Close modal so the FeedbackAlert is visible
-      closeModal(false);
-      setFeedback({
-        type: 'error',
-        message: translateUserError(error, userId ? 'update' : 'create'),
-      });
-      return null;
-    }
+  const openEditPage = (user: UserSummary) => {
+    navigate(`/admin/users/${user.id}/edit`);
   };
 
   const handleStatusChange = async (userId: string, status: UserStatus) => {
@@ -212,7 +152,7 @@ export function AdminUsersPage() {
                 Importar usuarios
               </Button>
             )}
-            <Button type="button" variant="navy" fullWidth disabled={!users.capabilities.canCreate || users.isMutating} onClick={openCreateModal} className="h-[54px] min-w-full border border-[var(--surface-base)] shadow-[var(--shadow-card)] ring-1 ring-[var(--border-default)] xl:min-w-[210px]">
+            <Button type="button" variant="navy" fullWidth disabled={!users.capabilities.canCreate || users.isMutating} onClick={() => navigate('/admin/users/new')} className="h-[54px] min-w-full border border-[var(--surface-base)] shadow-[var(--shadow-card)] ring-1 ring-[var(--border-default)] xl:min-w-[210px]">
               <Plus size={17} aria-hidden="true" />
               Nuevo usuario
             </Button>
@@ -227,26 +167,15 @@ export function AdminUsersPage() {
         isCompact={isNarrow}
         tourId="admin.users.table"
         capabilities={{ canUpdate: users.capabilities.canUpdate, canDisable: users.capabilities.canDisable }}
-        onEdit={openEditModal}
+        onEdit={openEditPage}
         onStatusChange={handleStatusChange}
         pageInfo={users.page}
         onPageChange={(page) => setFilters((current) => ({ ...current, page }))}
         pageSizeOptions={[5, 10, 25, 50]}
         onSizeChange={(size) => setFilters((current) => ({ ...current, size, page: 0 }))}
       />
-
-      <AdminFormModal
-        open={isModalOpen}
-        onOpenChange={closeModal}
-        type="user"
-        initialData={users.selectedUser}
-        isSaving={users.isMutating}
-        roles={users.roles}
-        isLoadingRoles={users.isLoadingRoles}
-        canAssignRole={users.capabilities.canAssignRole}
-        rolesError={users.rolesError}
-        onSubmit={handleSubmit}
-      />
     </PageWrapper>
   );
 }
+
+export default AdminUsersPage;
