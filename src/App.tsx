@@ -19,7 +19,10 @@ import { AdminProjectDocumentsPage } from './presentation/pages/admin/AdminProje
 import { AdminRoadmapPage } from './presentation/pages/admin/AdminRoadmapPage.tsx';
 import { AdminInnovationLinesPage } from './presentation/pages/admin/AdminInnovationLinesPage.tsx';
 import { AdminEventsPage } from './presentation/pages/admin/AdminEventsPage.tsx';
+import { AdminEventFormPage } from './presentation/pages/admin/AdminEventFormPage.tsx';
 import { AdminEventEditionsPage } from './presentation/pages/admin/AdminEventEditionsPage.tsx';
+import { AdminEventEditionFormPage } from './presentation/pages/admin/AdminEventEditionFormPage.tsx';
+import { AdminEventEditionManagePage } from './presentation/pages/admin/AdminEventEditionManagePage.tsx';
 import { AdminApplicationsPage } from './presentation/pages/admin/AdminApplicationsPage.tsx';
 import { AdminTeamsPage } from './presentation/pages/admin/AdminTeamsPage.tsx';
 import { AdminParticipantsPage } from './presentation/pages/admin/AdminParticipantsPage.tsx';
@@ -80,7 +83,11 @@ function App() {
               <Route path="/admin/teams/participants" element={<RoleGuard allowedProfiles={['admin']}><AdminParticipantsPage /></RoleGuard>} />
               <Route path="/admin/innovation-lines" element={<RoleGuard allowedProfiles={['admin']}><AdminInnovationLinesPage /></RoleGuard>} />
               <Route path="/admin/events" element={<RoleGuard allowedProfiles={['admin']}><AdminEventsPage /></RoleGuard>} />
+              <Route path="/admin/events/new" element={<RoleGuard allowedProfiles={['admin']}><AdminEventFormPage /></RoleGuard>} />
+              <Route path="/admin/events/:eventId/edit" element={<RoleGuard allowedProfiles={['admin']}><AdminEventFormPage /></RoleGuard>} />
               <Route path="/admin/events/editions" element={<RoleGuard allowedProfiles={['admin']}><AdminEventEditionsPage /></RoleGuard>} />
+              <Route path="/admin/events/editions/new" element={<RoleGuard allowedProfiles={['admin']}><AdminEventEditionFormPage /></RoleGuard>} />
+              <Route path="/admin/events/editions/:editionId/edit" element={<RoleGuard allowedProfiles={['admin']}><AdminEventEditionManagePage /></RoleGuard>} />
               <Route path="/admin/postulaciones" element={<RoleGuard allowedProfiles={['admin']}><AdminApplicationsPage /></RoleGuard>} />
               <Route path="/plan/cronograma" element={<RoleGuard allowedProfiles={['participant']}><CronogramaPage /></RoleGuard>} />
               <Route path="/plan/propuestas" element={<RoleGuard allowedProfiles={['participant']}><PropuestasPage /></RoleGuard>} />
