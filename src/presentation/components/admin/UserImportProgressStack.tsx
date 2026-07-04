@@ -27,7 +27,7 @@ export function UserImportProgressStack() {
   if (imports.length === 0) return null;
 
   return (
-    <div className="pointer-events-none fixed right-[var(--space-4)] top-[calc(var(--space-6)+var(--space-16))] z-[80] flex w-[calc(100vw-var(--space-8))] flex-col gap-[var(--space-3)] sm:right-[var(--space-6)] sm:w-[320px]">
+    <div className="pointer-events-none fixed right-[var(--space-4)] top-[calc(var(--space-6)+var(--space-16))] z-[80] flex w-[calc(100vw-var(--space-8))] flex-col gap-[var(--space-2)] sm:right-[var(--space-6)] sm:w-[240px]">
       {imports.map((item) => (
         <ImportToast
           key={item.batchId}
@@ -73,40 +73,40 @@ function ImportToast({
   }, [isTerminal, failedRows]);
 
   return (
-    <Card className="pointer-events-auto space-y-[var(--space-3)] p-[var(--space-4)] shadow-[var(--shadow-elevated)]">
+    <Card className="pointer-events-auto space-y-[var(--space-2)] p-[var(--space-3)] shadow-[var(--shadow-elevated)]">
       <div className="flex items-start justify-between gap-[var(--space-2)]">
-        <div className="flex min-w-0 items-center gap-[var(--space-2)]">
-          {status === 'PROCESSING' && <Loader2 size={16} className="shrink-0 animate-spin text-[var(--color-brand-500)]" aria-hidden="true" />}
-          {status === 'FAILED' && <XCircle size={16} className="shrink-0 text-[var(--color-danger)]" aria-hidden="true" />}
-          {(status === 'COMPLETED' || status === 'COMPLETED_WITH_ERRORS') && <CheckCircle2 size={16} className="shrink-0 text-[var(--color-success)]" aria-hidden="true" />}
-          <p className="truncate text-xs font-black text-[var(--text-primary)]" title={fileName}>{fileName}</p>
+        <div className="flex min-w-0 items-center gap-[var(--space-1)]">
+          {status === 'PROCESSING' && <Loader2 size={14} className="shrink-0 animate-spin text-[var(--color-brand-500)]" aria-hidden="true" />}
+          {status === 'FAILED' && <XCircle size={14} className="shrink-0 text-[var(--color-danger)]" aria-hidden="true" />}
+          {(status === 'COMPLETED' || status === 'COMPLETED_WITH_ERRORS') && <CheckCircle2 size={14} className="shrink-0 text-[var(--color-success)]" aria-hidden="true" />}
+          <p className="truncate text-[11px] font-black text-[var(--text-primary)]" title={fileName}>{fileName}</p>
         </div>
         <button
           type="button"
           onClick={onDismiss}
           aria-label="Cerrar notificación de importación"
-          className="shrink-0 rounded-full p-1 text-[var(--text-muted)] transition-colors hover:bg-[var(--surface-subtle)] hover:text-[var(--text-primary)]"
+          className="shrink-0 rounded-full p-0.5 text-[var(--text-muted)] transition-colors hover:bg-[var(--surface-subtle)] hover:text-[var(--text-primary)]"
         >
-          <X size={14} aria-hidden="true" />
+          <X size={12} aria-hidden="true" />
         </button>
       </div>
 
       {isTerminal ? (
-        <ProgressBar value={100} height="sm" />
+        <ProgressBar value={100} height="xs" />
       ) : (
-        <div className="h-1 w-full overflow-hidden rounded-[var(--progress-radius)] bg-[var(--progress-bg)]">
+        <div className="h-0.5 w-full overflow-hidden rounded-[var(--progress-radius)] bg-[var(--progress-bg)]">
           <div className="h-full w-2/5 animate-pulse rounded-[var(--progress-radius)] bg-[var(--progress-fill)]" />
         </div>
       )}
 
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between gap-[var(--space-1)]">
         <UserImportBatchStatusBadge status={status} size="sm" />
         {isTerminal ? (
-          <span className="text-[10px] font-bold text-[var(--text-muted)]">
+          <span className="text-[9px] font-bold text-[var(--text-muted)]">
             {createdRows} creados · {failedRows} fallidos
           </span>
         ) : (
-          <span className="text-[10px] font-bold text-[var(--text-muted)]">{totalRows} filas</span>
+          <span className="text-[9px] font-bold text-[var(--text-muted)]">{totalRows} filas</span>
         )}
       </div>
 
@@ -116,7 +116,7 @@ function ImportToast({
           variant="ghost"
           size="sm"
           onClick={() => navigate(`/admin/users/import/${batchId}`)}
-          className="h-8 w-full px-3 text-[10px] font-bold text-[var(--color-brand-500)] hover:bg-[var(--surface-subtle)]"
+          className="h-7 w-full px-2 text-[10px] font-bold text-[var(--color-brand-500)] hover:bg-[var(--surface-subtle)]"
         >
           {failedRows > 0 ? `Ver ${failedRows} fallo${failedRows === 1 ? '' : 's'}` : 'Ver detalle'}
         </Button>

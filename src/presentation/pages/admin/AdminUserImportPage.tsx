@@ -48,12 +48,10 @@ export function AdminUserImportPage() {
     try {
       const batch = await importState.confirm();
       if (!batch) return;
-      // El progreso se muestra en la notificación flotante (UserImportProgressStack),
-      // lo que permite seguir usando la interfaz mientras el batch procesa en segundo plano.
+      // El progreso se muestra únicamente en la notificación flotante
+      // (UserImportProgressStack); no se duplica con un FeedbackAlert de página.
       useUserImportTrackerStore.getState().trackBatch(batch);
-      navigate('/admin/users', {
-        state: { feedback: { type: 'success', message: 'La importación fue confirmada. Los usuarios se están creando en segundo plano.' } },
-      });
+      navigate('/admin/users');
     } catch {
       // El error ya queda expuesto en importState.error
     }
