@@ -121,30 +121,32 @@ export function AdminEventEditionManagePage() {
   };
 
   // --- Convocatoria (calls), para ediciones de tipo Pitch Competition ---
-  const [call, setCall] = useState<EventCall | null>(null);
-  const [isLoadingCall, setIsLoadingCall] = useState(false);
-  const [isMutatingCall, setIsMutatingCall] = useState(false);
+  // --- Convocatorias (calls), para ediciones de tipo Pitch Competition ---
+  const [calls, setCalls] = useState<EventCall[]>([]);
+  const [isLoadingCalls, setIsLoadingCalls] = useState(false);
+  const [isCreatingCall, setIsCreatingCall] = useState(false);
+  const [mutatingCallId, setMutatingCallId] = useState<string | null>(null);
   const [callForm, setCallForm] = useState({ title: '', startDate: '', endDate: '', description: '', rules: '', requirements: '', maxTeamSize: '' });
 
-  const loadCall = useCallback(async (signal?: AbortSignal) => {
+  const loadCalls = useCallback(async (signal?: AbortSignal) => {
     if (!edition || !isPitch) return;
-    setIsLoadingCall(true);
+    setIsLoadingCalls(true);
     try {
-      const calls = await container.events.listCalls.execute(edition.id, signal);
+      const result = await container.events.listCalls.execute(edition.id, signal);
       if (signal?.aborted) return;
-      setCall(calls?.[0] ?? null);
+      setCalls(result ?? []);
     } catch (err) {
       if (signal?.aborted) return;
-      setFeedback({ type: 'error', message: errorMessage(err, 'No se pudo cargar la convocatoria.') });
+      setFeedback({ type: 'error', message: errorMessage(err, 'No se pudo cargar las convocatorias.') });
     } finally {
-      if (!signal?.aborted) setIsLoadingCall(false);
+      if (!signal?.aborted) setIsLoadingCalls(false);
     }
   }, [edition, isPitch]);
 
   useEffect(() => {
     if (!edition || !isPitch) return undefined;
     const controller = new AbortController();
-    void loadCall(controller.signal);
+    void loadCalls(controller.signal);
     return () => controller.abort();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [edition?.id, isPitch]);
@@ -152,7 +154,7 @@ export function AdminEventEditionManagePage() {
   const handleCreateCall = async (evt: FormEvent) => {
     evt.preventDefault();
     if (!edition || !callForm.title.trim()) return;
-    setIsMutatingCall(true);
+    setIsCreatingCall(true);
     try {
       const payload: CreateCallPayload = {
         title: callForm.title.trim(),
@@ -164,31 +166,29 @@ export function AdminEventEditionManagePage() {
         ...(callForm.maxTeamSize && Number(callForm.maxTeamSize) > 0 ? { maxTeamSize: Number(callForm.maxTeamSize) } : {}),
       };
       await container.events.createCall.execute(edition.id, payload);
-      await loadCall();
+      await loadCalls();
+      setCallForm({ title: '', startDate: '', endDate: '', description: '', rules: '', requirements: '', maxTeamSize: '' });
       setFeedback({ type: 'success', message: 'Convocatoria creada como borrador.' });
     } catch (err) {
       setFeedback({ type: 'error', message: errorMessage(err, 'No se pudo crear la convocatoria.') });
     } finally {
-      setIsMutatingCall(false);
+      setIsCreatingCall(false);
     }
   };
 
-  const handleCallAction = async (nextStatus: string) => {
-    if (!edition || !call) return;
-    setIsMutatingCall(true);
+  const handleCallAction = async (targetCall: EventCall, nextStatus: string) => {
+    if (!edition) return;
+    setMutatingCallId(targetCall.id);
     try {
-      await container.events.changeCallStatus.execute(edition.id, call.id, nextStatus);
-      await loadCall();
+      await container.events.changeCallStatus.execute(edition.id, targetCall.id, nextStatus);
+      await loadCalls();
       setFeedback({ type: 'success', message: 'Estado de la convocatoria actualizado.' });
     } catch (err) {
       setFeedback({ type: 'error', message: errorMessage(err, 'No se pudo actualizar el estado de la convocatoria.') });
     } finally {
-      setIsMutatingCall(false);
+      setMutatingCallId(null);
     }
   };
-
-  const callAction = call ? SCOPE_NEXT_ACTION[call.status] : undefined;
-  const CallActionIcon = callAction?.icon;
 
   // --- Retos (challenges), para ediciones de tipo Innovation Challenge ---
   const [challenges, setChallenges] = useState<EventChallenge[]>([]);
@@ -409,60 +409,86 @@ export function AdminEventEditionManagePage() {
         <Card className="space-y-[var(--space-4)]">
           <h3 className="inline-flex items-center gap-2 text-xs font-black uppercase tracking-[var(--tracking-label)] text-[var(--text-primary)]">
             <Megaphone size={16} aria-hidden="true" />
-            Convocatoria
+            Convocatorias
           </h3>
 
-          {isLoadingCall ? (
-            <Loading message="Cargando convocatoria..." />
-          ) : call ? (
-            <div className="rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--surface-base)] p-[var(--space-4)] shadow-[var(--shadow-xs)]">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <h4 className="break-words text-[length:var(--text-base)] font-black text-[var(--text-primary)]">{call.title}</h4>
-                <Badge variant="neutral" size="sm" appearance="soft">{SCOPE_STATUS_LABELS[call.status] ?? call.status}</Badge>
-              </div>
-              {call.description && <p className="mt-2 break-words text-[length:var(--text-sm)] font-semibold text-[var(--text-secondary)]">{call.description}</p>}
-              {(call.startDate || call.endDate) && (
-                <p className="mt-2 text-[length:var(--text-xs)] font-semibold text-[var(--text-muted)]">
-                  {formatDate(call.startDate)} — {formatDate(call.endDate)}
-                </p>
-              )}
-              {callAction && (
-                <div className="mt-[var(--space-3)] flex justify-end">
-                  <Button type="button" variant="navy" disabled={isMutatingCall} onClick={() => handleCallAction(callAction.status)} className="h-10 gap-2 px-5 text-xs font-bold normal-case text-[var(--text-inverse)] shadow-[var(--shadow-card)]">
-                    {CallActionIcon && <CallActionIcon size={16} aria-hidden="true" />}
-                    {isMutatingCall ? 'Guardando...' : `${callAction.label} convocatoria`}
-                  </Button>
-                </div>
-              )}
-            </div>
+          {isLoadingCalls ? (
+            <Loading message="Cargando convocatorias..." />
+          ) : calls.length === 0 ? (
+            <AdminEmptyState
+              icon={<Inbox size={24} aria-hidden="true" />}
+              title="Sin convocatorias"
+              description="Aún no hay convocatorias creadas para esta edición."
+              minHeightClassName="min-h-[160px]"
+            />
           ) : (
-            <form onSubmit={handleCreateCall} className="grid grid-cols-1 gap-[var(--space-4)] sm:grid-cols-2">
-              <div className="sm:col-span-2">
-                <Input label="Título" value={callForm.title} onChange={(e) => setCallForm((c) => ({ ...c, title: e.target.value }))} placeholder="Convocatoria…" labelClassName="font-semibold" className={inputClass} />
-              </div>
-              <Input label="Fecha de inicio" type="date" value={callForm.startDate} onChange={(e) => setCallForm((c) => ({ ...c, startDate: e.target.value }))} labelClassName="font-semibold" className={inputClass} />
-              <Input label="Fecha de fin" type="date" value={callForm.endDate} onChange={(e) => setCallForm((c) => ({ ...c, endDate: e.target.value }))} labelClassName="font-semibold" className={inputClass} />
-              <Input label="Tamaño máx. de equipo" type="number" min={1} value={callForm.maxTeamSize} onChange={(e) => setCallForm((c) => ({ ...c, maxTeamSize: e.target.value }))} placeholder="Opcional" labelClassName="font-semibold" className={inputClass} />
-              <div className="sm:col-span-2">
-                <label className={labelClass}>Descripción</label>
-                <textarea value={callForm.description} onChange={(e) => setCallForm((c) => ({ ...c, description: e.target.value }))} rows={2} placeholder="Opcional" className={textareaClass} />
-              </div>
-              <div className="sm:col-span-2">
-                <label className={labelClass}>Reglas</label>
-                <textarea value={callForm.rules} onChange={(e) => setCallForm((c) => ({ ...c, rules: e.target.value }))} rows={2} placeholder="Opcional" className={textareaClass} />
-              </div>
-              <div className="sm:col-span-2">
-                <label className={labelClass}>Requisitos</label>
-                <textarea value={callForm.requirements} onChange={(e) => setCallForm((c) => ({ ...c, requirements: e.target.value }))} rows={2} placeholder="Opcional" className={textareaClass} />
-              </div>
-              <div className="sm:col-span-2 flex justify-end">
-                <Button type="submit" variant="navy" disabled={isMutatingCall || !callForm.title.trim()} className="h-10 border border-[var(--border-brand)] px-5 text-xs font-bold text-[var(--text-inverse)] shadow-[var(--shadow-card)]">
-                  <Plus size={16} aria-hidden="true" />
-                  {isMutatingCall ? 'Creando...' : 'Crear convocatoria'}
-                </Button>
-              </div>
-            </form>
+            <div className="flex flex-col gap-[var(--space-3)]">
+              {calls.map((c) => {
+                const action = SCOPE_NEXT_ACTION[c.status];
+                const ActionIcon = action?.icon;
+                return (
+                  <div key={c.id} className="flex items-start justify-between gap-[var(--space-3)] rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--surface-base)] p-[var(--space-4)] shadow-[var(--shadow-xs)]">
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <h4 className="break-words text-[length:var(--text-base)] font-black text-[var(--text-primary)]">{c.title}</h4>
+                        <Badge variant={c.status === 'OPEN' ? 'success' : 'neutral'} size="sm" appearance="soft">
+                          {SCOPE_STATUS_LABELS[c.status] ?? c.status}
+                        </Badge>
+                      </div>
+                      {c.description && <p className="mt-1 break-words text-[length:var(--text-sm)] font-semibold text-[var(--text-secondary)]">{c.description}</p>}
+                      {(c.startDate || c.endDate) && (
+                        <p className="mt-1 text-[length:var(--text-xs)] font-semibold text-[var(--text-muted)]">
+                          {formatDate(c.startDate)} — {formatDate(c.endDate)}
+                        </p>
+                      )}
+                    </div>
+                    {action ? (
+                      <Button
+                        type="button"
+                        variant="navy"
+                        size="sm"
+                        disabled={mutatingCallId === c.id}
+                        onClick={() => handleCallAction(c, action.status)}
+                        className="min-h-10 shrink-0 gap-1.5 px-[var(--space-4)] normal-case tracking-normal text-[var(--text-inverse)] shadow-[var(--shadow-card)]"
+                      >
+                        {ActionIcon && <ActionIcon size={14} aria-hidden="true" />}
+                        {mutatingCallId === c.id ? '...' : action.label}
+                      </Button>
+                    ) : (
+                      <span className="shrink-0 self-center text-[length:var(--text-xs)] font-semibold text-[var(--text-muted)]">Sin acciones</span>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
           )}
+
+          <form onSubmit={handleCreateCall} className="grid grid-cols-1 gap-[var(--space-4)] border-t border-[var(--border-default)] pt-[var(--space-4)] sm:grid-cols-2">
+            <div className="sm:col-span-2">
+              <Input label="Título" value={callForm.title} onChange={(e) => setCallForm((c) => ({ ...c, title: e.target.value }))} placeholder="Convocatoria…" labelClassName="font-semibold" className={inputClass} />
+            </div>
+            <Input label="Fecha de inicio" type="date" value={callForm.startDate} onChange={(e) => setCallForm((c) => ({ ...c, startDate: e.target.value }))} labelClassName="font-semibold" className={inputClass} />
+            <Input label="Fecha de fin" type="date" value={callForm.endDate} onChange={(e) => setCallForm((c) => ({ ...c, endDate: e.target.value }))} labelClassName="font-semibold" className={inputClass} />
+            <Input label="Tamaño máx. de equipo" type="number" min={1} value={callForm.maxTeamSize} onChange={(e) => setCallForm((c) => ({ ...c, maxTeamSize: e.target.value }))} placeholder="Opcional" labelClassName="font-semibold" className={inputClass} />
+            <div className="sm:col-span-2">
+              <label className={labelClass}>Descripción</label>
+              <textarea value={callForm.description} onChange={(e) => setCallForm((c) => ({ ...c, description: e.target.value }))} rows={2} placeholder="Opcional" className={textareaClass} />
+            </div>
+            <div className="sm:col-span-2">
+              <label className={labelClass}>Reglas</label>
+              <textarea value={callForm.rules} onChange={(e) => setCallForm((c) => ({ ...c, rules: e.target.value }))} rows={2} placeholder="Opcional" className={textareaClass} />
+            </div>
+            <div className="sm:col-span-2">
+              <label className={labelClass}>Requisitos</label>
+              <textarea value={callForm.requirements} onChange={(e) => setCallForm((c) => ({ ...c, requirements: e.target.value }))} rows={2} placeholder="Opcional" className={textareaClass} />
+            </div>
+            <div className="sm:col-span-2 flex justify-end">
+              <Button type="submit" variant="navy" disabled={isCreatingCall || !callForm.title.trim()} className="h-10 border border-[var(--border-brand)] px-5 text-xs font-bold text-[var(--text-inverse)] shadow-[var(--shadow-card)]">
+                <Plus size={16} aria-hidden="true" />
+                {isCreatingCall ? 'Creando...' : 'Crear convocatoria'}
+              </Button>
+            </div>
+          </form>
         </Card>
       )}
 

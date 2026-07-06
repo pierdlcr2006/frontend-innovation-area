@@ -22,10 +22,10 @@ const PERIOD_OPTIONS = [
 ];
 
 const STATUS_OPTIONS = [
-  { value: 'DRAFT', label: 'Borrador' },
-  { value: 'OPEN', label: 'Abierta' },
-  { value: 'CLOSED', label: 'Cerrada' },
-  { value: 'ARCHIVED', label: 'Archivada' },
+  { value: 'DRAFT', label: 'Borrador', disabled: false },
+  { value: 'OPEN', label: 'Abierta', disabled: true },
+  { value: 'CLOSED', label: 'Cerrada', disabled: true },
+  { value: 'ARCHIVED', label: 'Archivada', disabled: true },
 ];
 
 const emptyValues = {

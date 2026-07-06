@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { container } from '@infrastructure/di/container';
 import type { EventEditionListItem, EventCall, EventChallenge } from '@domain';
 
-export type EditionScope = { call: EventCall | null; challenges: EventChallenge[] };
+export type EditionScope = { calls: EventCall[]; challenges: EventChallenge[] };
 
 type ScopesMap = Record<string, EditionScope>;
 
@@ -14,7 +14,7 @@ function editionKind(edition: EventEditionListItem): 'calls' | 'challenges' | nu
 }
 
 /**
- * Carga, por edición, su convocatoria (call, máx. 1) o sus retos (challenges),
+ * Carga, por edición, sus convocatorias (calls) o sus retos (challenges),
  * para que las cards de Ediciones sepan si bloquear "Convocatoria" o mostrar
  * "Lista de retos". Expone `refreshOne` para refrescar tras una mutación.
  */
@@ -27,12 +27,12 @@ export function useEditionScopesMap(editions: EventEditionListItem[]) {
     try {
       if (kind === 'calls') {
         const calls = await container.events.listCalls.execute(edition.id, signal);
-        return { call: calls?.[0] ?? null, challenges: [] };
+        return { calls: calls ?? [], challenges: [] };
       }
       const challenges = await container.events.listChallenges.execute(edition.id, signal);
-      return { call: null, challenges: challenges ?? [] };
+      return { calls: [], challenges: challenges ?? [] };
     } catch {
-      return { call: null, challenges: [] };
+      return { calls: [], challenges: [] };
     }
   }, []);
 

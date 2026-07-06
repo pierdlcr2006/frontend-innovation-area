@@ -173,9 +173,22 @@ export function AdminEventEditionsPage() {
     const editionType = String(edition.event.type).toUpperCase();
     const scope = scopesMap.scopes[edition.id];
     if (editionType === 'PITCH_COMPETITION') {
-      return scope?.call
-        ? <Badge variant="neutral" size="sm" appearance="soft">Convocatoria: {STATUS_LABELS[scope.call.status] ?? scope.call.status}</Badge>
-        : <span className="text-xs italic text-[var(--text-muted)]">Sin convocatoria</span>;
+      const count = scope?.calls?.length ?? 0;
+      const openCall = scope?.calls?.find((c) => c.status === 'OPEN');
+      if (openCall) {
+        return (
+          <Badge variant="success" size="sm" appearance="soft">
+            Abierta
+          </Badge>
+        );
+      }
+      return count > 0 ? (
+        <Badge variant="neutral" size="sm" appearance="soft">
+          {count} conv.
+        </Badge>
+      ) : (
+        <span className="text-xs italic text-[var(--text-muted)]">Sin convocatoria</span>
+      );
     }
     if (editionType === 'INNOVATION_CHALLENGE') {
       const count = scope?.challenges.length ?? 0;
