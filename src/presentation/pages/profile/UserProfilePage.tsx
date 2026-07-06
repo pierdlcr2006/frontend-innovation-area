@@ -1,6 +1,6 @@
 /* src/presentation/pages/profile/UserProfilePage.tsx */
 import { useEffect } from 'react';
-import { GraduationCap, MapPin, Briefcase, Building, CheckCircle, AlertCircle } from 'lucide-react';
+import { GraduationCap, MapPin, Briefcase, Building } from 'lucide-react';
 import { useUserProfile } from '../../hooks/profile/useUserProfile';
 import { useProfileForm } from '../../hooks/profile/useProfileForm';
 import { ProfileHero } from '../../components/profile/ProfileHero';
@@ -8,8 +8,9 @@ import { ProfileInfoGrid } from '../../components/profile/ProfileInfoGrid';
 import { ProfilePersonalForm } from '../../components/profile/ProfilePersonalForm';
 import { MfaSecurityCard } from '../../components/profile/MfaSecurityCard';
 import { PageWrapper } from '../../components/layout/PageWrapper';
-import { Card } from '../../components/ui/Card';
+
 import { Loading } from '../../components/ui/Spinner';
+import { FeedbackAlert } from '../../components/ui/FeedbackAlert';
 import { useAuthStore } from '@infrastructure/store/useAuthStore';
 
 const ROLE_TRANSLATIONS: Record<string, string> = {
@@ -73,16 +74,18 @@ export function UserProfilePage() {
     >
       <div className="flex flex-col gap-6">
         {success && (
-          <Card className="flex items-center gap-4 border border-[var(--color-success)] bg-[var(--color-success-bg)] p-4 shadow-sm">
-            <CheckCircle className="shrink-0 text-[var(--color-success)]" size={24} />
-            <p className="text-sm font-bold text-[var(--color-success)]">¡Tu perfil ha sido actualizado con éxito!</p>
-          </Card>
+          <FeedbackAlert
+            type="success"
+            message="¡Tu perfil ha sido actualizado con éxito!"
+            onDismiss={clearFeedback}
+          />
         )}
         {error && (
-          <Card className="flex items-center gap-4 border border-[var(--color-danger)] bg-[var(--color-danger-bg)] p-4 shadow-sm">
-            <AlertCircle className="shrink-0 text-[var(--color-danger)]" size={24} />
-            <p className="text-sm font-bold text-[var(--color-danger)]">{error}</p>
-          </Card>
+          <FeedbackAlert
+            type="error"
+            message={error}
+            onDismiss={clearFeedback}
+          />
         )}
 
         <ProfileHero

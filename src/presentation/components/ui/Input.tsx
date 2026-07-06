@@ -36,9 +36,10 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
           <input
             ref={ref}
             className={cn(
-              "w-full h-[50px] bg-white border border-[var(--text-primary)] rounded-full px-4 outline-none transition-all duration-200",
-              "focus:border-[var(--text-primary)] focus:ring-2 focus:ring-[var(--text-primary)]/10 text-[var(--text-primary)]",
-              "placeholder:text-[var(--text-primary)]",
+              "w-full h-[50px] bg-[var(--surface-base)] border border-transparent rounded-full px-4 outline-none transition-all duration-200",
+              "shadow-[0_4px_16px_rgba(2,11,26,0.15),_0_2px_6px_rgba(2,11,26,0.08)] hover:shadow-[0_8px_24px_rgba(2,11,26,0.22),_0_4px_8px_rgba(2,11,26,0.10)] hover:border-[var(--border-default)]",
+              "focus:border-[var(--color-accent-500)] focus:ring-2 focus:ring-[var(--color-accent-500)]/20 focus:shadow-[0_8px_32px_rgba(2,11,26,0.25)] text-[var(--text-primary)]",
+              "placeholder:text-[var(--text-muted)]",
               icon && "pl-12",
               trailing && "pr-12",
               error && "border-[var(--color-danger)] focus:border-[var(--color-danger)] focus:ring-[var(--color-danger-bg)]",
