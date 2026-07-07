@@ -241,6 +241,36 @@ export type EventEditionSearchParams = {
   sort?: string;
 };
 
+export type SearchChallengesParams = {
+  eventId?: string;
+  editionId?: string;
+  status?: string;
+  period?: string;
+  year?: number;
+  activeOnly?: boolean;
+  includePast?: boolean;
+  innovationLineCode?: string;
+  search?: string;
+  page?: number;
+  size?: number;
+  sort?: string;
+};
+
+export type SearchCallsParams = {
+  eventId?: string;
+  editionId?: string;
+  eventType?: string;
+  status?: string;
+  period?: string;
+  year?: number;
+  activeOnly?: boolean;
+  includePast?: boolean;
+  search?: string;
+  page?: number;
+  size?: number;
+  sort?: string;
+};
+
 // Crear convocatoria (call) y reto (challenge) de una edición.
 export type CreateCallPayload = {
   title: string;

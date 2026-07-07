@@ -8,11 +8,25 @@ import {
   Eye,
   Pencil,
   Trash2,
-  Sparkles
+  Sparkles,
+  Megaphone,
+  Trophy,
 } from 'lucide-react';
 import { Badge } from '../ui/Badge';
 import { Switch } from '../ui/Switch';
 import { Card } from '../ui/Card';
+
+const STATUS_LABELS: Record<string, string> = {
+  DRAFT: 'Borrador',
+  OPEN: 'Abierto/a',
+  CLOSED: 'Cerrado/a',
+  ARCHIVED: 'Archivado/a',
+};
+
+const PERIOD_LABELS: Record<string, string> = {
+  MID_YEAR: 'Mitad de año',
+  END_YEAR: 'Fin de año',
+};
 import { 
   Select, 
   SelectContent, 
@@ -27,6 +41,7 @@ import { Loading } from '../ui/Spinner';
 import { Button } from '../ui/Button';
 import { AdminDetailModal } from './AdminDetailModal';
 import { AdminRowActions } from './AdminRowActions';
+import type { AdminRowAction } from './AdminRowActions';
 import { 
   AdminStatusBadge, 
   AdminUserTypeBadge, 
@@ -386,7 +401,7 @@ function ProjectDates({ project, align = 'left' }: { project: AdminProjectSummar
 }
 
 type AdminTableProps = {
-  type: 'users' | 'teams' | 'projects' | 'innovation_lines' | 'events' | 'roles';
+  type: 'users' | 'teams' | 'projects' | 'innovation_lines' | 'events' | 'roles' | 'calls' | 'challenges';
   items: any[];
   isLoading: boolean;
   isCompact: boolean;
@@ -422,6 +437,7 @@ type AdminTableProps = {
 
   // Teams Specific
   tourId?: string;
+  emptyState?: ReactNode;
 };
 
 export function AdminTable({
@@ -441,6 +457,7 @@ export function AdminTable({
   capabilities,
   onStatusChange,
   tourId,
+  emptyState: customEmptyState,
 }: AdminTableProps) {
   // Users detail overlay state (orquestado por el use-case hook)
   const {
@@ -816,6 +833,236 @@ export function AdminTable({
             ),
           },
         ];
+
+      case 'calls':
+        return [
+          {
+            key: 'title',
+            header: 'Título de la convocatoria',
+            render: (call) => (
+              <div className="min-w-0">
+                <p className="text-[length:var(--text-sm)] font-semibold text-[var(--text-primary)] break-words">
+                  {call.title}
+                </p>
+                {call.description && (
+                  <p className="line-clamp-1 text-xs text-[var(--text-muted)] break-words">{call.description}</p>
+                )}
+              </div>
+            ),
+          },
+          {
+            key: 'eventEdition',
+            header: 'Edición',
+            render: (call) => (
+              <span className="text-xs font-semibold text-[var(--text-secondary)] break-words">
+                {call.edition?.name || 'Edición'}
+              </span>
+            ),
+          },
+          {
+            key: 'year',
+            header: 'Año',
+            render: (call) => (
+              <span className="text-xs font-semibold text-[var(--text-secondary)]">
+                {call.edition?.year || '-'}
+              </span>
+            ),
+          },
+          {
+            key: 'period',
+            header: 'Periodo',
+            render: (call) => (
+              <span className="text-xs font-semibold text-[var(--text-secondary)]">
+                {call.edition?.period ? PERIOD_LABELS[call.edition.period] || call.edition.period : '-'}
+              </span>
+            ),
+          },
+          {
+            key: 'startDate',
+            header: 'Fecha inicio',
+            render: (call) => (
+              <span className="text-xs font-semibold text-[var(--text-secondary)]">
+                {formatDate(call.startDate)}
+              </span>
+            ),
+          },
+          {
+            key: 'endDate',
+            header: 'Fecha fin',
+            render: (call) => (
+              <span className="text-xs font-semibold text-[var(--text-secondary)]">
+                {formatDate(call.endDate)}
+              </span>
+            ),
+          },
+          {
+            key: 'status',
+            header: 'Estado',
+            headerClassName: 'text-center',
+            cellClassName: 'flex justify-center',
+            render: (call) => {
+              const theme =
+                call.status === 'OPEN'
+                  ? 'success'
+                  : call.status === 'DRAFT'
+                    ? 'warning'
+                    : call.status === 'CLOSED'
+                      ? 'danger'
+                      : 'neutral';
+              return <Badge variant={theme}>{STATUS_LABELS[call.status] || call.status}</Badge>;
+            },
+          },
+          {
+            key: 'actions',
+            header: 'Acciones',
+            headerClassName: 'text-right',
+            cellClassName: 'flex justify-end',
+            render: (call) => {
+              const actions: AdminRowAction[] = [];
+              if (call.status === 'DRAFT' && onStatusChange) {
+                actions.push({
+                  key: 'publish',
+                  label: 'Publicar Convocatoria',
+                  icon: <Megaphone size={14} />,
+                  onClick: () => onStatusChange(call.id, 'OPEN'),
+                });
+              }
+              if (call.status === 'OPEN' && onStatusChange) {
+                actions.push({
+                  key: 'close',
+                  label: 'Cerrar Convocatoria',
+                  icon: <Pencil size={14} />,
+                  onClick: () => onStatusChange(call.id, 'CLOSED'),
+                });
+              }
+              if (call.status === 'CLOSED' && onStatusChange) {
+                actions.push({
+                  key: 'archive',
+                  label: 'Archivar Convocatoria',
+                  icon: <Eye size={14} />,
+                  onClick: () => onStatusChange(call.id, 'ARCHIVED'),
+                });
+              }
+              if (actions.length === 0) return null;
+              return <AdminRowActions actions={actions} />;
+            },
+          },
+        ];
+
+      case 'challenges':
+        return [
+          {
+            key: 'title',
+            header: 'Reto / Declaración del problema',
+            render: (challenge) => (
+              <div className="min-w-0">
+                <p className="text-[length:var(--text-sm)] font-semibold text-[var(--text-primary)] break-words">
+                  {challenge.title}
+                </p>
+                {challenge.problemStatement && (
+                  <p className="line-clamp-2 text-xs text-[var(--text-muted)] break-words">{challenge.problemStatement}</p>
+                )}
+              </div>
+            ),
+          },
+          {
+            key: 'eventEdition',
+            header: 'Edición',
+            render: (challenge) => (
+              <span className="text-xs font-semibold text-[var(--text-secondary)] break-words">
+                {challenge.edition?.name || 'Edición'}
+              </span>
+            ),
+          },
+          {
+            key: 'year',
+            header: 'Año',
+            render: (challenge) => (
+              <span className="text-xs font-semibold text-[var(--text-secondary)]">
+                {challenge.edition?.year || '-'}
+              </span>
+            ),
+          },
+          {
+            key: 'period',
+            header: 'Periodo',
+            render: (challenge) => (
+              <span className="text-xs font-semibold text-[var(--text-secondary)]">
+                {challenge.edition?.period ? PERIOD_LABELS[challenge.edition.period] || challenge.edition.period : '-'}
+              </span>
+            ),
+          },
+          {
+            key: 'line',
+            header: 'Línea de Innovación',
+            render: (challenge) => (
+              <span className="text-xs font-semibold text-[var(--text-secondary)]">
+                {challenge.innovationLineCode || 'General'}
+              </span>
+            ),
+          },
+          {
+            key: 'sponsor',
+            header: 'Patrocinador',
+            render: (challenge) => (
+              <span className="text-xs text-[var(--text-secondary)]">
+                {challenge.sponsor || 'Sin patrocinador'}
+              </span>
+            ),
+          },
+          {
+            key: 'status',
+            header: 'Estado',
+            headerClassName: 'text-center',
+            cellClassName: 'flex justify-center',
+            render: (challenge) => {
+              const theme =
+                challenge.status === 'OPEN'
+                  ? 'success'
+                  : challenge.status === 'DRAFT'
+                    ? 'warning'
+                    : challenge.status === 'CLOSED'
+                      ? 'danger'
+                      : 'neutral';
+              return <Badge variant={theme}>{STATUS_LABELS[challenge.status] || challenge.status}</Badge>;
+            },
+          },
+          {
+            key: 'actions',
+            header: 'Acciones',
+            headerClassName: 'text-right',
+            cellClassName: 'flex justify-end',
+            render: (challenge) => {
+              const actions: AdminRowAction[] = [];
+              if (challenge.status === 'DRAFT' && onStatusChange) {
+                actions.push({
+                  key: 'open',
+                  label: 'Abrir Reto',
+                  icon: <Trophy size={14} />,
+                  onClick: () => onStatusChange(challenge.id, 'OPEN'),
+                });
+              }
+              if (challenge.status === 'OPEN' && onStatusChange) {
+                actions.push({
+                  key: 'close',
+                  label: 'Cerrar Reto',
+                  icon: <Pencil size={14} />,
+                  onClick: () => onStatusChange(challenge.id, 'CLOSED'),
+                });
+              }
+              if (challenge.status === 'CLOSED' && onStatusChange) {
+                actions.push({
+                  key: 'archive',
+                  label: 'Archivar Reto',
+                  icon: <Eye size={14} />,
+                  onClick: () => onStatusChange(challenge.id, 'ARCHIVED'),
+                });
+              }
+              if (actions.length === 0) return null;
+              return <AdminRowActions actions={actions} />;
+            },
+          },
+        ];
     }
   }, [type, capabilities, onEdit, onView, onDelete, onChatWithAI, onStatusChange, isMutating]);
 
@@ -834,6 +1081,10 @@ export function AdminTable({
         return 'minmax(230px,0.9fr) minmax(190px,1.1fr) minmax(240px,1.8fr) 110px 90px';
       case 'roles':
         return '150px minmax(160px,1fr) minmax(220px,1.5fr) 110px 90px';
+      case 'calls':
+        return '2fr 1.2fr 80px 120px 120px 120px 110px 100px';
+      case 'challenges':
+        return '2fr 1.2fr 80px 120px 1.2fr 1.2fr 110px 100px';
     }
   }, [type]);
 
@@ -895,6 +1146,22 @@ export function AdminTable({
             description="Crea el primer rol institucional para asignarle permisos personalizados."
           />
         );
+      case 'calls':
+        return (
+          <AdminEmptyState
+            icon={<Megaphone size={30} aria-hidden="true" />}
+            title="No se encontraron convocatorias"
+            description="Intenta cambiar los filtros de búsqueda o crea una nueva convocatoria para comenzar."
+          />
+        );
+      case 'challenges':
+        return (
+          <AdminEmptyState
+            icon={<Trophy size={30} aria-hidden="true" />}
+            title="No se encontraron retos"
+            description="Intenta cambiar los filtros de búsqueda o crea un nuevo reto de innovación."
+          />
+        );
     }
   }, [type]);
 
@@ -907,6 +1174,8 @@ export function AdminTable({
     else if (type === 'teams') label = 'teams';
     else if (type === 'projects') label = 'proyectos';
     else if (type === 'roles') label = 'roles';
+    else if (type === 'calls') label = 'convocatorias';
+    else if (type === 'challenges') label = 'retos';
 
     return (
       <AdminDataTableFooter
@@ -1120,7 +1389,7 @@ export function AdminTable({
         isCompact={isCompact}
         renderCompactItem={renderCompactItem}
         isLoading={isLoading}
-        emptyState={emptyState}
+        emptyState={customEmptyState ?? emptyState}
         tourId={tourId}
         rowClassName={(item) => selectedUserId === item.id ? 'bg-[var(--surface-subtle)]/70' : ''}
         cardClassName={type === 'teams' ? 'overflow-visible' : undefined}

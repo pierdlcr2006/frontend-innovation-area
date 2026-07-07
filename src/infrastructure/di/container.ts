@@ -116,9 +116,11 @@ import {
   ListEventCalls,
   CreateEventCall,
   ChangeCallStatus,
+  SearchEventCalls,
   ListEventChallenges,
   CreateEventChallenge,
   ChangeChallengeStatus,
+  SearchEventChallenges,
 } from '@application/use-cases/events/EventUseCases';
 import {
   ListChatSessions,
@@ -269,9 +271,11 @@ export const container = {
     listCalls: new ListEventCalls(eventRepository),
     createCall: new CreateEventCall(eventRepository),
     changeCallStatus: new ChangeCallStatus(eventRepository),
+    searchCalls: new SearchEventCalls(eventRepository),
     listChallenges: new ListEventChallenges(eventRepository),
     createChallenge: new CreateEventChallenge(eventRepository),
     changeChallengeStatus: new ChangeChallengeStatus(eventRepository),
+    searchChallenges: new SearchEventChallenges(eventRepository),
   },
   intelligence: {
     listSessions: new ListChatSessions(intelligenceRepository),

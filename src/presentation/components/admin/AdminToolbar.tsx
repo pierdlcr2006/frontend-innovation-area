@@ -83,13 +83,13 @@ export function AdminToolbar({
   const filtersContainerClass = singleRowFilters
     ? 'sm:flex-nowrap sm:flex-1'
     : isManyFilters
-      ? 'sm:flex-wrap sm:flex-1'
+      ? 'flex-wrap sm:flex-1 gap-[var(--space-3)]'
       : (hasAction ? 'sm:flex-1' : 'sm:shrink-0');
   const filterItemClass = singleRowFilters
     ? 'sm:flex-1 sm:min-w-0'
     : isManyFilters
-      ? 'sm:min-w-[150px] sm:flex-1'
-      : 'sm:w-[180px] sm:shrink-0';
+      ? 'w-full sm:w-[172px] sm:shrink-0'
+      : 'w-full sm:w-[180px] sm:shrink-0';
 
   return (
     <div className={cn('space-y-[var(--space-3)]', className)}>

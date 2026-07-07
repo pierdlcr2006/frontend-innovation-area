@@ -31,3 +31,27 @@ export type EventChallenge = {
   createdAt?: string | null;
   updatedAt?: string | null;
 };
+
+export type EventEditionSummary = {
+  id: string;
+  name: string;
+  year: number;
+  period: string;
+  startDate?: string | null;
+  endDate?: string | null;
+  status: string;
+  event: {
+    id: string;
+    type: string;
+    name: string;
+    active: boolean;
+  };
+};
+
+export type EventCallSummary = EventCall & {
+  edition?: EventEditionSummary | null;
+};
+
+export type EventChallengeSummary = EventChallenge & {
+  edition?: EventEditionSummary | null;
+};

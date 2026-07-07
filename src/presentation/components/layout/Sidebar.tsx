@@ -55,7 +55,11 @@ export function Sidebar({ className, forceOpen = false, onItemClick, ...props }:
   const [isPlanOpen,           setIsPlanOpen]          = useState(false);
   const [isAdminProjectsOpen, setIsAdminProjectsOpen] = useState(() => location.pathname.startsWith('/admin/projects'));
   const [isAdminTeamsOpen,    setIsAdminTeamsOpen]    = useState(() => location.pathname.startsWith('/admin/teams'));
-  const [isAdminEventsOpen,   setIsAdminEventsOpen]   = useState(() => location.pathname.startsWith('/admin/events'));
+  const [isAdminEventsOpen,   setIsAdminEventsOpen]   = useState(() => 
+    location.pathname.startsWith('/admin/events') || 
+    location.pathname.startsWith('/admin/calls') || 
+    location.pathname.startsWith('/admin/challenges')
+  );
   const [isEquipoOpen,        setIsEquipoOpen]        = useState(false);
   const [isSeguimientoOpen,   setIsSeguimientoOpen]   = useState(false);
   const [isAsesorOpen,        setIsAsesorOpen]        = useState(false);
@@ -275,7 +279,7 @@ export function Sidebar({ className, forceOpen = false, onItemClick, ...props }:
                 className={cn(
                   'mt-0.5 flex h-10 w-full cursor-pointer items-center rounded-xl text-sm font-medium transition-all',
                   isExpanded ? 'gap-3 px-3' : 'justify-center',
-                  location.pathname.startsWith('/admin/events')
+                  (location.pathname.startsWith('/admin/events') || location.pathname.startsWith('/admin/calls') || location.pathname.startsWith('/admin/challenges'))
                     ? 'bg-[var(--color-brand-100)] text-[var(--sidebar-item-active-text)]'
                     : 'text-[var(--sidebar-item-text)] hover:bg-[var(--sidebar-item-hover-bg)] hover:text-[var(--text-primary)]'
                 )}
@@ -305,10 +309,12 @@ export function Sidebar({ className, forceOpen = false, onItemClick, ...props }:
                 />
               </button>
 
-              <div style={{ maxHeight: (isExpanded && isAdminEventsOpen) ? 160 : 0, overflow: 'hidden', transition: 'max-height 300ms ease' }}>
+              <div style={{ maxHeight: (isExpanded && isAdminEventsOpen) ? 240 : 0, overflow: 'hidden', transition: 'max-height 300ms ease' }}>
                 <div className="ml-5.5 relative space-y-0.5 border-l border-[var(--border-default)] pb-2 pl-4 pt-1">
                   <TeamSubItem to="/admin/events" label="Creación de eventos" active={location.pathname === '/admin/events'} onClick={onItemClick} />
                   <TeamSubItem to="/admin/events/editions" label="Ediciones" active={location.pathname === '/admin/events/editions'} onClick={onItemClick} />
+                  <TeamSubItem to="/admin/calls" label="Convocatorias" active={location.pathname.startsWith('/admin/calls')} onClick={onItemClick} />
+                  <TeamSubItem to="/admin/challenges" label="Retos" active={location.pathname.startsWith('/admin/challenges')} onClick={onItemClick} />
                 </div>
               </div>
             </div>

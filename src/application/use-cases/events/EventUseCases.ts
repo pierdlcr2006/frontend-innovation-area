@@ -1,5 +1,5 @@
 import type { InnovationEvent, EventEdition, EventEditionListItem } from '@domain/entities/event';
-import type { EventCall, EventChallenge } from '@domain/entities/event-scope';
+import type { EventCall, EventChallenge, EventCallSummary, EventChallengeSummary } from '@domain/entities/event-scope';
 import type { PageResponse } from '@shared/pagination';
 import type { IEventRepository } from '@application/ports/IEventRepository';
 import type {
@@ -11,6 +11,8 @@ import type {
   PublicEventEditionSearchParams,
   CreateCallPayload,
   CreateChallengePayload,
+  SearchChallengesParams,
+  SearchCallsParams,
 } from '@application/dtos';
 
 export class ListEvents {
@@ -102,6 +104,14 @@ export class ChangeCallStatus {
   }
 }
 
+export class SearchEventCalls {
+  private readonly repo: IEventRepository;
+  constructor(repo: IEventRepository) { this.repo = repo; }
+  execute(params: SearchCallsParams, signal?: AbortSignal): Promise<PageResponse<EventCallSummary>> {
+    return this.repo.searchCalls(params, signal);
+  }
+}
+
 // ── Retos (challenges) ──
 export class ListEventChallenges {
   private readonly repo: IEventRepository;
@@ -124,5 +134,13 @@ export class ChangeChallengeStatus {
   constructor(repo: IEventRepository) { this.repo = repo; }
   execute(editionId: string, challengeId: string, status: string): Promise<EventChallenge> {
     return this.repo.changeChallengeStatus(editionId, challengeId, status);
+  }
+}
+
+export class SearchEventChallenges {
+  private readonly repo: IEventRepository;
+  constructor(repo: IEventRepository) { this.repo = repo; }
+  execute(params: SearchChallengesParams, signal?: AbortSignal): Promise<PageResponse<EventChallengeSummary>> {
+    return this.repo.searchChallenges(params, signal);
   }
 }

@@ -1,7 +1,7 @@
 import { apiRequest } from '@infrastructure/api/httpClient';
 import { getAccessToken } from './session';
 import type { InnovationEvent, EventEdition, EventEditionListItem } from '@domain/entities/event';
-import type { EventCall, EventChallenge } from '@domain/entities/event-scope';
+import type { EventCall, EventChallenge, EventCallSummary, EventChallengeSummary } from '@domain/entities/event-scope';
 import type { PageResponse } from '@shared/pagination';
 import type { IEventRepository } from '@application/ports/IEventRepository';
 import type {
@@ -13,6 +13,8 @@ import type {
   PublicEventEditionSearchParams,
   CreateCallPayload,
   CreateChallengePayload,
+  SearchChallengesParams,
+  SearchCallsParams,
 } from '@application/dtos';
 
 const EVENTS_PATH = '/v1/events';
@@ -119,6 +121,14 @@ export class HttpEventRepository implements IEventRepository {
     });
   }
 
+  searchCalls(params: SearchCallsParams, signal?: AbortSignal): Promise<PageResponse<EventCallSummary>> {
+    return apiRequest<PageResponse<EventCallSummary>>(`/v1/event-calls${toQueryString(params)}`, {
+      method: 'GET',
+      accessToken: getAccessToken(),
+      signal,
+    });
+  }
+
   // ── Retos (challenges) ──
   listChallenges(editionId: string, signal?: AbortSignal): Promise<EventChallenge[]> {
     return apiRequest<EventChallenge[]>(`${EDITIONS_PATH}/${editionId}/challenges`, {
@@ -141,6 +151,14 @@ export class HttpEventRepository implements IEventRepository {
       method: 'PATCH',
       accessToken: getAccessToken(),
       body: { status },
+    });
+  }
+
+  searchChallenges(params: SearchChallengesParams, signal?: AbortSignal): Promise<PageResponse<EventChallengeSummary>> {
+    return apiRequest<PageResponse<EventChallengeSummary>>(`/v1/event-challenges${toQueryString(params)}`, {
+      method: 'GET',
+      accessToken: getAccessToken(),
+      signal,
     });
   }
 }

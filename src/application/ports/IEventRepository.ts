@@ -1,5 +1,5 @@
 import type { InnovationEvent, EventEdition, EventEditionListItem } from '@domain/entities/event';
-import type { EventCall, EventChallenge } from '@domain/entities/event-scope';
+import type { EventCall, EventChallenge, EventCallSummary, EventChallengeSummary } from '@domain/entities/event-scope';
 import type { PageResponse } from '@shared/pagination';
 import type {
   CreateEventPayload,
@@ -10,6 +10,8 @@ import type {
   PublicEventEditionSearchParams,
   CreateCallPayload,
   CreateChallengePayload,
+  SearchChallengesParams,
+  SearchCallsParams,
 } from '@application/dtos';
 
 export interface IEventRepository {
@@ -26,9 +28,11 @@ export interface IEventRepository {
   listCalls(editionId: string, signal?: AbortSignal): Promise<EventCall[]>;
   createCall(editionId: string, payload: CreateCallPayload): Promise<EventCall>;
   changeCallStatus(editionId: string, callId: string, status: string): Promise<EventCall>;
+  searchCalls(params: SearchCallsParams, signal?: AbortSignal): Promise<PageResponse<EventCallSummary>>;
 
   // ── Retos (challenges) ──
   listChallenges(editionId: string, signal?: AbortSignal): Promise<EventChallenge[]>;
   createChallenge(editionId: string, payload: CreateChallengePayload): Promise<EventChallenge>;
   changeChallengeStatus(editionId: string, challengeId: string, status: string): Promise<EventChallenge>;
+  searchChallenges(params: SearchChallengesParams, signal?: AbortSignal): Promise<PageResponse<EventChallengeSummary>>;
 }
