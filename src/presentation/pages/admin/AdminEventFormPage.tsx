@@ -105,7 +105,7 @@ export function AdminEventFormPage() {
                 disabled={isEdit || !hydrated}
                 placeholder="Selecciona un tipo"
                 labelClassName="font-semibold"
-                triggerClassName="h-[46px] rounded-[var(--radius-md)] border-[var(--border-default)] bg-[var(--surface-base)] text-[length:var(--text-sm)] shadow-[var(--shadow-xs)]"
+                triggerClassName="h-[46px] rounded-[var(--radius-md)] border-none bg-[var(--surface-base)] text-[length:var(--text-sm)]"
               />
               {typeError && <p className="mt-1 text-[length:var(--text-xs)] font-bold text-[var(--color-danger)]">{typeError}</p>}
             </div>
@@ -118,7 +118,7 @@ export function AdminEventFormPage() {
               error={nameError}
               disabled={!hydrated}
               labelClassName="font-semibold"
-              className="h-[46px] rounded-[var(--radius-md)] border-[var(--border-default)] bg-[var(--surface-base)] text-[length:var(--text-sm)] shadow-[var(--shadow-xs)] placeholder:text-[var(--text-muted)]"
+              className="h-[46px] rounded-[var(--radius-md)] bg-[var(--surface-base)] text-[length:var(--text-sm)] placeholder:text-[var(--text-muted)]"
             />
           </div>
 
@@ -139,7 +139,7 @@ export function AdminEventFormPage() {
             placeholder="Describe el evento de innovación"
             disabled={!hydrated}
             labelClassName="font-semibold"
-            className="min-h-[46px] rounded-[var(--radius-md)] border-[var(--border-default)] bg-[var(--surface-base)] py-[var(--space-3)] text-[length:var(--text-sm)] shadow-[var(--shadow-xs)] placeholder:text-[var(--text-muted)]"
+            className="min-h-[46px] rounded-[var(--radius-md)] bg-[var(--surface-base)] py-[var(--space-3)] text-[length:var(--text-sm)] placeholder:text-[var(--text-muted)]"
           />
         </Card>
 

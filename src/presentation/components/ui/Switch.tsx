@@ -69,7 +69,7 @@ export function Switch({
       onKeyDown={handleKeyDown}
       className={`
         ${baseStyles}
-        focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent-500)] focus-visible:ring-offset-2
+        focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-brand-500)]/30 focus-visible:ring-offset-2
         ${className}
       `}
     >

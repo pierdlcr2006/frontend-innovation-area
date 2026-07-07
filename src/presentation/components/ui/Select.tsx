@@ -9,35 +9,54 @@ const SelectGroup = SelectPrimitive.Group;
 
 const SelectValue = SelectPrimitive.Value;
 
+function cleanSelectClassName(className?: string): string {
+  if (!className) return '';
+  return className
+    .split(' ')
+    .map((c) => c.trim())
+    .filter((c) => {
+      if (!c) return false;
+      if (c === 'border' || (c.startsWith('border-') && c !== 'border-none')) return false;
+      if (c === 'shadow' || c.startsWith('shadow-')) return false;
+      if (c.startsWith('focus:ring') || c.startsWith('focus-visible:ring') || c.startsWith('ring-') || c === 'ring') return false;
+      if (c.startsWith('focus:border') || c.startsWith('focus-visible:border')) return false;
+      return true;
+    })
+    .join(' ');
+}
+
 const SelectTrigger = React.forwardRef<
   React.ElementRef<typeof SelectPrimitive.Trigger>,
   React.ComponentPropsWithoutRef<typeof SelectPrimitive.Trigger> & {
     variant?: "outline" | "pill" | "ghost";
     size?: "sm" | "md" | "lg";
   }
->(({ className, children, variant = "outline", size = "md", ...props }, ref) => (
-  <SelectPrimitive.Trigger
-    ref={ref}
-    className={cn(
-      "flex w-full cursor-pointer items-center justify-between bg-[var(--surface-base)] text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-brand-500)] disabled:cursor-not-allowed disabled:opacity-50 [&>span]:line-clamp-1 transition-all",
-      // Variants
-      variant === "outline" && "rounded-xl border border-[var(--border-default)] hover:bg-[var(--surface-subtle)]",
-      variant === "pill" && "rounded-full border-2 border-[var(--color-brand-500)] font-bold text-[var(--color-brand-500)] hover:bg-[var(--surface-subtle)]",
-      variant === "ghost" && "rounded-xl border-none hover:bg-[var(--surface-subtle)]",
-      // Sizes
-      size === "sm" && "h-8 px-3 text-xs",
-      size === "md" && "h-10 px-4",
-      size === "lg" && "h-12 px-6 text-base",
-      className
-    )}
-    {...props}
-  >
-    {children}
-    <SelectPrimitive.Icon asChild>
-      <ChevronDown className={cn("h-4 w-4 opacity-50", variant === "pill" && "opacity-100")} />
-    </SelectPrimitive.Icon>
-  </SelectPrimitive.Trigger>
-));
+>(({ className, children, variant = "outline", size = "md", ...props }, ref) => {
+  const cleaned = cleanSelectClassName(className);
+  return (
+    <SelectPrimitive.Trigger
+      ref={ref}
+      className={cn(
+        "flex w-full cursor-pointer items-center justify-between bg-[var(--surface-base)] text-sm focus:outline-none focus:ring-0 focus-visible:outline-none focus-visible:ring-0 disabled:cursor-not-allowed disabled:opacity-50 [&>span]:line-clamp-1 transition-all",
+        // Variants
+        variant === "outline" && "rounded-xl border-none shadow-[0_4px_16px_rgba(2,11,26,0.15),_0_2px_6px_rgba(2,11,26,0.08)] hover:shadow-[0_8px_24px_rgba(2,11,26,0.22),_0_4px_8px_rgba(2,11,26,0.10)]",
+        variant === "pill" && "rounded-full border-2 border-[var(--color-brand-500)] font-bold text-[var(--color-brand-500)] hover:bg-[var(--surface-subtle)]",
+        variant === "ghost" && "rounded-xl border-none hover:bg-[var(--surface-subtle)]",
+        // Sizes
+        size === "sm" && "h-8 px-3 text-xs",
+        size === "md" && "h-10 px-4",
+        size === "lg" && "h-12 px-6 text-base",
+        cleaned
+      )}
+      {...props}
+    >
+      {children}
+      <SelectPrimitive.Icon asChild>
+        <ChevronDown className={cn("h-4 w-4 opacity-50", variant === "pill" && "opacity-100")} />
+      </SelectPrimitive.Icon>
+    </SelectPrimitive.Trigger>
+  );
+});
 SelectTrigger.displayName = SelectPrimitive.Trigger.displayName;
 
 const SelectScrollUpButton = React.forwardRef<

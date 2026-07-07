@@ -64,19 +64,30 @@ export function AdminEventEditionFormPage() {
   const endYear = values.endDate ? new Date(values.endDate).getFullYear() : NaN;
   const endBeforeStart = new Date(values.endDate).getTime() < new Date(values.startDate).getTime();
 
+  const isMidYear = values.period === 'MID_YEAR';
+  const minPeriodDate = isMidYear ? `${yearNum}-01-01` : `${yearNum}-07-01`;
+  const maxPeriodDate = isMidYear ? `${yearNum}-06-30` : `${yearNum}-12-31`;
+
+  const isStartDateOut = values.startDate && (values.startDate < minPeriodDate || values.startDate > maxPeriodDate);
+  const isEndDateOut = values.endDate && (values.endDate < minPeriodDate || values.endDate > maxPeriodDate);
+
   const errors = {
     event: submitted && !eventId ? 'Selecciona un evento.' : '',
     name: submitted && !values.name.trim() ? 'Ingresa un nombre.' : '',
     startDate:
       submitted && !Number.isNaN(startYear) && startYear !== yearNum
         ? `La fecha de inicio debe ser del año ${values.year}.`
-        : '',
+        : submitted && isStartDateOut
+          ? `La fecha de inicio debe estar dentro del periodo seleccionado (${isMidYear ? '01 Ene - 30 Jun' : '01 Jul - 31 Dic'}).`
+          : '',
     endDate:
       submitted && endBeforeStart
         ? 'La fecha de fin no puede ser anterior a la de inicio.'
         : submitted && !Number.isNaN(endYear) && endYear !== yearNum
           ? `La fecha de fin debe ser del año ${values.year}.`
-          : '',
+          : submitted && isEndDateOut
+            ? `La fecha de fin debe estar dentro del periodo seleccionado (${isMidYear ? '01 Ene - 30 Jun' : '01 Jul - 31 Dic'}).`
+            : '',
   };
 
   const handleSubmit = async (evt: FormEvent) => {
@@ -88,6 +99,7 @@ export function AdminEventEditionFormPage() {
     if (endBeforeStart) return;
     if (!Number.isNaN(startYear) && startYear !== yearNum) return;
     if (!Number.isNaN(endYear) && endYear !== yearNum) return;
+    if (isStartDateOut || isEndDateOut) return;
 
     const payload: CreateEventEditionPayload = {
       name: values.name.trim(),
@@ -139,7 +151,7 @@ export function AdminEventEditionFormPage() {
                 options={eventOptions}
                 onChange={(value) => setEventId(value)}
                 disabled={!eventIdInitialized}
-                triggerClassName="h-[46px] rounded-[var(--radius-md)] border-[var(--border-default)] bg-[var(--surface-base)] text-[length:var(--text-sm)]"
+                triggerClassName="h-[46px] rounded-[var(--radius-md)] border-none bg-[var(--surface-base)] text-[length:var(--text-sm)]"
                 labelClassName="font-semibold"
               />
               {errors.event && <p className="mt-1 text-[length:var(--text-xs)] font-bold text-[var(--color-danger)]">{errors.event}</p>}
@@ -153,7 +165,7 @@ export function AdminEventEditionFormPage() {
                 placeholder="Ej: Hackathon 2026 - Primera edición"
                 error={errors.name}
                 labelClassName="font-semibold"
-                className="h-[46px] rounded-[var(--radius-md)] border-[var(--border-default)] bg-[var(--surface-base)] text-[length:var(--text-sm)] shadow-[var(--shadow-xs)] placeholder:text-[var(--text-muted)]"
+                className="h-[46px] rounded-[var(--radius-md)] bg-[var(--surface-base)] text-[length:var(--text-sm)] placeholder:text-[var(--text-muted)]"
               />
             </div>
 
@@ -163,7 +175,7 @@ export function AdminEventEditionFormPage() {
               value={values.year}
               onChange={(e) => setField('year', e.target.value)}
               labelClassName="font-semibold"
-              className="h-[46px] rounded-[var(--radius-md)] border-[var(--border-default)] bg-[var(--surface-base)] text-[length:var(--text-sm)] shadow-[var(--shadow-xs)]"
+              className="h-[46px] rounded-[var(--radius-md)] bg-[var(--surface-base)] text-[length:var(--text-sm)]"
             />
 
             <AdminSelectField
@@ -171,7 +183,7 @@ export function AdminEventEditionFormPage() {
               value={values.period}
               options={PERIOD_OPTIONS}
               onChange={(value) => setField('period', value)}
-              triggerClassName="h-[46px] rounded-[var(--radius-md)] border-[var(--border-default)] bg-[var(--surface-base)] text-[length:var(--text-sm)]"
+              triggerClassName="h-[46px] rounded-[var(--radius-md)] border-none bg-[var(--surface-base)] text-[length:var(--text-sm)]"
               labelClassName="font-semibold"
             />
 
@@ -184,7 +196,7 @@ export function AdminEventEditionFormPage() {
               max={`${values.year}-12-31`}
               error={errors.startDate}
               labelClassName="font-semibold"
-              className="h-[46px] rounded-[var(--radius-md)] border-[var(--border-default)] bg-[var(--surface-base)] text-[length:var(--text-sm)] shadow-[var(--shadow-xs)]"
+              className="h-[46px] rounded-[var(--radius-md)] bg-[var(--surface-base)] text-[length:var(--text-sm)]"
             />
 
             <Input
@@ -196,7 +208,7 @@ export function AdminEventEditionFormPage() {
               max={`${values.year}-12-31`}
               error={errors.endDate}
               labelClassName="font-semibold"
-              className="h-[46px] rounded-[var(--radius-md)] border-[var(--border-default)] bg-[var(--surface-base)] text-[length:var(--text-sm)] shadow-[var(--shadow-xs)]"
+              className="h-[46px] rounded-[var(--radius-md)] bg-[var(--surface-base)] text-[length:var(--text-sm)]"
             />
 
             <div className="sm:col-span-2">
@@ -205,7 +217,7 @@ export function AdminEventEditionFormPage() {
                 value={values.status}
                 options={STATUS_OPTIONS}
                 onChange={(value) => setField('status', value)}
-                triggerClassName="h-[46px] rounded-[var(--radius-md)] border-[var(--border-default)] bg-[var(--surface-base)] text-[length:var(--text-sm)]"
+                triggerClassName="h-[46px] rounded-[var(--radius-md)] border-none bg-[var(--surface-base)] text-[length:var(--text-sm)]"
                 labelClassName="font-semibold"
               />
             </div>

@@ -2,7 +2,7 @@ import { useMemo, useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useMediaQuery } from 'react-responsive';
 import { isMobile, isTablet } from 'react-device-detect';
-import { CalendarDays, Eye, Inbox, Pencil } from 'lucide-react';
+import { CalendarDays, Eye, Inbox, Pencil, Megaphone, Target } from 'lucide-react';
 import { PageWrapper } from '../../components/layout/PageWrapper';
 import { AdminToolbar } from '../../components/admin/AdminToolbar';
 import type { AdminToolbarFilter } from '../../components/admin/AdminToolbar';
@@ -15,7 +15,7 @@ import { Card } from '../../components/ui/Card';
 import { Badge } from '../../components/ui/Badge';
 import { FeedbackAlert } from '../../components/ui/FeedbackAlert';
 import { cn } from '@shared/utils';
-import { EventEditionDetailModal } from '../../components/admin/EventEditionDetailModal';
+
 import { useEventEditions } from '../../hooks/admin/useEventEditions';
 import { useEditionScopesMap } from '../../hooks/admin/useEditionScopesMap';
 import type { EventEditionListItem } from '@domain';
@@ -82,7 +82,7 @@ export function AdminEventEditionsPage() {
   const [feedback, setFeedback] = useState<FeedbackState>(
     (location.state as { feedback?: FeedbackState })?.feedback ?? null
   );
-  const [detailEdition, setDetailEdition] = useState<EventEditionListItem | null>(null);
+
   // Resumen informativo de convocatoria/retos por edición (solo lectura en esta tabla).
   const scopesMap = useEditionScopesMap(editions.editions);
 
@@ -164,10 +164,31 @@ export function AdminEventEditionsPage() {
 
   // Acciones por edición: solo ver detalle y editar. El resto (estado,
   // convocatorias, retos) vive en la interfaz unificada de gestión.
-  const buildActions = (edition: EventEditionListItem): AdminRowAction[] => [
-    { key: 'view', label: 'Ver detalle', icon: <Eye size={15} aria-hidden="true" />, onClick: () => setDetailEdition(edition) },
-    { key: 'edit', label: 'Editar', icon: <Pencil size={15} aria-hidden="true" />, onClick: () => navigate(`/admin/events/editions/${edition.id}/edit`) },
-  ];
+  const buildActions = (edition: EventEditionListItem): AdminRowAction[] => {
+    const editionType = String(edition.event.type).toUpperCase();
+    const actions: AdminRowAction[] = [
+      { key: 'view', label: 'Ver detalle', icon: <Eye size={15} aria-hidden="true" />, onClick: () => navigate(`/admin/events/editions/${edition.id}/detail`) },
+      { key: 'edit', label: 'Editar', icon: <Pencil size={15} aria-hidden="true" />, onClick: () => navigate(`/admin/events/editions/${edition.id}/edit`) },
+    ];
+
+    if (editionType === 'PITCH_COMPETITION') {
+      actions.push({
+        key: 'calls',
+        label: 'Ver convocatorias',
+        icon: <Megaphone size={15} aria-hidden="true" />,
+        onClick: () => navigate(`/admin/events/editions/${edition.id}/calls`),
+      });
+    } else if (editionType === 'INNOVATION_CHALLENGE') {
+      actions.push({
+        key: 'challenges',
+        label: 'Ver retos',
+        icon: <Target size={15} aria-hidden="true" />,
+        onClick: () => navigate(`/admin/events/editions/${edition.id}/challenges`),
+      });
+    }
+
+    return actions;
+  };
 
   const scopeSummary = (edition: EventEditionListItem) => {
     const editionType = String(edition.event.type).toUpperCase();
@@ -292,54 +313,44 @@ export function AdminEventEditionsPage() {
   );
 
   return (
-    <>
-      <PageWrapper
-        breadcrumbs={[
-          { label: 'Dashboard', href: '/dashboard' },
-          { label: 'Ediciones', active: true },
-        ]}
-        className="pb-20 space-y-6"
-      >
-        {feedback && (
-          <FeedbackAlert type={feedback.type} message={feedback.message} onDismiss={() => setFeedback(null)} />
-        )}
+    <PageWrapper
+      breadcrumbs={[
+        { label: 'Dashboard', href: '/dashboard' },
+        { label: 'Ediciones', active: true },
+      ]}
+      className="pb-20 space-y-6"
+    >
+      {feedback && (
+        <FeedbackAlert type={feedback.type} message={feedback.message} onDismiss={() => setFeedback(null)} />
+      )}
 
-        <AdminToolbar
-          search={{
-            ariaLabel: 'Buscar ediciones',
-            value: search,
-            placeholder: 'Buscar por evento, edición o estado',
-            onChange: setSearch,
-          }}
-          filters={filters}
-          actionLabel="Crear edición"
-          onAction={() => navigate('/admin/events/editions/new')}
-          actionDisabled={editions.isLoading || editions.events.length === 0}
-        />
-
-        {editions.error && <FeedbackAlert type="error" message={editions.error} />}
-
-        <AdminDataTable
-          items={filteredEditions}
-          columns={columns}
-          getRowKey={(edition) => edition.id}
-          gridTemplateColumns="minmax(0,1.8fr) 150px 110px 130px 130px 130px 160px"
-          rowClassName={(edition) => (isPast(edition) ? 'opacity-75' : '')}
-          isCompact={isNarrow}
-          renderCompactItem={renderCompactItem}
-          isLoading={editions.isLoading}
-          emptyState={emptyState}
-        />
-      </PageWrapper>
-
-      <EventEditionDetailModal
-        open={detailEdition !== null}
-        onOpenChange={(open) => {
-          if (!open) setDetailEdition(null);
+      <AdminToolbar
+        search={{
+          ariaLabel: 'Buscar ediciones',
+          value: search,
+          placeholder: 'Buscar por evento, edición o estado',
+          onChange: setSearch,
         }}
-        edition={detailEdition}
+        filters={filters}
+        actionLabel="Crear edición"
+        onAction={() => navigate('/admin/events/editions/new')}
+        actionDisabled={editions.isLoading || editions.events.length === 0}
       />
-    </>
+
+      {editions.error && <FeedbackAlert type="error" message={editions.error} />}
+
+      <AdminDataTable
+        items={filteredEditions}
+        columns={columns}
+        getRowKey={(edition) => edition.id}
+        gridTemplateColumns="minmax(0,1.8fr) 150px 110px 130px 130px 130px 160px"
+        rowClassName={(edition) => (isPast(edition) ? 'opacity-75' : '')}
+        isCompact={isNarrow}
+        renderCompactItem={renderCompactItem}
+        isLoading={editions.isLoading}
+        emptyState={emptyState}
+      />
+    </PageWrapper>
   );
 }
 
