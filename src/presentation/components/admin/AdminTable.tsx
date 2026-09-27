@@ -11,6 +11,8 @@ import {
   Sparkles,
   Megaphone,
   Trophy,
+  Lock,
+  Archive,
 } from 'lucide-react';
 import { Badge } from '../ui/Badge';
 import { Switch } from '../ui/Switch';
@@ -919,6 +921,16 @@ export function AdminTable({
             cellClassName: 'flex justify-end',
             render: (call) => {
               const actions: AdminRowAction[] = [];
+              // Editable solo en DRAFT (todo) y OPEN (con restricciones que valida
+              // el propio formulario); CLOSED/ARCHIVED ya no admiten edición.
+              if ((call.status === 'DRAFT' || call.status === 'OPEN') && onEdit) {
+                actions.push({
+                  key: 'edit',
+                  label: 'Editar Convocatoria',
+                  icon: <Pencil size={14} />,
+                  onClick: () => onEdit(call),
+                });
+              }
               if (call.status === 'DRAFT' && onStatusChange) {
                 actions.push({
                   key: 'publish',
@@ -931,7 +943,7 @@ export function AdminTable({
                 actions.push({
                   key: 'close',
                   label: 'Cerrar Convocatoria',
-                  icon: <Pencil size={14} />,
+                  icon: <Lock size={14} />,
                   onClick: () => onStatusChange(call.id, 'CLOSED'),
                 });
               }
@@ -939,7 +951,7 @@ export function AdminTable({
                 actions.push({
                   key: 'archive',
                   label: 'Archivar Convocatoria',
-                  icon: <Eye size={14} />,
+                  icon: <Archive size={14} />,
                   onClick: () => onStatusChange(call.id, 'ARCHIVED'),
                 });
               }

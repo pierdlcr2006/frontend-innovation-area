@@ -282,6 +282,19 @@ export type CreateCallPayload = {
   maxTeamSize?: number;
 };
 
+// Edición de una convocatoria (PATCH .../calls/{callId}). En estado OPEN el
+// backend solo permite mantener/extender endDate y mantener/aumentar maxTeamSize;
+// startDate no puede cambiar. En DRAFT se puede editar todo. CLOSED/ARCHIVED no editable.
+export type UpdateCallPayload = {
+  title: string;
+  startDate: string;
+  endDate: string;
+  description?: string;
+  rules?: string;
+  requirements?: string;
+  maxTeamSize?: number;
+};
+
 export type CreateChallengePayload = {
   title: string;
   problemStatement: string;
@@ -367,6 +380,20 @@ export type UpdateApplicationInput = {
   careerCode?: string;
   members?: string[];
   file?: File;
+};
+
+// Historial paginado de mis postulaciones (GET /v1/applications/me/history).
+export type ApplicationHistoryParams = {
+  status?: string;
+  page?: number;
+  size?: number;
+};
+
+// Consulta de requisitos antes de postular (GET .../applications/requirements).
+export type ApplicationRequirementsParams = {
+  originType: string;
+  callId?: string;
+  challengeId?: string;
 };
 
 // Búsqueda de integrantes elegibles para una edición.

@@ -1,4 +1,4 @@
-import type { ApplicationSummary, ApplicationDetail } from '@domain/entities/application';
+import type { ApplicationSummary, ApplicationDetail, ApplicationRequirements } from '@domain/entities/application';
 import type { MemberCandidate } from '@domain/entities/member-candidate';
 import type { PageResponse } from '@shared/pagination';
 import type {
@@ -9,6 +9,8 @@ import type {
   SubmitEditionApplicationInput,
   UpdateApplicationInput,
   MemberCandidateSearchParams,
+  ApplicationHistoryParams,
+  ApplicationRequirementsParams,
 } from '@application/dtos';
 
 export interface IApplicationRepository {
@@ -19,6 +21,10 @@ export interface IApplicationRepository {
 
   // ── Postulante (participante) ──
   listMyApplications(signal?: AbortSignal): Promise<ApplicationSummary[]>;
+  // Historial paginado y ordenado desde la más reciente, con acciones habilitadas por estado.
+  getMyApplicationHistory(params: ApplicationHistoryParams, signal?: AbortSignal): Promise<PageResponse<ApplicationSummary>>;
+  // Detalle completo de una postulación propia (integrantes, documentos, revisiones).
+  getMyApplicationById(applicationId: string, signal?: AbortSignal): Promise<ApplicationDetail>;
   createApplication(payload: CreateApplicationPayload): Promise<ApplicationDetail>;
   withdrawApplication(applicationId: string): Promise<ApplicationDetail>;
   submitApplication(applicationId: string): Promise<ApplicationDetail>;
@@ -29,6 +35,8 @@ export interface IApplicationRepository {
   submitInnovationChallenge(editionId: string, input: SubmitEditionApplicationInput): Promise<ApplicationDetail>;
   // Postulación propia del usuario para una edición (null si no existe).
   getMyEditionApplication(editionId: string, signal?: AbortSignal): Promise<ApplicationSummary | null>;
+  // Reglas y elegibilidad para construir el formulario antes de postular.
+  getApplicationRequirements(editionId: string, params: ApplicationRequirementsParams, signal?: AbortSignal): Promise<ApplicationRequirements>;
   // ── Integrantes elegibles ──
   searchMemberCandidates(editionId: string, params: MemberCandidateSearchParams, signal?: AbortSignal): Promise<PageResponse<MemberCandidate>>;
 }

@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useState } from 'react';
 import { container } from '@infrastructure/di/container';
 import { ApiClientError } from '@shared/errors';
-import type { ApplicationSummary } from '@domain';
+import type { ApplicationSummary, ApplicationDetail } from '@domain';
 import type { CreateApplicationPayload, UploadApplicationDocumentInput, UpdateApplicationInput } from '@application/dtos';
+
+const PAGE_SIZE = 9;
 
 function getErrorMessage(error: unknown): string {
   if (error instanceof ApiClientError && error.message) return error.message;
@@ -11,12 +13,16 @@ function getErrorMessage(error: unknown): string {
 }
 
 /**
- * Hook del módulo Postulaciones del participante: lista las postulaciones propias
- * (GET /v1/applications/me) y orquesta crear / retirar / enviar / subir documento
- * a través del container.
+ * Hook del módulo Postulaciones del participante: historial paginado y ordenado
+ * desde la más reciente (GET /v1/applications/me/history), con filtro de estado
+ * resuelto por el backend, y las mutaciones (retirar / editar / subir documento).
  */
 export function useMyApplications() {
   const [applications, setApplications] = useState<ApplicationSummary[]>([]);
+  const [status, setStatusState] = useState<string>('all');
+  const [page, setPageState] = useState(0);
+  const [totalPages, setTotalPages] = useState(0);
+  const [totalElements, setTotalElements] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
   const [isMutating, setIsMutating] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -25,22 +31,33 @@ export function useMyApplications() {
     setIsLoading(true);
     setError(null);
     try {
-      const result = await container.applications.listMine.execute(signal);
+      const result = await container.applications.getMyHistory.execute(
+        { page, size: PAGE_SIZE, ...(status !== 'all' ? { status } : {}) },
+        signal,
+      );
       if (signal?.aborted) return;
-      setApplications(result ?? []);
+      setApplications(result.content ?? []);
+      setTotalPages(result.totalPages);
+      setTotalElements(result.totalElements);
     } catch (err) {
       if (signal?.aborted) return;
       setError(getErrorMessage(err));
     } finally {
       if (!signal?.aborted) setIsLoading(false);
     }
-  }, []);
+  }, [page, status]);
 
   useEffect(() => {
     const controller = new AbortController();
     void load(controller.signal);
     return () => controller.abort();
   }, [load]);
+
+  // Cambiar de estado reinicia a la primera página del nuevo filtro.
+  const setStatus = useCallback((next: string) => {
+    setStatusState(next);
+    setPageState(0);
+  }, []);
 
   const withMutation = useCallback(async <T,>(action: () => Promise<T>): Promise<T> => {
     setIsMutating(true);
@@ -68,8 +85,9 @@ export function useMyApplications() {
   const update = useCallback((applicationId: string, input: UpdateApplicationInput) =>
     withMutation(() => container.applications.update.execute(applicationId, input)), [withMutation]);
 
-  const getDetail = useCallback((applicationId: string, signal?: AbortSignal) =>
-    container.applications.getById.execute(applicationId, signal), []);
+  // Detalle propio completo (integrantes, documentos, revisiones): GET /v1/applications/me/{id}.
+  const getDetail = useCallback((applicationId: string, signal?: AbortSignal): Promise<ApplicationDetail> =>
+    container.applications.getMyById.execute(applicationId, signal), []);
 
   return {
     applications,
@@ -77,6 +95,12 @@ export function useMyApplications() {
     isMutating,
     error,
     reload: () => load(),
+    status,
+    setStatus,
+    page,
+    setPage: setPageState,
+    totalPages,
+    totalElements,
     create,
     withdraw,
     submit,

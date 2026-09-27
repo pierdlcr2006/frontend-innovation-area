@@ -10,11 +10,17 @@ interface MemberPickerProps {
   // Etiquetas iniciales (userId → nombre) para integrantes ya seleccionados
   // que aún no aparecen en los resultados de búsqueda (p. ej. al editar).
   initialLabels?: Record<string, string>;
+  // Tamaño máximo del equipo (incluye al postulante). Cuando se alcanza, se
+  // bloquea agregar más integrantes. Viene de las reglas de la convocatoria.
+  maxMembers?: number | null;
 }
 
 const labelClass = 'ml-1 text-xs font-black uppercase tracking-[var(--tracking-label)] text-[var(--text-primary)]';
 
-export function MemberPicker({ editionId, value, onChange, initialLabels }: MemberPickerProps) {
+export function MemberPicker({ editionId, value, onChange, initialLabels, maxMembers }: MemberPickerProps) {
+  // El postulante ocupa un cupo automáticamente, por eso se resta 1 al límite.
+  const maxAdditionalMembers = typeof maxMembers === 'number' ? Math.max(0, maxMembers - 1) : undefined;
+  const limitReached = maxAdditionalMembers !== undefined && value.length >= maxAdditionalMembers;
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<MemberCandidate[]>([]);
   const [isSearching, setIsSearching] = useState(false);
@@ -50,6 +56,7 @@ export function MemberPicker({ editionId, value, onChange, initialLabels }: Memb
   }, [query, editionId]);
 
   const add = (candidate: MemberCandidate) => {
+    if (limitReached) return;
     if (!value.includes(candidate.id)) onChange([...value, candidate.id]);
     setLabels((curr) => ({ ...curr, [candidate.id]: candidate.fullName }));
     setQuery('');
@@ -61,7 +68,9 @@ export function MemberPicker({ editionId, value, onChange, initialLabels }: Memb
     <div>
       <label className={labelClass}>Integrantes (opcional)</label>
       <p className="ml-1 mt-0.5 text-[10px] font-semibold text-[var(--text-muted)]">
-        Tú quedas como postulante automáticamente. Busca estudiantes para añadirlos al equipo.
+        {maxAdditionalMembers !== undefined
+          ? `Tú quedas como postulante automáticamente. Equipo máximo: ${maxMembers} integrantes (puedes añadir hasta ${maxAdditionalMembers} más).`
+          : 'Tú quedas como postulante automáticamente. Busca estudiantes para añadirlos al equipo.'}
       </p>
 
       <div className="relative mt-1.5">
@@ -69,13 +78,19 @@ export function MemberPicker({ editionId, value, onChange, initialLabels }: Memb
         <input
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Buscar por nombre o correo..."
-          className="h-[46px] w-full rounded-[var(--radius-md)] border border-[var(--border-default)] bg-[var(--surface-base)] pl-9 pr-9 text-[length:var(--text-sm)] text-[var(--text-primary)] shadow-[var(--shadow-xs)] outline-none transition-colors placeholder:text-[var(--text-muted)] focus:border-[var(--color-accent-500)] focus:ring-2 focus:ring-[var(--color-accent-500)]/15"
+          disabled={limitReached}
+          placeholder={limitReached ? 'Cupo del equipo completo' : 'Buscar por nombre o correo...'}
+          className="h-[46px] w-full rounded-[var(--radius-md)] border border-[var(--border-default)] bg-[var(--surface-base)] pl-9 pr-9 text-[length:var(--text-sm)] text-[var(--text-primary)] shadow-[var(--shadow-xs)] outline-none transition-colors placeholder:text-[var(--text-muted)] focus:border-[var(--color-accent-500)] focus:ring-2 focus:ring-[var(--color-accent-500)]/15 disabled:cursor-not-allowed disabled:opacity-60"
         />
         {isSearching && <Loader2 size={16} className="absolute right-3 top-1/2 -translate-y-1/2 animate-spin text-[var(--text-muted)]" aria-hidden="true" />}
       </div>
+      {limitReached && (
+        <p className="ml-1 mt-1 text-[10px] font-bold text-[var(--color-warning)]">
+          Alcanzaste el máximo de {maxMembers} integrantes para esta convocatoria.
+        </p>
+      )}
 
-      {results.length > 0 && (
+      {results.length > 0 && !limitReached && (
         <ul className="mt-1.5 max-h-48 overflow-y-auto custom-scrollbar-minimal rounded-[var(--radius-md)] border border-[var(--border-default)] bg-[var(--surface-base)] shadow-[var(--shadow-card)]">
           {results.map((candidate) => {
             const already = value.includes(candidate.id);

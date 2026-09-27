@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState, useMemo } from 'react';
 import { ApiClientError } from '@shared/errors';
 import { container } from '@infrastructure/di/container';
 import type { EventCallSummary, InnovationEvent, EventEditionListItem } from '@domain';
-import type { SearchCallsParams, CreateCallPayload } from '@application/dtos';
+import type { SearchCallsParams, CreateCallPayload, UpdateCallPayload } from '@application/dtos';
 
 type State = {
   calls: EventCallSummary[];
@@ -114,6 +114,17 @@ export function useSearchCalls(initialParams: SearchCallsParams = {}) {
     }
   }, [params, loadCalls]);
 
+  const updateCall = useCallback(async (editionId: string, callId: string, payload: UpdateCallPayload) => {
+    setIsMutating(true);
+    try {
+      const call = await container.events.updateCall.execute(editionId, callId, payload);
+      void loadCalls(params);
+      return call;
+    } finally {
+      setIsMutating(false);
+    }
+  }, [params, loadCalls]);
+
   const changeStatus = useCallback(async (editionId: string, callId: string, status: string) => {
     setIsMutating(true);
     try {
@@ -139,6 +150,7 @@ export function useSearchCalls(initialParams: SearchCallsParams = {}) {
     isMutating,
     updateFilters,
     createCall,
+    updateCall,
     changeStatus,
     reload: () => loadCalls(params)
   };

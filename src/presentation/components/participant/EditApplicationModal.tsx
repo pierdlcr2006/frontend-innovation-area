@@ -19,6 +19,8 @@ interface EditApplicationModalProps {
   application: ApplicationSummary | null;
   isSaving: boolean;
   onSubmit: (applicationId: string, input: UpdateApplicationInput) => Promise<unknown>;
+  // Tamaño máximo del equipo, resuelto desde las reglas de la convocatoria.
+  maxTeamSize?: number | null;
 }
 
 const CAMPUS_OPTIONS = [
@@ -33,21 +35,22 @@ const inputClass = 'h-[46px] rounded-[var(--radius-md)] border-[var(--border-def
 
 const emptyValues = { title: '', problem: '', solution: '', expectedImpact: '', campusCode: 'LIMA', careerCode: '' };
 
-export function EditApplicationModal({ open, onOpenChange, application, isSaving, onSubmit }: EditApplicationModalProps) {
+export function EditApplicationModal({ open, onOpenChange, application, isSaving, onSubmit, maxTeamSize }: EditApplicationModalProps) {
   const [values, setValues] = useState(emptyValues);
   const [members, setMembers] = useState<string[]>([]);
   const [submitted, setSubmitted] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
 
-  // Prefill desde el detalle al abrir: GET /v1/applications/{applicationId}.
+  // Prefill desde el detalle propio al abrir: GET /v1/applications/me/{applicationId}.
   useEffect(() => {
     if (!open || !application) return undefined;
     const controller = new AbortController();
     setIsLoading(true);
     setSubmitted(false);
     setLoadError(null);
-    container.applications.getById
+    // No usar `getById`: exige APPLICATION_REVIEW (detalle de admin), no el propio.
+    container.applications.getMyById
       .execute(application.id, controller.signal)
       .then((detail) => {
         setValues({
@@ -145,7 +148,7 @@ export function EditApplicationModal({ open, onOpenChange, application, isSaving
               </div>
 
               <div className="sm:col-span-2">
-                {application && <MemberPicker editionId={application.eventEditionId ?? ''} value={members} onChange={setMembers} />}
+                {application && <MemberPicker editionId={application.eventEditionId ?? ''} value={members} onChange={setMembers} maxMembers={maxTeamSize} />}
               </div>
             </div>
 

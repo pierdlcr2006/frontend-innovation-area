@@ -115,6 +115,7 @@ import {
   ChangeEditionStatus,
   ListEventCalls,
   CreateEventCall,
+  UpdateEventCall,
   ChangeCallStatus,
   SearchEventCalls,
   ListEventChallenges,
@@ -144,6 +145,9 @@ import {
   UpdateApplication,
   SearchApplicationMemberCandidates,
   GetMyEditionApplication,
+  GetMyApplicationHistory,
+  GetMyApplicationById,
+  GetApplicationRequirements,
 } from '@application/use-cases/applications/ApplicationUseCases';
 import {
   DownloadUserImportTemplate,
@@ -270,6 +274,7 @@ export const container = {
     changeEditionStatus: new ChangeEditionStatus(eventRepository),
     listCalls: new ListEventCalls(eventRepository),
     createCall: new CreateEventCall(eventRepository),
+    updateCall: new UpdateEventCall(eventRepository),
     changeCallStatus: new ChangeCallStatus(eventRepository),
     searchCalls: new SearchEventCalls(eventRepository),
     listChallenges: new ListEventChallenges(eventRepository),
@@ -299,6 +304,9 @@ export const container = {
     update: new UpdateApplication(applicationRepository),
     searchMemberCandidates: new SearchApplicationMemberCandidates(applicationRepository),
     getMyEdition: new GetMyEditionApplication(applicationRepository),
+    getMyHistory: new GetMyApplicationHistory(applicationRepository),
+    getMyById: new GetMyApplicationById(applicationRepository),
+    getRequirements: new GetApplicationRequirements(applicationRepository),
   },
 } as const;
 

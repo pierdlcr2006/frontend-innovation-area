@@ -40,6 +40,8 @@ export type {
   ApplicationDocument,
   ApplicationReview,
   ApplicationDetail,
+  ApplicationDocumentRequirement,
+  ApplicationRequirements,
 } from './application';
 
 export type { MemberCandidate } from './member-candidate';

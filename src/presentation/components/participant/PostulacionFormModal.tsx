@@ -21,6 +21,8 @@ interface PostulacionFormModalProps {
   editionName: string;
   isSaving: boolean;
   onSubmit: (input: SubmitEditionApplicationInput) => Promise<unknown>;
+  // Tamaño máximo del equipo, resuelto desde las reglas de la convocatoria.
+  maxTeamSize?: number | null;
 }
 
 const CAMPUS_OPTIONS = [
@@ -34,7 +36,7 @@ const labelClass = 'ml-1 text-xs font-black uppercase tracking-[var(--tracking-l
 
 const emptyValues = { title: '', problem: '', solution: '', expectedImpact: '', campusCode: 'LIMA', careerCode: '' };
 
-export function PostulacionFormModal({ open, onOpenChange, editionId, editionName, isSaving, onSubmit }: PostulacionFormModalProps) {
+export function PostulacionFormModal({ open, onOpenChange, editionId, editionName, isSaving, onSubmit, maxTeamSize }: PostulacionFormModalProps) {
   const [values, setValues] = useState(emptyValues);
   const [file, setFile] = useState<File | null>(null);
   const [members, setMembers] = useState<string[]>([]);
@@ -150,7 +152,7 @@ export function PostulacionFormModal({ open, onOpenChange, editionId, editionNam
             </div>
 
             <div className="sm:col-span-2">
-              <MemberPicker editionId={editionId} value={members} onChange={setMembers} />
+              <MemberPicker editionId={editionId} value={members} onChange={setMembers} maxMembers={maxTeamSize} />
             </div>
           </div>
 

@@ -10,17 +10,22 @@ import {
   Pencil,
   Lock,
   Trash2,
+  ShieldAlert,
+  ClipboardList,
+  Users,
 } from 'lucide-react';
 
 import { PageWrapper } from '../../components/layout/PageWrapper.tsx';
 import { Card } from '../../components/ui/Card.tsx';
 import { Button } from '../../components/ui/Button.tsx';
 import { Loading } from '../../components/ui/Spinner.tsx';
+import { Skeleton } from '../../components/ui/Skeleton.tsx';
 import { AdminEmptyState } from '../../components/admin/AdminEmptyState.tsx';
 import { FeedbackAlert } from '../../components/ui/FeedbackAlert.tsx';
 import { ConfirmationModal } from '../../components/ui/ConfirmationModal.tsx';
 import { PostulacionFormModal } from '../../components/participant/PostulacionFormModal.tsx';
 import { EditApplicationModal } from '../../components/participant/EditApplicationModal.tsx';
+import { useApplicationRequirements } from '../../hooks/participant/useApplicationRequirements';
 import { container } from '@infrastructure/di/container';
 import { ApiClientError } from '@shared/errors';
 import { cn } from '@shared/utils';
@@ -122,6 +127,12 @@ export function ConvocatoriaDetailPage() {
     const timer = window.setTimeout(() => setFeedback(null), 5000);
     return () => window.clearTimeout(timer);
   }, [feedback]);
+
+  // Reglas y elegibilidad de la convocatoria: equipo máximo, formatos de
+  // documento admitidos y motivos de bloqueo antes de mostrar "Postular".
+  const editionEventType = edition ? String(edition.event.type).toUpperCase() : undefined;
+  const requirementsOriginType = editionEventType === 'INNOVATION_CHALLENGE' ? 'CHALLENGE' : editionEventType ? 'OPEN_CALL' : undefined;
+  const { requirements, isLoading: isLoadingRequirements } = useApplicationRequirements(edition?.id, requirementsOriginType);
 
   const handleSubmitApplication = async (input: SubmitEditionApplicationInput) => {
     if (!edition) return null;
@@ -250,32 +261,87 @@ export function ConvocatoriaDetailPage() {
             </section>
 
             {showFullSections && (
-              <>
-                <section>
-                  <h3 className="mb-6 flex items-center gap-3 text-xl font-bold text-[var(--text-primary)]">
-                    <div className="h-6 w-1.5 rounded-full bg-[var(--color-brand-500)]" />
-                    Objetivos Principales
-                  </h3>
-                  <Card className="rounded-[24px] border-[var(--border-subtle)] bg-[var(--surface-subtle)]/40 p-8">
-                    <p className="text-lg leading-relaxed text-[var(--text-muted)]">
-                      Los objetivos de esta convocatoria estarán disponibles próximamente.
-                    </p>
-                  </Card>
-                </section>
-
-                <section>
-                  <h3 className="mb-6 flex items-center gap-3 text-xl font-bold text-[var(--text-primary)]">
-                    <div className="h-6 w-1.5 rounded-full bg-[var(--color-brand-500)]" />
-                    Requisitos de Postulación
-                  </h3>
-                  <Card className="rounded-[24px] border-[var(--border-subtle)] bg-[var(--surface-subtle)]/40 p-8">
-                    <p className="text-lg leading-relaxed text-[var(--text-muted)]">
-                      Los requisitos de postulación estarán disponibles próximamente.
-                    </p>
-                  </Card>
-                </section>
-              </>
+              <section>
+                <h3 className="mb-6 flex items-center gap-3 text-xl font-bold text-[var(--text-primary)]">
+                  <div className="h-6 w-1.5 rounded-full bg-[var(--color-brand-500)]" />
+                  Objetivos Principales
+                </h3>
+                <Card className="rounded-[24px] border-[var(--border-subtle)] bg-[var(--surface-subtle)]/40 p-8">
+                  <p className="text-lg leading-relaxed text-[var(--text-muted)]">
+                    {requirements?.challengeExpectedOutcome
+                      || requirements?.challengeProblem
+                      || 'Los objetivos de esta convocatoria estarán disponibles próximamente.'}
+                  </p>
+                </Card>
+              </section>
             )}
+
+            {/* Requisitos de postulación: reglas, equipo máximo, formatos de
+                documento y elegibilidad, resueltos desde GET .../requirements. */}
+            <section>
+              <h3 className="mb-6 flex items-center gap-3 text-xl font-bold text-[var(--text-primary)]">
+                <div className="h-6 w-1.5 rounded-full bg-[var(--color-brand-500)]" />
+                Requisitos de Postulación
+              </h3>
+              <Card className="rounded-[24px] border-[var(--border-subtle)] bg-[var(--surface-subtle)]/40 p-8">
+                {isLoadingRequirements ? (
+                  <div className="flex flex-col gap-3">
+                    <Skeleton className="h-5 w-2/3" />
+                    <Skeleton className="h-4 w-full" />
+                    <Skeleton className="h-4 w-5/6" />
+                  </div>
+                ) : requirements ? (
+                  <div className="flex flex-col gap-6">
+                    {!requirements.eligible && requirements.blockingReasons.length > 0 && (
+                      <div className="flex items-start gap-3 rounded-[var(--radius-lg)] border border-[var(--color-danger)]/30 bg-[var(--color-danger-bg)] p-4">
+                        <ShieldAlert size={20} className="mt-0.5 shrink-0 text-[var(--color-danger)]" aria-hidden="true" />
+                        <div className="flex flex-col gap-1">
+                          <p className="text-sm font-bold text-[var(--color-danger)]">No puedes postular todavía</p>
+                          <ul className="list-inside list-disc text-sm font-medium text-[var(--color-danger)]/90">
+                            {requirements.blockingReasons.map((reason) => <li key={reason}>{reason}</li>)}
+                          </ul>
+                        </div>
+                      </div>
+                    )}
+
+                    {(requirements.callRequirements || requirements.callRules) && (
+                      <div className="flex items-start gap-3">
+                        <ClipboardList size={20} className="mt-0.5 shrink-0 text-[var(--text-muted)]" aria-hidden="true" />
+                        <p className="text-base leading-relaxed text-[var(--text-muted)]">
+                          {requirements.callRequirements || requirements.callRules}
+                        </p>
+                      </div>
+                    )}
+
+                    <div className="flex items-start gap-3">
+                      <Users size={20} className="mt-0.5 shrink-0 text-[var(--text-muted)]" aria-hidden="true" />
+                      <p className="text-base leading-relaxed text-[var(--text-muted)]">
+                        Equipo máximo: <span className="font-bold text-[var(--text-primary)]">{requirements.maxTeamSize ?? 'sin límite'}</span> integrantes (incluyéndote).
+                      </p>
+                    </div>
+
+                    {requirements.documentRequirements.length > 0 && (
+                      <div className="flex flex-col gap-2">
+                        <p className="text-sm font-bold uppercase tracking-wide text-[var(--text-primary)]">Documentos requeridos</p>
+                        <ul className="flex flex-col gap-1.5">
+                          {requirements.documentRequirements.map((doc) => (
+                            <li key={doc.documentType} className="text-sm text-[var(--text-muted)]">
+                              <span className="font-bold text-[var(--text-primary)]">{doc.documentType}</span>
+                              {' — '}
+                              {doc.allowedExtensions.join(', ').toUpperCase()} · máx. {(doc.maxFileSizeBytes / (1024 * 1024)).toFixed(0)} MB
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+                  </div>
+                ) : (
+                  <p className="text-lg leading-relaxed text-[var(--text-muted)]">
+                    Los requisitos de postulación estarán disponibles próximamente.
+                  </p>
+                )}
+              </Card>
+            </section>
 
             <section>
               <h3 className="mb-6 flex items-center gap-3 text-xl font-bold text-[var(--text-primary)]">
@@ -308,11 +374,25 @@ export function ConvocatoriaDetailPage() {
                 const isSubmittedState = appStatus === 'SUBMITTED';
 
                 if (!myApp) {
+                  // No eligible según GET .../requirements: se bloquea "Postular" y se
+                  // explican los motivos (ya visibles también en la sección de requisitos).
+                  const notEligible = requirements ? !requirements.eligible : false;
                   return (
-                    <Button onClick={() => setIsPostularOpen(true)} className="group h-14 w-full gap-3 rounded-2xl">
-                      Postular
-                      <Send size={18} className="transition-transform group-hover:-translate-y-1 group-hover:translate-x-1" />
-                    </Button>
+                    <div className="flex flex-col gap-2">
+                      <Button
+                        onClick={() => setIsPostularOpen(true)}
+                        disabled={notEligible || isLoadingRequirements}
+                        className="group h-14 w-full gap-3 rounded-2xl disabled:cursor-not-allowed disabled:opacity-60"
+                      >
+                        Postular
+                        <Send size={18} className="transition-transform group-hover:-translate-y-1 group-hover:translate-x-1" />
+                      </Button>
+                      {notEligible && (
+                        <p className="text-center text-[length:var(--text-xs)] font-semibold text-[var(--color-danger)]">
+                          No cumples los requisitos para postular. Revisa la sección de requisitos.
+                        </p>
+                      )}
+                    </div>
                   );
                 }
 
@@ -361,6 +441,7 @@ export function ConvocatoriaDetailPage() {
         editionName={edition.name}
         isSaving={isSubmitting}
         onSubmit={handleSubmitApplication}
+        maxTeamSize={requirements?.maxTeamSize}
       />
 
       <EditApplicationModal
@@ -368,6 +449,7 @@ export function ConvocatoriaDetailPage() {
         onOpenChange={setIsEditOpen}
         application={myApp}
         isSaving={isSubmitting}
+        maxTeamSize={requirements?.maxTeamSize}
         onSubmit={handleUpdateApplication}
       />
 

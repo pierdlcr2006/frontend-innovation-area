@@ -9,6 +9,7 @@ import type {
   EventEditionSearchParams,
   PublicEventEditionSearchParams,
   CreateCallPayload,
+  UpdateCallPayload,
   CreateChallengePayload,
   SearchChallengesParams,
   SearchCallsParams,
@@ -27,6 +28,7 @@ export interface IEventRepository {
   // ── Convocatorias (calls) ──
   listCalls(editionId: string, signal?: AbortSignal): Promise<EventCall[]>;
   createCall(editionId: string, payload: CreateCallPayload): Promise<EventCall>;
+  updateCall(editionId: string, callId: string, payload: UpdateCallPayload): Promise<EventCall>;
   changeCallStatus(editionId: string, callId: string, status: string): Promise<EventCall>;
   searchCalls(params: SearchCallsParams, signal?: AbortSignal): Promise<PageResponse<EventCallSummary>>;
 

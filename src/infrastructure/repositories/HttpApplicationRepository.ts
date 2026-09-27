@@ -1,6 +1,6 @@
 import { apiRequest, getApiUrl, ApiClientError } from '@infrastructure/api/httpClient';
 import { getAccessToken } from './session';
-import type { ApplicationSummary, ApplicationDetail } from '@domain/entities/application';
+import type { ApplicationSummary, ApplicationDetail, ApplicationRequirements } from '@domain/entities/application';
 import type { MemberCandidate } from '@domain/entities/member-candidate';
 import type { PageResponse } from '@shared/pagination';
 import type { IApplicationRepository } from '@application/ports/IApplicationRepository';
@@ -12,7 +12,45 @@ import type {
   SubmitEditionApplicationInput,
   UpdateApplicationInput,
   MemberCandidateSearchParams,
+  ApplicationHistoryParams,
+  ApplicationRequirementsParams,
 } from '@application/dtos';
+
+// Wire DTO del endpoint de requisitos (nombres tal como los envía el backend).
+type ApplicationDocumentRequirementWire = {
+  documentType: string;
+  maxFileSizeBytes: number;
+  allowedExtensions: string[];
+  allowedContentTypes: string[];
+};
+
+type ApplicationRequirementsWire = {
+  eligible: boolean;
+  blockingReasons: string[];
+  originType: string;
+  eventType: string;
+  eventName: string;
+  editionId: string;
+  editionName: string;
+  editionStartDate?: string | null;
+  editionEndDate?: string | null;
+  callId?: string | null;
+  callTitle?: string | null;
+  callRules?: string | null;
+  callRequirements?: string | null;
+  maxTeamSize?: number | null;
+  challengeId?: string | null;
+  challengeTitle?: string | null;
+  challengeProblem?: string | null;
+  challengeExpectedOutcome?: string | null;
+  challengeSponsor?: string | null;
+  innovationLineCode?: string | null;
+  documentRequirements: ApplicationDocumentRequirementWire[];
+};
+
+function toApplicationRequirements(wire: ApplicationRequirementsWire): ApplicationRequirements {
+  return { ...wire };
+}
 
 const APPLICATIONS_PATH = '/v1/applications';
 const EDITIONS_PATH = '/v1/event-editions';
@@ -55,6 +93,22 @@ export class HttpApplicationRepository implements IApplicationRepository {
 
   listMyApplications(signal?: AbortSignal): Promise<ApplicationSummary[]> {
     return apiRequest<ApplicationSummary[]>(`${APPLICATIONS_PATH}/me`, {
+      method: 'GET',
+      accessToken: getAccessToken(),
+      signal,
+    });
+  }
+
+  getMyApplicationHistory(params: ApplicationHistoryParams, signal?: AbortSignal): Promise<PageResponse<ApplicationSummary>> {
+    return apiRequest<PageResponse<ApplicationSummary>>(`${APPLICATIONS_PATH}/me/history${toQueryString(params)}`, {
+      method: 'GET',
+      accessToken: getAccessToken(),
+      signal,
+    });
+  }
+
+  getMyApplicationById(applicationId: string, signal?: AbortSignal): Promise<ApplicationDetail> {
+    return apiRequest<ApplicationDetail>(`${APPLICATIONS_PATH}/me/${applicationId}`, {
       method: 'GET',
       accessToken: getAccessToken(),
       signal,
@@ -117,6 +171,14 @@ export class HttpApplicationRepository implements IApplicationRepository {
     );
   }
 
+  async getApplicationRequirements(editionId: string, params: ApplicationRequirementsParams, signal?: AbortSignal): Promise<ApplicationRequirements> {
+    const wire = await apiRequest<ApplicationRequirementsWire>(
+      `${EDITIONS_PATH}/${editionId}/applications/requirements${toQueryString(params)}`,
+      { method: 'GET', accessToken: getAccessToken(), signal },
+    );
+    return toApplicationRequirements(wire);
+  }
+
   /**
    * Subida del documento de propuesta: es multipart/form-data, por lo que se usa
    * `fetch` crudo (apiRequest serializa a JSON). El navegador fija el boundary.
@@ -125,9 +187,9 @@ export class HttpApplicationRepository implements IApplicationRepository {
     const formData = new FormData();
     formData.append('file', input.file);
 
-    const query = input.documentType ? `?${new URLSearchParams({ documentType: input.documentType }).toString()}` : '';
+    const query = `?${new URLSearchParams({ documentType: input.documentType ?? 'ANNEX' }).toString()}`;
     const token = getAccessToken();
-    const response = await fetch(getApiUrl(`${APPLICATIONS_PATH}/${applicationId}/documents/upload${query}`), {
+    const response = await fetch(getApiUrl(`${APPLICATIONS_PATH}/${applicationId}/documents${query}`), {
       method: 'POST',
       headers: {
         Accept: 'application/json',

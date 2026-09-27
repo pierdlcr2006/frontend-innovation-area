@@ -17,6 +17,13 @@ export type ApplicationSummary = {
   title: string;
   originType: string;
   status: string;
+  // Datos enriquecidos por el backend para listados e historial (pueden venir
+  // ausentes en respuestas más antiguas del mismo shape, por eso son opcionales).
+  eventName?: string | null;
+  editionName?: string | null;
+  callTitle?: string | null;
+  challengeTitle?: string | null;
+  applicantName?: string | null;
   eventEditionId?: string | null;
   callId?: string | null;
   challengeId?: string | null;
@@ -30,6 +37,8 @@ export type ApplicationSummary = {
   createdAt: string;
   updatedAt: string;
   submittedAt?: string | null;
+  // Acciones que la interfaz puede habilitar según el estado (VIEW, EDIT, WITHDRAW, ATTACH_DOCUMENT).
+  availableActions?: string[];
 };
 
 export type ApplicationMember = {
@@ -67,4 +76,37 @@ export type ApplicationDetail = ApplicationSummary & {
   members: ApplicationMember[];
   documents: ApplicationDocument[];
   reviews: ApplicationReview[];
+};
+
+export type ApplicationDocumentRequirement = {
+  documentType: string;
+  maxFileSizeBytes: number;
+  allowedExtensions: string[];
+  allowedContentTypes: string[];
+};
+
+// Reglas y contexto para construir y validar el formulario de postulación antes
+// de enviarla (equipo máximo, formatos de documento admitidos y elegibilidad).
+export type ApplicationRequirements = {
+  eligible: boolean;
+  blockingReasons: string[];
+  originType: string;
+  eventType: string;
+  eventName: string;
+  editionId: string;
+  editionName: string;
+  editionStartDate?: string | null;
+  editionEndDate?: string | null;
+  callId?: string | null;
+  callTitle?: string | null;
+  callRules?: string | null;
+  callRequirements?: string | null;
+  maxTeamSize?: number | null;
+  challengeId?: string | null;
+  challengeTitle?: string | null;
+  challengeProblem?: string | null;
+  challengeExpectedOutcome?: string | null;
+  challengeSponsor?: string | null;
+  innovationLineCode?: string | null;
+  documentRequirements: ApplicationDocumentRequirement[];
 };

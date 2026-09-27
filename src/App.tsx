@@ -103,6 +103,7 @@ function App() {
               <Route path="/admin/events/editions/:editionId/challenges" element={<RoleGuard allowedProfiles={['admin']}><AdminEventEditionChallengesPage /></RoleGuard>} />
               <Route path="/admin/calls" element={<RoleGuard allowedProfiles={['admin']}><AdminCallsPage /></RoleGuard>} />
               <Route path="/admin/calls/new" element={<RoleGuard allowedProfiles={['admin']}><AdminCallFormPage /></RoleGuard>} />
+              <Route path="/admin/calls/:callId/edit" element={<RoleGuard allowedProfiles={['admin']}><AdminCallFormPage /></RoleGuard>} />
               <Route path="/admin/challenges" element={<RoleGuard allowedProfiles={['admin']}><AdminChallengesPage /></RoleGuard>} />
               <Route path="/admin/challenges/new" element={<RoleGuard allowedProfiles={['admin']}><AdminChallengeFormPage /></RoleGuard>} />
               <Route path="/admin/postulaciones" element={<RoleGuard allowedProfiles={['admin']}><AdminApplicationsPage /></RoleGuard>} />

@@ -12,6 +12,7 @@ import type {
   EventEditionSearchParams,
   PublicEventEditionSearchParams,
   CreateCallPayload,
+  UpdateCallPayload,
   CreateChallengePayload,
   SearchChallengesParams,
   SearchCallsParams,
@@ -108,6 +109,14 @@ export class HttpEventRepository implements IEventRepository {
   createCall(editionId: string, payload: CreateCallPayload): Promise<EventCall> {
     return apiRequest<EventCall>(`${EDITIONS_PATH}/${editionId}/calls`, {
       method: 'POST',
+      accessToken: getAccessToken(),
+      body: payload,
+    });
+  }
+
+  updateCall(editionId: string, callId: string, payload: UpdateCallPayload): Promise<EventCall> {
+    return apiRequest<EventCall>(`${EDITIONS_PATH}/${editionId}/calls/${callId}`, {
+      method: 'PATCH',
       accessToken: getAccessToken(),
       body: payload,
     });

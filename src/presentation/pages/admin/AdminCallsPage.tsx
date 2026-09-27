@@ -10,6 +10,7 @@ import { AdminTable } from '../../components/admin/AdminTable';
 import { Button } from '../../components/ui/Button';
 import { FeedbackAlert } from '../../components/ui/FeedbackAlert';
 import { useSearchCalls } from '../../hooks/admin/useSearchCalls';
+import type { EventCallSummary } from '@domain';
 
 const ALL = 'ALL';
 
@@ -94,6 +95,10 @@ export function AdminCallsPage() {
     },
   ];
 
+  const handleEdit = (call: EventCallSummary) => {
+    navigate(`/admin/calls/${call.id}/edit`, { state: { call } });
+  };
+
   const handleStatusChange = async (callId: string, nextStatus: any) => {
     try {
       const call = calls.find((c) => c.id === callId);
@@ -143,6 +148,7 @@ export function AdminCallsPage() {
             last: (params.page ?? 0) >= totalPages - 1,
           }}
           onPageChange={(page) => updateFilters({ page })}
+          onEdit={handleEdit}
           onStatusChange={handleStatusChange}
           emptyState={
             <AdminEmptyState

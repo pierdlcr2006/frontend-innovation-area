@@ -1,4 +1,4 @@
-import type { ApplicationSummary, ApplicationDetail } from '@domain/entities/application';
+import type { ApplicationSummary, ApplicationDetail, ApplicationRequirements } from '@domain/entities/application';
 import type { MemberCandidate } from '@domain/entities/member-candidate';
 import type { PageResponse } from '@shared/pagination';
 import type { IApplicationRepository } from '@application/ports/IApplicationRepository';
@@ -10,6 +10,8 @@ import type {
   SubmitEditionApplicationInput,
   UpdateApplicationInput,
   MemberCandidateSearchParams,
+  ApplicationHistoryParams,
+  ApplicationRequirementsParams,
 } from '@application/dtos';
 
 export class SearchApplications {
@@ -113,5 +115,29 @@ export class GetMyEditionApplication {
   constructor(repo: IApplicationRepository) { this.repo = repo; }
   execute(editionId: string, signal?: AbortSignal): Promise<ApplicationSummary | null> {
     return this.repo.getMyEditionApplication(editionId, signal);
+  }
+}
+
+export class GetMyApplicationHistory {
+  private readonly repo: IApplicationRepository;
+  constructor(repo: IApplicationRepository) { this.repo = repo; }
+  execute(params: ApplicationHistoryParams, signal?: AbortSignal): Promise<PageResponse<ApplicationSummary>> {
+    return this.repo.getMyApplicationHistory(params, signal);
+  }
+}
+
+export class GetMyApplicationById {
+  private readonly repo: IApplicationRepository;
+  constructor(repo: IApplicationRepository) { this.repo = repo; }
+  execute(applicationId: string, signal?: AbortSignal): Promise<ApplicationDetail> {
+    return this.repo.getMyApplicationById(applicationId, signal);
+  }
+}
+
+export class GetApplicationRequirements {
+  private readonly repo: IApplicationRepository;
+  constructor(repo: IApplicationRepository) { this.repo = repo; }
+  execute(editionId: string, params: ApplicationRequirementsParams, signal?: AbortSignal): Promise<ApplicationRequirements> {
+    return this.repo.getApplicationRequirements(editionId, params, signal);
   }
 }

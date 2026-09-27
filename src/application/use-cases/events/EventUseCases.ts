@@ -10,6 +10,7 @@ import type {
   EventEditionSearchParams,
   PublicEventEditionSearchParams,
   CreateCallPayload,
+  UpdateCallPayload,
   CreateChallengePayload,
   SearchChallengesParams,
   SearchCallsParams,
@@ -93,6 +94,14 @@ export class CreateEventCall {
   constructor(repo: IEventRepository) { this.repo = repo; }
   execute(editionId: string, payload: CreateCallPayload): Promise<EventCall> {
     return this.repo.createCall(editionId, payload);
+  }
+}
+
+export class UpdateEventCall {
+  private readonly repo: IEventRepository;
+  constructor(repo: IEventRepository) { this.repo = repo; }
+  execute(editionId: string, callId: string, payload: UpdateCallPayload): Promise<EventCall> {
+    return this.repo.updateCall(editionId, callId, payload);
   }
 }
 
