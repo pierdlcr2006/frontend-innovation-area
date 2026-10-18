@@ -18,6 +18,15 @@
   --color-accent-400: #22d3ee; /* Neon Cyan */
   --color-accent-500: #06b6d4;
   --color-accent-600: #0891b2;
+
+  /* Paleta categórica de gráficos (distinguible sin depender solo del color) */
+  --chart-1: var(--color-brand-500);
+  --chart-2: var(--color-accent-500);
+  --chart-3: var(--color-info);
+  --chart-4: var(--color-success);
+  --chart-5: var(--color-warning);
+  --chart-6: var(--color-brand-400);
+  --chart-grid: var(--border-subtle);
   --color-accent-text: #1c9fe8;
 
   /* Colores de fondo oscuros */

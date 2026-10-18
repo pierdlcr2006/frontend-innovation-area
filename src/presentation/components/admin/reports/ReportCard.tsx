@@ -4,7 +4,10 @@ import { Button } from '../../ui/Button';
 import { Skeleton } from '../../ui/Skeleton';
 import type { ReportExportFormat } from '@application/dtos';
 import type { ReportSlot } from '../../../hooks/admin/useAdminReports';
-import { ReportBarChart } from './ReportBarChart';
+import { useState } from 'react';
+import { PieChart as PieIcon, BarChartHorizontal, BarChart3 as ColumnsIcon } from 'lucide-react';
+import { SegmentedTabs } from '../../ui/SegmentedTabs';
+import { ReportChart, type ReportChartKind } from './ReportChart';
 import { REPORT_TYPE_COPY } from './reportLabels';
 
 interface ReportCardProps {
@@ -20,9 +23,17 @@ const EXPORTS: { format: ReportExportFormat; label: string; icon: typeof FileTex
   { format: 'XLSX', label: 'Excel', icon: FileSpreadsheet },
 ];
 
+const DEFAULT_KIND: Record<string, ReportChartKind> = { APPLICATIONS: 'donut', PARTICIPATION: 'bars', CALLS: 'columns', AI_AGENT: 'donut' };
+const KIND_OPTIONS = [
+  { value: 'donut' as ReportChartKind, label: 'Dona', icon: <PieIcon size={15} aria-hidden="true" /> },
+  { value: 'columns' as ReportChartKind, label: 'Columnas', icon: <ColumnsIcon size={15} aria-hidden="true" /> },
+  { value: 'bars' as ReportChartKind, label: 'Barras', icon: <BarChartHorizontal size={15} aria-hidden="true" /> },
+];
+
 export function ReportCard({ type, slot, isLoading, exporting, onExport }: ReportCardProps) {
   const copy = REPORT_TYPE_COPY[type];
   const report = slot?.report;
+  const [kind, setKind] = useState<ReportChartKind>(DEFAULT_KIND[type] ?? 'donut');
   return (
     <Card className="flex flex-col border border-[var(--border-default)] p-[var(--space-5)] shadow-[var(--shadow-card)]" data-testid={`report-${type}`}>
       <header className="flex flex-wrap items-start justify-between gap-[var(--space-3)]">
@@ -30,6 +41,9 @@ export function ReportCard({ type, slot, isLoading, exporting, onExport }: Repor
           <h2 className="text-[length:var(--text-base)] font-bold text-[var(--text-primary)]">{copy.title}</h2>
           <p className="text-[length:var(--text-xs)] text-[var(--text-muted)]">Total de {copy.metric} {copy.breakdown}</p>
         </div>
+        {!isLoading && report && report.buckets.length > 0 && (
+          <SegmentedTabs<ReportChartKind> ariaLabel={`Tipo de gráfico de ${copy.title}`} value={kind} onChange={setKind} options={KIND_OPTIONS} />
+        )}
         {isLoading ? <Skeleton className="h-9 w-16" /> : (
           <p className="text-[length:var(--text-3xl)] font-black leading-none tabular-nums text-[var(--text-primary)]">{report ? report.total : '—'}</p>
         )}
@@ -44,7 +58,7 @@ export function ReportCard({ type, slot, isLoading, exporting, onExport }: Repor
             <span>{slot.error} Los demás reportes siguen disponibles.</span>
           </div>
         ) : report && report.buckets.length > 0 ? (
-          <div className="max-w-3xl"><ReportBarChart buckets={report.buckets} metric={copy.metric} /></div>
+          <ReportChart buckets={report.buckets} metric={copy.metric} kind={kind} />
         ) : (
           <div className="flex h-full min-h-[6rem] flex-col items-center justify-center gap-[var(--space-2)] text-center">
             <BarChart3 size={22} className="text-[var(--text-muted)]" aria-hidden="true" />
