@@ -437,7 +437,8 @@ export function ConvocatoriaDetailPage() {
                   </Button>
                 );
 
-                if (!myApp) {
+                // Una postulación retirada ya no cuenta como activa: si es elegible, puede postular de nuevo.
+                if (!myApp || appStatus === 'WITHDRAWN') {
                   // No eligible según GET .../requirements: se bloquea "Postular" y se
                   // explican los motivos (ya visibles también en la sección de requisitos).
                   const notEligible = requirements ? !requirements.eligible : false;
@@ -451,6 +452,11 @@ export function ConvocatoriaDetailPage() {
                         Postular
                         <Send size={18} className="transition-transform group-hover:-translate-y-1 group-hover:translate-x-1" />
                       </Button>
+                      {myApp && !notEligible && (
+                        <p className="text-center text-[length:var(--text-xs)] font-semibold text-[var(--text-muted)]">
+                          Retiraste tu postulación anterior. Puedes postular de nuevo.
+                        </p>
+                      )}
                       {notEligible && (
                         <p className="text-center text-[length:var(--text-xs)] font-semibold text-[var(--color-danger)]">
                           No cumples los requisitos para postular. Revisa la sección de requisitos.
