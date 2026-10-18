@@ -416,3 +416,47 @@ export type StreamChatInput = {
   applicationId?: string;
   campusCode?: string;
 };
+
+// ── Notificaciones (S-15) ──
+export type NotificationListParams = {
+  read?: boolean;
+  page?: number;
+  size?: number;
+};
+
+// ── Reportes (S-14) ──
+export type ReportFilterParams = {
+  from?: string;
+  to?: string;
+  campusCode?: string;
+  status?: string;
+};
+
+export type ReportExportFormat = 'PDF' | 'XLSX';
+
+export type CreateReportSchedulePayload = ReportFilterParams & {
+  type: string;
+  format: ReportExportFormat;
+  cron: string;
+  timeZone: string;
+};
+
+// ── Equipos: historial y agrupación (S-10/S-11) ──
+export type TeamTimelineParams = {
+  type?: string;
+  page?: number;
+  size?: number;
+};
+
+export type GroupingSuggestionParams = {
+  careerCode?: string;
+  areaCode?: string;
+  limit?: number;
+};
+
+// ── Líneas de innovación (S-10) ──
+export type UpdateInnovationLinePayload = {
+  name: string;
+  description: string;
+  active?: boolean;
+};

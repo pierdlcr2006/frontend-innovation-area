@@ -1,3 +1,4 @@
+import type { PublicUserProfile } from '@domain/entities/user';
 import type { PageResponse } from '@shared/pagination';
 import type { RoleSummary, UserDetail, UserSummary } from '@domain/entities/user';
 import type { IUserRepository } from '@application/ports/IUserRepository';
@@ -107,5 +108,13 @@ export class SyncUserRoles {
       updatedUser = await this.repository.assignUserRole(userId, roleCode);
     }
     return updatedUser;
+  }
+}
+
+export class GetPublicUserProfile {
+  private readonly repo: IUserRepository;
+  constructor(repo: IUserRepository) { this.repo = repo; }
+  execute(userId: string, signal?: AbortSignal): Promise<PublicUserProfile> {
+    return this.repo.getPublicProfile(userId, signal);
   }
 }

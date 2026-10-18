@@ -1,6 +1,6 @@
 import { apiRequest, getApiUrl, ApiClientError } from '@infrastructure/api/httpClient';
 import { getAccessToken } from './session';
-import type { ApplicationSummary, ApplicationDetail, ApplicationRequirements } from '@domain/entities/application';
+import type { ApplicationSummary, ApplicationDetail, ApplicationRequirements, ApplicationTeamLink } from '@domain/entities/application';
 import type { MemberCandidate } from '@domain/entities/member-candidate';
 import type { PageResponse } from '@shared/pagination';
 import type { IApplicationRepository } from '@application/ports/IApplicationRepository';
@@ -121,6 +121,17 @@ export class HttpApplicationRepository implements IApplicationRepository {
       accessToken: getAccessToken(),
       body: payload,
     });
+  }
+
+  resubmitApplication(applicationId: string): Promise<ApplicationDetail> {
+    return apiRequest<ApplicationDetail>(`${APPLICATIONS_PATH}/${applicationId}/resubmit`, { method: 'POST', accessToken: getAccessToken() });
+  }
+
+  async createApplicationTeam(applicationId: string): Promise<ApplicationTeamLink> {
+    const wire = await apiRequest<{ applicationId: string; team: { id: string; name: string } }>(
+      `${APPLICATIONS_PATH}/${applicationId}/team`, { method: 'POST', accessToken: getAccessToken() },
+    );
+    return { applicationId: wire.applicationId, teamId: wire.team.id, teamName: wire.team.name };
   }
 
   withdrawApplication(applicationId: string): Promise<ApplicationDetail> {

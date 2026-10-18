@@ -105,7 +105,7 @@ export function EditApplicationModal({ open, onOpenChange, application, isSaving
         <ModalHeader className="border-b border-[var(--border-subtle)] px-[var(--space-6)] pb-[var(--space-4)] pt-[var(--space-6)] pr-[var(--space-12)]">
           <ModalTitle className="text-[length:var(--text-2xl)] font-black text-[var(--text-primary)]">Editar postulación</ModalTitle>
           <ModalDescription className="text-[length:var(--text-sm)] font-semibold text-[var(--text-muted)]">
-            Puedes editar mientras la postulación esté en estado enviado.
+            Puedes editar mientras la postulación esté enviada u observada.
           </ModalDescription>
         </ModalHeader>
 

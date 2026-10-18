@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { format, isValid } from 'date-fns';
 import { es } from 'date-fns/locale';
-import { Calendar, Plus, PanelRight } from 'lucide-react';
+import { ClipboardCheck, Calendar, Plus, PanelRight } from 'lucide-react';
 import { Gantt, Willow } from "@svar-ui/react-gantt";
 import "@svar-ui/react-gantt/all.css";
 import type { AdminProjectStage } from '@domain';
@@ -26,6 +26,7 @@ interface AdminGanttChartProps {
   isLoading?: boolean;
   isSidebarVisible?: boolean;
   onToggleSidebar?: () => void;
+  onOpenFollowUp?: () => void;
 }
 
 // Safe Date parser — handles ISO strings, Date objects and invalid values
@@ -53,7 +54,8 @@ export function AdminGanttChart({
   onAddStageClick,
   isLoading = false,
   isSidebarVisible = true,
-  onToggleSidebar
+  onToggleSidebar,
+  onOpenFollowUp
 }: AdminGanttChartProps) {
 
   // 1. Format the project's official dates range for the header
@@ -194,6 +196,17 @@ export function AdminGanttChart({
           <div className="bg-[var(--surface-subtle)] border border-[var(--border-default)] rounded-full px-4 py-2 text-xs font-semibold text-[var(--text-secondary)] capitalize">
             {dateRangeLabel}
           </div>
+
+          {onOpenFollowUp && (
+            <button
+              type="button"
+              onClick={onOpenFollowUp}
+              className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full border border-[var(--border-default)] px-3 py-2 text-xs font-semibold text-[var(--text-secondary)] transition-colors hover:bg-[var(--surface-subtle)]"
+              title="Seguimiento de mentoría e hitos"
+            >
+              <ClipboardCheck size={15} aria-hidden="true" /> Seguimiento
+            </button>
+          )}
 
           {/* More options button */}
           <button 

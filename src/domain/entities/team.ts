@@ -18,7 +18,10 @@ export type AdminTeamSummary = {
   updatedAt?: string | null;
 };
 
-export type AdminTeamDetail = AdminTeamSummary;
+export type AdminTeamDetail = AdminTeamSummary & {
+  // El detalle del equipo incluye sus invitaciones (permite al invitado ubicar la suya).
+  invitations?: TeamInvitation[];
+};
 
 export type AdminTeamProjectLink = {
   id: string;
@@ -85,7 +88,20 @@ export type TeamActivityActor = {
 export type TeamActivity = {
   id: string;
   actor: TeamActivityActor;
+  targetUserId?: string | null;
   type: string;
   description: string;
   occurredAt: string;
+};
+
+// Estudiante sugerido para agrupar en un equipo (ordenado por afinidad).
+export type TeamGroupingCandidate = {
+  userId: string;
+  fullName: string;
+  institutionalEmail?: string | null;
+  campusCode?: string | null;
+  careerCode?: string | null;
+  areaCode?: string | null;
+  photoUrl?: string | null;
+  affinityScore: number;
 };

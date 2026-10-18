@@ -85,6 +85,12 @@ export function useMyApplications() {
   const update = useCallback((applicationId: string, input: UpdateApplicationInput) =>
     withMutation(() => container.applications.update.execute(applicationId, input)), [withMutation]);
 
+  const resubmit = useCallback((applicationId: string) =>
+    withMutation(() => container.applications.resubmit.execute(applicationId)), [withMutation]);
+
+  const createTeam = useCallback((applicationId: string) =>
+    withMutation(() => container.applications.createTeam.execute(applicationId)), [withMutation]);
+
   // Detalle propio completo (integrantes, documentos, revisiones): GET /v1/applications/me/{id}.
   const getDetail = useCallback((applicationId: string, signal?: AbortSignal): Promise<ApplicationDetail> =>
     container.applications.getMyById.execute(applicationId, signal), []);
@@ -106,6 +112,8 @@ export function useMyApplications() {
     submit,
     uploadDocument,
     update,
+    resubmit,
+    createTeam,
     getDetail,
   };
 }

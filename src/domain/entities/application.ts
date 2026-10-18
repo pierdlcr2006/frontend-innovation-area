@@ -4,6 +4,7 @@ export type ApplicationStatus =
   | 'DRAFT'
   | 'SUBMITTED'
   | 'UNDER_REVIEW'
+  | 'OBSERVED'
   | 'PRE_SELECTED'
   | 'ACCEPTED'
   | 'REJECTED'
@@ -109,4 +110,11 @@ export type ApplicationRequirements = {
   challengeSponsor?: string | null;
   innovationLineCode?: string | null;
   documentRequirements: ApplicationDocumentRequirement[];
+};
+
+// Equipo vinculado a una postulación (creado por el postulante).
+export type ApplicationTeamLink = {
+  applicationId: string;
+  teamId: string;
+  teamName: string;
 };

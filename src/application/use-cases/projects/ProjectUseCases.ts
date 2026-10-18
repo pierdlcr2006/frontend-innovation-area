@@ -1,3 +1,4 @@
+import type { MentoringFeedback, ProjectMentoring } from '@domain/entities/project';
 import type { PageResponse } from '@shared/pagination';
 import type {
   AdminProjectDetail,
@@ -70,6 +71,14 @@ export class ListProjectStages {
     return this.repo.listProjectStages(projectId, signal);
   }
 }
+export class CompleteProjectStage {
+  private readonly repo: IProjectRepository;
+  constructor(repo: IProjectRepository) { this.repo = repo; }
+  execute(projectId: string, stageId: string): Promise<void> {
+    return this.repo.completeProjectStage(projectId, stageId);
+  }
+}
+
 export class AddProjectStage {
   private readonly repo: IProjectRepository;
   constructor(repo: IProjectRepository) { this.repo = repo; }
@@ -166,5 +175,21 @@ export class RemoveProjectMember {
   constructor(repo: IProjectRepository) { this.repo = repo; }
   execute(projectId: string, userId: string): Promise<void> {
     return this.repo.removeProjectMember(projectId, userId);
+  }
+}
+
+export class GetProjectMentoring {
+  private readonly repo: IProjectRepository;
+  constructor(repo: IProjectRepository) { this.repo = repo; }
+  execute(projectId: string, signal?: AbortSignal): Promise<ProjectMentoring> {
+    return this.repo.getProjectMentoring(projectId, signal);
+  }
+}
+
+export class AddMentorFeedback {
+  private readonly repo: IProjectRepository;
+  constructor(repo: IProjectRepository) { this.repo = repo; }
+  execute(projectId: string, content: string): Promise<MentoringFeedback> {
+    return this.repo.addMentorFeedback(projectId, content);
   }
 }

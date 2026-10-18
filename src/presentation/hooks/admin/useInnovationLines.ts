@@ -3,7 +3,7 @@ import { ApiClientError } from '@shared/errors';
 import { useAuthStore } from '@infrastructure/store/useAuthStore';
 import { container } from '@infrastructure/di/container';
 import type { InnovationLine } from '@domain';
-import type { CreateInnovationLinePayload } from '@application/dtos';
+import type { CreateInnovationLinePayload, UpdateInnovationLinePayload } from '@application/dtos';
 
 type InnovationLinesState = {
   lines: InnovationLine[];
@@ -95,7 +95,24 @@ export function useInnovationLines() {
     }
   }, [accessToken]);
 
+  const updateLine = useCallback(async (lineId: string, payload: UpdateInnovationLinePayload) => {
+    setState((current) => ({ ...current, isMutating: true, error: null }));
+    try {
+      const line = await container.innovationLines.update.execute(lineId, payload);
+      setState((current) => ({
+        ...current,
+        lines: current.lines.map((item) => (item.id === lineId ? line : item)),
+        isMutating: false,
+      }));
+      return line;
+    } catch (error) {
+      setState((current) => ({ ...current, isMutating: false, error: getErrorMessage(error) }));
+      throw error instanceof Error ? error : new Error(getErrorMessage(error));
+    }
+  }, []);
+
   return {
+    updateLine,
     lines: state.lines,
     activeLines,
     isLoading: state.isLoading,

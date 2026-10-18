@@ -31,7 +31,7 @@ import { ApiClientError } from '@shared/errors';
 import { cn } from '@shared/utils';
 import { gsap } from '@infrastructure/config/gsapConfig';
 import { useGSAP } from '@gsap/react';
-import { Inbox } from 'lucide-react';
+import { Inbox, MessageSquareWarning, RotateCw, UsersRound } from 'lucide-react';
 import type { EventEditionListItem, ApplicationSummary } from '@domain';
 import type { SubmitEditionApplicationInput, UpdateApplicationInput } from '@application/dtos';
 
@@ -42,6 +42,7 @@ const APPLICATION_STATUS_LABELS: Record<string, string> = {
   DRAFT: 'Borrador',
   SUBMITTED: 'Enviada',
   UNDER_REVIEW: 'En revisión',
+  OBSERVED: 'Observada',
   PRE_SELECTED: 'Preseleccionada',
   ACCEPTED: 'Aceptada',
   REJECTED: 'Rechazada',
@@ -80,6 +81,7 @@ export function ConvocatoriaDetailPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [myApp, setMyApp] = useState<ApplicationSummary | null>(null);
   const [feedback, setFeedback] = useState<FeedbackState>(null);
+  const [observation, setObservation] = useState<string | null>(null);
 
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -99,6 +101,24 @@ export function ConvocatoriaDetailPage() {
     void loadMyApp(edition.id, controller.signal);
     return () => controller.abort();
   }, [edition, loadMyApp]);
+
+  // Una postulación observada muestra el último comentario del evaluador para que sepa qué corregir.
+  const myAppId = myApp?.id;
+  const myAppIsObserved = String(myApp?.status ?? '').toUpperCase() === 'OBSERVED';
+  useEffect(() => {
+    if (!myAppId || !myAppIsObserved) {
+      setObservation(null);
+      return undefined;
+    }
+    const controller = new AbortController();
+    container.applications.getMyById.execute(myAppId, controller.signal)
+      .then((detail) => {
+        const last = [...detail.reviews].reverse().find((r) => String(r.decision).toUpperCase() === 'OBSERVED');
+        setObservation(last?.comments ?? null);
+      })
+      .catch(() => setObservation(null));
+    return () => controller.abort();
+  }, [myAppId, myAppIsObserved]);
 
   // Si se entra por URL directa (sin estado), se resuelve la edición desde el
   // listado público (no existe endpoint público de detalle por id).
@@ -188,6 +208,35 @@ export function ConvocatoriaDetailPage() {
     } finally {
       setIsSubmitting(false);
       setIsWithdrawOpen(false);
+    }
+  };
+
+  const handleResubmit = async () => {
+    if (!edition || !myApp) return;
+    setIsSubmitting(true);
+    try {
+      await container.applications.resubmit.execute(myApp.id);
+      setFeedback({ type: 'success', message: 'Postulación reenviada. Volverá a evaluación.' });
+      await loadMyApp(edition.id);
+    } catch (error) {
+      const message = error instanceof ApiClientError && error.message ? error.message : 'No se pudo reenviar la postulación.';
+      setFeedback({ type: 'error', message });
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleCreateTeam = async () => {
+    if (!myApp) return;
+    setIsSubmitting(true);
+    try {
+      const link = await container.applications.createTeam.execute(myApp.id);
+      setFeedback({ type: 'success', message: `Equipo "${link.teamName}" listo. Tus integrantes recibieron una invitación.` });
+    } catch (error) {
+      const message = error instanceof ApiClientError && error.message ? error.message : 'No se pudo crear el equipo.';
+      setFeedback({ type: 'error', message });
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -292,7 +341,7 @@ export function ConvocatoriaDetailPage() {
                   </div>
                 ) : requirements ? (
                   <div className="flex flex-col gap-6">
-                    {!requirements.eligible && requirements.blockingReasons.length > 0 && (
+                    {!myApp && !requirements.eligible && requirements.blockingReasons.length > 0 && (
                       <div className="flex items-start gap-3 rounded-[var(--radius-lg)] border border-[var(--color-danger)]/30 bg-[var(--color-danger-bg)] p-4">
                         <ShieldAlert size={20} className="mt-0.5 shrink-0 text-[var(--color-danger)]" aria-hidden="true" />
                         <div className="flex flex-col gap-1">
@@ -370,8 +419,23 @@ export function ConvocatoriaDetailPage() {
               </div>
               {(() => {
                 const appStatus = myApp ? String(myApp.status).toUpperCase() : null;
-                // Solo SUBMITTED permite editar/retirar; cualquier otro estado bloquea.
-                const isSubmittedState = appStatus === 'SUBMITTED';
+                // Las acciones las define el backend (availableActions); si faltan, se deducen del estado.
+                const actions = myApp?.availableActions ?? (appStatus === 'SUBMITTED' ? ['EDIT', 'WITHDRAW'] : appStatus === 'OBSERVED' ? ['EDIT', 'RESUBMIT'] : []);
+                const canEdit = actions.includes('EDIT');
+                const canWithdraw = actions.includes('WITHDRAW');
+                const canResubmit = actions.includes('RESUBMIT');
+                const canCreateTeam = ['SUBMITTED', 'UNDER_REVIEW', 'OBSERVED', 'PRE_SELECTED', 'ACCEPTED'].includes(appStatus ?? '');
+                const teamButton = canCreateTeam && (
+                  <Button
+                    variant="ghost"
+                    disabled={isSubmitting}
+                    onClick={() => void handleCreateTeam()}
+                    className="h-12 w-full gap-2 rounded-2xl border border-[var(--border-default)] normal-case text-[var(--text-primary)]"
+                  >
+                    <UsersRound size={16} aria-hidden="true" />
+                    Crear equipo de la propuesta
+                  </Button>
+                );
 
                 if (!myApp) {
                   // No eligible según GET .../requirements: se bloquea "Postular" y se
@@ -396,21 +460,40 @@ export function ConvocatoriaDetailPage() {
                   );
                 }
 
-                if (isSubmittedState) {
+                if (canEdit || canResubmit) {
                   return (
                     <div className="flex flex-col gap-3">
-                      <Button onClick={() => setIsEditOpen(true)} className="group h-14 w-full gap-3 rounded-2xl">
-                        Editar postulación
-                        <Pencil size={18} className="transition-transform group-hover:rotate-12" />
-                      </Button>
-                      <Button
+                      {appStatus === 'OBSERVED' && (
+                        <div role="status" className="rounded-[var(--radius-md)] border border-[var(--color-warning)]/30 bg-[var(--color-warning-bg)] p-[var(--space-4)]" data-testid="application-observation">
+                          <p className="inline-flex items-center gap-2 text-[length:var(--text-sm)] font-bold text-[var(--text-primary)]">
+                            <MessageSquareWarning size={16} aria-hidden="true" /> Tu postulación tiene observaciones
+                          </p>
+                          <p className="mt-1 whitespace-pre-line text-[length:var(--text-sm)] text-[var(--text-secondary)]">
+                            {observation ?? 'Corrige la propuesta según los comentarios del evaluador y reenvíala.'}
+                          </p>
+                        </div>
+                      )}
+                      {canEdit && (
+                        <Button onClick={() => setIsEditOpen(true)} variant={canResubmit ? 'ghost' : 'primary'} className={cn('group w-full gap-3 rounded-2xl', canResubmit ? 'h-12 border border-[var(--border-default)] normal-case text-[var(--text-primary)]' : 'h-14')}>
+                          Editar postulación
+                          <Pencil size={18} className="transition-transform group-hover:rotate-12" />
+                        </Button>
+                      )}
+                      {canResubmit && (
+                        <Button onClick={() => void handleResubmit()} disabled={isSubmitting} className="group h-14 w-full gap-3 rounded-2xl">
+                          {isSubmitting ? 'Reenviando…' : 'Reenviar a evaluación'}
+                          <RotateCw size={18} aria-hidden="true" />
+                        </Button>
+                      )}
+                      {teamButton}
+                      {canWithdraw && <Button
                         variant="ghost"
                         onClick={() => setIsWithdrawOpen(true)}
                         className="h-12 w-full gap-2 rounded-2xl border border-[var(--color-danger)]/20 normal-case text-[var(--color-danger)] hover:bg-[var(--color-danger-bg)]"
                       >
                         <Trash2 size={16} aria-hidden="true" />
                         Retirar postulación
-                      </Button>
+                      </Button>}
                     </div>
                   );
                 }
@@ -426,6 +509,7 @@ export function ConvocatoriaDetailPage() {
                         ? 'Retiraste tu postulación para esta convocatoria.'
                         : 'Tu postulación está en evaluación; no puede editarse ni retirarse.'}
                     </p>
+                    {teamButton}
                   </div>
                 );
               })()}

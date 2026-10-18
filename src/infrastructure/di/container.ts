@@ -90,6 +90,7 @@ import {
   DeleteProject,
   ListProjectStages,
   AddProjectStage,
+  CompleteProjectStage,
   ListProjectDocuments,
   UploadProjectDocument,
   DeleteProjectDocument,
@@ -157,6 +158,22 @@ import {
   ConfirmUserImport,
 } from '@application/use-cases/users/UserImportUseCases';
 
+import { HttpNotificationRepository } from '@infrastructure/repositories/HttpNotificationRepository';
+import { HttpReportRepository } from '@infrastructure/repositories/HttpReportRepository';
+import {
+  ListNotifications, ListNotificationHistory, MarkNotificationRead, MarkAllNotificationsRead,
+  ArchiveNotification, ListNotificationPreferences, SetNotificationPreference, SubscribeToNotifications,
+} from '@application/use-cases/notifications/NotificationUseCases';
+import {
+  GetReportDashboard, GetReport, GetReportChart, ExportReport,
+  ListReportSchedules, CreateReportSchedule, DeactivateReportSchedule,
+} from '@application/use-cases/reports/ReportUseCases';
+import { GetTeamTimeline, GetTeamMemberHistory, GetTeamGroupingSuggestions, AcceptTeamInvitation, RejectTeamInvitation } from '@application/use-cases/teams/TeamUseCases';
+import { UpdateInnovationLine } from '@application/use-cases/innovation-lines/InnovationLineUseCases';
+import { GetProjectMentoring, AddMentorFeedback } from '@application/use-cases/projects/ProjectUseCases';
+import { GetPublicUserProfile } from '@application/use-cases/users/UserUseCases';
+import { ResubmitApplication, CreateApplicationTeam } from '@application/use-cases/applications/ApplicationUseCases';
+
 // ── Repositorios concretos (infraestructura) ──
 const authRepository = new HttpAuthRepository();
 const profileRepository = new HttpProfileRepository();
@@ -169,6 +186,8 @@ const eventRepository = new HttpEventRepository();
 const intelligenceRepository = new HttpIntelligenceRepository();
 const applicationRepository = new HttpApplicationRepository();
 const userImportRepository = new HttpUserImportRepository();
+const notificationRepository = new HttpNotificationRepository();
+const reportRepository = new HttpReportRepository();
 
 // ── Casos de uso (aplicación), agrupados por dominio ──
 export const container = {
@@ -195,8 +214,10 @@ export const container = {
   innovationLines: {
     list: new ListInnovationLines(innovationLineRepository),
     create: new CreateInnovationLine(innovationLineRepository),
+    update: new UpdateInnovationLine(innovationLineRepository),
   },
   users: {
+    publicProfile: new GetPublicUserProfile(userRepository),
     search: new SearchUsers(userRepository),
     getDetail: new GetUserDetail(userRepository),
     create: new CreateUser(userRepository),
@@ -223,6 +244,11 @@ export const container = {
     updateRole: new UpdateRole(accessRepository),
   },
   teams: {
+    timeline: new GetTeamTimeline(teamRepository),
+    memberHistory: new GetTeamMemberHistory(teamRepository),
+    groupingSuggestions: new GetTeamGroupingSuggestions(teamRepository),
+    acceptInvitation: new AcceptTeamInvitation(teamRepository),
+    rejectInvitation: new RejectTeamInvitation(teamRepository),
     search: new SearchTeams(teamRepository),
     getById: new GetTeam(teamRepository),
     create: new CreateTeam(teamRepository),
@@ -241,6 +267,8 @@ export const container = {
     getActivity: new GetTeamActivity(teamRepository),
   },
   projects: {
+    mentoring: new GetProjectMentoring(projectRepository),
+    addMentorFeedback: new AddMentorFeedback(projectRepository),
     search: new SearchProjects(projectRepository),
     getById: new GetProject(projectRepository),
     changeStatus: new ChangeProjectStatus(projectRepository),
@@ -249,6 +277,7 @@ export const container = {
     remove: new DeleteProject(projectRepository),
     listStages: new ListProjectStages(projectRepository),
     addStage: new AddProjectStage(projectRepository),
+    completeStage: new CompleteProjectStage(projectRepository),
     listDocuments: new ListProjectDocuments(projectRepository),
     uploadDocument: new UploadProjectDocument(projectRepository),
     deleteDocument: new DeleteProjectDocument(projectRepository),
@@ -307,6 +336,27 @@ export const container = {
     getMyHistory: new GetMyApplicationHistory(applicationRepository),
     getMyById: new GetMyApplicationById(applicationRepository),
     getRequirements: new GetApplicationRequirements(applicationRepository),
+    resubmit: new ResubmitApplication(applicationRepository),
+    createTeam: new CreateApplicationTeam(applicationRepository),
+  },
+  notifications: {
+    list: new ListNotifications(notificationRepository),
+    history: new ListNotificationHistory(notificationRepository),
+    markRead: new MarkNotificationRead(notificationRepository),
+    markAllRead: new MarkAllNotificationsRead(notificationRepository),
+    archive: new ArchiveNotification(notificationRepository),
+    preferences: new ListNotificationPreferences(notificationRepository),
+    setPreference: new SetNotificationPreference(notificationRepository),
+    subscribe: new SubscribeToNotifications(notificationRepository),
+  },
+  reports: {
+    dashboard: new GetReportDashboard(reportRepository),
+    get: new GetReport(reportRepository),
+    chart: new GetReportChart(reportRepository),
+    export: new ExportReport(reportRepository),
+    listSchedules: new ListReportSchedules(reportRepository),
+    createSchedule: new CreateReportSchedule(reportRepository),
+    deactivateSchedule: new DeactivateReportSchedule(reportRepository),
   },
 } as const;
 

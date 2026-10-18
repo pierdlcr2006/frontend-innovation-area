@@ -1,4 +1,5 @@
 import * as projectsApi from '@infrastructure/api/projectsApi';
+import { apiRequest } from '@infrastructure/api/httpClient';
 import { getAccessToken } from './session';
 import type { PageResponse } from '@shared/pagination';
 import type {
@@ -11,6 +12,8 @@ import type {
   ProjectEvaluation,
   ProjectKpi,
   ProjectTimelineEvent,
+  MentoringFeedback,
+  ProjectMentoring,
 } from '@domain/entities/project';
 import type { AdminTeamSummary } from '@domain/entities/team';
 import type {
@@ -53,6 +56,10 @@ export class HttpProjectRepository implements IProjectRepository {
   listProjectStages(projectId: string, signal?: AbortSignal): Promise<AdminProjectStage[]> {
     return projectsApi.listProjectStages(getAccessToken(), projectId, signal);
   }
+  async completeProjectStage(projectId: string, stageId: string): Promise<void> {
+    await apiRequest<unknown>(`/v1/projects/${projectId}/stages/${stageId}/complete`, { method: 'PATCH', accessToken: getAccessToken() });
+  }
+
   addProjectStage(projectId: string, payload: AddProjectStagePayload): Promise<AdminProjectStage> {
     return projectsApi.addProjectStage(getAccessToken(), projectId, payload);
   }
@@ -94,5 +101,15 @@ export class HttpProjectRepository implements IProjectRepository {
   }
   removeProjectMember(projectId: string, userId: string): Promise<void> {
     return projectsApi.removeProjectMember(getAccessToken(), projectId, userId);
+  }
+
+  getProjectMentoring(projectId: string, signal?: AbortSignal): Promise<ProjectMentoring> {
+    return apiRequest<ProjectMentoring>(`/v1/projects/${projectId}/mentoring`, { method: 'GET', accessToken: getAccessToken(), signal });
+  }
+
+  addMentorFeedback(projectId: string, content: string): Promise<MentoringFeedback> {
+    return apiRequest<MentoringFeedback>(`/v1/projects/${projectId}/mentoring/feedback`, {
+      method: 'POST', accessToken: getAccessToken(), body: { content },
+    });
   }
 }

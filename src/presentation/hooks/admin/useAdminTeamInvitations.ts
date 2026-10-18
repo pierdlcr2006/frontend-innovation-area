@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { container } from '@infrastructure/di/container';
-import type { AdminTeamSummary, PageResponse, TeamActivity, TeamInvitation, TeamInvitationCandidate, TeamInvitationRole, TeamMember } from '@domain';
+import type { AdminTeamSummary, PageResponse, TeamInvitation, TeamInvitationCandidate, TeamInvitationRole, TeamMember } from '@domain';
 import type { AdminTeamSearchParams, SearchUsersParams } from '@application/dtos';
 import { useAuthStore } from '@infrastructure/store/useAuthStore';
 
@@ -17,11 +17,6 @@ export type TeamMembersManagementState = {
 export type TeamInvitationsState = {
   team: AdminTeamSummary;
   invitations: TeamInvitation[];
-} | null;
-
-export type TeamActivityState = {
-  team: AdminTeamSummary;
-  activities: TeamActivity[];
 } | null;
 
 export function getTeamMemberUserId(member: TeamMember): string {
@@ -51,8 +46,6 @@ export function useAdminTeamInvitations() {
   const [selectedInvites, setSelectedInvites] = useState<Record<string, TeamInvitationRole>>({});
   const [teamInvitationsState, setTeamInvitationsState] = useState<TeamInvitationsState>(null);
   const [teamMembersManagementState, setTeamMembersManagementState] = useState<TeamMembersManagementState>(null);
-  const [teamActivityState, setTeamActivityState] = useState<TeamActivityState>(null);
-  const [isActivityLoading, setIsActivityLoading] = useState(false);
   const [isUsersLoading, setIsUsersLoading] = useState(false);
   const [isTeamsLoading, setIsTeamsLoading] = useState(true);
   const [isMembersManagementLoading, setIsMembersManagementLoading] = useState(false);
@@ -288,25 +281,6 @@ export function useAdminTeamInvitations() {
     }
   };
 
-  const openTeamActivityModal = async (team: AdminTeamSummary) => {
-    if (!accessToken) return;
-    setIsActivityLoading(true);
-    setTeamActivityState({ team, activities: [] });
-
-    try {
-      const response = await container.teams.getActivity.execute(team.id);
-      setTeamActivityState({ team, activities: response });
-    } catch (error) {
-      setTeamActivityState(null);
-      setFeedback({
-        type: 'error',
-        message: error instanceof Error ? error.message : 'No se pudieron cargar las actividades del team.',
-      });
-    } finally {
-      setIsActivityLoading(false);
-    }
-  };
-
   const handleCancelInvitation = async (invitation: TeamInvitation) => {
     if (!accessToken || !teamInvitationsState) return;
     const teamId = teamInvitationsState.team.id;
@@ -345,12 +319,10 @@ export function useAdminTeamInvitations() {
     selectedInvites,
     teamInvitationsState,
     teamMembersManagementState,
-    teamActivityState,
     teamFilters,
     userFilters,
     isTeamsLoading,
     isUsersLoading,
-    isActivityLoading,
     isMembersManagementLoading,
     isManageInvitationsLoading,
     isSendingBulk,
@@ -363,7 +335,6 @@ export function useAdminTeamInvitations() {
     setSelectedTeam,
     setTeamInvitationsState,
     setTeamMembersManagementState,
-    setTeamActivityState,
     // actions
     updateTeamFilter,
     updateUserFilter,
@@ -376,7 +347,6 @@ export function useAdminTeamInvitations() {
     handleUpdateMemberRole,
     handleRemoveMember,
     openTeamInvitationsModal,
-    openTeamActivityModal,
     handleCancelInvitation,
   };
 }

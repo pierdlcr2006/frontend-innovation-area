@@ -6,6 +6,7 @@ import type {
   AdminTeamProjectLink,
   AdminTeamSummary,
   TeamActivity,
+  TeamGroupingCandidate,
   TeamInvitation,
   TeamInvitationCandidate,
   TeamMember,
@@ -15,11 +16,13 @@ import type {
   AdminTeamSearchParams,
   BulkInviteTeamMembersPayload,
   CreateTeamPayload,
+  GroupingSuggestionParams,
+  TeamTimelineParams,
   SearchUsersParams,
   UpdateTeamPayload,
 } from '@application/dtos';
 
-function toQueryString(params: AdminTeamSearchParams | SearchUsersParams): string {
+function toQueryString(params: AdminTeamSearchParams | SearchUsersParams | TeamTimelineParams | GroupingSuggestionParams): string {
   const searchParams = new URLSearchParams();
   Object.entries(params).forEach(([key, value]) => {
     if (value !== undefined && value !== null && value !== '') {
@@ -160,5 +163,31 @@ export class HttpTeamRepository implements ITeamRepository {
       accessToken: getAccessToken(),
       signal,
     });
+  }
+
+  getTeamTimeline(teamId: string, params: TeamTimelineParams, signal?: AbortSignal): Promise<PageResponse<TeamActivity>> {
+    return apiRequest<PageResponse<TeamActivity>>(`/v1/teams/${teamId}/timeline${toQueryString(params)}`, {
+      method: 'GET', accessToken: getAccessToken(), signal,
+    });
+  }
+
+  getMemberHistory(teamId: string, userId: string, params: TeamTimelineParams, signal?: AbortSignal): Promise<PageResponse<TeamActivity>> {
+    return apiRequest<PageResponse<TeamActivity>>(`/v1/teams/${teamId}/members/${userId}/history${toQueryString(params)}`, {
+      method: 'GET', accessToken: getAccessToken(), signal,
+    });
+  }
+
+  getGroupingSuggestions(teamId: string, params: GroupingSuggestionParams, signal?: AbortSignal): Promise<TeamGroupingCandidate[]> {
+    return apiRequest<TeamGroupingCandidate[]>(`/v1/teams/${teamId}/grouping-suggestions${toQueryString(params)}`, {
+      method: 'GET', accessToken: getAccessToken(), signal,
+    });
+  }
+
+  acceptInvitation(invitationId: string): Promise<AdminTeamDetail> {
+    return apiRequest<AdminTeamDetail>(`/v1/teams/invitations/${invitationId}/accept`, { method: 'POST', accessToken: getAccessToken() });
+  }
+
+  rejectInvitation(invitationId: string): Promise<AdminTeamDetail> {
+    return apiRequest<AdminTeamDetail>(`/v1/teams/invitations/${invitationId}/reject`, { method: 'POST', accessToken: getAccessToken() });
   }
 }

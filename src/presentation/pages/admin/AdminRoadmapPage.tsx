@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { ProjectFollowUpModal } from '../../components/projects/ProjectFollowUpModal';
 import { useMediaQuery } from 'react-responsive';
 import { isMobile, isTablet } from 'react-device-detect';
 import { ChevronLeft, FolderKanban } from 'lucide-react';
@@ -81,6 +82,7 @@ export function AdminRoadmapPage() {
   const projects = useAdminProjects(filters);
   const [selectedProj, setSelectedProj] = useState<AdminProjectSummary | null>(null);
   const [isAddStageOpen, setIsAddStageOpen] = useState(false);
+  const [followUpId, setFollowUpId] = useState<string | null>(null);
   const [isSidebarVisible, setIsSidebarVisible] = useState(true);
   const [stageInitialData, setStageInitialData] = useState<any>(null);
   const [feedback, setFeedback] = useState<FeedbackState>(null);
@@ -254,6 +256,7 @@ export function AdminRoadmapPage() {
                 isLoading={projects.isLoadingDetail}
                 isSidebarVisible={isSidebarVisible}
                 onToggleSidebar={() => setIsSidebarVisible(!isSidebarVisible)}
+                onOpenFollowUp={() => setFollowUpId(selectedProj.id)}
               />
             )}
           </div>
@@ -289,6 +292,17 @@ export function AdminRoadmapPage() {
         )}
 
       </div>
+
+      <ProjectFollowUpModal
+        projectId={followUpId}
+        onOpenChange={(open) => {
+          if (open || !followUpId) return;
+          const id = followUpId;
+          setFollowUpId(null);
+          void projects.selectProject(id);
+        }}
+        onFeedback={(type, message) => setFeedback({ type, message })}
+      />
 
       {/* Shared AdminFormModal for adding project stage */}
       <AdminFormModal

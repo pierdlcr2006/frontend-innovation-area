@@ -4,13 +4,15 @@ import { isMobile, isTablet } from 'react-device-detect';
 import { AdminTable } from '../../components/admin/AdminTable';
 import { AdminFormModal } from '../../components/admin/AdminFormModal';
 import { AdminToolbar } from '../../components/admin/AdminToolbar';
+import { InnovationLineEditModal } from '../../components/admin/innovation/InnovationLineEditModal';
 
 type InnovationLineStatusFilter = 'all' | 'active' | 'inactive';
 import { PageWrapper } from '../../components/layout/PageWrapper';
 import { FeedbackAlert } from '../../components/ui/FeedbackAlert';
 import { useInnovationLines } from '../../hooks/admin/useInnovationLines';
 import { translateInnovationLineError } from '@shared/errorMessages';
-import type { CreateInnovationLinePayload } from '@application/dtos';
+import type { CreateInnovationLinePayload, UpdateInnovationLinePayload } from '@application/dtos';
+import type { InnovationLine } from '@domain';
 
 type FeedbackState = {
   type: 'success' | 'error';
@@ -24,6 +26,7 @@ export function AdminInnovationLinesPage() {
   const [statusFilter, setStatusFilter] = useState<InnovationLineStatusFilter>('active');
   const [feedback, setFeedback] = useState<FeedbackState>(null);
   const innovationLines = useInnovationLines();
+  const [editTarget, setEditTarget] = useState<InnovationLine | null>(null);
 
   useEffect(() => {
     if (!feedback) return undefined;
@@ -65,6 +68,18 @@ export function AdminInnovationLinesPage() {
       // Translate the API error into a user-friendly Spanish message
       setFeedback({ type: 'error', message: translateInnovationLineError(error) });
       return null;
+    }
+  };
+
+  const handleUpdateLine = async (lineId: string, payload: UpdateInnovationLinePayload) => {
+    try {
+      await innovationLines.updateLine(lineId, payload);
+      setFeedback({ type: 'success', message: 'Línea de innovación actualizada.' });
+      return true;
+    } catch (error) {
+      setEditTarget(null);
+      setFeedback({ type: 'error', message: translateInnovationLineError(error) });
+      return false;
     }
   };
 
@@ -115,6 +130,7 @@ export function AdminInnovationLinesPage() {
         items={filteredLines}
         isLoading={innovationLines.isLoading}
         isCompact={isNarrow}
+        onEdit={(line) => setEditTarget(line as InnovationLine)}
       />
       </PageWrapper>
 
@@ -124,6 +140,13 @@ export function AdminInnovationLinesPage() {
         type="innovation_line"
         isSaving={innovationLines.isMutating}
         onSubmit={handleCreateLine}
+      />
+
+      <InnovationLineEditModal
+        line={editTarget}
+        isSaving={innovationLines.isMutating}
+        onOpenChange={(open) => { if (!open) setEditTarget(null); }}
+        onSubmit={handleUpdateLine}
       />
     </>
   );

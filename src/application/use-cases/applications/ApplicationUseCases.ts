@@ -1,3 +1,4 @@
+import type { ApplicationTeamLink } from '@domain/entities/application';
 import type { ApplicationSummary, ApplicationDetail, ApplicationRequirements } from '@domain/entities/application';
 import type { MemberCandidate } from '@domain/entities/member-candidate';
 import type { PageResponse } from '@shared/pagination';
@@ -139,5 +140,21 @@ export class GetApplicationRequirements {
   constructor(repo: IApplicationRepository) { this.repo = repo; }
   execute(editionId: string, params: ApplicationRequirementsParams, signal?: AbortSignal): Promise<ApplicationRequirements> {
     return this.repo.getApplicationRequirements(editionId, params, signal);
+  }
+}
+
+export class ResubmitApplication {
+  private readonly repo: IApplicationRepository;
+  constructor(repo: IApplicationRepository) { this.repo = repo; }
+  execute(applicationId: string): Promise<ApplicationDetail> {
+    return this.repo.resubmitApplication(applicationId);
+  }
+}
+
+export class CreateApplicationTeam {
+  private readonly repo: IApplicationRepository;
+  constructor(repo: IApplicationRepository) { this.repo = repo; }
+  execute(applicationId: string): Promise<ApplicationTeamLink> {
+    return this.repo.createApplicationTeam(applicationId);
   }
 }

@@ -25,6 +25,7 @@ interface ApplicationReviewModalProps {
 // ACCEPTED/REJECTED).
 const DECISION_OPTIONS = [
   { value: 'UNDER_REVIEW', label: 'Marcar en revisión' },
+  { value: 'OBSERVED', label: 'Observar (pedir correcciones)' },
   { value: 'PRE_SELECTED', label: 'Preseleccionar' },
   { value: 'ACCEPTED', label: 'Aceptar' },
   { value: 'REJECTED', label: 'Rechazar' },
@@ -44,11 +45,14 @@ export function ApplicationReviewModal({ open, onOpenChange, application, isSavi
   }, [open]);
 
   const decisionError = submitted && !decision ? 'Selecciona una decisión.' : '';
+  // Observar exige explicar qué corregir: el postulante lo lee para reenviar.
+  const needsComments = decision === 'OBSERVED';
+  const commentsError = submitted && needsComments && !comments.trim() ? 'Indica qué debe corregir el postulante.' : '';
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
     setSubmitted(true);
-    if (!decision) return;
+    if (!decision || (needsComments && !comments.trim())) return;
 
     const input: ReviewApplicationInput = {
       decision,
@@ -89,15 +93,18 @@ export function ApplicationReviewModal({ open, onOpenChange, application, isSavi
 
             <div>
               <label className="ml-1 text-xs font-black uppercase tracking-[var(--tracking-label)] text-[var(--text-primary)]">
-                Comentarios
+                Comentarios{needsComments ? ' (obligatorio)' : ''}
               </label>
               <textarea
                 value={comments}
                 onChange={(e) => setComments(e.target.value)}
                 rows={4}
-                placeholder="Observaciones de la revisión (opcional)"
+                maxLength={2000}
+                aria-invalid={Boolean(commentsError)}
+                placeholder={needsComments ? 'Describe qué debe corregir el postulante antes de reenviar' : 'Observaciones de la revisión (opcional)'}
                 className="mt-1.5 w-full resize-none rounded-[var(--radius-md)] border border-[var(--border-default)] bg-[var(--surface-base)] px-[var(--space-3)] py-[var(--space-2)] text-[length:var(--text-sm)] text-[var(--text-primary)] shadow-[var(--shadow-xs)] outline-none transition-colors placeholder:text-[var(--text-muted)] focus:border-[var(--color-accent-500)] focus:ring-2 focus:ring-[var(--color-accent-500)]/15"
               />
+              {commentsError && <p className="ml-1 mt-1 text-[length:var(--text-xs)] font-bold text-[var(--color-danger)]">{commentsError}</p>}
             </div>
           </div>
 

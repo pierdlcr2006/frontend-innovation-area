@@ -1,7 +1,7 @@
 import { apiRequest } from '@infrastructure/api/httpClient';
 import { getAccessToken } from './session';
 import type { PageResponse } from '@shared/pagination';
-import type { RoleSummary, UserDetail, UserSummary } from '@domain/entities/user';
+import type { PublicUserProfile, RoleSummary, UserDetail, UserSummary } from '@domain/entities/user';
 import type { IUserRepository } from '@application/ports/IUserRepository';
 import type { CreateUserPayload, SearchUsersParams, UpdateUserPayload } from '@application/dtos';
 import type { UserStatus } from '@domain/value-objects/identity';
@@ -24,6 +24,10 @@ export class HttpUserRepository implements IUserRepository {
       accessToken: getAccessToken(),
       signal,
     });
+  }
+
+  getPublicProfile(userId: string, signal?: AbortSignal): Promise<PublicUserProfile> {
+    return apiRequest<PublicUserProfile>(`/v1/users/${userId}/profile`, { method: 'GET', accessToken: getAccessToken(), signal });
   }
 
   getUserById(userId: string): Promise<UserDetail> {

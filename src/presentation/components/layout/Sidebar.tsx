@@ -1,6 +1,6 @@
 import { type HTMLAttributes, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import {
+import { BarChart3,
   Home,
   FolderKanban,
   Megaphone,
@@ -327,6 +327,14 @@ export function Sidebar({ className, forceOpen = false, onItemClick, ...props }:
               onClick={onItemClick}
             />
             <NavItem
+              to="/admin/reports"
+              icon={<BarChart3 size={20} />}
+              label="Reportes"
+              active={location.pathname.startsWith('/admin/reports')}
+              isExpanded={isExpanded}
+              onClick={onItemClick}
+            />
+            <NavItem
               to="/admin/access"
               icon={<KeyRound size={20} />}
               label="Matriz de permisos"
@@ -470,6 +478,7 @@ export function Sidebar({ className, forceOpen = false, onItemClick, ...props }:
           {/* Sub-options directly under Mi Equipo */}
           <div style={{ maxHeight: (isExpanded && isEquipoOpen) ? 200 : 0, overflow: 'hidden', transition: 'max-height 300ms ease' }}>
             <div className="ml-5.5 pl-4 pt-1 pb-2 space-y-0.5 relative border-l border-[var(--border-default)]">
+              <TeamSubItem to="/my-teams"     label="Mis equipos"         active={location.pathname === '/my-teams'}     onClick={onItemClick} />
               <TeamSubItem to="/team/chat"    label="Comunicación"        active={location.pathname === '/team/chat'}    onClick={onItemClick} />
               <TeamSubItem to="/team/files"   label="Archivos del equipo" active={location.pathname === '/team/files'}   onClick={onItemClick} />
             </div>

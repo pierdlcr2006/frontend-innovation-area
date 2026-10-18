@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { CalendarDays, ChevronLeft, ChevronRight, Eye, Inbox, FileText, Trash2, Users } from 'lucide-react';
+import { CalendarDays, ChevronLeft, ChevronRight, Eye, Inbox, FileText, RotateCw, Trash2, Users } from 'lucide-react';
 import { PageWrapper } from '../../components/layout/PageWrapper';
 import { AdminToolbar } from '../../components/admin/AdminToolbar';
 import { AdminEmptyState } from '../../components/admin/AdminEmptyState';
@@ -74,6 +74,16 @@ export function MyApplicationsPage() {
       setFeedback({ type: 'error', message });
     } finally {
       setWithdrawTarget(null);
+    }
+  };
+
+  const handleResubmit = async (app: ApplicationSummary) => {
+    try {
+      await apps.resubmit(app.id);
+      setFeedback({ type: 'success', message: `"${app.title}" fue reenviada a evaluación.` });
+    } catch (error) {
+      const message = error instanceof ApiClientError && error.message ? error.message : 'No se pudo reenviar la postulación.';
+      setFeedback({ type: 'error', message });
     }
   };
 
@@ -160,6 +170,18 @@ export function MyApplicationsPage() {
                   >
                     <Eye size={14} aria-hidden="true" /> Ver detalle
                   </Button>
+                  {(app.availableActions ?? []).includes('RESUBMIT') && (
+                    <Button
+                      type="button"
+                      variant="navy"
+                      size="sm"
+                      disabled={apps.isMutating}
+                      onClick={() => void handleResubmit(app)}
+                      className="min-h-10 gap-1.5 rounded-full px-[var(--space-3)] normal-case"
+                    >
+                      <RotateCw size={14} aria-hidden="true" /> Reenviar
+                    </Button>
+                  )}
                   {(app.availableActions ?? []).includes('WITHDRAW') && (
                     <Button
                       type="button"

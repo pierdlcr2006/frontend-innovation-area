@@ -9,6 +9,8 @@ import type {
   ProjectKpi,
   ProjectTimelineEvent,
   ProjectDocument,
+  MentoringFeedback,
+  ProjectMentoring,
 } from '@domain/entities/project';
 import type { AdminTeamSummary } from '@domain/entities/team';
 import type { AddMemberPayload, AdminProjectSearchParams, CreateProjectPayload, UpdateProjectPayload } from '@application/dtos';
@@ -28,6 +30,7 @@ export interface IProjectRepository {
   deleteProject(projectId: string): Promise<void>;
   listProjectStages(projectId: string, signal?: AbortSignal): Promise<AdminProjectStage[]>;
   addProjectStage(projectId: string, payload: AddProjectStagePayload): Promise<AdminProjectStage>;
+  completeProjectStage(projectId: string, stageId: string): Promise<void>;
   listProjectDocuments(projectId: string, signal?: AbortSignal): Promise<ProjectDocument[]>;
   uploadProjectDocumentFile(projectId: string, file: File, documentType: string): Promise<ProjectDocument>;
   deleteProjectDocument(projectId: string, documentId: string): Promise<void>;
@@ -41,4 +44,6 @@ export interface IProjectRepository {
   assignProjectMentor(projectId: string, mentorUserId: string): Promise<AdminProjectDetail>;
   addProjectMember(projectId: string, payload: AddMemberPayload): Promise<AdminProjectMember>;
   removeProjectMember(projectId: string, userId: string): Promise<void>;
+  getProjectMentoring(projectId: string, signal?: AbortSignal): Promise<ProjectMentoring>;
+  addMentorFeedback(projectId: string, content: string): Promise<MentoringFeedback>;
 }

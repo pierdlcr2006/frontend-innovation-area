@@ -107,3 +107,30 @@ export type InnovationLine = {
   description?: string | null;
   active: boolean;
 };
+
+// ── Seguimiento de mentoría (S-13) ──
+export type MentoringFeedback = {
+  id: string;
+  authorId: string;
+  content: string;
+  kind: 'GENERAL' | 'MENTOR_FEEDBACK' | string;
+  createdAt: string;
+};
+
+export type MentoringMember = {
+  id: string;
+  userId: string;
+  role: string;
+  active: boolean;
+  joinedAt: string;
+};
+
+export type ProjectMentoring = {
+  projectId: string;
+  projectName: string;
+  status: string;
+  mentors: MentoringMember[];
+  stages: AdminProjectStage[];
+  feedback: MentoringFeedback[];
+  updatedAt?: string | null;
+};

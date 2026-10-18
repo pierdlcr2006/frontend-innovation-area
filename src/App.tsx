@@ -28,6 +28,7 @@ import { AdminEventEditionCallsPage } from './presentation/pages/admin/AdminEven
 import { AdminEventEditionChallengesPage } from './presentation/pages/admin/AdminEventEditionChallengesPage.tsx';
 import { AdminEventEditionDetailPage } from './presentation/pages/admin/AdminEventEditionDetailPage.tsx';
 import { AdminApplicationsPage } from './presentation/pages/admin/AdminApplicationsPage.tsx';
+import { AdminReportsPage } from './presentation/pages/admin/AdminReportsPage.tsx';
 import { AdminCallsPage } from './presentation/pages/admin/AdminCallsPage.tsx';
 import { AdminCallFormPage } from './presentation/pages/admin/AdminCallFormPage.tsx';
 import { AdminChallengesPage } from './presentation/pages/admin/AdminChallengesPage.tsx';
@@ -41,6 +42,7 @@ import { ConvocatoriaDetailPage } from './presentation/pages/participant/Convoca
 import { ConvocatoriasPage } from './presentation/pages/participant/ConvocatoriasPage.tsx';
 import { MyApplicationsPage } from './presentation/pages/participant/MyApplicationsPage.tsx';
 import { TeamMembersPage } from './presentation/pages/participant/TeamMembersPage.tsx';
+import { MyTeamsPage } from './presentation/pages/participant/MyTeamsPage.tsx';
 import { TeamChatPage } from './presentation/pages/participant/TeamChatPage.tsx';
 import { TeamFilesPage } from './presentation/pages/participant/TeamFilesPage.tsx';
 import { BitacoraPage } from './presentation/pages/participant/BitacoraPage.tsx';
@@ -51,6 +53,7 @@ import { PropuestasPage } from './presentation/pages/participant/PropuestasPage.
 import { CronogramaPage } from './presentation/pages/participant/CronogramaPage.tsx';
 import { TrayectoriaPage } from './presentation/pages/participant/TrayectoriaPage.tsx';
 import { UserProfilePage } from './presentation/pages/profile/UserProfilePage.tsx';
+import { NotificationsPage } from './presentation/pages/notifications/NotificationsPage.tsx';
 import { NotFoundPage } from './presentation/pages/NotFoundPage.tsx';
 
 /**
@@ -107,6 +110,7 @@ function App() {
               <Route path="/admin/challenges" element={<RoleGuard allowedProfiles={['admin']}><AdminChallengesPage /></RoleGuard>} />
               <Route path="/admin/challenges/new" element={<RoleGuard allowedProfiles={['admin']}><AdminChallengeFormPage /></RoleGuard>} />
               <Route path="/admin/postulaciones" element={<RoleGuard allowedProfiles={['admin']}><AdminApplicationsPage /></RoleGuard>} />
+              <Route path="/admin/reports" element={<RoleGuard allowedProfiles={['admin']}><AdminReportsPage /></RoleGuard>} />
               <Route path="/plan/cronograma" element={<RoleGuard allowedProfiles={['participant']}><CronogramaPage /></RoleGuard>} />
               <Route path="/plan/propuestas" element={<RoleGuard allowedProfiles={['participant']}><PropuestasPage /></RoleGuard>} />
               <Route path="/trayectoria" element={<RoleGuard allowedProfiles={['participant']}><TrayectoriaPage /></RoleGuard>} />
@@ -117,6 +121,7 @@ function App() {
               <Route path="/convocatorias/:id" element={<RoleGuard allowedProfiles={['participant']}><ConvocatoriaDetailPage /></RoleGuard>} />
               <Route path="/postulaciones" element={<RoleGuard allowedProfiles={['participant']}><MyApplicationsPage /></RoleGuard>} />
               <Route path="/team/members" element={<RoleGuard allowedProfiles={['participant']}><TeamMembersPage /></RoleGuard>} />
+              <Route path="/my-teams" element={<RoleGuard allowedProfiles={['participant']}><MyTeamsPage /></RoleGuard>} />
               <Route path="/team/chat" element={<RoleGuard allowedProfiles={['participant']}><TeamChatPage /></RoleGuard>} />
               <Route path="/team/files" element={<RoleGuard allowedProfiles={['participant']}><TeamFilesPage /></RoleGuard>} />
               <Route path="/seguimiento/bitacora" element={<RoleGuard allowedProfiles={['participant']}><BitacoraPage /></RoleGuard>} />
@@ -124,6 +129,7 @@ function App() {
               <Route path="/asesor/chat" element={<RoleGuard allowedProfiles={['participant']}><AsesorChatPage /></RoleGuard>} />
               <Route path="/asesor/sesiones" element={<RoleGuard allowedProfiles={['participant']}><AsesorSessionsPage /></RoleGuard>} />
               <Route path="/profile" element={<UserProfilePage />} />
+              <Route path="/notifications" element={<NotificationsPage />} />
             </Route>
           </Route>
 

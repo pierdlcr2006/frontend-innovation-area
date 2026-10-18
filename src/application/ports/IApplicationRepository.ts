@@ -1,4 +1,4 @@
-import type { ApplicationSummary, ApplicationDetail, ApplicationRequirements } from '@domain/entities/application';
+import type { ApplicationSummary, ApplicationDetail, ApplicationRequirements, ApplicationTeamLink } from '@domain/entities/application';
 import type { MemberCandidate } from '@domain/entities/member-candidate';
 import type { PageResponse } from '@shared/pagination';
 import type {
@@ -30,6 +30,10 @@ export interface IApplicationRepository {
   submitApplication(applicationId: string): Promise<ApplicationDetail>;
   uploadApplicationDocument(applicationId: string, input: UploadApplicationDocumentInput): Promise<ApplicationDetail>;
   updateApplication(applicationId: string, input: UpdateApplicationInput): Promise<ApplicationDetail>;
+  // Reenvía una postulación OBSERVED (vuelve a SUBMITTED).
+  resubmitApplication(applicationId: string): Promise<ApplicationDetail>;
+  // Crea (o recupera) el equipo vinculado a la postulación; devuelve su id.
+  createApplicationTeam(applicationId: string): Promise<ApplicationTeamLink>;
   // ── Postular a una edición ──
   submitPitchOpenCall(editionId: string, input: SubmitEditionApplicationInput): Promise<ApplicationDetail>;
   submitInnovationChallenge(editionId: string, input: SubmitEditionApplicationInput): Promise<ApplicationDetail>;

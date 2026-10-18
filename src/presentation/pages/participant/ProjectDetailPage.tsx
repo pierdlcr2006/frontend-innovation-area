@@ -1,5 +1,6 @@
 import { useRef } from 'react';
-import { useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
+import { useState } from 'react';
 
 import { PageWrapper } from '../../components/layout/PageWrapper.tsx';
 import { ProjectHero } from '../../components/projects/ProjectHero.tsx';
@@ -8,6 +9,8 @@ import { TodoCard } from '../../components/projects/TodoCard.tsx';
 import { MentorMessagesCard } from '../../components/projects/MentorMessagesCard.tsx';
 import { TeamMembersCard } from '../../components/projects/TeamMembersCard.tsx';
 import { Card } from '../../components/ui/Card.tsx';
+import { ProjectFollowUpModal } from '../../components/projects/ProjectFollowUpModal.tsx';
+import { FeedbackAlert } from '../../components/ui/FeedbackAlert.tsx';
 import { gsap } from '@infrastructure/config/gsapConfig';
 import { useGSAP } from '@gsap/react';
 import { MOCK_PROJECTS_DETAIL } from '@presentation/mocks/mockData';
@@ -18,6 +21,8 @@ export function ProjectDetailPage() {
   const { id } = useParams<{ id: string }>();
   const projectDetail = id ? MOCK_PROJECTS_DETAIL[id] ?? null : null;
   const containerRef = useRef<HTMLDivElement>(null);
+  const navigate = useNavigate();
+  const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
 
   useGSAP(() => {
     const tl = gsap.timeline();
@@ -46,7 +51,15 @@ export function ProjectDetailPage() {
       ]}
       className="pb-20"
     >
-      {!projectDetail && <ProjectDetailState message="Proyecto no disponible." />}
+      {feedback && <FeedbackAlert type={feedback.type} message={feedback.message} onDismiss={() => setFeedback(null)} />}
+      {!projectDetail && id && (
+        <ProjectFollowUpModal
+          projectId={id}
+          onOpenChange={(open) => { if (!open) navigate('/projects'); }}
+          onFeedback={(type, message) => setFeedback({ type, message })}
+        />
+      )}
+      {!projectDetail && !id && <ProjectDetailState message="Proyecto no disponible." />}
       {projectDetail && (
         <div ref={containerRef}>
 

@@ -738,7 +738,14 @@ export function AdminTable({
             header: 'Estado',
             headerClassName: 'text-right',
             cellClassName: 'flex justify-end',
-            render: (line) => <InnovationLineStatusBadge active={line.active} />,
+            render: (line) => (
+              <div className="flex items-center justify-end gap-[var(--space-2)]">
+                <InnovationLineStatusBadge active={line.active} />
+                {onEdit && (
+                  <AdminRowActions actions={[{ key: 'edit', label: 'Editar línea', icon: <Pencil size={16} aria-hidden="true" />, onClick: () => onEdit(line) }]} />
+                )}
+              </div>
+            ),
           },
         ];
 
@@ -1088,7 +1095,7 @@ export function AdminTable({
       case 'projects':
         return '2fr 1fr 130px 120px 120px 210px';
       case 'innovation_lines':
-        return '140px minmax(180px,1fr) minmax(220px,1.5fr) 110px';
+        return '140px minmax(180px,1fr) minmax(220px,1.5fr) 170px';
       case 'events':
         return 'minmax(230px,0.9fr) minmax(190px,1.1fr) minmax(240px,1.8fr) 110px 90px';
       case 'roles':
@@ -1329,6 +1336,9 @@ export function AdminTable({
             <p className="text-[length:var(--text-xs)] leading-relaxed text-[var(--text-secondary)] border-t border-[var(--border-subtle)] pt-[var(--space-3)]">
               {item.description}
             </p>
+          )}
+          {onEdit && (
+            <AdminRowActions showLabels align="end" actions={[{ key: 'edit', label: 'Editar', icon: <Pencil size={14} aria-hidden="true" />, onClick: () => onEdit(item) }]} />
           )}
         </Card>
       );

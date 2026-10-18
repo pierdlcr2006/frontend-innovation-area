@@ -1,6 +1,7 @@
-import { type ReactNode } from 'react';
+import { type ReactNode, useState } from 'react';
+import { TeamTimelineModal } from '../teams/TeamTimelineModal';
 import { FileSearch, Inbox, Mail, Search, Send, Trash2, Users } from 'lucide-react';
-import type { TeamInvitation, TeamInvitationCandidate, TeamInvitationRole } from '@domain';
+import type { AdminTeamSummary, TeamInvitation, TeamInvitationCandidate, TeamInvitationRole } from '@domain';
 import {
   getTeamMemberUserId,
   useAdminTeamInvitations,
@@ -116,19 +117,6 @@ function formatDate(value?: string | null): string {
   }).format(date);
 }
 
-function formatDateTime(value?: string | null): string {
-  if (!value) return 'Sin fecha';
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return 'Sin fecha';
-  return new Intl.DateTimeFormat('es-PE', {
-    day: '2-digit',
-    month: 'short',
-    year: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-  }).format(date);
-}
-
 export function AdminTeamInvitationsBoard() {
   const {
     teams,
@@ -140,12 +128,10 @@ export function AdminTeamInvitationsBoard() {
     selectedInvites,
     teamInvitationsState,
     teamMembersManagementState,
-    teamActivityState,
     teamFilters,
     userFilters,
     isTeamsLoading,
     isUsersLoading,
-    isActivityLoading,
     isMembersManagementLoading,
     isManageInvitationsLoading,
     isSendingBulk,
@@ -157,7 +143,6 @@ export function AdminTeamInvitationsBoard() {
     setSelectedTeam,
     setTeamInvitationsState,
     setTeamMembersManagementState,
-    setTeamActivityState,
     updateTeamFilter,
     updateUserFilter,
     openInviteModal,
@@ -169,9 +154,9 @@ export function AdminTeamInvitationsBoard() {
     handleUpdateMemberRole,
     handleRemoveMember,
     openTeamInvitationsModal,
-    openTeamActivityModal,
     handleCancelInvitation,
   } = useAdminTeamInvitations();
+  const [timelineTeam, setTimelineTeam] = useState<AdminTeamSummary | null>(null);
 
   return (
     <div className="flex flex-col gap-[var(--space-5)]">
@@ -298,7 +283,7 @@ export function AdminTeamInvitationsBoard() {
                     type="button"
                     variant="ghost"
                     size="sm"
-                    onClick={() => void openTeamActivityModal(team)}
+                    onClick={() => setTimelineTeam(team)}
                     aria-label={`Actividades de ${team.name}`}
                     className="min-h-11 min-w-11 rounded-full border border-[var(--border-default)] bg-[var(--surface-base)] px-0 text-[var(--text-primary)] shadow-[var(--shadow-xs)]"
                   >
@@ -613,39 +598,7 @@ export function AdminTeamInvitationsBoard() {
         </ModalContent>
       </Modal>
 
-      <Modal open={Boolean(teamActivityState)} onOpenChange={(open) => !open && setTeamActivityState(null)}>
-        <ModalContent className="max-w-[780px] p-0">
-          <ModalHeader data-modal-step className="border-b border-[var(--border-subtle)] px-[var(--space-6)] pb-[var(--space-4)] pt-[var(--space-6)] pr-[var(--space-12)]">
-            <ModalTitle className="text-[length:var(--text-2xl)] font-black text-[var(--text-primary)]">
-              Actividades de equipo
-            </ModalTitle>
-            <ModalDescription className="text-[length:var(--text-sm)] font-semibold text-[var(--text-muted)]">
-              Listado de actividades del equipo {teamActivityState?.team.name ?? ''}.
-            </ModalDescription>
-          </ModalHeader>
-
-          <div data-modal-step className="max-h-[70vh] overflow-y-auto px-[var(--space-6)] py-[var(--space-5)]">
-            <DetailList
-              title="Actividades recientes"
-              emptyTitle="Sin actividades"
-              emptyDescription="Este team aun no tiene actividades registradas."
-              isLoading={isActivityLoading}
-              items={teamActivityState?.activities ?? []}
-              renderItem={(activity) => (
-                <DetailRow
-                  key={activity.id}
-                  title={activity.description}
-                  subtitle={`Por: ${activity.actor.fullName} (${activity.actor.institutionalEmail})`}
-                  badges={[
-                    <Badge key="type" variant="role" size="sm" appearance="soft">{activity.type}</Badge>,
-                    <Badge key="date" variant="neutral" size="sm" appearance="soft">{formatDateTime(activity.occurredAt)}</Badge>,
-                  ]}
-                />
-              )}
-            />
-          </div>
-        </ModalContent>
-      </Modal>
+      <TeamTimelineModal team={timelineTeam} onOpenChange={(open) => !open && setTimelineTeam(null)} />
 
     </div>
   );

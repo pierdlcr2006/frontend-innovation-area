@@ -80,3 +80,16 @@ export type UserProfile = {
   userType: UserType;
   status: 'ACTIVE' | 'DISABLED';
 };
+
+// Perfil público de otro usuario (sin datos sensibles).
+export type PublicUserProfile = {
+  id: string;
+  firstName: string;
+  lastName: string;
+  fullName: string;
+  photoUrl?: string | null;
+  campusCode?: string | null;
+  careerCode?: string | null;
+  areaCode?: string | null;
+  userType?: string | null;
+};

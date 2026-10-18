@@ -4,6 +4,7 @@ import type {
   AdminTeamProjectLink,
   AdminTeamSummary,
   TeamActivity,
+  TeamGroupingCandidate,
   TeamInvitation,
   TeamInvitationCandidate,
   TeamMember,
@@ -11,6 +12,8 @@ import type {
 import type {
   AdminTeamSearchParams,
   BulkInviteTeamMembersPayload,
+  GroupingSuggestionParams,
+  TeamTimelineParams,
   CreateTeamPayload,
   SearchUsersParams,
   UpdateTeamPayload,
@@ -37,4 +40,9 @@ export interface ITeamRepository {
   inviteTeamMembersBulk(teamId: string, payload: BulkInviteTeamMembersPayload): Promise<AdminTeamDetail>;
   cancelTeamInvitation(teamId: string, invitationId: string): Promise<AdminTeamDetail>;
   getTeamActivity(teamId: string, signal?: AbortSignal): Promise<TeamActivity[]>;
+  getTeamTimeline(teamId: string, params: TeamTimelineParams, signal?: AbortSignal): Promise<PageResponse<TeamActivity>>;
+  getMemberHistory(teamId: string, userId: string, params: TeamTimelineParams, signal?: AbortSignal): Promise<PageResponse<TeamActivity>>;
+  getGroupingSuggestions(teamId: string, params: GroupingSuggestionParams, signal?: AbortSignal): Promise<TeamGroupingCandidate[]>;
+  acceptInvitation(invitationId: string): Promise<AdminTeamDetail>;
+  rejectInvitation(invitationId: string): Promise<AdminTeamDetail>;
 }

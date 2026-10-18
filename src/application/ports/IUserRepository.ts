@@ -6,6 +6,7 @@ import type {
   RoleSummary,
   UserDetail,
   UserSummary,
+  PublicUserProfile,
 } from '@domain/entities/user';
 import type { UserStatus } from '@domain/value-objects/identity';
 import type { CreateRolePayload, CreateUserPayload, SearchUsersParams, UpdateRolePayload, UpdateUserPayload } from '@application/dtos';
@@ -13,6 +14,8 @@ import type { CreateRolePayload, CreateUserPayload, SearchUsersParams, UpdateRol
 export interface IUserRepository {
   searchUsers(params: SearchUsersParams, signal?: AbortSignal): Promise<PageResponse<UserSummary>>;
   getUserById(userId: string): Promise<UserDetail>;
+  // Perfil público de otro miembro (S-13).
+  getPublicProfile(userId: string, signal?: AbortSignal): Promise<PublicUserProfile>;
   createUser(payload: CreateUserPayload): Promise<UserDetail>;
   updateUser(userId: string, payload: UpdateUserPayload): Promise<UserDetail>;
   changeUserStatus(userId: string, status: UserStatus): Promise<UserDetail>;

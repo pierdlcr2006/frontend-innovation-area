@@ -7,6 +7,7 @@ export type {
   UserSummary,
   UserDetail,
   UserProfile,
+  PublicUserProfile,
 } from './user';
 
 export type {
@@ -30,6 +31,9 @@ export type {
   ProjectTimelineEvent,
   ProjectKpi,
   InnovationLine,
+  MentoringFeedback,
+  MentoringMember,
+  ProjectMentoring,
 } from './project';
 
 export type {
@@ -42,6 +46,7 @@ export type {
   ApplicationDetail,
   ApplicationDocumentRequirement,
   ApplicationRequirements,
+  ApplicationTeamLink,
 } from './application';
 
 export type { MemberCandidate } from './member-candidate';
@@ -56,6 +61,7 @@ export type {
   TeamMember,
   TeamActivityActor,
   TeamActivity,
+  TeamGroupingCandidate,
 } from './team';
 
 export type {
@@ -88,3 +94,20 @@ export type {
   KanbanList,
   KanbanBoard,
 } from './kanban';
+
+export type {
+  NotificationEventType,
+  AppNotification,
+  NotificationPage,
+  NotificationPreference,
+} from './notification';
+
+export type {
+  ReportType,
+  ReportFilter,
+  ReportBucket,
+  Report,
+  ReportChart,
+  ReportSchedule,
+  ReportFile,
+} from './report';

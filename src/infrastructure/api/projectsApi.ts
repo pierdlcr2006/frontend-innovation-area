@@ -378,7 +378,7 @@ export function assignProjectMentor(
   return apiRequest<AdminProjectDetail>(`/v1/projects/${projectId}/mentor`, {
     method: 'PUT',
     accessToken,
-    body: { mentorUserId },
+    body: { mentorId: mentorUserId },
   });
 }
 

@@ -1,3 +1,5 @@
+import type { TeamActivity as TimelineActivity, TeamGroupingCandidate, AdminTeamDetail as RespondedTeam } from '@domain/entities/team';
+import type { GroupingSuggestionParams, TeamTimelineParams } from '@application/dtos';
 import type { PageResponse } from '@shared/pagination';
 import type {
   AdminTeamDetail,
@@ -142,5 +144,45 @@ export class GetTeamActivity {
   constructor(repo: ITeamRepository) { this.repo = repo; }
   execute(teamId: string, signal?: AbortSignal): Promise<TeamActivity[]> {
     return this.repo.getTeamActivity(teamId, signal);
+  }
+}
+
+export class GetTeamTimeline {
+  private readonly repo: ITeamRepository;
+  constructor(repo: ITeamRepository) { this.repo = repo; }
+  execute(teamId: string, params: TeamTimelineParams, signal?: AbortSignal): Promise<PageResponse<TimelineActivity>> {
+    return this.repo.getTeamTimeline(teamId, params, signal);
+  }
+}
+
+export class GetTeamMemberHistory {
+  private readonly repo: ITeamRepository;
+  constructor(repo: ITeamRepository) { this.repo = repo; }
+  execute(teamId: string, userId: string, params: TeamTimelineParams, signal?: AbortSignal): Promise<PageResponse<TimelineActivity>> {
+    return this.repo.getMemberHistory(teamId, userId, params, signal);
+  }
+}
+
+export class GetTeamGroupingSuggestions {
+  private readonly repo: ITeamRepository;
+  constructor(repo: ITeamRepository) { this.repo = repo; }
+  execute(teamId: string, params: GroupingSuggestionParams, signal?: AbortSignal): Promise<TeamGroupingCandidate[]> {
+    return this.repo.getGroupingSuggestions(teamId, params, signal);
+  }
+}
+
+export class AcceptTeamInvitation {
+  private readonly repo: ITeamRepository;
+  constructor(repo: ITeamRepository) { this.repo = repo; }
+  execute(invitationId: string): Promise<RespondedTeam> {
+    return this.repo.acceptInvitation(invitationId);
+  }
+}
+
+export class RejectTeamInvitation {
+  private readonly repo: ITeamRepository;
+  constructor(repo: ITeamRepository) { this.repo = repo; }
+  execute(invitationId: string): Promise<RespondedTeam> {
+    return this.repo.rejectInvitation(invitationId);
   }
 }
