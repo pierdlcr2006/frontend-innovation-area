@@ -32,7 +32,7 @@ export function SegmentedTabs<T extends string>({ value, options, onChange, aria
     <div
       role="tablist"
       aria-label={ariaLabel}
-      className={cn('inline-flex max-w-full gap-1 overflow-x-auto rounded-[var(--radius-lg)] bg-[var(--surface-subtle)] p-1', className)}
+      className={cn('inline-flex max-w-full gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden rounded-[var(--radius-lg)] bg-[var(--surface-subtle)] p-1', className)}
     >
       {options.map((option, index) => {
         const selected = option.value === value;

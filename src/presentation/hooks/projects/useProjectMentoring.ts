@@ -13,43 +13,38 @@ function errorText(error: unknown, fallback: string): string {
 export function useProjectMentoring(projectId: string | null) {
   const userId = useAuthStore((state) => state.session?.user.id ?? null);
   const [data, setData] = useState<ProjectMentoring | null>(null);
-  const [isLoading, setIsLoading] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  const load = useCallback(async (id: string, signal?: AbortSignal) => {
-    setIsLoading(true);
-    setError(null);
+  const refresh = useCallback(async (id: string) => {
     try {
-      const result = await container.projects.mentoring.execute(id, signal);
-      if (!signal?.aborted) setData(result);
+      setData(await container.projects.mentoring.execute(id));
     } catch (err) {
-      if (!signal?.aborted) setError(errorText(err, 'No se pudo cargar el seguimiento.'));
-    } finally {
-      if (!signal?.aborted) setIsLoading(false);
+      setError(errorText(err, 'No se pudo cargar el seguimiento.'));
     }
   }, []);
 
   useEffect(() => {
-    setData(null);
     if (!projectId) return undefined;
     const controller = new AbortController();
-    void load(projectId, controller.signal);
+    container.projects.mentoring.execute(projectId, controller.signal)
+      .then((result) => { if (!controller.signal.aborted) { setError(null); setData(result); } })
+      .catch((err) => { if (!controller.signal.aborted) setError(errorText(err, 'No se pudo cargar el seguimiento.')); });
     return () => controller.abort();
-  }, [projectId, load]);
+  }, [projectId]);
 
   const completeStage = useCallback(async (stageId: string) => {
     if (!projectId) return;
     setBusy(stageId);
     try {
       await container.projects.completeStage.execute(projectId, stageId);
-      await load(projectId);
+      await refresh(projectId);
     } catch (err) {
       throw new Error(errorText(err, 'No se pudo completar el hito.'));
     } finally {
       setBusy(null);
     }
-  }, [projectId, load]);
+  }, [projectId, refresh]);
 
   const addFeedback = useCallback(async (content: string) => {
     if (!projectId) return;
@@ -64,6 +59,7 @@ export function useProjectMentoring(projectId: string | null) {
     }
   }, [projectId]);
 
-  const isMentor = Boolean(data?.mentors.some((m) => m.userId === userId && m.active));
-  return { data, isLoading, error, busy, isMentor, completeStage, addFeedback };
+  const current = data && data.projectId === projectId ? data : null;
+  const isMentor = Boolean(current?.mentors.some((m) => m.userId === userId && m.active));
+  return { data: current, isLoading: Boolean(projectId) && !current && !error, error, busy, isMentor, completeStage, addFeedback };
 }

@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { cn } from '@shared/utils';
 import type { AppNotification } from '@domain';
+import { APPLICATION_STATUS_OPTIONS } from '../admin/AdminStatusBadge';
 import { notificationMeta, relativeTime } from './notificationMeta';
 
 interface NotificationItemProps {
@@ -11,6 +12,10 @@ interface NotificationItemProps {
 }
 
 // Fila de aviso compartida entre la campana del Topbar y el centro de notificaciones.
+// El backend manda el código interno del estado ("cambió a OBSERVED"); se muestra la etiqueta en español.
+const STATUS_LABELS = new Map(APPLICATION_STATUS_OPTIONS.map((o) => [o.value, o.label.toLowerCase()]));
+const translateStatusCodes = (text: string) => text.replace(/\b[A-Z]{3,}(?:_[A-Z]+)*\b/g, (code) => STATUS_LABELS.get(code) ?? code);
+
 export function NotificationItem({ notification, compact = false, onOpen, actions }: NotificationItemProps) {
   const meta = notificationMeta(notification.eventType);
   const unread = !notification.read && !notification.archived;
@@ -38,7 +43,7 @@ export function NotificationItem({ notification, compact = false, onOpen, action
           </time>
         </div>
         <p className={cn('mt-0.5 break-words text-[length:var(--text-xs)] leading-relaxed text-[var(--text-secondary)]', compact && 'line-clamp-2')}>
-          {notification.body}
+          {translateStatusCodes(notification.body)}
         </p>
         {!compact && (
           <p className="mt-1 text-[11px] font-semibold uppercase tracking-[var(--tracking-label)] text-[var(--text-muted)]">{meta.label}</p>

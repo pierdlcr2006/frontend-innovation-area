@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { PageWrapper } from '../../components/layout/PageWrapper.tsx';
 import { Card } from '../../components/ui/Card.tsx';
+import { MyProjectsSection } from '../../components/projects/MyProjectsSection.tsx';
 import { Avatar } from '../../components/ui/Avatar.tsx';
 import { Button } from '../../components/ui/Button.tsx';
 import { ProgressBar } from '../../components/ui/ProgressBar.tsx';
@@ -58,6 +59,7 @@ export function ProjectsPage() {
         
         {/* Main Content Area */}
         <div className="flex-1 min-w-0">
+          <MyProjectsSection />
           <div ref={containerRef} className="min-h-[400px]">
             {viewMode === 'grid' && (
               projectCards.length > 0 ? <ProjectGrid projects={projectCards} /> : <ProjectsState message="No hay proyectos asignados." />

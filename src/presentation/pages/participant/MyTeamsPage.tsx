@@ -16,6 +16,9 @@ import { useMyTeams } from '../../hooks/teams/useMyTeams';
 type Feedback = { type: 'success' | 'error'; message: string } | null;
 const ROLE_LABEL: Record<string, string> = { OWNER: 'Líder', CO_OWNER: 'Co-líder', MEMBER: 'Integrante', MENTOR: 'Mentor', REVIEWER: 'Revisor', OBSERVER: 'Observador' };
 
+// El backend rellena la descripción con un identificador técnico cuando el equipo nace de una postulación.
+const showDescription = (value?: string | null) => Boolean(value && !/^Equipo de la postulaci[oó]n [0-9a-f-]{36}$/i.test(value));
+
 // Mis equipos (S-10/S-11): integrantes, perfil público, línea de tiempo y sugerencias de agrupación.
 export function MyTeamsPage() {
   const teams = useMyTeams();
@@ -57,7 +60,7 @@ export function MyTeamsPage() {
       ) : (
         <>
           {teams.teams.length > 1 && (
-            <div className="mb-[var(--space-4)] overflow-x-auto">
+            <div className="mb-[var(--space-4)] overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               <SegmentedTabs ariaLabel="Elegir equipo" value={team?.id ?? ''} onChange={teams.selectTeam} options={teams.teams.map((t) => ({ value: t.id, label: t.name }))} />
             </div>
           )}
@@ -66,7 +69,7 @@ export function MyTeamsPage() {
               <header className="flex flex-wrap items-start justify-between gap-[var(--space-3)]">
                 <div className="min-w-0">
                   <h2 className="break-words text-[length:var(--text-xl)] font-black text-[var(--text-primary)]">{team?.name}</h2>
-                  {team?.description && <p className="mt-1 text-[length:var(--text-sm)] text-[var(--text-secondary)]">{team.description}</p>}
+                  {showDescription(team?.description) && <p className="mt-1 text-[length:var(--text-sm)] text-[var(--text-secondary)]">{team?.description}</p>}
                 </div>
                 <div className="flex items-center gap-[var(--space-2)]">
                   <AdminStatusBadge status={team?.status ?? 'ACTIVE'} />

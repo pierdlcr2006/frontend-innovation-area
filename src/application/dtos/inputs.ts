@@ -44,6 +44,7 @@ export type AdminProjectSearchParams = {
   innovationLineCode?: string;
   campusCode?: string;
   careerCode?: string;
+  memberId?: string;
   page?: number;
   size?: number;
   sort?: string;

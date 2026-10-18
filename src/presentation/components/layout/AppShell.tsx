@@ -51,8 +51,7 @@ export function AppShell({ children }: AppShellProps) {
           fixed inset-y-0 left-0 z-[70] w-[280px] 
           transform transition-transform duration-300 ease-out
           lg:hidden
-          ${isSidebarOpen ? 'translate-x-0' : '-translate-x-full'}
-          shadow-2xl
+          ${isSidebarOpen ? 'translate-x-0 shadow-2xl' : '-translate-x-full pointer-events-none'}
         `}
       />
       
