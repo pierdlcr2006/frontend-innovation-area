@@ -33,7 +33,7 @@ export function AppShell({ children }: AppShellProps) {
   }, []);
 
   return (
-    <div className="flex h-screen h-[100dvh] bg-[var(--surface-page)] overflow-hidden">
+    <div className="fixed inset-0 flex bg-[var(--surface-page)] overflow-hidden">
       {/* Desktop Sidebar - always visible on lg+. Width is managed internally by Sidebar */}
       <Sidebar className="hidden lg:flex shrink-0" />
       
@@ -56,9 +56,9 @@ export function AppShell({ children }: AppShellProps) {
         `}
       />
       
-      <main className="flex flex-1 flex-col overflow-hidden relative">
+      <main className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden relative">
         <Topbar onToggleSidebar={toggleSidebar} />
-        <div data-app-scroll className="flex-1 overflow-y-auto overflow-x-hidden">
+        <div data-app-scroll className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden">
           <Suspense fallback={<AppShellFallback />}>
             {/* Outlet renders the matched child route. children is for backward compat. */}
             {children ?? <Outlet />}

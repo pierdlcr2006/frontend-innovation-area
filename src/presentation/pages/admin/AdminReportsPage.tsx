@@ -53,7 +53,7 @@ export function AdminReportsPage() {
     void run(() => reports.exportReport(type, format), `Reporte exportado en ${format === 'PDF' ? 'PDF' : 'Excel'}.`);
 
   return (
-    <PageWrapper breadcrumbs={[{ label: 'Inicio', href: '/dashboard' }, { label: 'Reportes', active: true }]} className="pb-32">
+    <PageWrapper breadcrumbs={[{ label: 'Inicio', href: '/dashboard' }, { label: 'Reportes', active: true }]} className="pb-32 md:pb-32 lg:pb-32">
       {feedback && <FeedbackAlert type={feedback.type} message={feedback.message} onDismiss={() => setFeedback(null)} />}
 
       <Card className="mb-[var(--space-6)] border border-[var(--border-default)] p-[var(--space-4)] shadow-[var(--shadow-card)]">
