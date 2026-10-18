@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { RotateCcw } from 'lucide-react';
+import { CalendarClock } from 'lucide-react';
 import { PageWrapper } from '../../components/layout/PageWrapper';
 import { Card } from '../../components/ui/Card';
 import { Input } from '../../components/ui/Input';
@@ -25,6 +25,7 @@ export function AdminReportsPage() {
   const [to, setTo] = useState('');
   const [campus, setCampus] = useState<string>(ALL);
   const [feedback, setFeedback] = useState<Feedback>(null);
+  const [scheduleOpen, setScheduleOpen] = useState(false);
 
   const filters = useMemo<ReportFilterParams>(() => ({
     from: from || undefined,
@@ -51,14 +52,12 @@ export function AdminReportsPage() {
   const onExport = (type: string, format: ReportExportFormat) =>
     void run(() => reports.exportReport(type, format), `Reporte exportado en ${format === 'PDF' ? 'PDF' : 'Excel'}.`);
 
-  const hasFilters = Boolean(from || to || campus !== ALL);
-
   return (
     <PageWrapper breadcrumbs={[{ label: 'Inicio', href: '/dashboard' }, { label: 'Reportes', active: true }]} className="pb-20">
       {feedback && <FeedbackAlert type={feedback.type} message={feedback.message} onDismiss={() => setFeedback(null)} />}
 
       <Card className="mb-[var(--space-6)] border border-[var(--border-default)] p-[var(--space-4)] shadow-[var(--shadow-card)]">
-        <div className="grid grid-cols-1 items-end gap-[var(--space-3)] sm:grid-cols-2 lg:grid-cols-[repeat(3,minmax(0,14rem))_auto]">
+        <div className="grid grid-cols-1 items-end gap-[var(--space-3)] sm:grid-cols-2 lg:grid-cols-[repeat(3,minmax(0,16rem))_auto]">
           <div>
             <label htmlFor="report-from" className={labelClass}>Desde</label>
             <Input id="report-from" type="date" value={from} max={to || undefined} onChange={(e) => setFrom(e.target.value)} className={dateClass} />
@@ -69,13 +68,13 @@ export function AdminReportsPage() {
           </div>
           <AdminSelectField label="Sede" value={campus} options={CAMPUS_FILTER_OPTIONS} onChange={setCampus} triggerClassName={dateClass} labelClassName="font-semibold" />
           <Button
-            variant="ghost"
+            variant="navy"
             size="sm"
-            disabled={!hasFilters}
-            onClick={() => { setFrom(''); setTo(''); setCampus(ALL); }}
-            className="min-h-[42px] gap-1.5 justify-self-start rounded-full border border-[var(--border-default)] px-[var(--space-4)] normal-case disabled:cursor-not-allowed disabled:opacity-50"
+            onClick={() => setScheduleOpen(true)}
+            className="min-h-[42px] gap-1.5 justify-self-start rounded-full px-[var(--space-5)] normal-case"
+            data-testid="open-schedule"
           >
-            <RotateCcw size={15} aria-hidden="true" /> Limpiar filtros
+            <CalendarClock size={15} aria-hidden="true" /> Programar envío
           </Button>
         </div>
         {campus !== ALL && (
@@ -83,23 +82,22 @@ export function AdminReportsPage() {
         )}
       </Card>
 
-      <div className="grid grid-cols-1 gap-[var(--space-6)] xl:grid-cols-[minmax(0,1fr)_20rem]">
-        <div className="grid grid-cols-1 gap-[var(--space-4)] md:grid-cols-2">
-          {REPORT_TYPES.map((type) => (
-            <ReportCard key={type} type={type} slot={reports.slots[type]} isLoading={reports.isLoading} exporting={reports.exporting} onExport={onExport} />
-          ))}
-        </div>
-        <aside className="xl:sticky xl:top-[var(--space-4)] xl:self-start">
-          <ReportSchedulePanel
-            filters={filters}
-            schedules={reports.schedules}
-            isLoading={reports.schedulesLoading}
-            isSaving={reports.isSaving}
-            onCreate={(payload) => run(() => reports.createSchedule(payload), 'Envío programado. Llegará a tu correo institucional.')}
-            onDeactivate={(id) => run(() => reports.deactivateSchedule(id), 'Programación desactivada.')}
-          />
-        </aside>
+      <div className="flex flex-col gap-[var(--space-6)]">
+        {REPORT_TYPES.map((type) => (
+          <ReportCard key={type} type={type} slot={reports.slots[type]} isLoading={reports.isLoading} exporting={reports.exporting} onExport={onExport} />
+        ))}
       </div>
+
+      <ReportSchedulePanel
+        open={scheduleOpen}
+        onOpenChange={setScheduleOpen}
+        filters={filters}
+        schedules={reports.schedules}
+        isLoading={reports.schedulesLoading}
+        isSaving={reports.isSaving}
+        onCreate={(payload) => run(() => reports.createSchedule(payload), 'Envío programado. Llegará a tu correo institucional.')}
+        onDeactivate={(id) => run(() => reports.deactivateSchedule(id), 'Programación desactivada.')}
+      />
     </PageWrapper>
   );
 }

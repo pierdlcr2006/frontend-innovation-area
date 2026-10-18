@@ -24,7 +24,7 @@ export function ReportCard({ type, slot, isLoading, exporting, onExport }: Repor
   const copy = REPORT_TYPE_COPY[type];
   const report = slot?.report;
   return (
-    <Card className="flex min-h-[18rem] flex-col border border-[var(--border-default)] p-[var(--space-5)] shadow-[var(--shadow-card)]" data-testid={`report-${type}`}>
+    <Card className="flex flex-col border border-[var(--border-default)] p-[var(--space-5)] shadow-[var(--shadow-card)]" data-testid={`report-${type}`}>
       <header className="flex flex-wrap items-start justify-between gap-[var(--space-3)]">
         <div className="min-w-0">
           <h2 className="text-[length:var(--text-base)] font-bold text-[var(--text-primary)]">{copy.title}</h2>
@@ -44,9 +44,9 @@ export function ReportCard({ type, slot, isLoading, exporting, onExport }: Repor
             <span>{slot.error} Los demás reportes siguen disponibles.</span>
           </div>
         ) : report && report.buckets.length > 0 ? (
-          <ReportBarChart buckets={report.buckets} metric={copy.metric} />
+          <div className="max-w-3xl"><ReportBarChart buckets={report.buckets} metric={copy.metric} /></div>
         ) : (
-          <div className="flex h-full min-h-[8rem] flex-col items-center justify-center gap-[var(--space-2)] text-center">
+          <div className="flex h-full min-h-[6rem] flex-col items-center justify-center gap-[var(--space-2)] text-center">
             <BarChart3 size={22} className="text-[var(--text-muted)]" aria-hidden="true" />
             <p className="text-[length:var(--text-sm)] text-[var(--text-muted)]">Sin {copy.metric} en el rango elegido.</p>
           </div>

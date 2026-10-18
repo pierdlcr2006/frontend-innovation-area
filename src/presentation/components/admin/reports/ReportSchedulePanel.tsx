@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { CalendarClock, Power } from 'lucide-react';
-import { Card } from '../../ui/Card';
+import { Modal } from '../../ui/Modal';
+import { FormModalShell } from '../../ui/FormModalShell';
 import { Button } from '../../ui/Button';
+import { CancelButton } from '../../ui/CancelButton';
 import { Skeleton } from '../../ui/Skeleton';
 import { AdminSelectField } from '../AdminSelectField';
 import { AdminStatusBadge } from '../AdminStatusBadge';
@@ -42,6 +44,8 @@ function formatDate(value?: string | null): string {
 }
 
 interface ReportSchedulePanelProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
   filters: ReportFilterParams;
   schedules: ReportSchedule[];
   isLoading: boolean;
@@ -50,7 +54,7 @@ interface ReportSchedulePanelProps {
   onDeactivate: (scheduleId: string) => Promise<void>;
 }
 
-export function ReportSchedulePanel({ filters, schedules, isLoading, isSaving, onCreate, onDeactivate }: ReportSchedulePanelProps) {
+export function ReportSchedulePanel({ open, onOpenChange, filters, schedules, isLoading, isSaving, onCreate, onDeactivate }: ReportSchedulePanelProps) {
   const [type, setType] = useState('APPLICATIONS');
   const [format, setFormat] = useState<ReportExportFormat>('PDF');
   const [frequency, setFrequency] = useState<Frequency>('WEEKLY');
@@ -67,49 +71,55 @@ export function ReportSchedulePanel({ filters, schedules, isLoading, isSaving, o
   });
 
   return (
-    <Card className="border border-[var(--border-default)] p-[var(--space-5)] shadow-[var(--shadow-card)]" data-testid="report-schedules">
-      <h2 className="text-[length:var(--text-base)] font-bold text-[var(--text-primary)]">Envío programado</h2>
-      <p className="mt-1 text-[length:var(--text-xs)] text-[var(--text-muted)]">
-        El reporte se genera con los filtros actuales y llega a tu correo institucional.
-      </p>
+    <Modal open={open} onOpenChange={onOpenChange}>
+      <FormModalShell
+        title="Envío programado"
+        description="El reporte se genera con los filtros actuales y llega a tu correo institucional."
+        className="max-w-[640px]"
+        footer={(
+          <div className="flex flex-col-reverse gap-[var(--space-3)] sm:flex-row sm:justify-end">
+            <CancelButton type="button" onClick={() => onOpenChange(false)}>Cerrar</CancelButton>
+            <Button variant="navy" disabled={isSaving} onClick={() => void submit()} className="min-h-11 gap-2 rounded-full px-6 normal-case" data-testid="schedule-submit">
+              <CalendarClock size={16} aria-hidden="true" /> {isSaving ? 'Programando…' : 'Programar envío'}
+            </Button>
+          </div>
+        )}
+      >
+        <div className="grid grid-cols-1 gap-[var(--space-4)] sm:grid-cols-2" data-testid="report-schedules">
+          <AdminSelectField label="Reporte" value={type} options={TYPE_OPTIONS} onChange={setType} triggerClassName={fieldClass} labelClassName="font-semibold" />
+          <AdminSelectField label="Formato" value={format} options={FORMAT_OPTIONS} onChange={setFormat} triggerClassName={fieldClass} labelClassName="font-semibold" />
+          <AdminSelectField label="Frecuencia" value={frequency} options={FREQUENCY_OPTIONS} onChange={setFrequency} triggerClassName={fieldClass} labelClassName="font-semibold" />
+          <AdminSelectField label="Hora" value={hour} options={HOUR_OPTIONS} onChange={setHour} triggerClassName={fieldClass} labelClassName="font-semibold" />
+        </div>
 
-      <div className="mt-[var(--space-4)] grid grid-cols-1 gap-[var(--space-3)] sm:grid-cols-2 lg:grid-cols-1">
-        <AdminSelectField label="Reporte" value={type} options={TYPE_OPTIONS} onChange={setType} triggerClassName={fieldClass} />
-        <AdminSelectField label="Formato" value={format} options={FORMAT_OPTIONS} onChange={setFormat} triggerClassName={fieldClass} />
-        <AdminSelectField label="Frecuencia" value={frequency} options={FREQUENCY_OPTIONS} onChange={setFrequency} triggerClassName={fieldClass} />
-        <AdminSelectField label="Hora" value={hour} options={HOUR_OPTIONS} onChange={setHour} triggerClassName={fieldClass} />
-      </div>
-      <Button variant="navy" fullWidth disabled={isSaving} onClick={() => void submit()} className="mt-[var(--space-4)] min-h-11 gap-2 rounded-full normal-case">
-        <CalendarClock size={16} aria-hidden="true" /> {isSaving ? 'Programando…' : 'Programar envío'}
-      </Button>
-
-      <h3 className="mt-[var(--space-6)] text-[length:var(--text-sm)] font-bold text-[var(--text-primary)]">Programaciones</h3>
-      <ul className="mt-[var(--space-2)] flex flex-col divide-y divide-[var(--border-subtle)]">
-        {isLoading ? (
-          <li className="py-[var(--space-3)]"><Skeleton className="h-12 w-full" /></li>
-        ) : schedules.length === 0 ? (
-          <li className="py-[var(--space-3)] text-[length:var(--text-xs)] text-[var(--text-muted)]">Aún no hay envíos programados.</li>
-        ) : schedules.map((schedule) => (
-          <li key={schedule.id} className="flex items-start justify-between gap-[var(--space-3)] py-[var(--space-3)]">
-            <div className="min-w-0">
-              <p className="text-[length:var(--text-sm)] font-semibold text-[var(--text-primary)]">
-                {REPORT_TYPE_COPY[schedule.type]?.title ?? schedule.type} · {schedule.format}
-              </p>
-              <p className="text-[length:var(--text-xs)] text-[var(--text-muted)]">{describeCron(schedule.cron)}</p>
-              <p className="text-[length:var(--text-xs)] tabular-nums text-[var(--text-muted)]">Próximo: {formatDate(schedule.nextRunAt)}</p>
-              {schedule.lastError && <p className="mt-1 text-[length:var(--text-xs)] text-[var(--color-danger)]">Último intento falló: {schedule.lastError}</p>}
-            </div>
-            <div className="flex shrink-0 flex-col items-end gap-[var(--space-2)]">
-              <AdminStatusBadge status={schedule.active ? 'ACTIVE' : 'INACTIVE'} />
-              {schedule.active && (
-                <Button variant="ghost" size="sm" onClick={() => void onDeactivate(schedule.id)} className="min-h-9 gap-1 rounded-full px-[var(--space-3)] normal-case text-[var(--text-secondary)]" aria-label="Desactivar programación">
-                  <Power size={14} aria-hidden="true" /> Desactivar
-                </Button>
-              )}
-            </div>
-          </li>
-        ))}
-      </ul>
-    </Card>
+        <h3 className="mt-[var(--space-6)] text-[length:var(--text-sm)] font-bold text-[var(--text-primary)]">Programaciones</h3>
+        <ul className="mt-[var(--space-2)] flex flex-col divide-y divide-[var(--border-subtle)]">
+          {isLoading ? (
+            <li className="py-[var(--space-3)]"><Skeleton className="h-12 w-full" /></li>
+          ) : schedules.length === 0 ? (
+            <li className="py-[var(--space-3)] text-[length:var(--text-xs)] text-[var(--text-muted)]">Aún no hay envíos programados.</li>
+          ) : schedules.map((schedule) => (
+            <li key={schedule.id} className="flex items-start justify-between gap-[var(--space-3)] py-[var(--space-3)]">
+              <div className="min-w-0">
+                <p className="text-[length:var(--text-sm)] font-semibold text-[var(--text-primary)]">
+                  {REPORT_TYPE_COPY[schedule.type]?.title ?? schedule.type} · {schedule.format}
+                </p>
+                <p className="text-[length:var(--text-xs)] text-[var(--text-muted)]">{describeCron(schedule.cron)}</p>
+                <p className="text-[length:var(--text-xs)] tabular-nums text-[var(--text-muted)]">Próximo: {formatDate(schedule.nextRunAt)}</p>
+                {schedule.lastError && <p className="mt-1 text-[length:var(--text-xs)] text-[var(--color-danger)]">Último intento falló: {schedule.lastError}</p>}
+              </div>
+              <div className="flex shrink-0 items-center gap-[var(--space-2)]">
+                <AdminStatusBadge status={schedule.active ? 'ACTIVE' : 'INACTIVE'} />
+                {schedule.active && (
+                  <Button variant="ghost" size="sm" onClick={() => void onDeactivate(schedule.id)} className="min-h-9 gap-1 rounded-full px-[var(--space-3)] normal-case text-[var(--text-secondary)]" aria-label="Desactivar programación">
+                    <Power size={14} aria-hidden="true" /> Desactivar
+                  </Button>
+                )}
+              </div>
+            </li>
+          ))}
+        </ul>
+      </FormModalShell>
+    </Modal>
   );
 }
