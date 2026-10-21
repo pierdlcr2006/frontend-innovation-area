@@ -1,5 +1,5 @@
 import * as projectsApi from '@infrastructure/api/projectsApi';
-import { apiRequest } from '@infrastructure/api/httpClient';
+import { apiRequest, getApiUrl, ApiClientError } from '@infrastructure/api/httpClient';
 import { getAccessToken } from './session';
 import type { PageResponse } from '@shared/pagination';
 import type {
@@ -24,7 +24,8 @@ import type {
   ProjectTeamCandidatesParams,
   RecordProjectKpiPayload,
 } from '@application/ports/IProjectRepository';
-import type { AddMemberPayload, AdminProjectSearchParams, CreateProjectPayload, UpdateProjectPayload } from '@application/dtos';
+import type { AddMemberPayload, AdminProjectSearchParams, CreateProjectPayload, StageFeedbackPayload, UpdateProjectPayload } from '@application/dtos';
+import type { MentorAssignment } from '@domain/entities/mentor';
 
 /**
  * Implementación del contrato IProjectRepository. Delega en el módulo HTTP de
@@ -93,7 +94,7 @@ export class HttpProjectRepository implements IProjectRepository {
   recordProjectKpi(projectId: string, payload: RecordProjectKpiPayload): Promise<ProjectKpi> {
     return projectsApi.recordProjectKpi(getAccessToken(), projectId, payload);
   }
-  assignProjectMentor(projectId: string, mentorUserId: string): Promise<AdminProjectDetail> {
+  assignProjectMentor(projectId: string, mentorUserId: string): Promise<MentorAssignment> {
     return projectsApi.assignProjectMentor(getAccessToken(), projectId, mentorUserId);
   }
   addProjectMember(projectId: string, payload: AddMemberPayload): Promise<AdminProjectMember> {
@@ -111,5 +112,36 @@ export class HttpProjectRepository implements IProjectRepository {
     return apiRequest<MentoringFeedback>(`/v1/projects/${projectId}/mentoring/feedback`, {
       method: 'POST', accessToken: getAccessToken(), body: { content },
     });
+  }
+
+  editMentorFeedback(projectId: string, feedbackId: string, content: string): Promise<MentoringFeedback> {
+    return apiRequest<MentoringFeedback>(`/v1/projects/${projectId}/mentoring/feedback/${feedbackId}`, {
+      method: 'PATCH', accessToken: getAccessToken(), body: { content },
+    });
+  }
+
+  async deleteMentorFeedback(projectId: string, feedbackId: string): Promise<void> {
+    await apiRequest<unknown>(`/v1/projects/${projectId}/mentoring/feedback/${feedbackId}`, { method: 'DELETE', accessToken: getAccessToken() });
+  }
+
+  // Sin archivos va como JSON; con archivos, multipart (content + files, hasta 5).
+  async addStageFeedback(projectId: string, stageId: string, payload: StageFeedbackPayload): Promise<MentoringFeedback> {
+    const url = `/v1/projects/${projectId}/stages/${stageId}/feedback`;
+    if (!payload.files || payload.files.length === 0) {
+      return apiRequest<MentoringFeedback>(url, { method: 'POST', accessToken: getAccessToken(), body: { content: payload.content } });
+    }
+    const form = new FormData();
+    form.append('content', payload.content);
+    payload.files.forEach((file) => form.append('files', file));
+    const token = getAccessToken();
+    const response = await fetch(getApiUrl(url), {
+      method: 'POST',
+      headers: { Accept: 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+      body: form,
+    });
+    const text = await response.text();
+    const body = text ? (JSON.parse(text) as { data?: MentoringFeedback; message?: string; code?: string }) : null;
+    if (!response.ok) throw new ApiClientError(body?.message ?? 'No pudimos enviar el feedback.', response.status, body?.code);
+    return body?.data as MentoringFeedback;
   }
 }

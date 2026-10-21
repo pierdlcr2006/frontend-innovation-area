@@ -170,9 +170,14 @@ import {
 } from '@application/use-cases/reports/ReportUseCases';
 import { GetTeamTimeline, GetTeamMemberHistory, GetTeamGroupingSuggestions, AcceptTeamInvitation, RejectTeamInvitation } from '@application/use-cases/teams/TeamUseCases';
 import { UpdateInnovationLine } from '@application/use-cases/innovation-lines/InnovationLineUseCases';
-import { GetProjectMentoring, AddMentorFeedback } from '@application/use-cases/projects/ProjectUseCases';
+import { GetProjectMentoring, AddMentorFeedback, EditMentorFeedback, DeleteMentorFeedback, AddStageFeedback } from '@application/use-cases/projects/ProjectUseCases';
+import { HttpMentorRepository } from '@infrastructure/repositories/HttpMentorRepository';
+import {
+  ListMentorAssignments, RespondMentorAssignment, ListMentorProjects, GetMentorDashboard, ScheduleMentorSession,
+  ListProjectSessions, ListMentorSessions, UpdateMentorSession, UploadMentorSessionMinutes,
+} from '@application/use-cases/mentors/MentorUseCases';
 import { GetPublicUserProfile } from '@application/use-cases/users/UserUseCases';
-import { ResubmitApplication, CreateApplicationTeam } from '@application/use-cases/applications/ApplicationUseCases';
+import { ResubmitApplication, CreateApplicationTeam, ListMyReferrals, GetMyReferral, SubmitTeacherReferral } from '@application/use-cases/applications/ApplicationUseCases';
 
 // ── Repositorios concretos (infraestructura) ──
 const authRepository = new HttpAuthRepository();
@@ -187,6 +192,7 @@ const intelligenceRepository = new HttpIntelligenceRepository();
 const applicationRepository = new HttpApplicationRepository();
 const userImportRepository = new HttpUserImportRepository();
 const notificationRepository = new HttpNotificationRepository();
+const mentorRepository = new HttpMentorRepository();
 const reportRepository = new HttpReportRepository();
 
 // ── Casos de uso (aplicación), agrupados por dominio ──
@@ -269,6 +275,9 @@ export const container = {
   projects: {
     mentoring: new GetProjectMentoring(projectRepository),
     addMentorFeedback: new AddMentorFeedback(projectRepository),
+    editMentorFeedback: new EditMentorFeedback(projectRepository),
+    deleteMentorFeedback: new DeleteMentorFeedback(projectRepository),
+    addStageFeedback: new AddStageFeedback(projectRepository),
     search: new SearchProjects(projectRepository),
     getById: new GetProject(projectRepository),
     changeStatus: new ChangeProjectStatus(projectRepository),
@@ -338,6 +347,20 @@ export const container = {
     getRequirements: new GetApplicationRequirements(applicationRepository),
     resubmit: new ResubmitApplication(applicationRepository),
     createTeam: new CreateApplicationTeam(applicationRepository),
+    listReferrals: new ListMyReferrals(applicationRepository),
+    getReferral: new GetMyReferral(applicationRepository),
+    submitTeacherReferral: new SubmitTeacherReferral(applicationRepository),
+  },
+  mentors: {
+    listAssignments: new ListMentorAssignments(mentorRepository),
+    respondAssignment: new RespondMentorAssignment(mentorRepository),
+    listProjects: new ListMentorProjects(mentorRepository),
+    dashboard: new GetMentorDashboard(mentorRepository),
+    scheduleSession: new ScheduleMentorSession(mentorRepository),
+    listProjectSessions: new ListProjectSessions(mentorRepository),
+    listMySessions: new ListMentorSessions(mentorRepository),
+    updateSession: new UpdateMentorSession(mentorRepository),
+    uploadMinutes: new UploadMentorSessionMinutes(mentorRepository),
   },
   notifications: {
     list: new ListNotifications(notificationRepository),

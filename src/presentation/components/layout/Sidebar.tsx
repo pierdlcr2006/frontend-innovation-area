@@ -1,6 +1,6 @@
 import { type HTMLAttributes, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { BarChart3,
+import { BarChart3, CalendarClock, UserCheck, FileText,
   Home,
   FolderKanban,
   Megaphone,
@@ -48,7 +48,8 @@ export function Sidebar({ className, forceOpen = false, onItemClick, ...props }:
   const { sidebarPinned: isPinned, setSidebarPinned: setIsPinned } = useUIStore();
   const session = useAuthStore((state) => state.session);
   const roles = session?.user.roles ?? [];
-  const isAdminProfile = getUserProfile(roles) === 'admin';
+  const profile = getUserProfile(roles);
+  const isAdminProfile = profile === 'admin';
 
   const [isHovered, setIsHovered] = useState(false);
 
@@ -136,7 +137,20 @@ export function Sidebar({ className, forceOpen = false, onItemClick, ...props }:
         >
         </div>
 
-        {isAdminProfile ? (
+        {profile === 'teacher' ? (
+          <>
+            <NavItem to="/dashboard" icon={<Home size={20} />} label="Inicio"
+              active={location.pathname === '/dashboard' || location.pathname === '/'} isExpanded={isExpanded} onClick={onItemClick} />
+            <NavItem to="/teacher/projects" icon={<FolderKanban size={20} />} label="Mis proyectos asesorados"
+              active={location.pathname.startsWith('/teacher/projects')} isExpanded={isExpanded} onClick={onItemClick} />
+            <NavItem to="/teacher/assignments" icon={<UserCheck size={20} />} label="Asignaciones"
+              active={location.pathname.startsWith('/teacher/assignments')} isExpanded={isExpanded} onClick={onItemClick} />
+            <NavItem to="/teacher/sessions" icon={<CalendarClock size={20} />} label="Sesiones de asesoría"
+              active={location.pathname.startsWith('/teacher/sessions')} isExpanded={isExpanded} onClick={onItemClick} />
+            <NavItem to="/teacher/referrals" icon={<FileText size={20} />} label="Proyectos referidos"
+              active={location.pathname.startsWith('/teacher/referrals')} isExpanded={isExpanded} onClick={onItemClick} />
+          </>
+        ) : isAdminProfile ? (
           <>
             <NavItem
               to="/dashboard"

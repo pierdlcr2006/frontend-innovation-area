@@ -158,3 +158,27 @@ export class CreateApplicationTeam {
     return this.repo.createApplicationTeam(applicationId);
   }
 }
+
+export class ListMyReferrals {
+  private readonly repo: IApplicationRepository;
+  constructor(repo: IApplicationRepository) { this.repo = repo; }
+  execute(params: ApplicationHistoryParams, signal?: AbortSignal): Promise<PageResponse<ApplicationSummary>> {
+    return this.repo.listMyReferrals(params, signal);
+  }
+}
+
+export class GetMyReferral {
+  private readonly repo: IApplicationRepository;
+  constructor(repo: IApplicationRepository) { this.repo = repo; }
+  execute(applicationId: string, signal?: AbortSignal): Promise<ApplicationDetail> {
+    return this.repo.getMyReferralById(applicationId, signal);
+  }
+}
+
+export class SubmitTeacherReferral {
+  private readonly repo: IApplicationRepository;
+  constructor(repo: IApplicationRepository) { this.repo = repo; }
+  execute(editionId: string, input: SubmitEditionApplicationInput): Promise<ApplicationDetail> {
+    return this.repo.submitTeacherReferral(editionId, input);
+  }
+}

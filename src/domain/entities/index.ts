@@ -21,6 +21,16 @@ export type {
 export type { MfaStatus, MfaSetup, MfaActivation } from './mfa';
 
 export type {
+  MentorAssignmentStatus,
+  MentorAssignment,
+  MentorProjectOverview,
+  MentorDashboard,
+  MentorSessionModality,
+  MentorSessionStatus,
+  MentorSession,
+} from './mentor';
+
+export type {
   AdminProjectSummary,
   AdminProjectMember,
   AdminProjectStage,

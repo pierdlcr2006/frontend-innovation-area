@@ -13,7 +13,7 @@ import { NotificationPreferencesCard } from '../../components/notifications/Noti
 import { notificationTarget } from '../../components/notifications/notificationMeta';
 import { useNotificationCenter, type NotificationTab } from '../../hooks/notifications/useNotificationCenter';
 import { useAuthStore } from '@infrastructure/store/useAuthStore';
-import { isAdminRole } from '@shared/roles';
+import { getUserProfile } from '@shared/roles';
 import type { AppNotification } from '@domain';
 
 type Feedback = { type: 'success' | 'error'; message: string } | null;
@@ -28,7 +28,8 @@ const EMPTY_COPY: Record<NotificationTab, { title: string; description: string }
 export function NotificationsPage() {
   const navigate = useNavigate();
   const roles = useAuthStore((state) => state.session?.user.roles ?? []);
-  const isAdmin = isAdminRole(roles);
+  const profile = getUserProfile(roles);
+  const isAdmin = profile === 'admin';
   const center = useNotificationCenter();
   const [feedback, setFeedback] = useState<Feedback>(null);
 
@@ -48,7 +49,7 @@ export function NotificationsPage() {
 
   const open = (notification: AppNotification) => {
     if (!notification.read) void center.markRead(notification.id);
-    const target = notificationTarget(notification.referenceType, notification.referenceId, isAdmin);
+    const target = notificationTarget(notification.referenceType, notification.referenceId, profile);
     if (target) navigate(target);
   };
 

@@ -4,7 +4,7 @@ import { Bell, BellOff, CheckCheck } from 'lucide-react';
 import { useGSAP } from '@gsap/react';
 import { gsap } from '@infrastructure/config/gsapConfig';
 import { useAuthStore } from '@infrastructure/store/useAuthStore';
-import { isAdminRole } from '@shared/roles';
+import { getUserProfile } from '@shared/roles';
 import { cn } from '@shared/utils';
 import { useNotificationFeed } from '../../hooks/notifications/useNotificationFeed';
 import { NotificationItem } from './NotificationItem';
@@ -14,7 +14,7 @@ import { notificationTarget } from './notificationMeta';
 export function NotificationBell() {
   const navigate = useNavigate();
   const roles = useAuthStore((state) => state.session?.user.roles ?? []);
-  const isAdmin = isAdminRole(roles);
+  const profile = getUserProfile(roles);
   const feed = useNotificationFeed();
   const [open, setOpen] = useState(false);
   const panelRef = useRef<HTMLDivElement>(null);
@@ -46,7 +46,7 @@ export function NotificationBell() {
 
   const openNotification = (id: string, referenceType?: string | null, referenceId?: string | null) => {
     void feed.markRead(id);
-    const target = notificationTarget(referenceType, referenceId, isAdmin);
+    const target = notificationTarget(referenceType, referenceId, profile);
     setOpen(false);
     navigate(target ?? '/notifications');
   };

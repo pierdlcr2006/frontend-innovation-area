@@ -102,9 +102,18 @@ export function useNotificationCenter() {
    * equipo, así que se ubica la invitación pendiente del usuario en su detalle.
    */
   const respondInvitation = useCallback(async (notification: AppNotification, accept: boolean): Promise<string> => {
-    if (!notification.referenceId) throw new Error('El aviso no indica el equipo.');
+    if (!notification.referenceId) throw new Error('El aviso no indica la invitación.');
     setBusyId(notification.id);
     try {
+      // Avisos actuales: referenceType TEAM_INVITATION y referenceId = id de la invitación.
+      if (String(notification.referenceType).toUpperCase() === 'TEAM_INVITATION') {
+        const team = accept
+          ? await container.teams.acceptInvitation.execute(notification.referenceId)
+          : await container.teams.rejectInvitation.execute(notification.referenceId);
+        await markRead(notification.id);
+        return accept ? `Te uniste al equipo ${team.name}.` : `Rechazaste la invitación a ${team.name}.`;
+      }
+      // Avisos antiguos: referenciaban el equipo; se ubica la invitación pendiente en su detalle.
       const team = await container.teams.getById.execute(notification.referenceId);
       const invitation = (team.invitations ?? []).find(
         (inv) => inv.invitedUserId === currentUserId && String(inv.status).toUpperCase() === 'PENDING',

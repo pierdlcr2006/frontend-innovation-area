@@ -1,10 +1,10 @@
 import { useState } from 'react';
-import { CheckCircle2, Circle, GraduationCap, MessageSquareText, Send } from 'lucide-react';
+import { CheckCircle2, Circle, GraduationCap } from 'lucide-react';
 import { Modal, ModalContent, ModalDescription, ModalHeader, ModalTitle } from '../ui/Modal';
 import { Button } from '../ui/Button';
 import { Skeleton } from '../ui/Skeleton';
-import { Textarea } from '../ui/Textarea';
 import { ProjectStatusBadge } from '../admin/AdminStatusBadge';
+import { MentoringFeedbackSection } from './MentoringFeedbackSection';
 import { PublicProfileModal } from '../profile/PublicProfileModal';
 import { useProjectMentoring } from '../../hooks/projects/useProjectMentoring';
 import { usePublicProfile } from '../../hooks/profile/usePublicProfile';
@@ -33,7 +33,6 @@ interface ProjectFollowUpModalProps {
 
 export function ProjectFollowUpModal({ projectId, onOpenChange, onFeedback }: ProjectFollowUpModalProps) {
   const mentoring = useProjectMentoring(projectId);
-  const [draft, setDraft] = useState('');
   const [profileId, setProfileId] = useState<string | null>(null);
   const data = mentoring.data;
 
@@ -99,28 +98,7 @@ export function ProjectFollowUpModal({ projectId, onOpenChange, onFeedback }: Pr
                 </ul>
               </section>
 
-              <section>
-                <h3 className={section}><MessageSquareText size={16} aria-hidden="true" /> Feedback de mentoría ({data.feedback.length})</h3>
-                <ol className="mt-2 flex flex-col gap-[var(--space-3)]">
-                  {data.feedback.length === 0 && <li className="text-[length:var(--text-sm)] text-[var(--text-muted)]">Todavía no hay feedback registrado.</li>}
-                  {data.feedback.map((f) => (
-                    <li key={f.id} className="rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--surface-subtle)] p-[var(--space-3)]">
-                      <p className="whitespace-pre-line text-[length:var(--text-sm)] text-[var(--text-primary)]">{f.content}</p>
-                      <p className="mt-1 text-[length:var(--text-xs)] tabular-nums text-[var(--text-muted)]">{fmt(f.createdAt)}</p>
-                    </li>
-                  ))}
-                </ol>
-                {mentoring.isMentor ? (
-                  <div className="mt-[var(--space-3)] flex flex-col gap-[var(--space-2)]">
-                    <Textarea label="Nuevo feedback para el equipo" rows={3} maxLength={2000} value={draft} onChange={(e) => setDraft(e.target.value)} />
-                    <Button variant="navy" disabled={!draft.trim() || mentoring.busy === 'feedback'} onClick={() => void run(async () => { await mentoring.addFeedback(draft.trim()); setDraft(''); }, 'Feedback enviado al equipo.')} className="min-h-10 gap-2 self-end rounded-full px-[var(--space-5)] normal-case disabled:opacity-50">
-                      <Send size={15} aria-hidden="true" /> {mentoring.busy === 'feedback' ? 'Enviando…' : 'Enviar feedback'}
-                    </Button>
-                  </div>
-                ) : (
-                  <p className="mt-[var(--space-3)] text-[length:var(--text-xs)] text-[var(--text-muted)]">Solo los mentores asignados pueden registrar feedback.</p>
-                )}
-              </section>
+              <MentoringFeedbackSection data={data} mentoring={mentoring} run={run} />
             </>
           )}
         </div>

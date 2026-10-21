@@ -1,8 +1,7 @@
 import type { ReactNode } from 'react';
 import { cn } from '@shared/utils';
 import type { AppNotification } from '@domain';
-import { APPLICATION_STATUS_OPTIONS } from '../admin/AdminStatusBadge';
-import { notificationMeta, relativeTime } from './notificationMeta';
+import { notificationMeta, relativeTime, translateStatusCodes } from './notificationMeta';
 
 interface NotificationItemProps {
   notification: AppNotification;
@@ -12,10 +11,6 @@ interface NotificationItemProps {
 }
 
 // Fila de aviso compartida entre la campana del Topbar y el centro de notificaciones.
-// El backend manda el código interno del estado ("cambió a OBSERVED"); se muestra la etiqueta en español.
-const STATUS_LABELS = new Map(APPLICATION_STATUS_OPTIONS.map((o) => [o.value, o.label.toLowerCase()]));
-const translateStatusCodes = (text: string) => text.replace(/\b[A-Z]{3,}(?:_[A-Z]+)*\b/g, (code) => STATUS_LABELS.get(code) ?? code);
-
 export function NotificationItem({ notification, compact = false, onOpen, actions }: NotificationItemProps) {
   const meta = notificationMeta(notification.eventType);
   const unread = !notification.read && !notification.archived;

@@ -134,6 +134,22 @@ export class HttpApplicationRepository implements IApplicationRepository {
     return { applicationId: wire.applicationId, teamId: wire.team.id, teamName: wire.team.name };
   }
 
+  listMyReferrals(params: ApplicationHistoryParams, signal?: AbortSignal): Promise<PageResponse<ApplicationSummary>> {
+    return apiRequest<PageResponse<ApplicationSummary>>(`${APPLICATIONS_PATH}/referrals/me${toQueryString(params)}`, {
+      method: 'GET', accessToken: getAccessToken(), signal,
+    });
+  }
+
+  getMyReferralById(applicationId: string, signal?: AbortSignal): Promise<ApplicationDetail> {
+    return apiRequest<ApplicationDetail>(`${APPLICATIONS_PATH}/referrals/${applicationId}`, {
+      method: 'GET', accessToken: getAccessToken(), signal,
+    });
+  }
+
+  submitTeacherReferral(editionId: string, input: SubmitEditionApplicationInput): Promise<ApplicationDetail> {
+    return this.submitEditionApplication(`/v1/event-editions/${editionId}/applications/pitch-competition/teacher-referral`, input);
+  }
+
   withdrawApplication(applicationId: string): Promise<ApplicationDetail> {
     return apiRequest<ApplicationDetail>(`${APPLICATIONS_PATH}/${applicationId}/withdraw`, {
       method: 'POST',

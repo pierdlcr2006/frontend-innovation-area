@@ -248,18 +248,10 @@ export function useAdminProjects(filters: AdminProjectSearchParams) {
   const assignMentor = useCallback(async (projectId: string, mentorUserId: string) => {
     setState((curr) => ({ ...curr, isMutating: true }));
     try {
-      const updatedProject = await container.projects.assignMentor.execute(projectId, mentorUserId);
-      setState((curr) => {
-        const selectedProject = curr.selectedProject && curr.selectedProject.id === projectId
-          ? updatedProject
-          : curr.selectedProject;
-        return {
-          ...curr,
-          selectedProject,
-          isMutating: false
-        };
-      });
-      return updatedProject;
+      // El backend deja la asignación PENDING hasta que el docente la acepte: no cambia el proyecto.
+      const assignment = await container.projects.assignMentor.execute(projectId, mentorUserId);
+      setState((curr) => ({ ...curr, isMutating: false }));
+      return assignment;
     } catch (err) {
       setState((curr) => ({ ...curr, isMutating: false }));
       throw err;

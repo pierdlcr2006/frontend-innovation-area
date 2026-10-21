@@ -1,4 +1,6 @@
 import type { MentoringFeedback, ProjectMentoring } from '@domain/entities/project';
+import type { MentorAssignment } from '@domain/entities/mentor';
+import type { StageFeedbackPayload } from '@application/dtos';
 import type { PageResponse } from '@shared/pagination';
 import type {
   AdminProjectDetail,
@@ -159,7 +161,7 @@ export class RecordProjectKpi {
 export class AssignProjectMentor {
   private readonly repo: IProjectRepository;
   constructor(repo: IProjectRepository) { this.repo = repo; }
-  execute(projectId: string, mentorUserId: string): Promise<AdminProjectDetail> {
+  execute(projectId: string, mentorUserId: string): Promise<MentorAssignment> {
     return this.repo.assignProjectMentor(projectId, mentorUserId);
   }
 }
@@ -191,5 +193,29 @@ export class AddMentorFeedback {
   constructor(repo: IProjectRepository) { this.repo = repo; }
   execute(projectId: string, content: string): Promise<MentoringFeedback> {
     return this.repo.addMentorFeedback(projectId, content);
+  }
+}
+
+export class EditMentorFeedback {
+  private readonly repo: IProjectRepository;
+  constructor(repo: IProjectRepository) { this.repo = repo; }
+  execute(projectId: string, feedbackId: string, content: string): Promise<MentoringFeedback> {
+    return this.repo.editMentorFeedback(projectId, feedbackId, content);
+  }
+}
+
+export class DeleteMentorFeedback {
+  private readonly repo: IProjectRepository;
+  constructor(repo: IProjectRepository) { this.repo = repo; }
+  execute(projectId: string, feedbackId: string): Promise<void> {
+    return this.repo.deleteMentorFeedback(projectId, feedbackId);
+  }
+}
+
+export class AddStageFeedback {
+  private readonly repo: IProjectRepository;
+  constructor(repo: IProjectRepository) { this.repo = repo; }
+  execute(projectId: string, stageId: string, payload: StageFeedbackPayload): Promise<MentoringFeedback> {
+    return this.repo.addStageFeedback(projectId, stageId, payload);
   }
 }

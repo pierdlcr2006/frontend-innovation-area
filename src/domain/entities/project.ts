@@ -115,6 +115,9 @@ export type MentoringFeedback = {
   content: string;
   kind: 'GENERAL' | 'MENTOR_FEEDBACK' | string;
   createdAt: string;
+  editedAt?: string | null;
+  stageId?: string | null;
+  attachments?: ProjectDocument[];
 };
 
 export type MentoringMember = {

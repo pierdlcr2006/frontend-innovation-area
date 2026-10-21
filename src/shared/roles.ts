@@ -1,7 +1,8 @@
-export type UserProfile = 'admin' | 'participant';
+export type UserProfile = 'admin' | 'teacher' | 'participant';
 
 export const ROLE_CODES = {
   admin: ['ADMIN', 'SUPER_ADMIN', 'INNOVATION_ADMIN'],
+  teacher: ['TEACHER'],
 } as const;
 
 export const USER_MANAGEMENT_PERMISSIONS = {
@@ -21,11 +22,20 @@ export const USER_IMPORT_PERMISSIONS = {
 } as const;
 
 const ADMIN_ROLES = new Set<string>(ROLE_CODES.admin);
+const TEACHER_ROLES = new Set<string>(ROLE_CODES.teacher);
 
+// Precedencia: admin > teacher > participant.
 export function getUserProfile(roles: string[] = []): UserProfile {
-  return roles.some((role) => ADMIN_ROLES.has(role.toUpperCase())) ? 'admin' : 'participant';
+  const codes = roles.map((role) => role.toUpperCase());
+  if (codes.some((role) => ADMIN_ROLES.has(role))) return 'admin';
+  if (codes.some((role) => TEACHER_ROLES.has(role))) return 'teacher';
+  return 'participant';
 }
 
 export function isAdminRole(roles: string[] = []): boolean {
   return getUserProfile(roles) === 'admin';
+}
+
+export function isTeacherRole(roles: string[] = []): boolean {
+  return getUserProfile(roles) === 'teacher';
 }

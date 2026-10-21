@@ -8,6 +8,10 @@ import { AuthGuard } from './presentation/components/auth/AuthGuard.tsx';
 import { RoleDashboard } from './presentation/components/auth/RoleDashboard.tsx';
 import { RoleGuard } from './presentation/components/auth/RoleGuard.tsx';
 import { AppShell } from './presentation/components/layout/AppShell.tsx';
+import { TeacherProjectsPage } from './presentation/pages/teacher/TeacherProjectsPage.tsx';
+import { TeacherAssignmentsPage } from './presentation/pages/teacher/TeacherAssignmentsPage.tsx';
+import { TeacherSessionsPage } from './presentation/pages/teacher/TeacherSessionsPage.tsx';
+import { TeacherReferralsPage } from './presentation/pages/teacher/TeacherReferralsPage.tsx';
 import { AdminUsersPage } from './presentation/pages/admin/AdminUsersPage.tsx';
 import { AdminUserFormPage } from './presentation/pages/admin/AdminUserFormPage.tsx';
 import { AdminUserImportPage } from './presentation/pages/admin/AdminUserImportPage.tsx';
@@ -111,6 +115,10 @@ function App() {
               <Route path="/admin/challenges/new" element={<RoleGuard allowedProfiles={['admin']}><AdminChallengeFormPage /></RoleGuard>} />
               <Route path="/admin/postulaciones" element={<RoleGuard allowedProfiles={['admin']}><AdminApplicationsPage /></RoleGuard>} />
               <Route path="/admin/reports" element={<RoleGuard allowedProfiles={['admin']}><AdminReportsPage /></RoleGuard>} />
+              <Route path="/teacher/projects" element={<RoleGuard allowedProfiles={['teacher']}><TeacherProjectsPage /></RoleGuard>} />
+              <Route path="/teacher/assignments" element={<RoleGuard allowedProfiles={['teacher']}><TeacherAssignmentsPage /></RoleGuard>} />
+              <Route path="/teacher/sessions" element={<RoleGuard allowedProfiles={['teacher']}><TeacherSessionsPage /></RoleGuard>} />
+              <Route path="/teacher/referrals" element={<RoleGuard allowedProfiles={['teacher']}><TeacherReferralsPage /></RoleGuard>} />
               <Route path="/plan/cronograma" element={<RoleGuard allowedProfiles={['participant']}><CronogramaPage /></RoleGuard>} />
               <Route path="/plan/propuestas" element={<RoleGuard allowedProfiles={['participant']}><PropuestasPage /></RoleGuard>} />
               <Route path="/trayectoria" element={<RoleGuard allowedProfiles={['participant']}><TrayectoriaPage /></RoleGuard>} />
@@ -121,7 +129,7 @@ function App() {
               <Route path="/convocatorias/:id" element={<RoleGuard allowedProfiles={['participant']}><ConvocatoriaDetailPage /></RoleGuard>} />
               <Route path="/postulaciones" element={<RoleGuard allowedProfiles={['participant']}><MyApplicationsPage /></RoleGuard>} />
               <Route path="/team/members" element={<RoleGuard allowedProfiles={['participant']}><TeamMembersPage /></RoleGuard>} />
-              <Route path="/my-teams" element={<RoleGuard allowedProfiles={['participant']}><MyTeamsPage /></RoleGuard>} />
+              <Route path="/my-teams" element={<RoleGuard allowedProfiles={['participant', 'teacher']}><MyTeamsPage /></RoleGuard>} />
               <Route path="/team/chat" element={<RoleGuard allowedProfiles={['participant']}><TeamChatPage /></RoleGuard>} />
               <Route path="/team/files" element={<RoleGuard allowedProfiles={['participant']}><TeamFilesPage /></RoleGuard>} />
               <Route path="/seguimiento/bitacora" element={<RoleGuard allowedProfiles={['participant']}><BitacoraPage /></RoleGuard>} />

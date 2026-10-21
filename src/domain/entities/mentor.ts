@@ -1,0 +1,62 @@
+// Entidades del perfil docente (mentor): asignaciones, resumen de proyectos, dashboard y sesiones de asesoría.
+
+export type MentorAssignmentStatus = 'PENDING' | 'ACCEPTED' | 'REJECTED' | 'SUPERSEDED';
+
+export type MentorAssignment = {
+  id: string;
+  projectId: string;
+  projectName: string;
+  mentorId: string;
+  assignedBy: string;
+  status: MentorAssignmentStatus | string;
+  assignedAt: string;
+  respondedAt?: string | null;
+};
+
+export type MentorProjectOverview = {
+  projectId: string;
+  projectName: string;
+  status: string;
+  completedPercentage: number;
+  totalStages: number;
+  completedStages: number;
+  overdueStages: number;
+  upcomingStages: number;
+  nextDueDate?: string | null;
+  lastFeedback?: string | null;
+  lastFeedbackAt?: string | null;
+  teamId?: string | null;
+  teamName?: string | null;
+  updatedAt?: string | null;
+};
+
+export type MentorDashboard = {
+  activeProjects: number;
+  upcomingDeliveries: Array<{ projectId: string; projectName: string; nextDueDate?: string | null; upcomingStages: number }>;
+  alerts: Array<{ projectId: string; projectName: string; overdueStages: number }>;
+  upcomingSessions: number | null;
+  pendingEvaluations: number | null;
+  unavailableMetrics: string[];
+};
+
+export type MentorSessionModality = 'ONLINE' | 'IN_PERSON' | 'HYBRID';
+export type MentorSessionStatus = 'SCHEDULED' | 'DONE' | 'CANCELLED';
+
+export type MentorSession = {
+  id: string;
+  projectId: string;
+  mentorId: string;
+  startsAt: string;
+  endsAt: string;
+  durationMinutes: number;
+  modality: MentorSessionModality | string;
+  meetingUrl?: string | null;
+  agenda: string;
+  status: MentorSessionStatus | string;
+  attendeeIds: string[];
+  minutesText?: string | null;
+  agreements?: string | null;
+  minutesDocumentId?: string | null;
+  createdAt: string;
+  updatedAt: string;
+};

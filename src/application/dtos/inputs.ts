@@ -442,6 +442,26 @@ export type CreateReportSchedulePayload = ReportFilterParams & {
   timeZone: string;
 };
 
+// ── Docente (mentor): sesiones y feedback ──
+export type ScheduleMentorSessionPayload = {
+  startsAt: string;
+  durationMinutes: number;
+  modality: string;
+  meetingUrl?: string;
+  agenda: string;
+};
+
+export type UpdateMentorSessionPayload = Partial<ScheduleMentorSessionPayload> & {
+  status?: string;
+  attendeeIds?: string[];
+  minutesText?: string;
+  agreements?: string;
+};
+
+export type MentorSessionRangeParams = { from?: string; to?: string };
+
+export type StageFeedbackPayload = { content: string; files?: File[] };
+
 // ── Equipos: historial y agrupación (S-10/S-11) ──
 export type TeamTimelineParams = {
   type?: string;

@@ -199,3 +199,35 @@ export function UserImportRowStatusBadge({ status, ...props }: { status: string 
     </Badge>
   );
 }
+
+// ── Mentoría del docente ──
+const assignmentStatus: Record<string, { label: string; variant: 'success' | 'warning' | 'danger' | 'neutral' }> = {
+  PENDING: { label: 'Pendiente', variant: 'warning' },
+  ACCEPTED: { label: 'Aceptada', variant: 'success' },
+  REJECTED: { label: 'Rechazada', variant: 'danger' },
+  SUPERSEDED: { label: 'Reemplazada', variant: 'neutral' },
+};
+
+export function MentorAssignmentStatusBadge({ status, ...props }: { status: string } & Omit<BadgeProps, 'children' | 'variant'>) {
+  const meta = assignmentStatus[String(status).toUpperCase()];
+  return (
+    <Badge variant={meta?.variant ?? 'neutral'} {...props} appearance="soft">
+      {meta?.label ?? status}
+    </Badge>
+  );
+}
+
+const sessionStatus: Record<string, { label: string; variant: 'info' | 'success' | 'neutral' }> = {
+  SCHEDULED: { label: 'Programada', variant: 'info' },
+  DONE: { label: 'Realizada', variant: 'success' },
+  CANCELLED: { label: 'Cancelada', variant: 'neutral' },
+};
+
+export function MentorSessionStatusBadge({ status, ...props }: { status: string } & Omit<BadgeProps, 'children' | 'variant'>) {
+  const meta = sessionStatus[String(status).toUpperCase()];
+  return (
+    <Badge variant={meta?.variant ?? 'neutral'} {...props} appearance="soft">
+      {meta?.label ?? status}
+    </Badge>
+  );
+}

@@ -1,4 +1,5 @@
 import { ApiClientError, apiRequest, getApiUrl } from './httpClient';
+import type { MentorAssignment } from '@domain/entities/mentor';
 import type {
   AdminProjectSummary,
   AdminProjectDetail,
@@ -374,8 +375,8 @@ export function assignProjectMentor(
   accessToken: string | null,
   projectId: string,
   mentorUserId: string,
-): Promise<AdminProjectDetail> {
-  return apiRequest<AdminProjectDetail>(`/v1/projects/${projectId}/mentor`, {
+): Promise<MentorAssignment> {
+  return apiRequest<MentorAssignment>(`/v1/projects/${projectId}/mentor`, {
     method: 'PUT',
     accessToken,
     body: { mentorId: mentorUserId },
