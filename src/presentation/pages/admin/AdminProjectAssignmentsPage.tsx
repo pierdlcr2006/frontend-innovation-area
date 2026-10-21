@@ -249,7 +249,7 @@ export function AdminProjectAssignmentsPage() {
       {/* Pagination Footer */}
       <div className="flex flex-col gap-[var(--space-2)] border-t border-[var(--border-subtle)] pt-[var(--space-3)] sm:flex-row sm:items-center sm:justify-between">
         <p className="text-[length:var(--text-xs)] font-bold text-[var(--text-muted)]">
-          {projects.page ? `${projects.page.totalElements} proyectos` : 'Cargando proyectos'}
+          {projects.page?.totalElements != null ? `${projects.page.totalElements} proyectos` : 'Cargando proyectos'}
         </p>
         <div className="flex gap-[var(--space-2)]">
           <Button
