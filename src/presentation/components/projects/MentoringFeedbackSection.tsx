@@ -7,6 +7,7 @@ import type { ProjectMentoring } from '@domain';
 import type { useProjectMentoring } from '../../hooks/projects/useProjectMentoring';
 
 const MAX_FILES = 5;
+const GENERAL = 'GENERAL'; // Radix Select no admite value vacío en un item.
 const fmt = (value?: string | null) => {
   const date = value ? new Date(value) : null;
   return date && !Number.isNaN(date.getTime()) ? date.toLocaleDateString('es-PE', { day: '2-digit', month: 'short', year: 'numeric' }) : '—';
@@ -22,13 +23,13 @@ interface Props {
 // Feedback de mentoría: lista, edición/borrado de los propios y alta general o por hito con adjuntos.
 export function MentoringFeedbackSection({ data, mentoring, run }: Props) {
   const [draft, setDraft] = useState('');
-  const [stageId, setStageId] = useState('');
+  const [stageId, setStageId] = useState(GENERAL);
   const [files, setFiles] = useState<File[]>([]);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editDraft, setEditDraft] = useState('');
   const fileInput = useRef<HTMLInputElement>(null);
   const stageNames = new Map(data.stages.map((s) => [s.id, s.name]));
-  const stageOptions = [{ value: '', label: 'Feedback general' }, ...data.stages.map((s) => ({ value: s.id, label: s.name }))];
+  const stageOptions = [{ value: GENERAL, label: 'Feedback general' }, ...data.stages.map((s) => ({ value: s.id, label: s.name }))];
 
   return (
     <section>
@@ -73,9 +74,9 @@ export function MentoringFeedbackSection({ data, mentoring, run }: Props) {
       </ol>
       {mentoring.isMentor ? (
         <div className="mt-[var(--space-3)] flex flex-col gap-[var(--space-2)]">
-          <AdminSelectField label="Dirigido a" value={stageId} options={stageOptions} onChange={(v) => { setStageId(v); if (!v) setFiles([]); }} />
+          <AdminSelectField label="Dirigido a" value={stageId} options={stageOptions} onChange={(v) => { setStageId(v); if (v === GENERAL) setFiles([]); }} />
           <Textarea label="Nuevo feedback para el equipo" rows={3} maxLength={2000} value={draft} onChange={(e) => setDraft(e.target.value)} />
-          {stageId && (
+          {stageId !== GENERAL && (
             <div className="flex flex-wrap items-center gap-2">
               <input ref={fileInput} type="file" multiple hidden onChange={(e) => { setFiles(Array.from(e.target.files ?? []).slice(0, MAX_FILES)); e.target.value = ''; }} />
               <Button variant="outlined" size="sm" className="min-h-10" onClick={() => fileInput.current?.click()}><Paperclip size={14} /> Adjuntar (máx. {MAX_FILES})</Button>
@@ -83,7 +84,7 @@ export function MentoringFeedbackSection({ data, mentoring, run }: Props) {
             </div>
           )}
           <Button variant="navy" disabled={!draft.trim() || mentoring.busy === 'feedback'} className="min-h-10 gap-2 self-end rounded-full px-[var(--space-5)] normal-case disabled:opacity-50"
-            onClick={() => void run(async () => { await mentoring.addFeedback(draft.trim(), stageId ? { stageId, files } : undefined); setDraft(''); setFiles([]); }, 'Feedback enviado al equipo.')}>
+            onClick={() => void run(async () => { await mentoring.addFeedback(draft.trim(), stageId !== GENERAL ? { stageId, files } : undefined); setDraft(''); setFiles([]); }, 'Feedback enviado al equipo.')}>
             <Send size={15} aria-hidden="true" /> {mentoring.busy === 'feedback' ? 'Enviando…' : 'Enviar feedback'}
           </Button>
         </div>

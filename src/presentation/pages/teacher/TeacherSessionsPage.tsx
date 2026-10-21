@@ -4,6 +4,7 @@ import { PageWrapper } from '../../components/layout/PageWrapper';
 import { AdminEmptyState } from '../../components/admin/AdminEmptyState';
 import { MentorSessionStatusBadge } from '../../components/admin/AdminStatusBadge';
 import { ScheduleSessionModal } from '../../components/teacher/ScheduleSessionModal';
+import { CloseSessionModal } from '../../components/teacher/CloseSessionModal';
 import { Card } from '../../components/ui/Card';
 import { Button } from '../../components/ui/Button';
 import { Skeleton } from '../../components/ui/Skeleton';
@@ -17,6 +18,9 @@ export function TeacherSessionsPage() {
   const sessions = useMentorSessions({});
   const { projects } = useMentorProjects();
   const [scheduling, setScheduling] = useState(false);
+  const [scheduleError, setScheduleError] = useState<string | null>(null);
+  const [closing, setClosing] = useState<{ projectId: string; sessionId: string } | null>(null);
+  const [closeError, setCloseError] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
   const [uploadTarget, setUploadTarget] = useState<{ projectId: string; sessionId: string } | null>(null);
@@ -58,7 +62,7 @@ export function TeacherSessionsPage() {
               <div className="flex flex-wrap gap-[var(--space-2)]">
                 {s.status === 'SCHEDULED' && (
                   <Button variant="navy" className="min-h-11" disabled={sessions.isSaving}
-                    onClick={() => run(() => sessions.update(s.projectId, s.id, { status: 'DONE' }), 'Sesión marcada como realizada.')}>Marcar realizada</Button>
+                    onClick={() => { setCloseError(null); setClosing({ projectId: s.projectId, sessionId: s.id }); }}>Cerrar con acta</Button>
                 )}
                 {s.status === 'DONE' && !s.minutesDocumentId && (
                   <Button variant="outlined" className="min-h-11" disabled={sessions.isSaving}
@@ -79,13 +83,36 @@ export function TeacherSessionsPage() {
           if (file && uploadTarget) run(() => sessions.uploadMinutes(uploadTarget.projectId, uploadTarget.sessionId, file), 'Acta adjuntada.');
         }}
       />
+      <CloseSessionModal
+        open={closing !== null}
+        isSaving={sessions.isSaving}
+        error={closeError}
+        onOpenChange={(open) => { if (!open) { setClosing(null); setCloseError(null); } }}
+        onSubmit={async (minutesText, agreements) => {
+          if (!closing) return;
+          try {
+            await sessions.update(closing.projectId, closing.sessionId, { status: 'DONE', minutesText, agreements });
+            setClosing(null);
+            setFeedback({ type: 'success', message: 'Sesión cerrada con su acta.' });
+          } catch (err) {
+            setCloseError(err instanceof Error ? err.message : 'No se pudo cerrar la sesión.');
+          }
+        }}
+      />
       <ScheduleSessionModal
         open={scheduling}
         projects={projects}
         isSaving={sessions.isSaving}
-        onOpenChange={setScheduling}
+        error={scheduleError}
+        onOpenChange={(open) => { setScheduling(open); setScheduleError(null); }}
         onSubmit={async (projectId, payload) => {
-          if (await run(() => sessions.schedule(projectId, payload), 'Sesión agendada.')) setScheduling(false);
+          try {
+            await sessions.schedule(projectId, payload);
+            setScheduling(false);
+            setFeedback({ type: 'success', message: 'Sesión agendada.' });
+          } catch (err) {
+            setScheduleError(err instanceof Error ? err.message : 'No se pudo agendar la sesión.');
+          }
         }}
       />
     </PageWrapper>

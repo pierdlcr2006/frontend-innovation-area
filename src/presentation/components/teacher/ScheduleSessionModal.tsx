@@ -18,12 +18,13 @@ interface ScheduleSessionModalProps {
   open: boolean;
   projects: MentorProjectOverview[];
   isSaving: boolean;
+  error?: string | null;
   onOpenChange: (open: boolean) => void;
   onSubmit: (projectId: string, payload: ScheduleMentorSessionPayload) => Promise<void>;
 }
 
 // Sin <form>: el footer vive en un portal de Radix; el envío es por onClick.
-export function ScheduleSessionModal({ open, projects, isSaving, onOpenChange, onSubmit }: ScheduleSessionModalProps) {
+export function ScheduleSessionModal({ open, projects, isSaving, error, onOpenChange, onSubmit }: ScheduleSessionModalProps) {
   const [projectId, setProjectId] = useState('');
   const [startsAt, setStartsAt] = useState('');
   const [duration, setDuration] = useState('60');
@@ -32,7 +33,9 @@ export function ScheduleSessionModal({ open, projects, isSaving, onOpenChange, o
   const [agenda, setAgenda] = useState('');
 
   const minutes = Number(duration);
-  const valid = projectId && startsAt && agenda.trim() && Number.isFinite(minutes) && minutes > 0;
+  // El backend exige enlace en sesiones virtuales o híbridas (MENTOR_SESSION_LINK_REQUIRED).
+  const needsLink = modality !== 'IN_PERSON';
+  const valid = projectId && startsAt && agenda.trim() && Number.isFinite(minutes) && minutes > 0 && (!needsLink || meetingUrl.trim());
 
   const submit = async () => {
     if (!valid) return;
@@ -62,6 +65,7 @@ export function ScheduleSessionModal({ open, projects, isSaving, onOpenChange, o
         }
       >
         <div className="flex flex-col gap-[var(--space-4)]">
+          {error && <p role="alert" className="rounded-[var(--radius-md)] bg-[var(--color-danger-bg)] p-[var(--space-3)] text-[length:var(--text-sm)] text-[var(--color-danger)]">{error}</p>}
           <AdminSelectField
             label="Proyecto"
             value={projectId}
@@ -72,7 +76,7 @@ export function ScheduleSessionModal({ open, projects, isSaving, onOpenChange, o
           <Input label="Fecha y hora" type="datetime-local" value={startsAt} onChange={(e) => setStartsAt(e.target.value)} />
           <Input label="Duración (minutos)" type="number" min={15} step={15} value={duration} onChange={(e) => setDuration(e.target.value)} />
           <AdminSelectField label="Modalidad" value={modality} options={MODALITIES} onChange={setModality} />
-          <Input label="Enlace de la reunión (opcional)" type="url" value={meetingUrl} onChange={(e) => setMeetingUrl(e.target.value)} />
+          <Input label={needsLink ? 'Enlace de la reunión' : 'Enlace de la reunión (opcional)'} type="url" value={meetingUrl} onChange={(e) => setMeetingUrl(e.target.value)} />
           <Textarea label="Agenda" value={agenda} onChange={(e) => setAgenda(e.target.value)} rows={3} />
         </div>
       </FormModalShell>
