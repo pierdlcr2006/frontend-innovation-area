@@ -481,3 +481,14 @@ export type UpdateInnovationLinePayload = {
   description: string;
   active?: boolean;
 };
+
+// ── Entregables y evaluación con rúbrica ──
+export type EvaluateDeliverablePayload = {
+  rubricId: string;
+  decision: 'APPROVED' | 'CHANGES_REQUESTED';
+  generalComment: string;
+  criteria: Array<{ criterionId: string; score: number; comment?: string }>;
+};
+
+export type MyEvaluationsParams = { projectId?: string; page?: number; size?: number };
+

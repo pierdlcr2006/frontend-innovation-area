@@ -231,3 +231,20 @@ export function MentorSessionStatusBadge({ status, ...props }: { status: string 
     </Badge>
   );
 }
+
+// ── Entregables ──
+const deliverableStatus: Record<string, { label: string; variant: 'success' | 'warning' | 'info' | 'neutral' }> = {
+  PENDING: { label: 'Sin entregar', variant: 'neutral' },
+  SUBMITTED: { label: 'Por evaluar', variant: 'info' },
+  APPROVED: { label: 'Aprobado', variant: 'success' },
+  CHANGES_REQUESTED: { label: 'Requiere cambios', variant: 'warning' },
+};
+
+export function DeliverableStatusBadge({ status, ...props }: { status: string } & Omit<BadgeProps, 'children' | 'variant'>) {
+  const meta = deliverableStatus[String(status).toUpperCase()];
+  return (
+    <Badge variant={meta?.variant ?? 'neutral'} {...props} appearance="soft">
+      {meta?.label ?? status}
+    </Badge>
+  );
+}

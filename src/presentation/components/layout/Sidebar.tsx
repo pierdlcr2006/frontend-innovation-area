@@ -17,7 +17,8 @@ import { BarChart3, CalendarClock, UserCheck, FileText,
   ShieldCheck,
   UserCog,
   Layers3,
-  CalendarDays
+  CalendarDays,
+  ClipboardCheck,
 } from 'lucide-react';
 import { cn } from '@shared/utils';
 import { getUserProfile } from '@shared/roles';
@@ -143,6 +144,8 @@ export function Sidebar({ className, forceOpen = false, onItemClick, ...props }:
               active={location.pathname === '/dashboard' || location.pathname === '/'} isExpanded={isExpanded} onClick={onItemClick} />
             <NavItem to="/teacher/projects" icon={<FolderKanban size={20} />} label="Mis proyectos asesorados"
               active={location.pathname.startsWith('/teacher/projects')} isExpanded={isExpanded} onClick={onItemClick} />
+            <NavItem to="/teacher/deliverables" icon={<ClipboardCheck size={20} />} label="Entregables"
+              active={location.pathname.startsWith('/teacher/deliverables')} isExpanded={isExpanded} onClick={onItemClick} />
             <NavItem to="/teacher/assignments" icon={<UserCheck size={20} />} label="Asignaciones"
               active={location.pathname.startsWith('/teacher/assignments')} isExpanded={isExpanded} onClick={onItemClick} />
             <NavItem to="/teacher/sessions" icon={<CalendarClock size={20} />} label="Sesiones de asesoría"

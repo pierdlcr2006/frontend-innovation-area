@@ -8,6 +8,7 @@ import { AuthGuard } from './presentation/components/auth/AuthGuard.tsx';
 import { RoleDashboard } from './presentation/components/auth/RoleDashboard.tsx';
 import { RoleGuard } from './presentation/components/auth/RoleGuard.tsx';
 import { AppShell } from './presentation/components/layout/AppShell.tsx';
+import { TeacherDeliverablesPage } from './presentation/pages/teacher/TeacherDeliverablesPage.tsx';
 import { TeacherProjectsPage } from './presentation/pages/teacher/TeacherProjectsPage.tsx';
 import { TeacherAssignmentsPage } from './presentation/pages/teacher/TeacherAssignmentsPage.tsx';
 import { TeacherSessionsPage } from './presentation/pages/teacher/TeacherSessionsPage.tsx';
@@ -116,6 +117,7 @@ function App() {
               <Route path="/admin/postulaciones" element={<RoleGuard allowedProfiles={['admin']}><AdminApplicationsPage /></RoleGuard>} />
               <Route path="/admin/reports" element={<RoleGuard allowedProfiles={['admin']}><AdminReportsPage /></RoleGuard>} />
               <Route path="/teacher/projects" element={<RoleGuard allowedProfiles={['teacher']}><TeacherProjectsPage /></RoleGuard>} />
+              <Route path="/teacher/deliverables" element={<RoleGuard allowedProfiles={['teacher']}><TeacherDeliverablesPage /></RoleGuard>} />
               <Route path="/teacher/assignments" element={<RoleGuard allowedProfiles={['teacher']}><TeacherAssignmentsPage /></RoleGuard>} />
               <Route path="/teacher/sessions" element={<RoleGuard allowedProfiles={['teacher']}><TeacherSessionsPage /></RoleGuard>} />
               <Route path="/teacher/referrals" element={<RoleGuard allowedProfiles={['teacher']}><TeacherReferralsPage /></RoleGuard>} />

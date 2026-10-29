@@ -121,3 +121,13 @@ export type {
   ReportSchedule,
   ReportFile,
 } from './report';
+
+export type {
+  DeliverableStatus,
+  EvaluationDecision,
+  CriterionScore,
+  DeliverableEvaluation,
+  ProjectDeliverable,
+  RubricCriterion,
+  ProjectRubric,
+} from './deliverable';

@@ -172,6 +172,8 @@ import { GetTeamTimeline, GetTeamMemberHistory, GetTeamGroupingSuggestions, Acce
 import { UpdateInnovationLine } from '@application/use-cases/innovation-lines/InnovationLineUseCases';
 import { GetProjectMentoring, AddMentorFeedback, EditMentorFeedback, DeleteMentorFeedback, AddStageFeedback } from '@application/use-cases/projects/ProjectUseCases';
 import { HttpMentorRepository } from '@infrastructure/repositories/HttpMentorRepository';
+import { HttpDeliverableRepository } from '@infrastructure/repositories/HttpDeliverableRepository';
+import { ListProjectDeliverables, GetProjectRubric, EvaluateDeliverable, SubmitDeliverable, ListMyEvaluations } from '@application/use-cases/deliverables/DeliverableUseCases';
 import {
   ListMentorAssignments, RespondMentorAssignment, ListMentorProjects, GetMentorDashboard, ScheduleMentorSession,
   ListProjectSessions, ListMentorSessions, UpdateMentorSession, UploadMentorSessionMinutes,
@@ -193,6 +195,7 @@ const applicationRepository = new HttpApplicationRepository();
 const userImportRepository = new HttpUserImportRepository();
 const notificationRepository = new HttpNotificationRepository();
 const mentorRepository = new HttpMentorRepository();
+const deliverableRepository = new HttpDeliverableRepository();
 const reportRepository = new HttpReportRepository();
 
 // ── Casos de uso (aplicación), agrupados por dominio ──
@@ -361,6 +364,13 @@ export const container = {
     listMySessions: new ListMentorSessions(mentorRepository),
     updateSession: new UpdateMentorSession(mentorRepository),
     uploadMinutes: new UploadMentorSessionMinutes(mentorRepository),
+  },
+  deliverables: {
+    list: new ListProjectDeliverables(deliverableRepository),
+    getRubric: new GetProjectRubric(deliverableRepository),
+    evaluate: new EvaluateDeliverable(deliverableRepository),
+    submit: new SubmitDeliverable(deliverableRepository),
+    myEvaluations: new ListMyEvaluations(deliverableRepository),
   },
   notifications: {
     list: new ListNotifications(notificationRepository),
