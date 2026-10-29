@@ -39,14 +39,14 @@ test.describe('perfil docente (API simulada)', () => {
     page.on('pageerror', (e) => errors.push(e.message));
     await page.goto('/dashboard');
     await expect(page.getByText('Proyectos activos')).toBeVisible();
-    await expect(page.getByText('Alertas de retraso').first()).toBeVisible();
+    await expect(page.getByText('Alertas de seguimiento').first()).toBeVisible();
     await expect(page.getByText('Evaluaciones pendientes')).toHaveCount(0);
     await expect(page.getByText('Sesiones próximas')).toHaveCount(0);
     expect(errors).toEqual([]);
   });
 
   test('no hay scroll horizontal en las páginas del docente', async ({ page }) => {
-    for (const path of ['/dashboard', '/teacher/projects', '/teacher/assignments', '/teacher/sessions', '/teacher/referrals']) {
+    for (const path of ['/dashboard', '/teacher/projects', '/teacher/deliverables', '/teacher/chat', '/teacher/report', '/teacher/assignments', '/teacher/sessions', '/teacher/referrals']) {
       await page.goto(path);
       await page.waitForTimeout(800);
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);

@@ -51,6 +51,12 @@ describe('notificationTarget', () => {
     expect(notificationTarget('TEAM_INVITATION', 'inv1', 'teacher')).toBe('/my-teams');
   });
 
+  it('lleva los avisos de entregables a la pantalla de cada perfil (el id es del hito)', () => {
+    expect(notificationTarget('DELIVERABLE', 'st1', 'teacher')).toBe('/teacher/deliverables');
+    expect(notificationTarget('DELIVERABLE', 'st1', 'participant')).toBe('/projects');
+    expect(notificationTarget('DELIVERABLE', 'st1', 'admin')).toBe('/admin/projects');
+  });
+
   it('devuelve null si la referencia es desconocida o falta', () => {
     expect(notificationTarget('OTRO', 'x', 'participant')).toBeNull();
     expect(notificationTarget(undefined, undefined, 'admin')).toBeNull();
