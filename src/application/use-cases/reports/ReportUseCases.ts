@@ -1,4 +1,4 @@
-import type { Report, ReportChart, ReportFile, ReportSchedule } from '@domain/entities/report';
+import type { MentorLoad, Report, ReportChart, ReportFile, ReportSchedule } from '@domain/entities/report';
 import type { IReportRepository } from '@application/ports/IReportRepository';
 import type { CreateReportSchedulePayload, ReportExportFormat, ReportFilterParams } from '@application/dtos';
 
@@ -56,4 +56,10 @@ export class DeactivateReportSchedule {
   execute(scheduleId: string): Promise<void> {
     return this.repo.deactivateSchedule(scheduleId);
   }
+}
+
+export class GetMentorLoad {
+  private readonly repo: IReportRepository;
+  constructor(repo: IReportRepository) { this.repo = repo; }
+  execute(params: Pick<ReportFilterParams, 'from' | 'to'>, signal?: AbortSignal): Promise<MentorLoad> { return this.repo.mentorLoad(params, signal); }
 }

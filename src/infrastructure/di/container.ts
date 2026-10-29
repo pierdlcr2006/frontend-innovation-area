@@ -165,7 +165,7 @@ import {
   ArchiveNotification, ListNotificationPreferences, SetNotificationPreference, SubscribeToNotifications,
 } from '@application/use-cases/notifications/NotificationUseCases';
 import {
-  GetReportDashboard, GetReport, GetReportChart, ExportReport,
+  GetReportDashboard, GetReport, GetReportChart, GetMentorLoad, ExportReport,
   ListReportSchedules, CreateReportSchedule, DeactivateReportSchedule,
 } from '@application/use-cases/reports/ReportUseCases';
 import { GetTeamTimeline, GetTeamMemberHistory, GetTeamGroupingSuggestions, AcceptTeamInvitation, RejectTeamInvitation } from '@application/use-cases/teams/TeamUseCases';
@@ -175,7 +175,7 @@ import { HttpMentorRepository } from '@infrastructure/repositories/HttpMentorRep
 import { HttpDeliverableRepository } from '@infrastructure/repositories/HttpDeliverableRepository';
 import { ListProjectDeliverables, GetProjectRubric, EvaluateDeliverable, SubmitDeliverable, ListMyEvaluations } from '@application/use-cases/deliverables/DeliverableUseCases';
 import {
-  ListMentorAssignments, RespondMentorAssignment, ListMentorProjects, GetMentorDashboard, ScheduleMentorSession,
+  ListMentorAssignments, ListMentorAlerts, RespondMentorAssignment, ListMentorProjects, GetMentorDashboard, ScheduleMentorSession,
   ListProjectSessions, ListMentorSessions, UpdateMentorSession, UploadMentorSessionMinutes,
 } from '@application/use-cases/mentors/MentorUseCases';
 import { GetPublicUserProfile } from '@application/use-cases/users/UserUseCases';
@@ -357,6 +357,7 @@ export const container = {
   mentors: {
     listAssignments: new ListMentorAssignments(mentorRepository),
     respondAssignment: new RespondMentorAssignment(mentorRepository),
+    listAlerts: new ListMentorAlerts(mentorRepository),
     listProjects: new ListMentorProjects(mentorRepository),
     dashboard: new GetMentorDashboard(mentorRepository),
     scheduleSession: new ScheduleMentorSession(mentorRepository),
@@ -386,6 +387,7 @@ export const container = {
     dashboard: new GetReportDashboard(reportRepository),
     get: new GetReport(reportRepository),
     chart: new GetReportChart(reportRepository),
+    mentorLoad: new GetMentorLoad(reportRepository),
     export: new ExportReport(reportRepository),
     listSchedules: new ListReportSchedules(reportRepository),
     createSchedule: new CreateReportSchedule(reportRepository),

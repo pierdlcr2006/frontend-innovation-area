@@ -94,3 +94,13 @@ describe('HttpMentorRepository: sesiones de asesoría', () => {
       .rejects.toMatchObject({ code: 'MENTOR_SESSION_OVERLAP', message: 'Ya tienes una sesión en ese horario' });
   });
 });
+
+describe('HttpMentorRepository: alertas', () => {
+  it('lista mis alertas de seguimiento', async () => {
+    const calls = stubFetch([{ projectId: 'p1', projectName: 'Riego', type: 'NO_PROGRESS', severity: 'MEDIUM', days: 10, message: 'Sin avances' }]);
+    const result = await repo().listAlerts();
+    expect(path(calls[0])).toBe('/v1/mentors/me/alerts');
+    expect(calls[0].headers.Authorization).toBe('Bearer tok-docente');
+    expect(result[0]).toMatchObject({ type: 'NO_PROGRESS', severity: 'MEDIUM', days: 10 });
+  });
+});

@@ -28,6 +28,9 @@ export type {
   MentorSessionModality,
   MentorSessionStatus,
   MentorSession,
+  MentorAlertType,
+  MentorAlertSeverity,
+  MentorAlert,
 } from './mentor';
 
 export type {
@@ -120,6 +123,7 @@ export type {
   ReportChart,
   ReportSchedule,
   ReportFile,
+  MentorLoad,
 } from './report';
 
 export type {

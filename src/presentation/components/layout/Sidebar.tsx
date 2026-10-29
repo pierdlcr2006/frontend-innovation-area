@@ -150,6 +150,8 @@ export function Sidebar({ className, forceOpen = false, onItemClick, ...props }:
               active={location.pathname.startsWith('/teacher/assignments')} isExpanded={isExpanded} onClick={onItemClick} />
             <NavItem to="/teacher/sessions" icon={<CalendarClock size={20} />} label="Sesiones de asesoría"
               active={location.pathname.startsWith('/teacher/sessions')} isExpanded={isExpanded} onClick={onItemClick} />
+            <NavItem to="/teacher/report" icon={<BarChart3 size={20} />} label="Mi informe"
+              active={location.pathname.startsWith('/teacher/report')} isExpanded={isExpanded} onClick={onItemClick} />
             <NavItem to="/teacher/referrals" icon={<FileText size={20} />} label="Proyectos referidos"
               active={location.pathname.startsWith('/teacher/referrals')} isExpanded={isExpanded} onClick={onItemClick} />
           </>

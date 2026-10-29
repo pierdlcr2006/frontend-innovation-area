@@ -60,3 +60,15 @@ export type MentorSession = {
   createdAt: string;
   updatedAt: string;
 };
+
+export type MentorAlertType = 'OVERDUE_STAGE' | 'NO_PROGRESS' | 'NO_FEEDBACK';
+export type MentorAlertSeverity = 'HIGH' | 'MEDIUM' | 'LOW';
+
+export type MentorAlert = {
+  projectId: string;
+  projectName: string;
+  type: MentorAlertType | string;
+  severity: MentorAlertSeverity | string;
+  days: number;
+  message: string;
+};

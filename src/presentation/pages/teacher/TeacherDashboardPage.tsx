@@ -10,21 +10,28 @@ import { FeedbackAlert } from '../../components/ui/FeedbackAlert';
 import { StaggerList } from '../../components/animations/StaggerList';
 import { formatDate } from '../../components/teacher/teacherFormat';
 import { useMentorDashboard } from '../../hooks/teacher/useMentorOverview';
+import { useMentorAlerts } from '../../hooks/teacher/useMentorAlerts';
+import { alertSeverityMeta, alertTypeLabel } from '../../components/teacher/mentorAlertMeta';
+import { Badge } from '../../components/ui/Badge';
 
 const listTitle = 'text-[length:var(--text-sm)] font-black uppercase tracking-[var(--tracking-label)] text-[var(--text-primary)]';
 
 export function TeacherDashboardPage() {
   const navigate = useNavigate();
   const { dashboard, isLoading, error } = useMentorDashboard();
+  const mentorAlerts = useMentorAlerts();
 
   // Las métricas que el backend no calcula llegan en null: no se muestran como 0.
   const metrics = dashboard
     ? [
         { label: 'Proyectos activos', value: dashboard.activeProjects, detail: 'Con mentoría aceptada', icon: <FolderKanban size={24} /> },
         { label: 'Entregas próximas', value: dashboard.upcomingDeliveries.length, detail: 'Proyectos con etapas por vencer', icon: <CalendarClock size={24} /> },
-        { label: 'Alertas de retraso', value: dashboard.alerts.length, detail: 'Proyectos con etapas vencidas', icon: <AlertTriangle size={24} /> },
+        { label: 'Alertas de seguimiento', value: mentorAlerts.alerts.length, detail: 'Proyectos que requieren atención', icon: <AlertTriangle size={24} /> },
         ...(dashboard.upcomingSessions != null
-          ? [{ label: 'Sesiones próximas', value: dashboard.upcomingSessions, detail: 'Asesorías programadas', icon: <ClipboardCheck size={24} /> }]
+          ? [{ label: 'Sesiones próximas', value: dashboard.upcomingSessions, detail: 'Asesorías programadas', icon: <CalendarClock size={24} /> }]
+          : []),
+        ...(dashboard.pendingEvaluations != null
+          ? [{ label: 'Evaluaciones pendientes', value: dashboard.pendingEvaluations, detail: 'Entregables por evaluar', icon: <ClipboardCheck size={24} /> }]
           : []),
       ]
     : [];
@@ -34,7 +41,7 @@ export function TeacherDashboardPage() {
       <StaggerList className="flex flex-col gap-[var(--space-6)] pb-12" stagger={0.06}>
         {error && <FeedbackAlert type="error" message={error} />}
 
-        <div className="grid grid-cols-1 gap-[var(--space-4)] sm:grid-cols-2 xl:grid-cols-4">
+        <div className="grid grid-cols-1 gap-[var(--space-4)] sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-5">
           {isLoading
             ? Array.from({ length: 4 }, (_, i) => <Skeleton key={i} className="h-[120px] w-full" />)
             : metrics.map((metric) => <AdminMetricCard key={metric.label} {...metric} />)}
@@ -59,16 +66,22 @@ export function TeacherDashboardPage() {
           </Card>
 
           <Card className="flex flex-col gap-[var(--space-3)] border border-[var(--border-subtle)]">
-            <h2 className={listTitle}>Alertas de retraso</h2>
-            {isLoading ? <Skeleton className="h-24 w-full" /> : dashboard?.alerts.length ? (
-              dashboard.alerts.map((item) => (
-                <div key={item.projectId} className="flex items-center justify-between gap-[var(--space-3)] border-t border-[var(--border-subtle)] pt-[var(--space-3)]">
-                  <p className="min-w-0 break-words text-[length:var(--text-sm)] font-semibold text-[var(--text-primary)]">{item.projectName}</p>
-                  <span className="shrink-0 text-xs font-bold text-[var(--color-danger)]">{item.overdueStages} vencida(s)</span>
-                </div>
-              ))
+            <h2 className={listTitle}>Alertas de seguimiento</h2>
+            {mentorAlerts.isLoading ? <Skeleton className="h-24 w-full" /> : mentorAlerts.alerts.length ? (
+              mentorAlerts.alerts.map((item) => {
+                const severity = alertSeverityMeta(item.severity);
+                return (
+                  <div key={`${item.projectId}-${item.type}`} className="flex items-start justify-between gap-[var(--space-3)] border-t border-[var(--border-subtle)] pt-[var(--space-3)]">
+                    <div className="min-w-0">
+                      <p className="break-words text-[length:var(--text-sm)] font-semibold text-[var(--text-primary)]">{item.projectName}</p>
+                      <p className="break-words text-xs text-[var(--text-muted)]">{alertTypeLabel(item.type)} · {item.days} día(s)</p>
+                    </div>
+                    <Badge variant={severity.variant} appearance="soft">{severity.label}</Badge>
+                  </div>
+                );
+              })
             ) : (
-              <AdminEmptyState icon={<AlertTriangle size={28} />} title="Sin alertas" description="Ninguno de tus proyectos tiene etapas vencidas." minHeightClassName="min-h-[160px]" />
+              <AdminEmptyState icon={<AlertTriangle size={28} />} title="Sin alertas" description="Tus proyectos están al día en hitos, avances y feedback." minHeightClassName="min-h-[160px]" />
             )}
           </Card>
         </div>

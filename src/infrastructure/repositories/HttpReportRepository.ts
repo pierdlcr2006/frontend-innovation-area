@@ -1,6 +1,6 @@
 import { apiRequest, getApiUrl, ApiClientError } from '@infrastructure/api/httpClient';
 import { getAccessToken } from './session';
-import type { Report, ReportChart, ReportFile, ReportSchedule } from '@domain/entities/report';
+import type { MentorLoad, Report, ReportChart, ReportFile, ReportSchedule } from '@domain/entities/report';
 import type { IReportRepository } from '@application/ports/IReportRepository';
 import type { CreateReportSchedulePayload, ReportExportFormat, ReportFilterParams } from '@application/dtos';
 
@@ -59,6 +59,12 @@ export class HttpReportRepository implements IReportRepository {
       blob: await response.blob(),
       fileName: fileNameFrom(response.headers.get('Content-Disposition'), `reporte-${type.toLowerCase()}.${extension}`),
     };
+  }
+
+  mentorLoad(params: Pick<ReportFilterParams, 'from' | 'to'>, signal?: AbortSignal): Promise<MentorLoad> {
+    return apiRequest<MentorLoad>(`${REPORTS_PATH}/MENTOR_LOAD${toQueryString(params)}`, {
+      method: 'GET', accessToken: getAccessToken(), signal,
+    });
   }
 
   listSchedules(signal?: AbortSignal): Promise<ReportSchedule[]> {

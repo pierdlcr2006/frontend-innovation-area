@@ -1,4 +1,4 @@
-import type { MentorAssignment, MentorDashboard, MentorProjectOverview, MentorSession } from '@domain/entities/mentor';
+import type { MentorAlert, MentorAssignment, MentorDashboard, MentorProjectOverview, MentorSession } from '@domain/entities/mentor';
 import type { IMentorRepository } from '@application/ports/IMentorRepository';
 import type { MentorSessionRangeParams, ScheduleMentorSessionPayload, UpdateMentorSessionPayload } from '@application/dtos';
 
@@ -54,4 +54,10 @@ export class UploadMentorSessionMinutes {
   private readonly repo: IMentorRepository;
   constructor(repo: IMentorRepository) { this.repo = repo; }
   execute(projectId: string, sessionId: string, file: File): Promise<MentorSession> { return this.repo.uploadMinutesFile(projectId, sessionId, file); }
+}
+
+export class ListMentorAlerts {
+  private readonly repo: IMentorRepository;
+  constructor(repo: IMentorRepository) { this.repo = repo; }
+  execute(signal?: AbortSignal): Promise<MentorAlert[]> { return this.repo.listAlerts(signal); }
 }

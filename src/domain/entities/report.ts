@@ -49,3 +49,14 @@ export type ReportFile = {
   blob: Blob;
   fileName: string;
 };
+
+// Informe propio del docente (GET /reports/MENTOR_LOAD): el mentor lo toma el backend del token.
+export type MentorLoad = {
+  mentorId: string;
+  from?: string | null;
+  to?: string | null;
+  assignedProjects: number;
+  sessions: number;
+  feedback: number;
+  evaluations: number;
+};

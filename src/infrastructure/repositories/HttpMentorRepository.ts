@@ -1,6 +1,6 @@
 import { apiRequest, getApiUrl, ApiClientError } from '@infrastructure/api/httpClient';
 import { getAccessToken } from './session';
-import type { MentorAssignment, MentorDashboard, MentorProjectOverview, MentorSession } from '@domain/entities/mentor';
+import type { MentorAlert, MentorAssignment, MentorDashboard, MentorProjectOverview, MentorSession } from '@domain/entities/mentor';
 import type { IMentorRepository } from '@application/ports/IMentorRepository';
 import type { MentorSessionRangeParams, ScheduleMentorSessionPayload, UpdateMentorSessionPayload } from '@application/dtos';
 
@@ -22,6 +22,10 @@ export class HttpMentorRepository implements IMentorRepository {
     return apiRequest<MentorAssignment>(`/v1/projects/${projectId}/mentor/${accept ? 'accept' : 'reject'}`, {
       method: 'POST', accessToken: getAccessToken(),
     });
+  }
+
+  listAlerts(signal?: AbortSignal): Promise<MentorAlert[]> {
+    return apiRequest<MentorAlert[]>('/v1/mentors/me/alerts', { method: 'GET', accessToken: getAccessToken(), signal });
   }
 
   listProjects(signal?: AbortSignal): Promise<MentorProjectOverview[]> {
