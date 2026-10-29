@@ -173,6 +173,8 @@ import { UpdateInnovationLine } from '@application/use-cases/innovation-lines/In
 import { GetProjectMentoring, AddMentorFeedback, EditMentorFeedback, DeleteMentorFeedback, AddStageFeedback } from '@application/use-cases/projects/ProjectUseCases';
 import { HttpMentorRepository } from '@infrastructure/repositories/HttpMentorRepository';
 import { HttpDeliverableRepository } from '@infrastructure/repositories/HttpDeliverableRepository';
+import { HttpProjectMessageRepository } from '@infrastructure/repositories/HttpProjectMessageRepository';
+import { ListProjectMessages, SendProjectMessage, DownloadMessageAttachment } from '@application/use-cases/messages/MessageUseCases';
 import { ListProjectDeliverables, GetProjectRubric, EvaluateDeliverable, SubmitDeliverable, ListMyEvaluations } from '@application/use-cases/deliverables/DeliverableUseCases';
 import {
   ListMentorAssignments, ListMentorAlerts, RespondMentorAssignment, ListMentorProjects, GetMentorDashboard, ScheduleMentorSession,
@@ -196,6 +198,7 @@ const userImportRepository = new HttpUserImportRepository();
 const notificationRepository = new HttpNotificationRepository();
 const mentorRepository = new HttpMentorRepository();
 const deliverableRepository = new HttpDeliverableRepository();
+const projectMessageRepository = new HttpProjectMessageRepository();
 const reportRepository = new HttpReportRepository();
 
 // ── Casos de uso (aplicación), agrupados por dominio ──
@@ -365,6 +368,11 @@ export const container = {
     listMySessions: new ListMentorSessions(mentorRepository),
     updateSession: new UpdateMentorSession(mentorRepository),
     uploadMinutes: new UploadMentorSessionMinutes(mentorRepository),
+  },
+  messages: {
+    list: new ListProjectMessages(projectMessageRepository),
+    send: new SendProjectMessage(projectMessageRepository),
+    downloadAttachment: new DownloadMessageAttachment(projectMessageRepository),
   },
   deliverables: {
     list: new ListProjectDeliverables(deliverableRepository),

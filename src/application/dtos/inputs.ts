@@ -492,3 +492,5 @@ export type EvaluateDeliverablePayload = {
 
 export type MyEvaluationsParams = { projectId?: string; page?: number; size?: number };
 
+// ── Chat del proyecto ──
+export type ProjectMessagesParams = { afterId?: string; limit?: number };

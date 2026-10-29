@@ -19,6 +19,7 @@ import { BarChart3, CalendarClock, UserCheck, FileText,
   Layers3,
   CalendarDays,
   ClipboardCheck,
+  MessagesSquare,
 } from 'lucide-react';
 import { cn } from '@shared/utils';
 import { getUserProfile } from '@shared/roles';
@@ -146,6 +147,8 @@ export function Sidebar({ className, forceOpen = false, onItemClick, ...props }:
               active={location.pathname.startsWith('/teacher/projects')} isExpanded={isExpanded} onClick={onItemClick} />
             <NavItem to="/teacher/deliverables" icon={<ClipboardCheck size={20} />} label="Entregables"
               active={location.pathname.startsWith('/teacher/deliverables')} isExpanded={isExpanded} onClick={onItemClick} />
+            <NavItem to="/teacher/chat" icon={<MessagesSquare size={20} />} label="Mensajes"
+              active={location.pathname.startsWith('/teacher/chat')} isExpanded={isExpanded} onClick={onItemClick} />
             <NavItem to="/teacher/assignments" icon={<UserCheck size={20} />} label="Asignaciones"
               active={location.pathname.startsWith('/teacher/assignments')} isExpanded={isExpanded} onClick={onItemClick} />
             <NavItem to="/teacher/sessions" icon={<CalendarClock size={20} />} label="Sesiones de asesoría"

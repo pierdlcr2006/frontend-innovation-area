@@ -135,3 +135,5 @@ export type {
   RubricCriterion,
   ProjectRubric,
 } from './deliverable';
+
+export type { ProjectMessageAttachment, ProjectMessage, ProjectMessagePage } from './message';

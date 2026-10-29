@@ -1,5 +1,5 @@
 import { useRef, useEffect, useState } from 'react';
-import { Send, Smile, Circle } from 'lucide-react';
+import { Send, Smile, Circle, Paperclip } from 'lucide-react';
 import { Avatar } from './Avatar.tsx';
 import { Input } from './Input.tsx';
 import { Button } from './Button.tsx';
@@ -13,12 +13,22 @@ export interface ChatMessage {
   senderAvatar: string;
   content: string;
   timestamp: string;
+  attachments?: ChatMessageAttachment[];
+}
+
+export interface ChatMessageAttachment {
+  id: string;
+  fileName: string;
 }
 
 interface ChatProps {
   messages: ChatMessage[];
-  onSendMessage: (content: string) => void;
+  // Si devuelve una promesa que falla, el texto y los archivos se conservan para reintentar.
+  onSendMessage: (content: string, files?: File[]) => void | Promise<void>;
   currentUserId: string;
+  allowFiles?: boolean;
+  maxFiles?: number;
+  onOpenAttachment?: (messageId: string, attachment: ChatMessageAttachment) => void;
   placeholder?: string;
   header?: React.ReactNode;
   className?: string;
@@ -28,12 +38,17 @@ export function Chat({
   messages, 
   onSendMessage, 
   currentUserId, 
+  allowFiles = false,
+  maxFiles = 3,
+  onOpenAttachment,
   placeholder = "Escribe un mensaje...", 
   header,
   className 
 }: ChatProps) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const [messageInput, setMessageInput] = useState('');
+  const [files, setFiles] = useState<File[]>([]);
+  const fileInput = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (scrollRef.current) {
@@ -41,10 +56,15 @@ export function Chat({
     }
   }, [messages]);
 
-  const handleSend = () => {
+  const handleSend = async () => {
     if (!messageInput.trim()) return;
-    onSendMessage(messageInput);
-    setMessageInput('');
+    try {
+      await onSendMessage(messageInput, files.length ? files : undefined);
+      setMessageInput('');
+      setFiles([]);
+    } catch {
+      // El componente padre informa el error; se conserva el borrador.
+    }
   };
 
   return (
@@ -75,6 +95,16 @@ export function Chat({
                       : "bg-[var(--surface-base)] text-[var(--text-primary)] rounded-bl-sm border border-[var(--border-subtle)]"
                   )}>
                     {msg.content}
+                    {msg.attachments?.map((attachment) => (
+                      <button
+                        key={attachment.id}
+                        type="button"
+                        onClick={() => onOpenAttachment?.(msg.id, attachment)}
+                        className="mt-2 flex min-h-8 w-full cursor-pointer items-center gap-2 break-all rounded-[var(--radius-md)] border border-current/20 px-2 py-1 text-left text-xs underline-offset-2 hover:underline"
+                      >
+                        <Paperclip size={12} className="shrink-0" aria-hidden="true" /> {attachment.fileName}
+                      </button>
+                    ))}
                   </div>
                   <span className="text-[9px] font-bold text-[var(--text-muted)] mt-0.5 px-1">{msg.timestamp}</span>
                 </div>
@@ -91,14 +121,32 @@ export function Chat({
 
       {/* Input Area */}
       <div className="p-3 md:p-5 border-t border-[var(--border-subtle)] bg-[var(--surface-base)] shrink-0">
+        {files.length > 0 && (
+          <div className="mb-2 flex flex-wrap items-center gap-2">
+            {files.map((file) => (
+              <span key={file.name} className="max-w-full break-all rounded-full bg-[var(--surface-subtle)] px-3 py-1 text-xs text-[var(--text-secondary)]">{file.name}</span>
+            ))}
+            <button type="button" onClick={() => setFiles([])} className="cursor-pointer text-xs font-bold text-[var(--text-muted)] underline">Quitar</button>
+          </div>
+        )}
         <div className="flex items-center gap-2 md:gap-3">
-          <ChatAttachment onSelect={(type) => console.log('Selected attachment type:', type)} />
+          <ChatAttachment onSelect={() => { if (allowFiles) fileInput.current?.click(); }} />
+          {allowFiles && (
+            <input
+              ref={fileInput}
+              type="file"
+              multiple
+              hidden
+              accept=".pdf,.png,.jpg,.jpeg,.docx,.xlsx,.zip"
+              onChange={(e) => { setFiles(Array.from(e.target.files ?? []).slice(0, maxFiles)); e.target.value = ''; }}
+            />
+          )}
           
           <div className="relative flex-1">
             <Input 
               value={messageInput}
               onChange={(e) => setMessageInput(e.target.value)}
-              onKeyDown={(e) => e.key === 'Enter' && handleSend()}
+              onKeyDown={(e) => e.key === 'Enter' && void handleSend()}
               placeholder={placeholder} 
               className="pr-12 h-11 md:h-12 rounded-2xl bg-[var(--surface-subtle)] border-[var(--border-default)] shadow-sm focus:bg-[var(--surface-base)] transition-all"
             />
@@ -108,7 +156,7 @@ export function Chat({
           </div>
           
           <Button 
-            onClick={handleSend}
+            onClick={() => void handleSend()}
             disabled={!messageInput.trim()}
             size="sm" 
             className={cn(
