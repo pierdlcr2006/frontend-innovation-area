@@ -177,7 +177,7 @@ import { HttpProjectMessageRepository } from '@infrastructure/repositories/HttpP
 import { ListProjectMessages, SendProjectMessage, DownloadMessageAttachment } from '@application/use-cases/messages/MessageUseCases';
 import { ListProjectDeliverables, GetProjectRubric, EvaluateDeliverable, SubmitDeliverable, ListMyEvaluations } from '@application/use-cases/deliverables/DeliverableUseCases';
 import {
-  ListMentorAssignments, ListMentorAlerts, RespondMentorAssignment, ListMentorProjects, GetMentorDashboard, ScheduleMentorSession,
+  ListMentorAssignments, ListMentorAlerts, RespondMentorAssignment, ListMentorProjects, GetMentorDashboard, GetMentorDashboardCover, ScheduleMentorSession,
   ListProjectSessions, ListMentorSessions, UpdateMentorSession, UploadMentorSessionMinutes,
 } from '@application/use-cases/mentors/MentorUseCases';
 import { GetPublicUserProfile } from '@application/use-cases/users/UserUseCases';
@@ -363,6 +363,7 @@ export const container = {
     listAlerts: new ListMentorAlerts(mentorRepository),
     listProjects: new ListMentorProjects(mentorRepository),
     dashboard: new GetMentorDashboard(mentorRepository),
+    dashboardCover: new GetMentorDashboardCover(mentorRepository),
     scheduleSession: new ScheduleMentorSession(mentorRepository),
     listProjectSessions: new ListProjectSessions(mentorRepository),
     listMySessions: new ListMentorSessions(mentorRepository),

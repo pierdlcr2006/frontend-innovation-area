@@ -13,9 +13,10 @@ interface PageWrapperProps {
   breadcrumbs?: { label: string; href?: string; active?: boolean; onClick?: (e: any) => void }[];
   action?: ReactNode;
   fullWidth?: boolean;
+  animateEntrance?: boolean;
 }
 
-export function PageWrapper({ children, className, title, subtitle, titleIcon, breadcrumbs, action, fullWidth }: PageWrapperProps) {
+export function PageWrapper({ children, className, title, subtitle, titleIcon, breadcrumbs, action, fullWidth, animateEntrance = true }: PageWrapperProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const setHeaderBreadcrumbs = useUIStore((state) => state.setHeaderBreadcrumbs);
 
@@ -31,7 +32,7 @@ export function PageWrapper({ children, className, title, subtitle, titleIcon, b
   }, [breadcrumbsKey]);
 
   useGSAP(() => {
-    if (!containerRef.current) return;
+    if (!animateEntrance || !containerRef.current) return;
     
     // Page entry animation
     gsap.timeline()
@@ -42,7 +43,7 @@ export function PageWrapper({ children, className, title, subtitle, titleIcon, b
         opacity: 0, stagger: 0.1, duration: 0.5, ease: 'power2.out', clearProps: 'all' 
       }, '-=0.3');
       
-  }, { scope: containerRef });
+  }, { scope: containerRef, dependencies: [animateEntrance], revertOnUpdate: true });
 
   return (
     <div 

@@ -25,6 +25,8 @@ export type {
   MentorAssignment,
   MentorProjectOverview,
   MentorDashboard,
+  MentorDashboardWork,
+  MentorDashboardMilestone,
   MentorSessionModality,
   MentorSessionStatus,
   MentorSession,

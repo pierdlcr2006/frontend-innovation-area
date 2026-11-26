@@ -37,6 +37,23 @@ export type MentorDashboard = {
   upcomingSessions: number | null;
   pendingEvaluations: number | null;
   unavailableMetrics: string[];
+  work: MentorDashboardWork;
+};
+
+export type MentorDashboardMilestone = {
+  id: string;
+  projectId: string;
+  projectName: string;
+  stageName: string;
+  dueDate: string;
+};
+
+export type MentorDashboardWork = {
+  nextSession: { id: string; projectId: string; projectName: string; startsAt: string; modality: string } | null;
+  pendingEvaluation: { id: string; projectId: string; projectName: string; stageName: string; submittedAt: string | null } | null;
+  pendingInvitation: { id: string; projectName: string } | null;
+  overdueMilestone: MentorDashboardMilestone | null;
+  upcomingMilestones: MentorDashboardMilestone[];
 };
 
 export type MentorSessionModality = 'ONLINE' | 'IN_PERSON' | 'HYBRID';

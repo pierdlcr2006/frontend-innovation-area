@@ -43,11 +43,30 @@ describe('HttpMentorRepository: proyectos y dashboard', () => {
   });
 
   it('pide el dashboard del docente', async () => {
-    const calls = stubFetch({ activeProjects: 2, upcomingDeliveries: [], alerts: [], upcomingSessions: 1, pendingEvaluations: null, unavailableMetrics: ['pendingEvaluations'] });
+    const calls = stubFetch({
+      activeProjects: 2, upcomingDeliveries: [], alerts: [], upcomingSessions: 1,
+      pendingEvaluations: null, unavailableMetrics: ['pendingEvaluations'], work: { upcomingMilestones: [] },
+    });
     const dash = await repo().getDashboard();
     expect(path(calls[0])).toBe('/v1/mentors/me/dashboard');
     expect(dash.pendingEvaluations).toBeNull();
     expect(dash.unavailableMetrics).toContain('pendingEvaluations');
+    expect(dash.work).toMatchObject({ nextSession: null, pendingEvaluation: null, upcomingMilestones: [] });
+  });
+
+  it('descarga la portada local con autenticación y acepta solo JPEG', async () => {
+    const fetchImage = vi.fn(async () => new Response(new Uint8Array([255, 216, 255, 217]), {
+      headers: { 'Content-Type': 'image/jpeg' },
+    }));
+    vi.stubGlobal('fetch', fetchImage);
+    const projectId = '54ae3c23-a602-4247-8e43-9964d9ea5bd1';
+    await expect(repo().getDashboardCover(projectId)).resolves.toMatchObject({ type: 'image/jpeg' });
+    await expect(repo().getDashboardCover()).resolves.toMatchObject({ type: 'image/jpeg' });
+    expect(fetchImage).toHaveBeenNthCalledWith(1, `/api/v1/mentors/me/dashboard/projects/${projectId}/cover`,
+      expect.objectContaining({ headers: { Accept: 'image/jpeg', Authorization: 'Bearer tok-docente' } }));
+    expect(fetchImage).toHaveBeenNthCalledWith(2, '/api/v1/mentors/me/dashboard/cover', expect.anything());
+    await expect(repo().getDashboardCover('../otro-proyecto')).rejects.toThrow();
+    expect(fetchImage).toHaveBeenCalledTimes(2);
   });
 });
 

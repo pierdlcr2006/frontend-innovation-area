@@ -8,6 +8,8 @@ import { MentoringFeedbackSection } from './MentoringFeedbackSection';
 import { PublicProfileModal } from '../profile/PublicProfileModal';
 import { useProjectMentoring } from '../../hooks/projects/useProjectMentoring';
 import { usePublicProfile } from '../../hooks/profile/usePublicProfile';
+import { useFocusTeacherRecord } from '@presentation/hooks/teacher/useTeacherRecordLink';
+import { cn } from '@shared/utils';
 
 // Las fechas sin hora (YYYY-MM-DD) se interpretan en hora local para no retroceder un día.
 const fmt = (value?: string | null) => {
@@ -27,14 +29,17 @@ function MentorChip({ userId, joinedAt, onOpen }: { userId: string; joinedAt: st
 
 interface ProjectFollowUpModalProps {
   projectId: string | null;
+  focusStageId?: string | null;
   onOpenChange: (open: boolean) => void;
   onFeedback: (type: 'success' | 'error', message: string) => void;
 }
 
-export function ProjectFollowUpModal({ projectId, onOpenChange, onFeedback }: ProjectFollowUpModalProps) {
+export function ProjectFollowUpModal({ projectId, focusStageId, onOpenChange, onFeedback }: ProjectFollowUpModalProps) {
   const mentoring = useProjectMentoring(projectId);
   const [profileId, setProfileId] = useState<string | null>(null);
   const data = mentoring.data;
+  const focusStage = Boolean(data?.stages.some((stage) => stage.id === focusStageId));
+  useFocusTeacherRecord(focusStage ? `mentor-stage-${focusStageId}` : null);
 
   const run = async (action: () => Promise<void>, ok: string) => {
     try {
@@ -80,7 +85,15 @@ export function ProjectFollowUpModal({ projectId, onOpenChange, onFeedback }: Pr
                 <ul className="mt-2 flex flex-col divide-y divide-[var(--border-subtle)]">
                   {data.stages.length === 0 && <li className="py-2 text-[length:var(--text-sm)] text-[var(--text-muted)]">El proyecto no tiene hitos en su cronograma.</li>}
                   {data.stages.map((stage) => (
-                    <li key={stage.id} className="flex items-center gap-[var(--space-3)] py-[var(--space-3)]">
+                    <li
+                      key={stage.id}
+                      id={`mentor-stage-${stage.id}`}
+                      tabIndex={stage.id === focusStageId ? -1 : undefined}
+                      className={cn(
+                        'flex items-center gap-[var(--space-3)] py-[var(--space-3)]',
+                        stage.id === focusStageId && 'rounded-[var(--radius-sm)] bg-[var(--surface-subtle)] px-[var(--space-2)]',
+                      )}
+                    >
                       {stage.completed ? <CheckCircle2 size={18} className="shrink-0 text-[var(--color-success)]" aria-label="Completado" /> : <Circle size={18} className="shrink-0 text-[var(--text-muted)]" aria-label="Pendiente" />}
                       <div className="min-w-0 flex-1">
                         <p className="break-words text-[length:var(--text-sm)] font-semibold text-[var(--text-primary)]">{stage.name}</p>

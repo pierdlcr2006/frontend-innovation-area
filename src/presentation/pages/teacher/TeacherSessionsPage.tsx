@@ -13,9 +13,14 @@ import { StaggerList } from '../../components/animations/StaggerList';
 import { formatDateTime } from '../../components/teacher/teacherFormat';
 import { useMentorSessions } from '../../hooks/teacher/useMentorSessions';
 import { useMentorProjects } from '../../hooks/teacher/useMentorOverview';
+import { useFocusTeacherRecord, useTeacherRecordLink } from '@presentation/hooks/teacher/useTeacherRecordLink';
+import { cn } from '@shared/utils';
 
 export function TeacherSessionsPage() {
   const sessions = useMentorSessions({});
+  const linkedId = useTeacherRecordLink('sessionId');
+  const linkedSession = sessions.sessions.some((item) => item.id === linkedId);
+  useFocusTeacherRecord(linkedSession ? `mentor-session-${linkedId}` : null);
   const { projects } = useMentorProjects();
   const [scheduling, setScheduling] = useState(false);
   const [scheduleError, setScheduleError] = useState<string | null>(null);
@@ -37,7 +42,8 @@ export function TeacherSessionsPage() {
     }
   };
 
-  const alert = feedback ?? (sessions.error ? { type: 'error' as const, message: sessions.error } : null);
+  const issue = sessions.error ?? (!sessions.isLoading && linkedId && !linkedSession ? 'Esa sesión ya no está disponible.' : null);
+  const alert = feedback ?? (issue ? { type: 'error' as const, message: issue } : null);
 
   return (
     <PageWrapper
@@ -52,7 +58,13 @@ export function TeacherSessionsPage() {
           <AdminEmptyState icon={<CalendarClock size={30} />} title="Sin sesiones" description="Agenda una sesión de asesoría para uno de tus proyectos." />
         ) : (
           sessions.sessions.map((s) => (
-            <Card key={s.id} className="flex flex-col gap-[var(--space-3)] border border-[var(--border-subtle)] sm:flex-row sm:items-center sm:justify-between">
+            <Card
+              key={s.id}
+              id={`mentor-session-${s.id}`}
+              tabIndex={s.id === linkedId ? -1 : undefined}
+              className={cn('flex flex-col gap-[var(--space-3)] border border-[var(--border-subtle)] sm:flex-row sm:items-center sm:justify-between',
+                s.id === linkedId && 'border-[var(--border-brand)]')}
+            >
               <div className="min-w-0">
                 <p className="break-words text-[length:var(--text-base)] font-bold text-[var(--text-primary)]">{names.get(s.projectId) ?? 'Proyecto'}</p>
                 <p className="text-xs text-[var(--text-muted)]">{formatDateTime(s.startsAt)} · {s.durationMinutes} min</p>

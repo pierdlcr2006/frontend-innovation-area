@@ -26,6 +26,16 @@ export class GetMentorDashboard {
   execute(signal?: AbortSignal): Promise<MentorDashboard> { return this.repo.getDashboard(signal); }
 }
 
+export class GetMentorDashboardCover {
+  private readonly repo: IMentorRepository;
+
+  constructor(repo: IMentorRepository) { this.repo = repo; }
+
+  execute(projectId?: string, signal?: AbortSignal): Promise<Blob> {
+    return this.repo.getDashboardCover(projectId, signal);
+  }
+}
+
 export class ScheduleMentorSession {
   private readonly repo: IMentorRepository;
   constructor(repo: IMentorRepository) { this.repo = repo; }

@@ -7,6 +7,7 @@ export interface IMentorRepository {
   listProjects(signal?: AbortSignal): Promise<MentorProjectOverview[]>;
   listAlerts(signal?: AbortSignal): Promise<MentorAlert[]>;
   getDashboard(signal?: AbortSignal): Promise<MentorDashboard>;
+  getDashboardCover(projectId?: string, signal?: AbortSignal): Promise<Blob>;
   scheduleSession(projectId: string, payload: ScheduleMentorSessionPayload): Promise<MentorSession>;
   listProjectSessions(projectId: string, signal?: AbortSignal): Promise<MentorSession[]>;
   listMySessions(params: MentorSessionRangeParams, signal?: AbortSignal): Promise<MentorSession[]>;

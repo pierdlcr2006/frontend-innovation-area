@@ -40,7 +40,7 @@ async function parseJson<T>(response: Response): Promise<T | null> {
   }
 }
 
-export async function apiRequest<T>(path: string, options: ApiRequestOptions = {}): Promise<T> {
+async function requestApi(path: string, options: ApiRequestOptions): Promise<Response> {
   const { body, accessToken, headers, skipAuthRefresh = false, ...requestOptions } = options;
 
   // Solo intervienen refrescos en peticiones autenticadas (con accessToken).
@@ -83,10 +83,8 @@ export async function apiRequest<T>(path: string, options: ApiRequestOptions = {
     }
   }
 
-  const payload = await parseJson<ApiEnvelope<T> | ApiErrorEnvelope>(response);
-
   if (!response.ok) {
-    const errorPayload = payload as ApiErrorEnvelope | null;
+    const errorPayload = await parseJson<ApiErrorEnvelope>(response);
 
     // 401 persistente tras el intento de refresco: limpiar la sesión. El
     // AuthGuard detecta la ausencia de sesión y redirige a /login.
@@ -102,12 +100,22 @@ export async function apiRequest<T>(path: string, options: ApiRequestOptions = {
     );
   }
 
+  return response;
+}
+
+export async function apiRequest<T>(path: string, options: ApiRequestOptions = {}): Promise<T> {
+  const response = await requestApi(path, options);
   if (response.status === 204) {
     return undefined as T;
   }
 
-  const successPayload = payload as ApiEnvelope<T> | null;
+  const successPayload = await parseJson<ApiEnvelope<T>>(response);
   return successPayload?.data as T;
+}
+
+export async function apiBlobRequest(path: string, options: ApiRequestOptions): Promise<Blob> {
+  const response = await requestApi(path, options);
+  return response.blob();
 }
 
 export function getApiUrl(path: string): string {

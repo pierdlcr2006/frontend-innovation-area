@@ -1,4 +1,6 @@
-import { apiRequest, getApiUrl, ApiClientError } from '@infrastructure/api/httpClient';
+import { apiBlobRequest, apiRequest, getApiUrl, ApiClientError } from '@infrastructure/api/httpClient';
+import { mentorDashboardWorkResponse } from '@infrastructure/api/mentorDashboardResponse';
+import { z } from 'zod';
 import { getAccessToken } from './session';
 import type { MentorAlert, MentorAssignment, MentorDashboard, MentorProjectOverview, MentorSession } from '@domain/entities/mentor';
 import type { IMentorRepository } from '@application/ports/IMentorRepository';
@@ -32,8 +34,23 @@ export class HttpMentorRepository implements IMentorRepository {
     return apiRequest<MentorProjectOverview[]>('/v1/mentors/me/projects', { method: 'GET', accessToken: getAccessToken(), signal });
   }
 
-  getDashboard(signal?: AbortSignal): Promise<MentorDashboard> {
-    return apiRequest<MentorDashboard>('/v1/mentors/me/dashboard', { method: 'GET', accessToken: getAccessToken(), signal });
+  async getDashboard(signal?: AbortSignal): Promise<MentorDashboard> {
+    const response = await apiRequest<Omit<MentorDashboard, 'work'> & { work: unknown }>('/v1/mentors/me/dashboard',
+      { method: 'GET', accessToken: getAccessToken(), signal });
+    const work = mentorDashboardWorkResponse.safeParse(response?.work);
+    if (!work.success) throw new ApiClientError('No se pudo leer el resumen de mentoría.', 502);
+    return { ...response, work: work.data };
+  }
+
+  async getDashboardCover(projectId?: string, signal?: AbortSignal): Promise<Blob> {
+    const path = projectId
+      ? `/v1/mentors/me/dashboard/projects/${z.uuid().parse(projectId)}/cover`
+      : '/v1/mentors/me/dashboard/cover';
+    const image = await apiBlobRequest(path, {
+      method: 'GET', accessToken: getAccessToken(), headers: { Accept: 'image/jpeg' }, signal,
+    });
+    if (image.type !== 'image/jpeg') throw new ApiClientError('La portada de asesoría no está disponible.', 502);
+    return image;
   }
 
   scheduleSession(projectId: string, payload: ScheduleMentorSessionPayload): Promise<MentorSession> {

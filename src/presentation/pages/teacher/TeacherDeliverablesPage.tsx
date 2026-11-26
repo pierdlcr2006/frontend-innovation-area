@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { ClipboardCheck } from 'lucide-react';
 import { PageWrapper } from '../../components/layout/PageWrapper';
 import { AdminEmptyState } from '../../components/admin/AdminEmptyState';
@@ -13,23 +14,39 @@ import { StaggerList } from '../../components/animations/StaggerList';
 import { formatDate, formatDateTime } from '../../components/teacher/teacherFormat';
 import { useMentorProjects } from '../../hooks/teacher/useMentorOverview';
 import { useProjectDeliverables } from '../../hooks/teacher/useProjectDeliverables';
+import { readTeacherRecordId, useFocusTeacherRecord } from '@presentation/hooks/teacher/useTeacherRecordLink';
+import { cn } from '@shared/utils';
 import type { ProjectDeliverable } from '@domain';
 
 export function TeacherDeliverablesPage() {
   const { projects, isLoading: loadingProjects } = useMentorProjects();
+  const [params, setParams] = useSearchParams();
+  const linkedProjectId = readTeacherRecordId(params, 'projectId');
+  const linkedDeliverableId = readTeacherRecordId(params, 'deliverableId');
+  const linkedProject = projects.find((project) => project.projectId === linkedProjectId);
   const [selected, setSelected] = useState('');
-  const projectId = selected || projects[0]?.projectId || null;
+  const projectId = selected || linkedProject?.projectId || projects[0]?.projectId || null;
   const { deliverables, isLoading, error, busy, evaluate } = useProjectDeliverables(projectId);
   const [evaluating, setEvaluating] = useState<ProjectDeliverable | null>(null);
+  const linkedDeliverable = !isLoading && linkedProject?.projectId === projectId
+    && deliverables.some((item) => item.id === linkedDeliverableId);
+  useFocusTeacherRecord(linkedDeliverable ? `mentor-deliverable-${linkedDeliverableId}` : null);
   const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
-  const alert = feedback ?? (error ? { type: 'error' as const, message: error } : null);
+  const issue = error ?? (!loadingProjects && !isLoading && linkedDeliverableId && !linkedDeliverable
+    ? 'El entregable enlazado ya no está disponible.' : null);
+  const alert = feedback ?? (issue ? { type: 'error' as const, message: issue } : null);
 
   return (
     <PageWrapper breadcrumbs={[{ label: 'Dashboard', href: '/dashboard' }, { label: 'Entregables', active: true }]}>
       <StaggerList className="flex flex-col gap-[var(--space-4)] pb-12" stagger={0.05}>
         {alert && <FeedbackAlert type={alert.type} message={alert.message} onDismiss={() => setFeedback(null)} />}
         {projects.length > 1 && (
-          <AdminSelectField label="Proyecto" value={projectId ?? ''} options={projects.map((p) => ({ value: p.projectId, label: p.projectName }))} onChange={setSelected} />
+          <AdminSelectField label="Proyecto" value={projectId ?? ''} options={projects.map((p) => ({ value: p.projectId, label: p.projectName }))}
+            onChange={(value) => {
+              setSelected(value);
+              if (linkedProjectId) setParams({}, { replace: true });
+            }}
+          />
         )}
         {loadingProjects || isLoading ? (
           Array.from({ length: 3 }, (_, i) => <Skeleton key={i} className="h-[92px] w-full" />)
@@ -37,7 +54,13 @@ export function TeacherDeliverablesPage() {
           <AdminEmptyState icon={<ClipboardCheck size={30} />} title="Sin entregables" description="Los entregables aparecen por cada hito del cronograma del proyecto que asesoras." />
         ) : (
           deliverables.map((item) => (
-            <Card key={item.id} className="flex flex-col gap-[var(--space-3)] border border-[var(--border-subtle)] sm:flex-row sm:items-center sm:justify-between">
+            <Card
+              key={item.id}
+              id={`mentor-deliverable-${item.id}`}
+              tabIndex={item.id === linkedDeliverableId ? -1 : undefined}
+              className={cn('flex flex-col gap-[var(--space-3)] border border-[var(--border-subtle)] sm:flex-row sm:items-center sm:justify-between',
+                item.id === linkedDeliverableId && 'border-[var(--border-brand)]')}
+            >
               <div className="min-w-0">
                 <p className="break-words text-[length:var(--text-base)] font-bold text-[var(--text-primary)]">{item.stageName}</p>
                 <p className="text-xs text-[var(--text-muted)]">

@@ -10,9 +10,14 @@ import { FeedbackAlert } from '../../components/ui/FeedbackAlert';
 import { StaggerList } from '../../components/animations/StaggerList';
 import { formatDateTime } from '../../components/teacher/teacherFormat';
 import { useMentorAssignments } from '../../hooks/teacher/useMentorAssignments';
+import { useFocusTeacherRecord, useTeacherRecordLink } from '@presentation/hooks/teacher/useTeacherRecordLink';
+import { cn } from '@shared/utils';
 
 export function TeacherAssignmentsPage() {
   const { assignments, isLoading, error, busyId, respond } = useMentorAssignments();
+  const linkedId = useTeacherRecordLink('assignmentId');
+  const linkedAssignment = assignments.some((item) => item.id === linkedId);
+  useFocusTeacherRecord(linkedAssignment ? `mentor-assignment-${linkedId}` : null);
   const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
 
   const answer = async (projectId: string, accept: boolean) => {
@@ -23,7 +28,8 @@ export function TeacherAssignmentsPage() {
     }
   };
 
-  const alert = feedback ?? (error ? { type: 'error' as const, message: error } : null);
+  const issue = error ?? (!isLoading && linkedId && !linkedAssignment ? 'Esa invitación ya no está disponible.' : null);
+  const alert = feedback ?? (issue ? { type: 'error' as const, message: issue } : null);
 
   return (
     <PageWrapper breadcrumbs={[{ label: 'Dashboard', href: '/dashboard' }, { label: 'Asignaciones', active: true }]}>
@@ -37,7 +43,13 @@ export function TeacherAssignmentsPage() {
           assignments.map((item) => {
             const pending = String(item.status).toUpperCase() === 'PENDING';
             return (
-              <Card key={item.id} className="flex flex-col gap-[var(--space-3)] border border-[var(--border-subtle)] sm:flex-row sm:items-center sm:justify-between">
+              <Card
+                key={item.id}
+                id={`mentor-assignment-${item.id}`}
+                tabIndex={item.id === linkedId ? -1 : undefined}
+                className={cn('flex flex-col gap-[var(--space-3)] border border-[var(--border-subtle)] sm:flex-row sm:items-center sm:justify-between',
+                  item.id === linkedId && 'border-[var(--border-brand)]')}
+              >
                 <div className="min-w-0">
                   <p className="break-words text-[length:var(--text-base)] font-bold text-[var(--text-primary)]">{item.projectName}</p>
                   <p className="mt-1 text-xs text-[var(--text-muted)]">Asignado el {formatDateTime(item.assignedAt)}</p>

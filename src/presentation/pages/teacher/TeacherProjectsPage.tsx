@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { FolderKanban } from 'lucide-react';
 import { PageWrapper } from '../../components/layout/PageWrapper';
 import { AdminEmptyState } from '../../components/admin/AdminEmptyState';
@@ -12,12 +13,19 @@ import { FeedbackAlert } from '../../components/ui/FeedbackAlert';
 import { StaggerList } from '../../components/animations/StaggerList';
 import { formatDate } from '../../components/teacher/teacherFormat';
 import { useMentorProjects } from '../../hooks/teacher/useMentorOverview';
+import { readTeacherRecordId } from '@presentation/hooks/teacher/useTeacherRecordLink';
 
 export function TeacherProjectsPage() {
   const { projects, isLoading, error } = useMentorProjects();
   const [followUpId, setFollowUpId] = useState<string | null>(null);
+  const [params, setParams] = useSearchParams();
+  const linkedProjectId = readTeacherRecordId(params, 'projectId');
+  const linkedStageId = readTeacherRecordId(params, 'stageId');
+  const linkedProject = projects.find((project) => project.projectId === linkedProjectId);
   const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
-  const alert = feedback ?? (error ? { type: 'error' as const, message: error } : null);
+  const unavailable = !isLoading && linkedProjectId && !linkedProject ? 'Ese proyecto ya no está entre tus mentorías activas.' : null;
+  const issue = error ?? unavailable;
+  const alert = feedback ?? (issue ? { type: 'error' as const, message: issue } : null);
 
   return (
     <PageWrapper breadcrumbs={[{ label: 'Dashboard', href: '/dashboard' }, { label: 'Mis proyectos asesorados', active: true }]}>
@@ -52,8 +60,13 @@ export function TeacherProjectsPage() {
         )}
       </StaggerList>
       <ProjectFollowUpModal
-        projectId={followUpId}
-        onOpenChange={(open) => { if (!open) setFollowUpId(null); }}
+        projectId={followUpId ?? linkedProject?.projectId ?? null}
+        focusStageId={linkedProject && !followUpId ? linkedStageId : null}
+        onOpenChange={(open) => {
+          if (open) return;
+          setFollowUpId(null);
+          if (linkedProjectId) setParams({}, { replace: true });
+        }}
         onFeedback={(type, message) => setFeedback({ type, message })}
       />
     </PageWrapper>
