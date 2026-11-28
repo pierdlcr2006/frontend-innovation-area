@@ -1,12 +1,28 @@
 import type { DeliverableEvaluation, ProjectDeliverable, ProjectRubric } from '@domain/entities/deliverable';
 import type { IDeliverableRepository } from '@application/ports/IDeliverableRepository';
-import type { EvaluateDeliverablePayload, MyEvaluationsParams } from '@application/dtos';
+import type { DeliverablePageQuery, EvaluateDeliverablePayload, MyEvaluationsParams } from '@application/dtos';
 import type { PageResponse } from '@shared/pagination';
 
 export class ListProjectDeliverables {
   private readonly repo: IDeliverableRepository;
   constructor(repo: IDeliverableRepository) { this.repo = repo; }
-  execute(projectId: string, signal?: AbortSignal): Promise<ProjectDeliverable[]> { return this.repo.list(projectId, signal); }
+  execute(projectId: string, signal?: AbortSignal, filters?: DeliverablePageQuery): Promise<PageResponse<ProjectDeliverable>> { return this.repo.list(projectId, signal, filters); }
+}
+
+export class DownloadDeliverableDocument {
+  private readonly repo: IDeliverableRepository;
+  constructor(repo: IDeliverableRepository) { this.repo = repo; }
+  execute(projectId: string, deliverableId: string, documentId: string, signal?: AbortSignal) {
+    return this.repo.downloadDocument(projectId, deliverableId, documentId, signal);
+  }
+}
+
+export class ReviewDeliverableDocument {
+  private readonly repo: IDeliverableRepository;
+  constructor(repo: IDeliverableRepository) { this.repo = repo; }
+  execute(projectId: string, deliverableId: string, documentId: string, signal?: AbortSignal) {
+    return this.repo.reviewDocument(projectId, deliverableId, documentId, signal);
+  }
 }
 
 export class GetProjectRubric {

@@ -1,10 +1,11 @@
-import { useRef, useState } from 'react';
-import { MessageSquareText, Paperclip, Pencil, Send, Trash2 } from 'lucide-react';
+import { useRef, useState, type Ref } from 'react';
+import { ArrowRight, MessageSquareText, Paperclip, Pencil, Send, Trash2 } from 'lucide-react';
 import { Button } from '../ui/Button';
 import { Textarea } from '../ui/Textarea';
 import { AdminSelectField } from '../admin/AdminSelectField';
 import type { ProjectMentoring } from '@domain';
 import type { useProjectMentoring } from '../../hooks/projects/useProjectMentoring';
+import { cn } from '@shared/utils';
 
 const MAX_FILES = 5;
 const GENERAL = 'GENERAL'; // Radix Select no admite value vacío en un item.
@@ -18,30 +19,44 @@ interface Props {
   data: ProjectMentoring;
   mentoring: Mentoring;
   run: (action: () => Promise<void>, ok: string) => Promise<void>;
+  pageLayout?: { composerOpen: boolean; inputRef: Ref<HTMLTextAreaElement> };
 }
 
 // Feedback de mentoría: lista, edición/borrado de los propios y alta general o por hito con adjuntos.
-export function MentoringFeedbackSection({ data, mentoring, run }: Props) {
+export function MentoringFeedbackSection({ data, mentoring, run, pageLayout }: Props) {
   const [draft, setDraft] = useState('');
   const [stageId, setStageId] = useState(GENERAL);
   const [files, setFiles] = useState<File[]>([]);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editDraft, setEditDraft] = useState('');
+  const [showAll, setShowAll] = useState(false);
   const fileInput = useRef<HTMLInputElement>(null);
   const stageNames = new Map(data.stages.map((s) => [s.id, s.name]));
   const stageOptions = [{ value: GENERAL, label: 'Feedback general' }, ...data.stages.map((s) => ({ value: s.id, label: s.name }))];
+  const Heading = pageLayout ? 'h2' : 'h3';
+  const orderedFeedback = pageLayout
+    ? data.feedback.toSorted((left, right) => Date.parse(right.createdAt) - Date.parse(left.createdAt))
+    : data.feedback;
+  const isPreview = Boolean(pageLayout && !showAll && orderedFeedback.length > 2);
+  const visibleFeedback = isPreview ? orderedFeedback.slice(0, 2) : orderedFeedback;
 
   return (
     <section>
-      <h3 className="inline-flex items-center gap-2 text-[length:var(--text-sm)] font-bold text-[var(--text-primary)]">
-        <MessageSquareText size={16} aria-hidden="true" /> Feedback de mentoría ({data.feedback.length})
-      </h3>
-      <ol className="mt-2 flex flex-col gap-[var(--space-3)]">
-        {data.feedback.length === 0 && <li className="text-[length:var(--text-sm)] text-[var(--text-muted)]">Todavía no hay feedback registrado.</li>}
-        {data.feedback.map((f) => {
+      <Heading className={cn('font-bold text-[var(--text-primary)]', pageLayout
+        ? 'border-b border-[var(--border-default)] pb-[var(--space-3)] text-[length:var(--text-xl)]'
+        : 'inline-flex items-center gap-[var(--space-2)] text-sm')}>
+        {!pageLayout && <MessageSquareText size={16} aria-hidden="true" />}
+        {pageLayout ? 'Feedback de mentoría' : `Feedback de mentoría (${data.feedback.length})`}
+      </Heading>
+      <ol role="list" className={cn('flex flex-col', pageLayout ? 'divide-y divide-[var(--border-default)]' : 'mt-2 gap-[var(--space-3)]')}>
+        {data.feedback.length === 0 && <li className={cn('text-sm text-[var(--text-muted)]', pageLayout && 'py-[var(--space-3)]')}>Todavía no hay feedback registrado.</li>}
+        {visibleFeedback.map((f) => {
           const own = f.authorId === mentoring.userId && mentoring.isMentor;
           return (
-            <li key={f.id} className="rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--surface-subtle)] p-[var(--space-3)]">
+            <li key={f.id} className={pageLayout
+              ? 'relative py-[var(--space-3)] ps-[var(--space-8)]'
+              : 'rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--surface-subtle)] p-[var(--space-3)]'}>
+              {pageLayout && <MessageSquareText size={18} className="absolute start-0 top-[var(--space-4)] text-[var(--text-secondary)]" aria-hidden="true" />}
               {f.stageId && <p className="mb-1 text-[length:var(--text-xs)] font-bold text-[var(--text-secondary)]">Hito: {stageNames.get(f.stageId) ?? 'Hito'}</p>}
               {editingId === f.id ? (
                 <div className="flex flex-col gap-[var(--space-2)]">
@@ -53,7 +68,7 @@ export function MentoringFeedbackSection({ data, mentoring, run }: Props) {
                   </div>
                 </div>
               ) : (
-                <p className="whitespace-pre-line text-[length:var(--text-sm)] text-[var(--text-primary)]">{f.content}</p>
+                <p className="break-words whitespace-pre-line text-sm text-[var(--text-primary)]">{f.content}</p>
               )}
               {f.attachments?.map((a) => (
                 <p key={a.id} className="mt-1 inline-flex items-center gap-1 text-[length:var(--text-xs)] text-[var(--text-secondary)]"><Paperclip size={12} aria-hidden="true" /> {a.fileName}</p>
@@ -72,10 +87,15 @@ export function MentoringFeedbackSection({ data, mentoring, run }: Props) {
           );
         })}
       </ol>
-      {mentoring.isMentor ? (
-        <div className="mt-[var(--space-3)] flex flex-col gap-[var(--space-2)]">
+      {isPreview && (
+        <Button type="button" variant="ghost" className="min-h-11 justify-start px-0 font-semibold normal-case tracking-normal underline underline-offset-4 hover:bg-transparent" onClick={() => setShowAll(true)}>
+          Ver los {orderedFeedback.length} comentarios <ArrowRight size={16} aria-hidden="true" />
+        </Button>
+      )}
+      {mentoring.isMentor && (!pageLayout || pageLayout.composerOpen) && (
+        <div id={pageLayout ? 'mentoring-feedback-composer' : undefined} className="mt-[var(--space-3)] flex flex-col gap-[var(--space-2)]">
           <AdminSelectField label="Dirigido a" value={stageId} options={stageOptions} onChange={(v) => { setStageId(v); if (v === GENERAL) setFiles([]); }} />
-          <Textarea label="Nuevo feedback para el equipo" rows={3} maxLength={2000} value={draft} onChange={(e) => setDraft(e.target.value)} />
+          <Textarea ref={pageLayout?.inputRef} label="Nuevo feedback para el equipo" aria-label="Nuevo feedback para el equipo" rows={3} maxLength={2000} value={draft} onChange={(e) => setDraft(e.target.value)} />
           {stageId !== GENERAL && (
             <div className="flex flex-wrap items-center gap-2">
               <input ref={fileInput} type="file" multiple hidden onChange={(e) => { setFiles(Array.from(e.target.files ?? []).slice(0, MAX_FILES)); e.target.value = ''; }} />
@@ -88,7 +108,8 @@ export function MentoringFeedbackSection({ data, mentoring, run }: Props) {
             <Send size={15} aria-hidden="true" /> {mentoring.busy === 'feedback' ? 'Enviando…' : 'Enviar feedback'}
           </Button>
         </div>
-      ) : (
+      )}
+      {!mentoring.isMentor && (
         <p className="mt-[var(--space-3)] text-[length:var(--text-xs)] text-[var(--text-muted)]">Solo los mentores asignados pueden registrar feedback.</p>
       )}
     </section>

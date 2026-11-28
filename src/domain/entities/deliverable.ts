@@ -57,3 +57,15 @@ export type ProjectRubric = {
   description: string;
   criteria: RubricCriterion[];
 };
+
+export type DeliverableAiReview = {
+  summary: string;
+  partial: boolean;
+  criteria: Array<{
+    id: string;
+    name: string;
+    weightPercent: number;
+    evidence: string;
+    nextStep: string;
+  }>;
+};

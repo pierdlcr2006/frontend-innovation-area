@@ -9,9 +9,11 @@ import { RoleDashboard } from './presentation/components/auth/RoleDashboard.tsx'
 import { RoleGuard } from './presentation/components/auth/RoleGuard.tsx';
 import { AppShell } from './presentation/components/layout/AppShell.tsx';
 import { TeacherDeliverablesPage } from './presentation/pages/teacher/TeacherDeliverablesPage.tsx';
+import { TeacherDeliverableEvaluationPage } from './presentation/pages/teacher/TeacherDeliverableEvaluationPage.tsx';
 import { TeacherReportPage } from './presentation/pages/teacher/TeacherReportPage.tsx';
 import { TeacherChatPage } from './presentation/pages/teacher/TeacherChatPage.tsx';
 import { TeacherProjectsPage } from './presentation/pages/teacher/TeacherProjectsPage.tsx';
+import { TeacherProjectFollowUpPage } from '@presentation/pages/teacher/TeacherProjectFollowUpPage';
 import { TeacherAssignmentsPage } from './presentation/pages/teacher/TeacherAssignmentsPage.tsx';
 import { TeacherSessionsPage } from './presentation/pages/teacher/TeacherSessionsPage.tsx';
 import { TeacherReferralsPage } from './presentation/pages/teacher/TeacherReferralsPage.tsx';
@@ -119,7 +121,9 @@ function App() {
               <Route path="/admin/postulaciones" element={<RoleGuard allowedProfiles={['admin']}><AdminApplicationsPage /></RoleGuard>} />
               <Route path="/admin/reports" element={<RoleGuard allowedProfiles={['admin']}><AdminReportsPage /></RoleGuard>} />
               <Route path="/teacher/projects" element={<RoleGuard allowedProfiles={['teacher']}><TeacherProjectsPage /></RoleGuard>} />
+              <Route path="/teacher/projects/:projectId/follow-up" element={<RoleGuard allowedProfiles={['teacher']}><TeacherProjectFollowUpPage /></RoleGuard>} />
               <Route path="/teacher/deliverables" element={<RoleGuard allowedProfiles={['teacher']}><TeacherDeliverablesPage /></RoleGuard>} />
+              <Route path="/teacher/deliverables/:projectId/:deliverableId/evaluate" element={<RoleGuard allowedProfiles={['teacher']}><TeacherDeliverableEvaluationPage /></RoleGuard>} />
               <Route path="/teacher/report" element={<RoleGuard allowedProfiles={['teacher']}><TeacherReportPage /></RoleGuard>} />
               <Route path="/teacher/chat" element={<RoleGuard allowedProfiles={['teacher']}><TeacherChatPage /></RoleGuard>} />
               <Route path="/teacher/assignments" element={<RoleGuard allowedProfiles={['teacher']}><TeacherAssignmentsPage /></RoleGuard>} />

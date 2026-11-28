@@ -1,6 +1,7 @@
 // Inputs de comando/consulta que forman parte del contrato de los repositorios.
 import type { UserStatus, UserType, UserProvider } from '@domain/value-objects/identity';
 import type { TeamInvitationRole } from '@domain/value-objects/collaboration';
+import type { DeliverableStatus } from '@domain';
 
 // ── Users / Access ──
 export type SearchUsersParams = {
@@ -456,9 +457,19 @@ export type UpdateMentorSessionPayload = Partial<ScheduleMentorSessionPayload> &
   attendeeIds?: string[];
   minutesText?: string;
   agreements?: string;
+  attendeeNotes?: string;
+  commitments?: string;
+  followUpDate?: string;
 };
 
 export type MentorSessionRangeParams = { from?: string; to?: string };
+export type MentorSessionPageQuery = MentorSessionRangeParams & {
+  q?: string;
+  status?: string;
+  containing?: string;
+  page: number;
+  size: number;
+};
 
 export type StageFeedbackPayload = { content: string; files?: File[] };
 
@@ -490,7 +501,13 @@ export type EvaluateDeliverablePayload = {
   criteria: Array<{ criterionId: string; score: number; comment?: string }>;
 };
 
+export type DeliverableFilters = { q?: string; status?: DeliverableStatus };
+export type DeliverablePageQuery = DeliverableFilters & { page?: number; size?: number; containing?: string };
 export type MyEvaluationsParams = { projectId?: string; page?: number; size?: number };
 
 // ── Chat del proyecto ──
 export type ProjectMessagesParams = { afterId?: string; limit?: number };
+
+export type MentorAssignmentPageQuery = { q?: string; status?: string; assignmentId?: string; page: number; size: number };
+
+export type MentorProjectPageQuery = { q?: string; status?: string; page: number; size: number };

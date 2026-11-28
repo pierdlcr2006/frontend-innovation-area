@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "./presentation/styles/tokens.css";
+@import "./presentation/styles/mentor-depth.css";
 
 @theme {
   --font-size-xs: var(--text-xs);

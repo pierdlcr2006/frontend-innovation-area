@@ -1,6 +1,7 @@
+import type { PageResponse } from '@shared/pagination';
 import type { MentorAlert, MentorAssignment, MentorDashboard, MentorProjectOverview, MentorSession } from '@domain/entities/mentor';
 import type { IMentorRepository } from '@application/ports/IMentorRepository';
-import type { MentorSessionRangeParams, ScheduleMentorSessionPayload, UpdateMentorSessionPayload } from '@application/dtos';
+import type { MentorAssignmentPageQuery, MentorProjectPageQuery, MentorSessionPageQuery, MentorSessionRangeParams, ScheduleMentorSessionPayload, UpdateMentorSessionPayload } from '@application/dtos';
 
 export class ListMentorAssignments {
   private readonly repo: IMentorRepository;
@@ -8,10 +9,34 @@ export class ListMentorAssignments {
   execute(signal?: AbortSignal): Promise<MentorAssignment[]> { return this.repo.listAssignments(signal); }
 }
 
+export class GetMentorAssignmentProject {
+  private readonly repo: IMentorRepository;
+  constructor(repo: IMentorRepository) { this.repo = repo; }
+  execute(assignmentId: string, signal?: AbortSignal) {
+    return this.repo.getAssignmentProject(assignmentId, signal);
+  }
+}
+
+export class ListMentorAssignmentsPage {
+  private readonly repo: IMentorRepository;
+  constructor(repo: IMentorRepository) { this.repo = repo; }
+  execute(query: MentorAssignmentPageQuery, signal?: AbortSignal): Promise<PageResponse<MentorAssignment>> {
+    return this.repo.listAssignmentsPage(query, signal);
+  }
+}
+
 export class RespondMentorAssignment {
   private readonly repo: IMentorRepository;
   constructor(repo: IMentorRepository) { this.repo = repo; }
   execute(projectId: string, accept: boolean): Promise<MentorAssignment> { return this.repo.respondAssignment(projectId, accept); }
+}
+
+export class ListMentorProjectsPage {
+  private readonly repo: IMentorRepository;
+  constructor(repo: IMentorRepository) { this.repo = repo; }
+  execute(query: MentorProjectPageQuery, signal?: AbortSignal): Promise<PageResponse<MentorProjectOverview>> {
+    return this.repo.listProjectsPage(query, signal);
+  }
 }
 
 export class ListMentorProjects {
@@ -46,6 +71,18 @@ export class ListProjectSessions {
   private readonly repo: IMentorRepository;
   constructor(repo: IMentorRepository) { this.repo = repo; }
   execute(projectId: string, signal?: AbortSignal): Promise<MentorSession[]> { return this.repo.listProjectSessions(projectId, signal); }
+}
+
+export class ListMentorSessionsPage {
+  private readonly repo: IMentorRepository;
+  constructor(repo: IMentorRepository) { this.repo = repo; }
+  execute(query: MentorSessionPageQuery, signal?: AbortSignal) { return this.repo.listMySessionsPage(query, signal); }
+}
+
+export class DownloadMentorMinutes {
+  private readonly repo: IMentorRepository;
+  constructor(repo: IMentorRepository) { this.repo = repo; }
+  execute(projectId: string, sessionId: string) { return this.repo.downloadMinutes(projectId, sessionId); }
 }
 
 export class ListMentorSessions {

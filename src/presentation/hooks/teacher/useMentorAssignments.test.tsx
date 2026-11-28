@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const fns = vi.hoisted(() => ({ list: vi.fn(), respond: vi.fn() }));
 vi.mock('@infrastructure/di/container', () => ({
-  container: { mentors: { listAssignments: { execute: fns.list }, respondAssignment: { execute: fns.respond } } },
+  container: { mentors: { listAssignmentsPage: { execute: fns.list }, respondAssignment: { execute: fns.respond } } },
 }));
 
 import { ApiClientError } from '@shared/errors';
@@ -11,27 +11,30 @@ import { useMentorAssignments } from './useMentorAssignments';
 
 const assignment = (id: string, status: string) => ({ id, projectId: `p-${id}`, projectName: `Proyecto ${id}`, mentorId: 'm1', assignedBy: 'a1', status, assignedAt: '2026-10-20T10:00:00Z', respondedAt: null });
 
+const page = (...content: ReturnType<typeof assignment>[]) => ({ content, page: 0, size: 10, totalElements: content.length, totalPages: 1, first: true, last: true });
+
 beforeEach(() => {
   vi.clearAllMocks();
-  fns.list.mockResolvedValue([assignment('a', 'PENDING'), assignment('b', 'ACCEPTED')]);
+  fns.list.mockResolvedValue(page(assignment('a', 'PENDING'), assignment('b', 'ACCEPTED')));
 });
 
 describe('useMentorAssignments', () => {
-  it('carga las asignaciones y separa las pendientes', async () => {
-    const { result } = renderHook(() => useMentorAssignments());
+  it('envía los filtros al servidor y devuelve su página', async () => {
+    const query = { q: 'Proyecto', status: 'ACCEPTED', page: 1, size: 10 };
+    const { result } = renderHook(() => useMentorAssignments(query));
     await waitFor(() => expect(result.current.isLoading).toBe(false));
-    expect(result.current.assignments).toHaveLength(2);
-    expect(result.current.pending.map((a) => a.id)).toEqual(['a']);
+    expect(fns.list).toHaveBeenCalledWith(expect.objectContaining(query), expect.any(AbortSignal));
+    expect(result.current.result?.content).toHaveLength(2);
   });
 
-  it('acepta una asignación y actualiza su estado sin recargar', async () => {
+  it('acepta una asignación y vuelve a consultar la página', async () => {
     fns.respond.mockResolvedValue({ ...assignment('a', 'ACCEPTED'), respondedAt: '2026-10-20T11:00:00Z' });
     const { result } = renderHook(() => useMentorAssignments());
     await waitFor(() => expect(result.current.isLoading).toBe(false));
     let message = '';
     await act(async () => { message = await result.current.respond('p-a', true); });
     expect(fns.respond).toHaveBeenCalledWith('p-a', true);
-    expect(result.current.pending).toHaveLength(0);
+    await waitFor(() => expect(fns.list).toHaveBeenCalledTimes(2));
     expect(message).toBe('Aceptaste la asesoría de Proyecto a.');
   });
 

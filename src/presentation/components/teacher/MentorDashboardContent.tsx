@@ -5,6 +5,7 @@ import { useMediaQuery } from 'react-responsive';
 import { AdminDataTable, type AdminDataTableColumn } from '@presentation/components/admin/AdminTable';
 import { Card } from '@presentation/components/ui/Card';
 import { useMentorDashboardCover } from '@presentation/hooks/teacher/useMentorOverview';
+import { teacherProjectFollowUpPath } from '@presentation/hooks/teacher/useTeacherRecordLink';
 import { cn } from '@shared/utils';
 import type { MentorDashboardMilestone, MentorDashboardWork } from '@domain';
 import { formatDate, formatMentorOverdue, formatMentorSessionTime, formatMentorSubmission } from './teacherFormat';
@@ -28,9 +29,9 @@ function DashboardLink({ to, label, variant = 'outline', accessibleLabel }: Dash
         focus,
         variant === 'text'
           ? 'text-[var(--text-primary)] hover:underline'
-          : 'rounded-[var(--radius-md)] border px-[var(--space-4)]',
-        variant === 'primary' && 'border-[var(--color-brand-500)] bg-[var(--color-brand-500)] text-[var(--text-inverse)] hover:bg-[var(--color-brand-600)]',
-        variant === 'outline' && 'border-[var(--border-default)] text-[var(--text-primary)] hover:bg-[var(--surface-subtle)]',
+          : 'mentor-raised-action border px-[var(--space-4)]',
+        variant === 'primary' && 'mentor-raised-action--navy border-[var(--color-brand-500)] bg-[var(--color-brand-500)] text-[var(--text-inverse)] hover:bg-[var(--color-brand-600)]',
+        variant === 'outline' && 'border-[var(--border-default)] bg-[var(--surface-base)] text-[var(--text-primary)] hover:bg-[var(--surface-subtle)]',
         variant === 'inverse' && 'border-[var(--surface-base)] bg-[var(--surface-base)] text-[var(--text-primary)] hover:bg-[var(--surface-subtle)] focus-visible:outline-[var(--text-inverse)]',
       )}
     >
@@ -46,7 +47,7 @@ function UpcomingSession({ session }: { session: MentorDashboardWork['nextSessio
 
   return (
     <Card className={cn(
-      'overflow-hidden rounded-[var(--radius-lg)] bg-[var(--color-brand-500)] p-0 text-[var(--text-inverse)] shadow-none transition-none',
+      'mentor-surface--featured overflow-hidden rounded-[var(--radius-lg)] bg-[var(--color-brand-500)] p-0 text-[var(--text-inverse)] transition-none',
       cover && 'grid md:grid-cols-[1.1fr_1fr]',
     )}>
       <div className="flex min-w-0 flex-col items-start justify-center gap-[var(--space-3)] px-[var(--space-6)] py-[var(--space-6)] lg:px-[var(--space-8)] lg:py-[var(--space-8)]">
@@ -93,7 +94,7 @@ function MentoringActionCard({ item }: { item: MentoringAction }) {
   const Icon = item.icon;
 
   return (
-    <Card className="flex min-w-0 flex-col items-start gap-[var(--space-3)] rounded-[var(--radius-lg)] border border-[var(--border-default)] bg-[var(--sidebar-bg)] p-[var(--space-5)] shadow-none transition-none">
+    <Card className="mentor-surface mentor-dashboard-secondary flex min-w-0 flex-col items-start gap-[var(--space-3)] rounded-[var(--radius-lg)] border border-[var(--border-default)] p-[var(--space-5)] transition-none">
       <h3 className="flex items-center gap-[var(--space-3)] text-[length:var(--text-sm)] font-semibold">
         <Icon size={21} className="shrink-0" aria-hidden="true" />
         {item.kind}
@@ -114,7 +115,7 @@ function MentoringActionCard({ item }: { item: MentoringAction }) {
   );
 }
 
-const milestoneLink = (item: MentorDashboardMilestone) => `/teacher/projects?projectId=${item.projectId}&stageId=${item.id}`;
+const milestoneLink = (item: MentorDashboardMilestone) => teacherProjectFollowUpPath(item.projectId, item.id);
 
 function MilestoneLink({ item }: { item: MentorDashboardMilestone }) {
   return <DashboardLink to={milestoneLink(item)} label="Ver hito" variant="text" accessibleLabel={`Ver hito: ${item.stageName}`} />;
@@ -137,7 +138,7 @@ function UpcomingMilestones({ items }: { items: MentorDashboardMilestone[] }) {
 
   if (items.length === 0) {
     return (
-      <Card className="rounded-[var(--radius-lg)] border border-[var(--border-default)] p-0 shadow-none transition-none">
+      <Card className="mentor-surface mentor-dashboard-secondary rounded-[var(--radius-lg)] border border-[var(--border-default)] p-0 transition-none">
         {heading}
         <p className="border-t border-[var(--border-subtle)] px-[var(--space-5)] py-[var(--space-4)] text-[length:var(--text-sm)] text-[var(--text-secondary)] lg:px-[var(--space-6)]">
           No hay hitos pendientes con una fecha próxima.
@@ -156,9 +157,9 @@ function UpcomingMilestones({ items }: { items: MentorDashboardMilestone[] }) {
       heading={heading}
       tableLabel="Próximas entregas"
       isCompact={narrow || isMobileOnly}
-      cardClassName="rounded-[var(--radius-lg)] shadow-none transition-none"
+      cardClassName="mentor-surface mentor-dashboard-secondary rounded-[var(--radius-lg)] transition-none"
       rowClassName="text-[length:var(--text-sm)]"
-      compactClassName="gap-0 overflow-hidden rounded-[var(--radius-lg)] border border-[var(--border-default)]"
+      compactClassName="mentor-surface mentor-dashboard-secondary gap-0 overflow-hidden rounded-[var(--radius-lg)] border border-[var(--border-default)]"
       compactGridClassName="gap-0 divide-y divide-[var(--border-subtle)] border-t border-[var(--border-subtle)]"
       renderCompactItem={(item) => (
         <div className="min-w-0 px-[var(--space-5)] pt-[var(--space-3)]">

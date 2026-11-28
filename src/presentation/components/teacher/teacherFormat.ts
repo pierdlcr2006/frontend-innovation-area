@@ -1,3 +1,5 @@
+import type { MentorSession } from '@domain';
+
 // Las fechas sin hora (YYYY-MM-DD) se leen en hora local para no retroceder un día.
 export function formatDate(value?: string | null): string {
   if (!value) return '—';
@@ -39,4 +41,32 @@ export function formatMentorOverdue(day: string): string {
   const elapsed = daysSince(day);
   if (elapsed <= 0) return 'Hito vencido';
   return elapsed === 1 ? 'Vencido hace 1 día' : `Vencido hace ${elapsed} días`;
+}
+
+export const sessionHourLabel = limaTime;
+
+export function sessionDateKey(time: Date) {
+  return limaDate.format(time);
+}
+
+export function addSessionDays(date: string, days: number) {
+  const value = new Date(`${date}T00:00:00Z`);
+  value.setUTCDate(value.getUTCDate() + days);
+  return value.toISOString().slice(0, 10);
+}
+
+export function currentSessionWeek() {
+  const today = sessionDateKey(new Date());
+  const day = new Date(`${today}T00:00:00Z`).getUTCDay();
+  return addSessionDays(today, -((day + 6) % 7));
+}
+
+export function sessionDateStart(date: string) {
+  return new Date(`${date}T00:00:00-05:00`).toISOString();
+}
+
+export function sessionTime(session: MentorSession) {
+  const starts = new Date(session.startsAt);
+  const ends = session.endsAt ? new Date(session.endsAt) : new Date(starts.getTime() + session.durationMinutes * 60_000);
+  return `${sessionHourLabel.format(starts)} – ${sessionHourLabel.format(ends)}`;
 }
