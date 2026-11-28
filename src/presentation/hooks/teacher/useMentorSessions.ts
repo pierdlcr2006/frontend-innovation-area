@@ -11,7 +11,7 @@ function errorText(error: unknown, fallback: string): string {
 const byStart = (a: MentorSession, b: MentorSession) => a.startsAt.localeCompare(b.startsAt);
 
 // Sesiones de asesoría del docente: agendar, cerrar con acta y adjuntar el acta.
-export function useMentorSessions(range: MentorSessionRangeParams) {
+export function useMentorSessions(range: MentorSessionRangeParams, enabled = true) {
   const { from, to } = range;
   const [sessions, setSessions] = useState<MentorSession[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -19,13 +19,14 @@ export function useMentorSessions(range: MentorSessionRangeParams) {
   const [isSaving, setIsSaving] = useState(false);
 
   useEffect(() => {
+    if (!enabled) return;
     const controller = new AbortController();
     container.mentors.listMySessions.execute({ from, to }, controller.signal)
       .then((list) => { if (!controller.signal.aborted) { setError(null); setSessions([...(list ?? [])].sort(byStart)); } })
       .catch((err) => { if (!controller.signal.aborted) setError(errorText(err, 'No se pudieron cargar tus sesiones.')); })
       .finally(() => { if (!controller.signal.aborted) setIsLoading(false); });
     return () => controller.abort();
-  }, [from, to]);
+  }, [from, to, enabled]);
 
   const run = useCallback(async <T,>(action: () => Promise<T>, fallback: string): Promise<T> => {
     setIsSaving(true);

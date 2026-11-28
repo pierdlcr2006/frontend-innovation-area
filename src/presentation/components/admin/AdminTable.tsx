@@ -201,6 +201,7 @@ type AdminDataTableFooterProps = {
   onPageChange: (page: number) => void;
   /** Si se pasan junto con onSizeChange, muestra un selector de filas por página. */
   pageSizeOptions?: number[];
+  pageSizeUnit?: string;
   onSizeChange?: (size: number) => void;
 };
 
@@ -216,6 +217,7 @@ export function AdminDataTableFooter({
   variant = 'table',
   onPageChange,
   pageSizeOptions,
+  pageSizeUnit = 'filas',
   onSizeChange,
 }: AdminDataTableFooterProps) {
   const startRange = totalItems === 0 ? 0 : page * size + 1;
@@ -241,7 +243,7 @@ export function AdminDataTableFooter({
         {showSizeSelector && (
           <Select value={String(size)} onValueChange={(value) => onSizeChange!(Number(value))}>
             <SelectTrigger
-              aria-label={`Filas por página de ${label}`}
+              aria-label={`${pageSizeUnit === 'filas' ? 'Filas' : pageSizeUnit} por página de ${label}`}
               disabled={isLoading}
               className="h-[34px] w-[130px] rounded-[var(--radius-md)] border-[var(--border-default)] bg-[var(--surface-base)] text-xs shadow-[var(--shadow-xs)]"
             >
@@ -250,7 +252,7 @@ export function AdminDataTableFooter({
             <SelectContent>
               {pageSizeOptions!.map((option) => (
                 <SelectItem key={option} value={String(option)}>
-                  {option} filas
+                  {option} {pageSizeUnit}
                 </SelectItem>
               ))}
             </SelectContent>

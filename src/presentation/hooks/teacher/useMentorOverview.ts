@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { container } from '@infrastructure/di/container';
 import { ApiClientError } from '@shared/errors';
 import type { MentorDashboard, MentorProjectOverview } from '@domain';
@@ -32,10 +32,11 @@ export function useMentorDashboard() {
   return { dashboard, isLoading, error, reload };
 }
 
-export function useMentorDashboardCover(projectId?: string) {
+export function useMentorDashboardCover(projectId?: string, enabled = true) {
   const [cover, setCover] = useState<{ projectId?: string; url: string } | null>(null);
 
   useEffect(() => {
+    if (!enabled) return;
     const controller = new AbortController();
     let url: string | undefined;
     container.mentors.dashboardCover.execute(projectId, controller.signal)
@@ -52,9 +53,29 @@ export function useMentorDashboardCover(projectId?: string) {
       controller.abort();
       if (url) URL.revokeObjectURL(url);
     };
-  }, [projectId]);
+  }, [enabled, projectId]);
 
-  return cover && cover.projectId === projectId ? cover.url : undefined;
+  return enabled && cover && cover.projectId === projectId ? cover.url : undefined;
+}
+
+export function useMentorProjectCover(projectId: string) {
+  const coverRef = useRef<HTMLDivElement>(null);
+  const [shouldLoad, setShouldLoad] = useState(() => typeof IntersectionObserver === 'undefined');
+  const cover = useMentorDashboardCover(projectId, shouldLoad);
+
+  useEffect(() => {
+    const element = coverRef.current;
+    if (!element || shouldLoad) return;
+
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry?.isIntersecting) setShouldLoad(true);
+    }, { rootMargin: '200px' });
+    observer.observe(element);
+
+    return () => observer.disconnect();
+  }, [shouldLoad]);
+
+  return { cover, coverRef };
 }
 
 // Proyectos con mentoría activa del docente (GET /mentors/me/projects).
@@ -62,7 +83,6 @@ export function useMentorProjects() {
   const [projects, setProjects] = useState<MentorProjectOverview[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-
   useEffect(() => {
     const controller = new AbortController();
     container.mentors.listProjects.execute(controller.signal)

@@ -5,32 +5,38 @@ import { Skeleton } from '../ui/Skeleton';
 import { FeedbackAlert } from '../ui/FeedbackAlert';
 import { useProjectMessages } from '../../hooks/projects/useProjectMessages';
 
-const time = (iso: string) => {
-  const date = new Date(iso);
-  return Number.isNaN(date.getTime()) ? '' : date.toLocaleString('es-PE', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
-};
+const dateTime = new Intl.DateTimeFormat('es-PE', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+const hour = new Intl.DateTimeFormat('es-PE', { hour: '2-digit', minute: '2-digit', hour12: false });
+const day = new Intl.DateTimeFormat('es-PE', { day: 'numeric', month: 'long', year: 'numeric' });
 
 interface ProjectChatPanelProps {
   projectId: string | null;
   currentUserId: string;
   header?: React.ReactNode;
   placeholder?: string;
+  compact?: boolean;
 }
 
 // Conversación privada mentor-equipo del proyecto (sondeo cada 5 s, hasta 3 adjuntos).
-export function ProjectChatPanel({ projectId, currentUserId, header, placeholder }: ProjectChatPanelProps) {
+export function ProjectChatPanel({ projectId, currentUserId, header, placeholder, compact = false }: ProjectChatPanelProps) {
   const chat = useProjectMessages(projectId);
   const [feedback, setFeedback] = useState<string | null>(null);
 
-  const messages: ChatMessage[] = chat.messages.map((m) => ({
-    id: m.id,
-    senderId: m.authorId,
-    senderName: m.authorName,
-    senderAvatar: '',
-    content: m.text,
-    timestamp: time(m.createdAt),
-    attachments: m.attachments.map((a) => ({ id: a.id, fileName: a.fileName })),
-  }));
+  const messages: ChatMessage[] = chat.messages.map((message) => {
+    const date = new Date(message.createdAt);
+    const hasDate = !Number.isNaN(date.getTime());
+
+    return {
+      id: message.id,
+      senderId: message.authorId,
+      senderName: message.authorName,
+      senderAvatar: '',
+      content: message.text,
+      timestamp: hasDate ? (compact ? hour : dateTime).format(date) : '',
+      dateLabel: compact && hasDate ? day.format(date) : undefined,
+      attachments: message.attachments.map(({ id, fileName }) => ({ id, fileName })),
+    };
+  });
 
   const open = async (messageId: string, attachment: ChatMessageAttachment) => {
     const path = chat.messages.find((m) => m.id === messageId)?.attachments.find((a) => a.id === attachment.id)?.downloadPath;
@@ -66,6 +72,7 @@ export function ProjectChatPanel({ projectId, currentUserId, header, placeholder
       ) : (
         <Chat
           messages={messages}
+          compact={compact}
           onSendMessage={send}
           currentUserId={currentUserId}
           allowFiles

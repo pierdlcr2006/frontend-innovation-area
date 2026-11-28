@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useId, useMemo } from 'react';
 import {
   Select,
   SelectContent,
@@ -39,6 +39,7 @@ export function AdminSelectField<T extends string>({
   placeholder,
   disabled,
 }: AdminSelectFieldProps<T>) {
+  const labelId = useId();
   const items = useMemo<SelectOption<T>[]>(
     () =>
       [...(options ?? values.map((item) => ({ value: item, label: item })))].sort((left, right) =>
@@ -49,11 +50,11 @@ export function AdminSelectField<T extends string>({
 
   return (
     <div className={cn("space-y-1.5", className)}>
-      <p className={cn("ml-1 text-xs font-black uppercase tracking-[var(--tracking-label)] text-[var(--text-primary)]", labelClassName)}>
+      <p id={labelId} className={cn("ml-1 text-xs font-black uppercase tracking-[var(--tracking-label)] text-[var(--text-primary)]", labelClassName)}>
         {label}
       </p>
       <Select value={value} onValueChange={(next) => onChange(next as T)} disabled={disabled}>
-        <SelectTrigger className={cn("h-[50px] bg-[var(--surface-base)] text-[var(--text-primary)]", triggerClassName)}>
+        <SelectTrigger aria-labelledby={labelId} className={cn("h-[50px] bg-[var(--surface-base)] text-[var(--text-primary)]", triggerClassName)}>
           <SelectValue placeholder={placeholder} />
         </SelectTrigger>
         <SelectContent>

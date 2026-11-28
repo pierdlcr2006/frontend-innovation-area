@@ -118,6 +118,15 @@ export async function apiBlobRequest(path: string, options: ApiRequestOptions): 
   return response.blob();
 }
 
+export async function apiDownloadRequest(path: string, options: ApiRequestOptions, fallback: string): Promise<File> {
+  const response = await requestApi(path, options);
+  const disposition = response.headers.get('Content-Disposition');
+  const encoded = disposition?.match(/filename\*=UTF-8''([^;]+)/i)?.[1];
+  const name = encoded ? decodeURIComponent(encoded) : fallback;
+  const blob = await response.blob();
+  return new File([blob], name.replace(/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}-/i, ''), { type: blob.type });
+}
+
 export function getApiUrl(path: string): string {
   return `${API_BASE_URL}${path}`;
 }

@@ -7,12 +7,14 @@ afterEach(() => { vi.unstubAllGlobals(); });
 const repo = () => new HttpDeliverableRepository();
 
 describe('HttpDeliverableRepository', () => {
-  it('lista los entregables del proyecto (uno por hito)', async () => {
-    const calls = stubFetch([{ id: 's1', projectId: 'p1', stageName: 'Prototipo', dueDate: '2026-11-01', rubricId: 'r1', status: 'SUBMITTED', revision: 1, documentId: 'd1', fileName: 'a.pdf', fileUrl: '/f', submittedBy: 'u1', submittedAt: '2026-10-28T10:00:00Z', evaluatedAt: null, latestEvaluation: null }]);
-    const result = await repo().list('p1');
-    expect(path(calls[0])).toBe('/v1/projects/p1/deliverables');
+  it('consulta la página y los filtros de entregables en el servidor', async () => {
+    const content = [{ id: 's1', projectId: 'p1', stageName: 'Prototipo', status: 'SUBMITTED', revision: 1 }];
+    const calls = stubFetch({ content, page: 1, size: 4, totalElements: 5, totalPages: 2, first: false, last: true });
+    const result = await repo().list('p1', undefined, { q: 'proto', status: 'SUBMITTED', page: 1, size: 4 });
+    expect(path(calls[0])).toBe('/v1/projects/p1/deliverables/page?q=proto&status=SUBMITTED&page=1&size=4');
     expect(calls[0].headers.Authorization).toBe('Bearer tok-docente');
-    expect(result[0]).toMatchObject({ id: 's1', status: 'SUBMITTED', stageName: 'Prototipo' });
+    expect(result.content).toEqual(content);
+    expect(result.totalElements).toBe(5);
   });
 
   it('consulta una rúbrica', async () => {

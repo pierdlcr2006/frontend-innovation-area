@@ -188,6 +188,14 @@
   --shadow-elevated: 0 12px 40px rgba(2, 11, 26, 0.08), 0 2px 8px rgba(2, 11, 26, 0.04);
   --shadow-modal:    0 32px 80px rgba(2, 11, 26, 0.2), 0 4px 16px rgba(2, 11, 26, 0.1);
   --shadow-sidebar:  4px 0 24px rgba(2, 11, 26, 0.03);
+  --shadow-raised-panel:
+    0 2px 4px color-mix(in srgb, var(--color-brand-600) 7%, transparent),
+    0 12px 24px -8px color-mix(in srgb, var(--color-brand-600) 22%, transparent),
+    0 24px 40px -18px color-mix(in srgb, var(--color-brand-600) 18%, transparent);
+  --shadow-featured-panel:
+    0 3px 7px color-mix(in srgb, var(--color-brand-600) 11%, transparent),
+    0 16px 30px -10px color-mix(in srgb, var(--color-brand-600) 27%, transparent),
+    0 30px 48px -22px color-mix(in srgb, var(--color-brand-600) 23%, transparent);
 
   /* ═══════════════════════════════════════════════════════
      MOTION

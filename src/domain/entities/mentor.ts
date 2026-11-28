@@ -72,11 +72,16 @@ export type MentorSession = {
   status: MentorSessionStatus | string;
   attendeeIds: string[];
   minutesText?: string | null;
+  attendeeNotes?: string | null;
+  commitments?: string | null;
+  followUpDate?: string | null;
   agreements?: string | null;
   minutesDocumentId?: string | null;
   createdAt: string;
   updatedAt: string;
 };
+
+export type MentorSessionRow = { session: MentorSession; projectName: string };
 
 export type MentorAlertType = 'OVERDUE_STAGE' | 'NO_PROGRESS' | 'NO_FEEDBACK';
 export type MentorAlertSeverity = 'HIGH' | 'MEDIUM' | 'LOW';

@@ -16,6 +16,7 @@ const MODALITIES = [
 
 interface ScheduleSessionModalProps {
   open: boolean;
+  initialStartsAt?: string;
   projects: MentorProjectOverview[];
   isSaving: boolean;
   error?: string | null;
@@ -24,9 +25,9 @@ interface ScheduleSessionModalProps {
 }
 
 // Sin <form>: el footer vive en un portal de Radix; el envío es por onClick.
-export function ScheduleSessionModal({ open, projects, isSaving, error, onOpenChange, onSubmit }: ScheduleSessionModalProps) {
+export function ScheduleSessionModal({ open, initialStartsAt = '', projects, isSaving, error, onOpenChange, onSubmit }: ScheduleSessionModalProps) {
   const [projectId, setProjectId] = useState('');
-  const [startsAt, setStartsAt] = useState('');
+  const [startsAt, setStartsAt] = useState(initialStartsAt);
   const [duration, setDuration] = useState('60');
   const [modality, setModality] = useState('ONLINE');
   const [meetingUrl, setMeetingUrl] = useState('');
@@ -40,15 +41,12 @@ export function ScheduleSessionModal({ open, projects, isSaving, error, onOpenCh
   const submit = async () => {
     if (!valid) return;
     await onSubmit(projectId, {
-      startsAt: new Date(startsAt).toISOString(),
+      startsAt: new Date(`${startsAt}:00-05:00`).toISOString(),
       durationMinutes: minutes,
       modality,
       meetingUrl: meetingUrl.trim() || undefined,
       agenda: agenda.trim(),
     });
-    setAgenda('');
-    setStartsAt('');
-    setMeetingUrl('');
   };
 
   return (
@@ -58,13 +56,13 @@ export function ScheduleSessionModal({ open, projects, isSaving, error, onOpenCh
         description="El equipo del proyecto recibirá una notificación con la fecha y la agenda."
         className="max-w-[560px]"
         footer={
-          <div className="flex justify-end gap-[var(--space-2)]">
-            <Button variant="ghost" className="min-h-11" onClick={() => onOpenChange(false)}>Cancelar</Button>
-            <Button variant="navy" className="min-h-11" disabled={!valid || isSaving} onClick={submit}>Agendar</Button>
+          <div className="flex flex-wrap justify-end gap-[var(--space-2)]">
+            <Button variant="navy" className="mentor-raised-action mentor-raised-action--wine min-h-11 w-32 normal-case tracking-normal" onClick={() => onOpenChange(false)}>Cancelar</Button>
+            <Button variant="navy" className="mentor-raised-action mentor-raised-action--navy min-h-11 w-32 normal-case tracking-normal" disabled={!valid || isSaving} onClick={submit}>Agendar</Button>
           </div>
         }
       >
-        <div className="flex flex-col gap-[var(--space-4)]">
+        <div className="mentor-schedule-fields flex flex-col gap-[var(--space-4)]">
           {error && <p role="alert" className="rounded-[var(--radius-md)] bg-[var(--color-danger-bg)] p-[var(--space-3)] text-[length:var(--text-sm)] text-[var(--color-danger)]">{error}</p>}
           <AdminSelectField
             label="Proyecto"
@@ -73,7 +71,7 @@ export function ScheduleSessionModal({ open, projects, isSaving, error, onOpenCh
             onChange={setProjectId}
             placeholder="Selecciona un proyecto"
           />
-          <Input label="Fecha y hora" type="datetime-local" value={startsAt} onChange={(e) => setStartsAt(e.target.value)} />
+          <Input label="Fecha y hora (Lima)" aria-label="Fecha y hora (Lima)" type="datetime-local" value={startsAt} onChange={(e) => setStartsAt(e.target.value)} />
           <Input label="Duración (minutos)" type="number" min={15} step={15} value={duration} onChange={(e) => setDuration(e.target.value)} />
           <AdminSelectField label="Modalidad" value={modality} options={MODALITIES} onChange={setModality} />
           <Input label={needsLink ? 'Enlace de la reunión' : 'Enlace de la reunión (opcional)'} type="url" value={meetingUrl} onChange={(e) => setMeetingUrl(e.target.value)} />

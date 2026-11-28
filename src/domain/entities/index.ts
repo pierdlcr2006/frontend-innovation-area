@@ -30,6 +30,7 @@ export type {
   MentorSessionModality,
   MentorSessionStatus,
   MentorSession,
+  MentorSessionRow,
   MentorAlertType,
   MentorAlertSeverity,
   MentorAlert,
@@ -134,6 +135,7 @@ export type {
   CriterionScore,
   DeliverableEvaluation,
   ProjectDeliverable,
+  DeliverableAiReview,
   RubricCriterion,
   ProjectRubric,
 } from './deliverable';

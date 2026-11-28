@@ -175,10 +175,10 @@ import { HttpMentorRepository } from '@infrastructure/repositories/HttpMentorRep
 import { HttpDeliverableRepository } from '@infrastructure/repositories/HttpDeliverableRepository';
 import { HttpProjectMessageRepository } from '@infrastructure/repositories/HttpProjectMessageRepository';
 import { ListProjectMessages, SendProjectMessage, DownloadMessageAttachment } from '@application/use-cases/messages/MessageUseCases';
-import { ListProjectDeliverables, GetProjectRubric, EvaluateDeliverable, SubmitDeliverable, ListMyEvaluations } from '@application/use-cases/deliverables/DeliverableUseCases';
+import { ListProjectDeliverables, DownloadDeliverableDocument, ReviewDeliverableDocument, GetProjectRubric, EvaluateDeliverable, SubmitDeliverable, ListMyEvaluations } from '@application/use-cases/deliverables/DeliverableUseCases';
 import {
-  ListMentorAssignments, ListMentorAlerts, RespondMentorAssignment, ListMentorProjects, GetMentorDashboard, GetMentorDashboardCover, ScheduleMentorSession,
-  ListProjectSessions, ListMentorSessions, UpdateMentorSession, UploadMentorSessionMinutes,
+  ListMentorAssignments, ListMentorAssignmentsPage, GetMentorAssignmentProject, ListMentorAlerts, RespondMentorAssignment, ListMentorProjects, ListMentorProjectsPage, GetMentorDashboard, GetMentorDashboardCover, ScheduleMentorSession,
+  ListProjectSessions, ListMentorSessions, ListMentorSessionsPage, DownloadMentorMinutes, UpdateMentorSession, UploadMentorSessionMinutes,
 } from '@application/use-cases/mentors/MentorUseCases';
 import { GetPublicUserProfile } from '@application/use-cases/users/UserUseCases';
 import { ResubmitApplication, CreateApplicationTeam, ListMyReferrals, GetMyReferral, SubmitTeacherReferral } from '@application/use-cases/applications/ApplicationUseCases';
@@ -359,13 +359,18 @@ export const container = {
   },
   mentors: {
     listAssignments: new ListMentorAssignments(mentorRepository),
+    getAssignmentProject: new GetMentorAssignmentProject(mentorRepository),
+    listAssignmentsPage: new ListMentorAssignmentsPage(mentorRepository),
     respondAssignment: new RespondMentorAssignment(mentorRepository),
     listAlerts: new ListMentorAlerts(mentorRepository),
     listProjects: new ListMentorProjects(mentorRepository),
+    listProjectsPage: new ListMentorProjectsPage(mentorRepository),
     dashboard: new GetMentorDashboard(mentorRepository),
     dashboardCover: new GetMentorDashboardCover(mentorRepository),
     scheduleSession: new ScheduleMentorSession(mentorRepository),
     listProjectSessions: new ListProjectSessions(mentorRepository),
+    listMySessionsPage: new ListMentorSessionsPage(mentorRepository),
+    downloadMinutes: new DownloadMentorMinutes(mentorRepository),
     listMySessions: new ListMentorSessions(mentorRepository),
     updateSession: new UpdateMentorSession(mentorRepository),
     uploadMinutes: new UploadMentorSessionMinutes(mentorRepository),
@@ -377,6 +382,8 @@ export const container = {
   },
   deliverables: {
     list: new ListProjectDeliverables(deliverableRepository),
+    downloadDocument: new DownloadDeliverableDocument(deliverableRepository),
+    reviewDocument: new ReviewDeliverableDocument(deliverableRepository),
     getRubric: new GetProjectRubric(deliverableRepository),
     evaluate: new EvaluateDeliverable(deliverableRepository),
     submit: new SubmitDeliverable(deliverableRepository),
