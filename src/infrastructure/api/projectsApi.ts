@@ -1,3 +1,4 @@
+import type { MentorCandidate } from '@domain';
 import { ApiClientError, apiRequest, getApiUrl } from './httpClient';
 import type { MentorAssignment } from '@domain/entities/mentor';
 import type {
@@ -117,8 +118,8 @@ export function addProjectStage(
   accessToken: string | null,
   projectId: string,
   payload: { name: string; description?: string; startDate?: string; endDate?: string; orderIndex: number },
-): Promise<AdminProjectStage> {
-  return apiRequest<AdminProjectStage>(`/v1/projects/${projectId}/stages`, {
+): Promise<AdminProjectDetail> {
+  return apiRequest<AdminProjectDetail>(`/v1/projects/${projectId}/stages`, {
     method: 'POST',
     accessToken,
     body: payload,
@@ -341,6 +342,14 @@ export function recordProjectKpi(
   });
 }
 
+function projectRequestBody({ cover, ...project }: CreateProjectPayload) {
+  if (!cover) return project;
+  const form = new FormData();
+  form.append('project', new Blob([JSON.stringify(project)], { type: 'application/json' }));
+  form.append('cover', cover);
+  return form;
+}
+
 export function createProject(
   accessToken: string | null,
   payload: CreateProjectPayload,
@@ -348,7 +357,7 @@ export function createProject(
   return apiRequest<AdminProjectSummary>('/v1/projects', {
     method: 'POST',
     accessToken,
-    body: payload,
+    body: projectRequestBody(payload),
   });
 }
 
@@ -357,10 +366,10 @@ export function updateProject(
   projectId: string,
   payload: UpdateProjectPayload,
 ): Promise<AdminProjectSummary> {
-  return apiRequest<AdminProjectSummary>(`/v1/projects/${projectId}`, {
+  return apiRequest<AdminProjectSummary>(`/v1/projects/${projectId}${payload.cover ? "/cover" : ""}`, {
     method: 'PUT',
     accessToken,
-    body: payload,
+    body: projectRequestBody(payload),
   });
 }
 
@@ -369,6 +378,16 @@ export function deleteProject(accessToken: string | null, projectId: string): Pr
     method: 'DELETE',
     accessToken,
   });
+}
+
+export function searchMentorCandidates(
+  accessToken: string | null,
+  projectId: string,
+  search: string,
+  signal?: AbortSignal,
+): Promise<MentorCandidate[]> {
+  const query = new URLSearchParams({ search });
+  return apiRequest<MentorCandidate[]>(`/v1/projects/${projectId}/mentor/candidates?${query}`, { accessToken, signal });
 }
 
 export function assignProjectMentor(

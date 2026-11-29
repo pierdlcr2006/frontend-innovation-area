@@ -53,7 +53,24 @@ const META: Record<string, Meta> = {
   },
 };
 
+const WORKFLOW_META: Record<string, keyof typeof META> = {
+  APPLICANT_ACCESS_REQUESTED: 'APPLICATION_STATUS',
+  APPLICANT_ACCESS_DECIDED: 'APPLICATION_STATUS',
+  APPLICATION_SUBMITTED: 'APPLICATION_STATUS',
+  MENTOR_ASSIGNMENT_RESPONDED: 'MENTOR_ASSIGNED',
+  TEAM_INVITATION_RESPONDED: 'TEAM_INVITATION',
+  SESSION_CANCELLED: 'SESSION_SCHEDULED',
+  SESSION_COMPLETED: 'SESSION_SCHEDULED',
+};
+
 export const NOTIFICATION_PREFERENCE_COPY: Record<string, { title: string; description: string }> = {
+  APPLICANT_ACCESS_REQUESTED: { title: 'Solicitudes de acceso', description: 'Cuando un invitado solicita acceso como postulante.' },
+  APPLICANT_ACCESS_DECIDED: { title: 'Resultado de mi solicitud de acceso', description: 'Cuando se aprueba o rechaza tu solicitud para postular.' },
+  APPLICATION_SUBMITTED: { title: 'Postulaciones por revisar', description: 'Cuando se envía o reenvía una postulación para revisión.' },
+  MENTOR_ASSIGNMENT_RESPONDED: { title: 'Respuestas de mentoría', description: 'Cuando un docente acepta o rechaza una invitación de mentoría que enviaste.' },
+  TEAM_INVITATION_RESPONDED: { title: 'Respuestas a invitaciones de equipo', description: 'Cuando alguien acepta o rechaza una invitación que enviaste.' },
+  SESSION_CANCELLED: { title: 'Sesiones canceladas', description: 'Cuando se cancela una sesión de asesoría de tu proyecto.' },
+  SESSION_COMPLETED: { title: 'Sesiones finalizadas', description: 'Cuando el docente cierra una sesión de asesoría de tu proyecto.' },
   APPLICATION_STATUS: { title: 'Estado de mis postulaciones', description: 'Cuando una postulación pasa a revisión, es observada, aceptada o rechazada.' },
   TEAM_INVITATION: { title: 'Invitaciones a equipos', description: 'Cuando alguien te invita a formar parte de su equipo.' },
   PROJECT_FEEDBACK: { title: 'Feedback de mentores', description: 'Cuando un mentor deja observaciones en tu proyecto.' },
@@ -66,32 +83,39 @@ export const NOTIFICATION_PREFERENCE_COPY: Record<string, { title: string; descr
 };
 
 export function notificationMeta(eventType: string): Meta {
-  return META[eventType] ?? { label: 'General', icon: <FileCheck2 size={18} aria-hidden="true" />, tone: 'bg-[var(--surface-subtle)] text-[var(--text-muted)]' };
+  return META[WORKFLOW_META[eventType] ?? eventType] ?? { label: 'General', icon: <FileCheck2 size={18} aria-hidden="true" />, tone: 'bg-[var(--surface-subtle)] text-[var(--text-muted)]' };
 }
 
 // Ruta de destino del aviso según su referencia y el perfil activo.
+const linked = (path: string, key: string, id?: string | null) =>
+  id ? `${path}?${new URLSearchParams({ [key]: id })}` : path;
+const sessionDetail = (id?: string | null) => id ? `/notifications/sessions/${encodeURIComponent(id)}` : null;
+
 const TARGETS: Record<UserProfile, Record<string, (id?: string | null) => string | null>> = {
   admin: {
-    APPLICATION: () => '/admin/postulaciones',
-    PROJECT: () => '/admin/projects',
+    APPLICANT_ACCESS: () => '/admin/users/applicant-access',
+    APPLICATION: (id) => linked('/admin/postulaciones', 'applicationId', id),
+    PROJECT: (id) => linked('/admin/projects', 'projectId', id),
+    MENTOR_SESSION: sessionDetail,
     TEAM: () => '/admin/teams',
     TEAM_INVITATION: () => '/admin/teams',
     DELIVERABLE: () => '/admin/projects',
   },
   teacher: {
-    APPLICATION: () => '/teacher/referrals',
-    PROJECT: () => '/teacher/projects',
+    APPLICATION: (id) => linked('/teacher/referrals', 'applicationId', id),
+    PROJECT: (id) => id ? `/teacher/projects/${encodeURIComponent(id)}/follow-up` : '/teacher/projects',
     MENTOR_ASSIGNMENT: () => '/teacher/assignments',
-    MENTOR_SESSION: () => '/teacher/sessions',
+    MENTOR_SESSION: (id) => linked('/teacher/sessions', 'sessionId', id),
     DELIVERABLE: () => '/teacher/deliverables',
     TEAM: () => '/my-teams',
     TEAM_INVITATION: () => '/my-teams',
   },
   participant: {
-    APPLICATION: () => '/postulaciones',
-    PROJECT: (id) => (id ? `/projects/${id}` : '/projects'),
-    MENTOR_SESSION: () => '/asesor/sesiones',
-    DELIVERABLE: () => '/projects',
+    APPLICANT_ACCESS: () => '/dashboard',
+    APPLICATION: (id) => linked('/postulaciones', 'applicationId', id),
+    PROJECT: (id) => id ? `/notifications/project/${encodeURIComponent(id)}` : null,
+    MENTOR_SESSION: sessionDetail,
+    DELIVERABLE: () => null,
     TEAM: () => '/my-teams',
     TEAM_INVITATION: () => '/my-teams',
   },
@@ -118,4 +142,18 @@ export function relativeTime(value: string): string {
   if (abs < 86400) return RELATIVE.format(Math.round(diffSeconds / 3600), 'hour');
   if (abs < 604800) return RELATIVE.format(Math.round(diffSeconds / 86400), 'day');
   return new Intl.DateTimeFormat('es-PE', { day: '2-digit', month: 'short', year: 'numeric' }).format(date);
+}
+
+const SESSION_TIME = new Intl.DateTimeFormat('es-PE', {
+  dateStyle: 'medium', timeStyle: 'short', timeZone: 'America/Lima',
+});
+
+export function formatNotificationBody(text: string): string {
+  return translateStatusCodes(text).replace(
+    /\b\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z(?: \(UTC\))?/g,
+    (timestamp) => {
+      const date = new Date(timestamp.replace(' (UTC)', ''));
+      return Number.isNaN(date.getTime()) ? timestamp : `${SESSION_TIME.format(date)} (hora de Lima)`;
+    },
+  );
 }

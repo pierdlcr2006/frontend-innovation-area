@@ -57,16 +57,17 @@ async function requestApi(path: string, options: ApiRequestOptions): Promise<Res
     }
   }
 
+  const isMultipart = body instanceof FormData;
   const sendRequest = (authToken?: string | null) =>
     fetch(`${API_BASE_URL}${path}`, {
       ...requestOptions,
       headers: {
         Accept: 'application/json',
-        ...(body ? { 'Content-Type': 'application/json' } : {}),
+        ...(body && !isMultipart ? { 'Content-Type': 'application/json' } : {}),
         ...(authToken ? { Authorization: `Bearer ${authToken}` } : {}),
         ...headers,
       },
-      body: body ? JSON.stringify(body) : undefined,
+      body: isMultipart ? body : body ? JSON.stringify(body) : undefined,
     });
 
   let response = await sendRequest(token);

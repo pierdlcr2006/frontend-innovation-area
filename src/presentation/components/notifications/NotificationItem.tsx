@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { cn } from '@shared/utils';
 import type { AppNotification } from '@domain';
-import { notificationMeta, relativeTime, translateStatusCodes } from './notificationMeta';
+import { notificationMeta, relativeTime, formatNotificationBody } from './notificationMeta';
 
 interface NotificationItemProps {
   notification: AppNotification;
@@ -31,14 +31,18 @@ export function NotificationItem({ notification, compact = false, onOpen, action
       <div className="min-w-0 flex-1">
         <div className="flex items-start justify-between gap-[var(--space-2)]">
           <h3 className={cn('text-[length:var(--text-sm)] leading-snug text-[var(--text-primary)]', unread ? 'font-bold' : 'font-medium')}>
-            {notification.title}
+            {onOpen ? (
+              <button type="button" onClick={(event) => { event.stopPropagation(); onOpen(); }} className="cursor-pointer text-left font-inherit hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-brand-500)]">
+                {notification.title}
+              </button>
+            ) : notification.title}
           </h3>
           <time dateTime={notification.createdAt} className="shrink-0 text-[11px] font-medium tabular-nums text-[var(--text-muted)]">
             {relativeTime(notification.createdAt)}
           </time>
         </div>
         <p className={cn('mt-0.5 break-words text-[length:var(--text-xs)] leading-relaxed text-[var(--text-secondary)]', compact && 'line-clamp-2')}>
-          {translateStatusCodes(notification.body)}
+          {formatNotificationBody(notification.body)}
         </p>
         {!compact && (
           <p className="mt-1 text-[11px] font-semibold uppercase tracking-[var(--tracking-label)] text-[var(--text-muted)]">{meta.label}</p>

@@ -1,5 +1,9 @@
+import { AdminSelectField } from '@presentation/components/admin/AdminSelectField';
+import { getParticipantScope } from '@shared/roles';
+import { useAuthStore } from '@infrastructure/store/useAuthStore';
+import { EventCoverImage } from '@presentation/components/events/EventCoverImage';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useParams, useLocation } from 'react-router-dom';
+import { Link, useParams, useLocation, useNavigate } from 'react-router-dom';
 import {
   CheckCircle2,
   Calendar,
@@ -7,7 +11,6 @@ import {
   Send,
   Circle,
   Megaphone,
-  Pencil,
   Lock,
   Trash2,
   ShieldAlert,
@@ -24,7 +27,6 @@ import { AdminEmptyState } from '../../components/admin/AdminEmptyState.tsx';
 import { FeedbackAlert } from '../../components/ui/FeedbackAlert.tsx';
 import { ConfirmationModal } from '../../components/ui/ConfirmationModal.tsx';
 import { PostulacionFormModal } from '../../components/participant/PostulacionFormModal.tsx';
-import { EditApplicationModal } from '../../components/participant/EditApplicationModal.tsx';
 import { useApplicationRequirements } from '../../hooks/participant/useApplicationRequirements';
 import { container } from '@infrastructure/di/container';
 import { ApiClientError } from '@shared/errors';
@@ -33,7 +35,7 @@ import { gsap } from '@infrastructure/config/gsapConfig';
 import { useGSAP } from '@gsap/react';
 import { Inbox, MessageSquareWarning, RotateCw, UsersRound } from 'lucide-react';
 import type { EventEditionListItem, ApplicationSummary } from '@domain';
-import type { SubmitEditionApplicationInput, UpdateApplicationInput } from '@application/dtos';
+import type { SubmitEditionApplicationInput } from '@application/dtos';
 
 type FeedbackState = { type: 'success' | 'error'; message: string } | null;
 
@@ -65,18 +67,21 @@ function formatDate(value?: string | null): string {
   if (!value) return 'Por definir';
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return value;
-  return new Intl.DateTimeFormat('es-PE', { day: '2-digit', month: 'long', year: 'numeric' }).format(date);
+  return new Intl.DateTimeFormat('es-PE', { day: '2-digit', month: 'long', year: 'numeric', ...(value.length === 10 ? { timeZone: 'UTC' } : {}) }).format(date);
 }
 
 export function ConvocatoriaDetailPage() {
   const { id } = useParams<{ id: string }>();
   const location = useLocation();
+  const navigate = useNavigate();
+  const scope = useAuthStore((state) => getParticipantScope(state.session?.user.roles ?? []));
+  const canApply = scope !== 'guest';
   const stateEdition = (location.state as { edition?: EventEditionListItem } | null)?.edition ?? null;
 
   const [edition, setEdition] = useState<EventEditionListItem | null>(stateEdition);
   const [isLoading, setIsLoading] = useState(!stateEdition);
   const [isPostularOpen, setIsPostularOpen] = useState(false);
-  const [isEditOpen, setIsEditOpen] = useState(false);
+  const [submissionError, setSubmissionError] = useState<string>();
   const [isWithdrawOpen, setIsWithdrawOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [myApp, setMyApp] = useState<ApplicationSummary | null>(null);
@@ -96,11 +101,11 @@ export function ConvocatoriaDetailPage() {
   }, []);
 
   useEffect(() => {
-    if (!edition) return undefined;
+    if (!edition || !canApply) return undefined;
     const controller = new AbortController();
     void loadMyApp(edition.id, controller.signal);
     return () => controller.abort();
-  }, [edition, loadMyApp]);
+  }, [canApply, edition, loadMyApp]);
 
   // Una postulación observada muestra el último comentario del evaluador para que sepa qué corregir.
   const myAppId = myApp?.id;
@@ -152,15 +157,22 @@ export function ConvocatoriaDetailPage() {
   // documento admitidos y motivos de bloqueo antes de mostrar "Postular".
   const editionEventType = edition ? String(edition.event.type).toUpperCase() : undefined;
   const requirementsOriginType = editionEventType === 'INNOVATION_CHALLENGE' ? 'CHALLENGE' : editionEventType ? 'OPEN_CALL' : undefined;
-  const { requirements, isLoading: isLoadingRequirements } = useApplicationRequirements(edition?.id, requirementsOriginType);
+  const [selectedChallenge, setSelectedChallenge] = useState<{ editionId: string; id: string }>();
+  const challengeId = selectedChallenge?.editionId === edition?.id ? selectedChallenge?.id : undefined;
+  const { requirements, isLoading: isLoadingRequirements, error: requirementsError, challengeOptions } =
+    useApplicationRequirements(edition?.id, requirementsOriginType, challengeId, true);
+
+  const applicationStart = editionEventType === 'PITCH_COMPETITION' ? requirements?.callStartDate : edition?.startDate;
+  const applicationEnd = editionEventType === 'PITCH_COMPETITION' ? requirements?.callEndDate : edition?.endDate;
 
   const handleSubmitApplication = async (input: SubmitEditionApplicationInput) => {
     if (!edition) return null;
+    setSubmissionError(undefined);
     setIsSubmitting(true);
     try {
       const type = String(edition.event.type).toUpperCase();
       if (type === 'INNOVATION_CHALLENGE') {
-        await container.applications.submitInnovationChallenge.execute(edition.id, input);
+        await container.applications.submitInnovationChallenge.execute(edition.id, { ...input, challengeId: requirements?.challengeId ?? undefined });
       } else {
         await container.applications.submitPitchOpenCall.execute(edition.id, input);
       }
@@ -168,27 +180,7 @@ export function ConvocatoriaDetailPage() {
       await loadMyApp(edition.id);
       return true;
     } catch (error) {
-      setIsPostularOpen(false);
-      const message = error instanceof ApiClientError && error.message ? error.message : 'No se pudo enviar la postulación.';
-      setFeedback({ type: 'error', message });
-      return null;
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
-
-  const handleUpdateApplication = async (applicationId: string, input: UpdateApplicationInput) => {
-    if (!edition) return null;
-    setIsSubmitting(true);
-    try {
-      await container.applications.update.execute(applicationId, input);
-      setFeedback({ type: 'success', message: 'Postulación actualizada.' });
-      await loadMyApp(edition.id);
-      return true;
-    } catch (error) {
-      setIsEditOpen(false);
-      const message = error instanceof ApiClientError && error.message ? error.message : 'No se pudo actualizar la postulación.';
-      setFeedback({ type: 'error', message });
+      setSubmissionError(error instanceof ApiClientError && error.message ? error.message : 'No se pudo enviar la postulación.');
       return null;
     } finally {
       setIsSubmitting(false);
@@ -220,20 +212,6 @@ export function ConvocatoriaDetailPage() {
       await loadMyApp(edition.id);
     } catch (error) {
       const message = error instanceof ApiClientError && error.message ? error.message : 'No se pudo reenviar la postulación.';
-      setFeedback({ type: 'error', message });
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
-
-  const handleCreateTeam = async () => {
-    if (!myApp) return;
-    setIsSubmitting(true);
-    try {
-      const link = await container.applications.createTeam.execute(myApp.id);
-      setFeedback({ type: 'success', message: `Equipo "${link.teamName}" listo. Tus integrantes recibieron una invitación.` });
-    } catch (error) {
-      const message = error instanceof ApiClientError && error.message ? error.message : 'No se pudo crear el equipo.';
       setFeedback({ type: 'error', message });
     } finally {
       setIsSubmitting(false);
@@ -283,6 +261,11 @@ export function ConvocatoriaDetailPage() {
         {/* Hero con placeholder de imagen (provisional) */}
         <div className="conv-hero relative mb-6 flex h-48 items-end overflow-hidden rounded-[24px] bg-gradient-to-br from-[var(--color-brand-500)] to-[var(--color-accent-600)] p-6 sm:mb-10 sm:h-60 sm:p-8">
           <Megaphone size={120} className="pointer-events-none absolute -right-4 -top-4 text-[var(--text-inverse)]/10" aria-hidden="true" />
+          <EventCoverImage
+            editionId={edition.id}
+            callId={requirements?.callId}
+            className="absolute inset-0 h-full w-full object-cover brightness-50"
+          />
           <div className="relative">
             <span className="inline-block rounded-full bg-[var(--surface-base)]/90 px-3 py-1 text-[10px] font-black uppercase tracking-[var(--tracking-label)] text-[var(--color-brand-600)]">
               {eventTypeLabel(edition.event.type)}
@@ -303,8 +286,8 @@ export function ConvocatoriaDetailPage() {
                 Descripción de la Convocatoria
               </h3>
               <Card className="rounded-[24px] border-[var(--border-subtle)] bg-[var(--surface-subtle)]/40 p-8">
-                <p className="text-lg leading-relaxed text-[var(--text-muted)]">
-                  La descripción detallada de esta convocatoria estará disponible próximamente.
+                <p className="whitespace-pre-line text-base leading-relaxed text-[var(--text-secondary)]">
+                  {requirements?.callDescription || requirements?.challengeProblem || 'No hay una descripción publicada.'}
                 </p>
               </Card>
             </section>
@@ -333,6 +316,13 @@ export function ConvocatoriaDetailPage() {
                 Requisitos de Postulación
               </h3>
               <Card className="rounded-[24px] border-[var(--border-subtle)] bg-[var(--surface-subtle)]/40 p-8">
+                {challengeOptions.length > 1 && (
+                  <div className="mb-4">
+                    <AdminSelectField label="Reto" value={challengeId ?? ''} placeholder="Elige un reto"
+                      options={challengeOptions.map(({ id, title }) => ({ value: id, label: title }))}
+                      onChange={(id) => setSelectedChallenge({ editionId: edition.id, id })} />
+                  </div>
+                )}
                 {isLoadingRequirements ? (
                   <div className="flex flex-col gap-3">
                     <Skeleton className="h-5 w-2/3" />
@@ -341,7 +331,7 @@ export function ConvocatoriaDetailPage() {
                   </div>
                 ) : requirements ? (
                   <div className="flex flex-col gap-6">
-                    {!myApp && !requirements.eligible && requirements.blockingReasons.length > 0 && (
+                    {canApply && !myApp && !requirements.eligible && requirements.blockingReasons.length > 0 && (
                       <div className="flex items-start gap-3 rounded-[var(--radius-lg)] border border-[var(--color-danger)]/30 bg-[var(--color-danger-bg)] p-4">
                         <ShieldAlert size={20} className="mt-0.5 shrink-0 text-[var(--color-danger)]" aria-hidden="true" />
                         <div className="flex flex-col gap-1">
@@ -353,14 +343,18 @@ export function ConvocatoriaDetailPage() {
                       </div>
                     )}
 
-                    {(requirements.callRequirements || requirements.callRules) && (
-                      <div className="flex items-start gap-3">
+                    {[
+                      { label: 'Requisitos de la convocatoria', content: requirements.callRequirements },
+                      { label: 'Bases de la convocatoria', content: requirements.callRules },
+                    ].filter(({ content }) => Boolean(content)).map(({ label, content }) => (
+                      <div key={label} className="flex items-start gap-3">
                         <ClipboardList size={20} className="mt-0.5 shrink-0 text-[var(--text-muted)]" aria-hidden="true" />
-                        <p className="text-base leading-relaxed text-[var(--text-muted)]">
-                          {requirements.callRequirements || requirements.callRules}
-                        </p>
+                        <div>
+                          <h4 className="font-semibold text-[var(--text-primary)]">{label}</h4>
+                          <p className="whitespace-pre-line text-sm leading-relaxed text-[var(--text-secondary)]">{content}</p>
+                        </div>
                       </div>
-                    )}
+                    ))}
 
                     <div className="flex items-start gap-3">
                       <Users size={20} className="mt-0.5 shrink-0 text-[var(--text-muted)]" aria-hidden="true" />
@@ -386,7 +380,7 @@ export function ConvocatoriaDetailPage() {
                   </div>
                 ) : (
                   <p className="text-lg leading-relaxed text-[var(--text-muted)]">
-                    Los requisitos de postulación estarán disponibles próximamente.
+                    {challengeOptions.length > 1 && !challengeId ? 'Selecciona un reto para ver sus requisitos.' : requirementsError ? 'No hay requisitos disponibles para consultar en este momento.' : 'Los requisitos de postulación estarán disponibles próximamente.'}
                   </p>
                 )}
               </Card>
@@ -399,8 +393,8 @@ export function ConvocatoriaDetailPage() {
               </h3>
               <Card className="rounded-[24px] border-[var(--border-subtle)] bg-[var(--surface-subtle)]/40 p-10">
                 <div className="ml-3 flex flex-col gap-0 border-l-2 border-[var(--border-subtle)] pl-4">
-                  <TimelineItem title="Apertura de la convocatoria" desc="Inicio de la recepción de propuestas." badge={formatDate(edition.startDate)} status="completed" />
-                  <TimelineItem title="Cierre de postulaciones" desc="Fecha límite para enviar tu propuesta." badge={formatDate(edition.endDate)} status="current" />
+                  <TimelineItem title="Apertura de la convocatoria" desc="Inicio de la recepción de propuestas." badge={formatDate(applicationStart)} status="completed" />
+                  <TimelineItem title="Cierre de postulaciones" desc="Fecha límite para enviar tu propuesta." badge={formatDate(applicationEnd)} status="current" />
                   <TimelineItem title="Evaluación" desc="Revisión de las propuestas recibidas." badge="Próximamente" status="upcoming" />
                   <TimelineItem title="Resultados" desc="Anuncio de los seleccionados." badge="Próximamente" status="upcoming" isLast />
                 </div>
@@ -414,26 +408,24 @@ export function ConvocatoriaDetailPage() {
               <h4 className="mb-8 text-sm font-bold uppercase tracking-tight text-[var(--text-primary)]">Detalles</h4>
               <div className="mb-10 flex flex-col gap-8">
                 <DetailItem icon={<LayoutGrid size={20} />} label="EVENTO" value={eventTypeLabel(edition.event.type)} />
-                <DetailItem icon={<Calendar size={20} />} label="CIERRE" value={formatDate(edition.endDate)} />
+                <DetailItem icon={<Calendar size={20} />} label="CIERRE" value={formatDate(applicationEnd)} />
                 <DetailItem icon={<Circle size={20} />} label="ESTADO" value={STATUS_LABELS[edition.status] ?? edition.status} />
               </div>
               {(() => {
+                if (!canApply) {
+                  return <Link to="/dashboard" className="text-sm font-semibold text-[var(--text-secondary)] underline underline-offset-4">Solicitar acceso como postulante</Link>;
+                }
                 const appStatus = myApp ? String(myApp.status).toUpperCase() : null;
                 // Las acciones las define el backend (availableActions); si faltan, se deducen del estado.
                 const actions = myApp?.availableActions ?? (appStatus === 'SUBMITTED' ? ['EDIT', 'WITHDRAW'] : appStatus === 'OBSERVED' ? ['EDIT', 'RESUBMIT'] : []);
-                const canEdit = actions.includes('EDIT');
                 const canWithdraw = actions.includes('WITHDRAW');
                 const canResubmit = actions.includes('RESUBMIT');
-                const canCreateTeam = ['SUBMITTED', 'UNDER_REVIEW', 'OBSERVED', 'PRE_SELECTED', 'ACCEPTED'].includes(appStatus ?? '');
-                const teamButton = canCreateTeam && (
-                  <Button
-                    variant="ghost"
-                    disabled={isSubmitting}
-                    onClick={() => void handleCreateTeam()}
-                    className="h-12 w-full gap-2 rounded-2xl border border-[var(--border-default)] normal-case text-[var(--text-primary)]"
-                  >
-                    <UsersRound size={16} aria-hidden="true" />
-                    Crear equipo de la propuesta
+                const teamId = myApp?.teamId;
+                const teamButton = scope === 'student' && teamId && (
+                  <Button variant="navy"
+                    onClick={() => navigate(`/my-teams?equipo=${encodeURIComponent(teamId)}`)}
+                    className="mentor-raised-action mentor-raised-action--navy h-12 w-full gap-2 normal-case">
+                    <UsersRound size={16} aria-hidden="true" /> Gestionar equipo
                   </Button>
                 );
 
@@ -441,13 +433,14 @@ export function ConvocatoriaDetailPage() {
                 if (!myApp || appStatus === 'WITHDRAWN') {
                   // No eligible según GET .../requirements: se bloquea "Postular" y se
                   // explican los motivos (ya visibles también en la sección de requisitos).
-                  const notEligible = requirements ? !requirements.eligible : false;
+                  const notEligible = requirements ? !requirements.eligible : requirementsOriginType === 'CHALLENGE';
                   return (
                     <div className="flex flex-col gap-2">
                       <Button
+                        variant="navy"
                         onClick={() => setIsPostularOpen(true)}
                         disabled={notEligible || isLoadingRequirements}
-                        className="group h-14 w-full gap-3 rounded-2xl disabled:cursor-not-allowed disabled:opacity-60"
+                        className="mentor-raised-action mentor-raised-action--navy group h-14 w-full gap-3 disabled:cursor-not-allowed disabled:opacity-60"
                       >
                         Postular
                         <Send size={18} className="transition-transform group-hover:-translate-y-1 group-hover:translate-x-1" />
@@ -466,7 +459,7 @@ export function ConvocatoriaDetailPage() {
                   );
                 }
 
-                if (canEdit || canResubmit) {
+                if (canWithdraw || canResubmit || appStatus === 'OBSERVED') {
                   return (
                     <div className="flex flex-col gap-3">
                       {appStatus === 'OBSERVED' && (
@@ -479,14 +472,8 @@ export function ConvocatoriaDetailPage() {
                           </p>
                         </div>
                       )}
-                      {canEdit && (
-                        <Button onClick={() => setIsEditOpen(true)} variant={canResubmit ? 'ghost' : 'primary'} className={cn('group w-full gap-3 rounded-2xl', canResubmit ? 'h-12 border border-[var(--border-default)] normal-case text-[var(--text-primary)]' : 'h-14')}>
-                          Editar postulación
-                          <Pencil size={18} className="transition-transform group-hover:rotate-12" />
-                        </Button>
-                      )}
                       {canResubmit && (
-                        <Button onClick={() => void handleResubmit()} disabled={isSubmitting} className="group h-14 w-full gap-3 rounded-2xl">
+                        <Button variant="navy" onClick={() => void handleResubmit()} disabled={isSubmitting} className="mentor-raised-action mentor-raised-action--navy group h-14 w-full gap-3">
                           {isSubmitting ? 'Reenviando…' : 'Reenviar a evaluación'}
                           <RotateCw size={18} aria-hidden="true" />
                         </Button>
@@ -495,7 +482,7 @@ export function ConvocatoriaDetailPage() {
                       {canWithdraw && <Button
                         variant="ghost"
                         onClick={() => setIsWithdrawOpen(true)}
-                        className="h-12 w-full gap-2 rounded-2xl border border-[var(--color-danger)]/20 normal-case text-[var(--color-danger)] hover:bg-[var(--color-danger-bg)]"
+                        className="mentor-raised-action mentor-raised-action--wine h-12 w-full gap-2 normal-case"
                       >
                         <Trash2 size={16} aria-hidden="true" />
                         Retirar postulación
@@ -513,7 +500,7 @@ export function ConvocatoriaDetailPage() {
                     <p className="text-center text-[length:var(--text-xs)] font-semibold text-[var(--text-muted)]">
                       {appStatus === 'WITHDRAWN'
                         ? 'Retiraste tu postulación para esta convocatoria.'
-                        : 'Tu postulación está en evaluación; no puede editarse ni retirarse.'}
+                        : 'Consulta el estado y las acciones disponibles en Postulaciones.'}
                     </p>
                     {teamButton}
                   </div>
@@ -526,21 +513,15 @@ export function ConvocatoriaDetailPage() {
 
       <PostulacionFormModal
         open={isPostularOpen}
-        onOpenChange={setIsPostularOpen}
+        onOpenChange={(open) => { setIsPostularOpen(open); if (!open) setSubmissionError(undefined); }}
+        submissionError={submissionError}
         editionId={edition.id}
         editionName={edition.name}
         isSaving={isSubmitting}
         onSubmit={handleSubmitApplication}
+        documentRequirement={requirements?.documentRequirements.find(({ documentType }) => documentType === 'PROPOSAL')}
+        useExistingTeams={scope === 'student'}
         maxTeamSize={requirements?.maxTeamSize}
-      />
-
-      <EditApplicationModal
-        open={isEditOpen}
-        onOpenChange={setIsEditOpen}
-        application={myApp}
-        isSaving={isSubmitting}
-        maxTeamSize={requirements?.maxTeamSize}
-        onSubmit={handleUpdateApplication}
       />
 
       <ConfirmationModal
@@ -548,6 +529,7 @@ export function ConvocatoriaDetailPage() {
         title="Retirar postulación"
         description={`¿Seguro que deseas retirar "${myApp?.title ?? ''}"? Quedará fuera del proceso de evaluación.`}
         confirmLabel="Retirar"
+        raised
         variant="danger"
         isConfirming={isSubmitting}
         onOpenChange={setIsWithdrawOpen}

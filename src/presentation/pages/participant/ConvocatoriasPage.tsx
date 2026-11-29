@@ -1,3 +1,4 @@
+import { EventCoverImage } from '@presentation/components/events/EventCoverImage';
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Megaphone, CalendarDays, Inbox } from 'lucide-react';
@@ -41,7 +42,7 @@ function formatDate(value?: string | null): string {
 
 export function ConvocatoriasPage() {
   const navigate = useNavigate();
-  const [filters, setFilters] = useState<PublicEventEditionSearchParams>({ page: 0, size: 12, sort: 'startDate,asc' });
+  const [filters, setFilters] = useState<PublicEventEditionSearchParams>({ page: 0, size: 3, sort: 'startDate,asc' });
   const { page, isLoading, error } = usePublicEventEditions(filters);
 
   const search = filters.search ?? '';
@@ -113,6 +114,7 @@ export function ConvocatoriasPage() {
               {/* Placeholder de imagen (provisional) */}
               <div className="relative flex h-32 items-center justify-center bg-gradient-to-br from-[var(--color-brand-500)] to-[var(--color-accent-600)]">
                 <Megaphone size={34} className="text-[var(--text-inverse)]/80" aria-hidden="true" />
+                <EventCoverImage editionId={edition.id} className="absolute inset-0 h-full w-full object-cover" />
                 <span className="absolute left-3 top-3 rounded-full bg-[var(--surface-base)]/90 px-2.5 py-0.5 text-[10px] font-black uppercase tracking-[var(--tracking-label)] text-[var(--color-brand-600)]">
                   {eventTypeLabel(edition.event.type)}
                 </span>

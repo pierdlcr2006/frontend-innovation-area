@@ -11,17 +11,19 @@ import { PageWrapper } from '../../components/layout/PageWrapper';
 
 import { Loading } from '../../components/ui/Spinner';
 import { FeedbackAlert } from '../../components/ui/FeedbackAlert';
+import { getParticipantScope, getUserProfile } from '@shared/roles';
+import { Button } from '@presentation/components/ui/Button';
 import { useAuthStore } from '@infrastructure/store/useAuthStore';
 
 const ROLE_TRANSLATIONS: Record<string, string> = {
   ADMIN: 'Administrador',
-  SUPER_ADMIN: 'Super Administrador',
   INNOVATION_ADMIN: 'Administrador de Innovación',
   COORDINATOR: 'Coordinador',
   MENTOR: 'Mentor',
   TEACHER: 'Docente',
   STUDENT: 'Estudiante',
   STAFF: 'Administrativo',
+  APPLICANT: 'Postulante',
   GUEST: 'Invitado',
 };
 
@@ -34,7 +36,7 @@ const USER_TYPE_TRANSLATIONS: Record<string, string> = {
 };
 
 export function UserProfilePage() {
-  const { profile, isLoading, isSaving, error, success, updateProfile, clearSuccess, clearError } = useUserProfile();
+  const { profile, isLoading, isSaving, error, success, updateProfile, reload, clearSuccess, clearError } = useUserProfile();
   const session = useAuthStore((state) => state.session);
 
   const clearFeedback = () => { clearSuccess(); clearError(); };
@@ -54,7 +56,10 @@ export function UserProfilePage() {
     );
   }
 
-  const roleLabels = (session?.user.roles ?? []).map((r) => ROLE_TRANSLATIONS[r.toUpperCase()] || r);
+  const roles = session?.user.roles ?? [];
+  const settingsAvailable = getUserProfile(roles) === 'participant' && getParticipantScope(roles) === 'student';
+
+  const roleLabels = roles.map((r) => ROLE_TRANSLATIONS[r.toUpperCase()] || r);
   const initials = (profile?.fullName || session?.user.fullName || 'U')
     .split(' ').filter(Boolean).slice(0, 2).map((p) => p[0]?.toUpperCase()).join('');
   const isActive = profile?.status !== 'DISABLED';
@@ -70,7 +75,7 @@ export function UserProfilePage() {
     <PageWrapper
       breadcrumbs={[{ label: 'Dashboard', href: '/dashboard' }, { label: 'Mi Perfil', active: true }]}
       title="Mi Perfil"
-      subtitle="Administra tu información personal y de seguridad"
+      subtitle={settingsAvailable ? "Administra tu información personal" : "Administra tu información personal y de seguridad"}
     >
       <div className="flex flex-col gap-6">
         {success && (
@@ -88,20 +93,22 @@ export function UserProfilePage() {
           />
         )}
 
-        <ProfileHero
-          fullName={profile?.fullName || session?.user.fullName || ''}
-          institutionalEmail={profile?.institutionalEmail || ''}
-          photoUrl={data.photoUrl}
-          initials={initials}
-          roleLabels={roleLabels}
-          isActive={isActive}
-        />
+        {!profile ? <Button type="button" variant="outlined" className="self-start" onClick={() => void reload()}>Reintentar</Button> : <>
+          <ProfileHero
+            fullName={profile?.fullName || session?.user.fullName || ''}
+            institutionalEmail={profile?.institutionalEmail || ''}
+            photoUrl={data.photoUrl}
+            initials={initials}
+            roleLabels={roleLabels}
+            isActive={isActive}
+          />
 
-        <ProfileInfoGrid items={infoItems} />
+          <ProfileInfoGrid items={infoItems} />
 
-        <ProfilePersonalForm data={data} errors={errors} isSaving={isSaving} onChange={handleChange} onSubmit={handleSubmit} />
+          <ProfilePersonalForm data={data} errors={errors} isSaving={isSaving} onChange={handleChange} onSubmit={(event) => { void handleSubmit(event).catch(() => { /* El hook muestra el error. */ }); }} />
 
-        <MfaSecurityCard />
+          {!settingsAvailable && <MfaSecurityCard />}
+        </>}
       </div>
     </PageWrapper>
   );

@@ -67,6 +67,12 @@ export class ScheduleMentorSession {
   execute(projectId: string, payload: ScheduleMentorSessionPayload): Promise<MentorSession> { return this.repo.scheduleSession(projectId, payload); }
 }
 
+export class GetMentorSession {
+  private readonly repo: IMentorRepository;
+  constructor(repo: IMentorRepository) { this.repo = repo; }
+  execute(sessionId: string, signal?: AbortSignal) { return this.repo.getSession(sessionId, signal); }
+}
+
 export class ListProjectSessions {
   private readonly repo: IMentorRepository;
   constructor(repo: IMentorRepository) { this.repo = repo; }

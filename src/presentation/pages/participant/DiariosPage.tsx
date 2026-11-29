@@ -1,4 +1,12 @@
-import { useState, useMemo } from 'react';
+import { container } from '@infrastructure/di/container';
+import { useMyProjects } from '@presentation/hooks/projects/useMyProjects';
+import { useProgressBoards } from '@presentation/hooks/progress/useProgressBoards';
+import { Skeleton } from '@presentation/components/ui/Skeleton';
+import type { AdminProjectSummary } from '@domain';
+import type { TeamMember } from '@presentation/mocks/mockData';
+import { useAuthStore } from '@infrastructure/store/useAuthStore';
+import { ConfirmationModal } from '@presentation/components/ui/ConfirmationModal';
+import { useEffect, useState, useMemo } from 'react';
 import { LayoutTemplate, Plus, Pencil, Star } from 'lucide-react';
 import { cn } from '@shared/utils';
 import { Button } from '../../components/ui/Button.tsx';
@@ -6,8 +14,6 @@ import { Input } from '../../components/ui/Input.tsx';
 import { Modal, ModalContent, ModalHeader, ModalTitle } from '../../components/ui/Modal.tsx';
 import { KanbanBoard } from '../../components/kanban/KanbanBoard.tsx';
 import { CardDetailModal } from '../../components/kanban/CardDetailModal.tsx';
-import { MOCK_MY_TEAM_PROJECTS } from '@presentation/mocks/mockData';
-import { MOCK_KANBAN_BOARDS } from '@presentation/mocks/mockKanbanData';
 import { BoardCard } from '../../components/kanban/BoardCard.tsx';
 import type { KanbanBoard as KanbanBoardType, KanbanCard } from '@domain/entities/kanban';
 
@@ -16,33 +22,65 @@ import { SearchInput } from '../../components/ui/SearchInput.tsx';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../../components/ui/Select.tsx';
 
 export function DiariosPage() {
-  
-  // View State
+  const user = useAuthStore((store) => store.session?.user);
+  const { projects, isLoading } = useMyProjects();
+  const [chosen, setChosen] = useState<string>();
+  const project = projects.find(({ id }) => id === chosen) ?? projects[0];
+  if (!project) return (
+    <PageWrapper breadcrumbs={[{ label: 'Diarios', active: true }]}>
+      {isLoading ? <Skeleton className="h-40 w-full" /> : <p>No tienes proyectos con tableros disponibles.</p>}
+    </PageWrapper>
+  );
+  return <DiariosWorkspace key={`${user?.id}:${project.id}`} author={user} project={project} projects={projects} onSelect={setChosen} />;
+}
+
+function DiariosWorkspace({ author, project, projects, onSelect }: {
+  author?: { id: string; fullName: string; permissions: string[] };
+  project: AdminProjectSummary;
+  projects: AdminProjectSummary[];
+  onSelect: (projectId: string) => void;
+}) {
+  const selectedProjectId = project.id;
   const [currentView, setCurrentView] = useState<'grid' | 'kanban'>('grid');
   const [sidebarFilter, setSidebarFilter] = useState<'todos' | 'marcados'>('todos');
-  
-  // Project & Board State
-  const [selectedProjectId, setSelectedProjectId] = useState<string | null>(MOCK_MY_TEAM_PROJECTS[0].id);
-  const [boards, setBoards] = useState<KanbanBoardType[]>(MOCK_KANBAN_BOARDS);
+  const { boards, setBoards, loading, saving, error, reload } = useProgressBoards(project.id);
+  const [canUpload, setCanUpload] = useState(false);
+  const [members, setMembers] = useState<TeamMember[]>([]);
+  useEffect(() => {
+    const controller = new AbortController();
+    void container.projects.getById.execute(project.id, controller.signal).then(({ members: active }) => {
+      if (controller.signal.aborted) return;
+      setCanUpload(Boolean(author?.permissions.includes('PROJECT_DOCUMENT_MANAGE') &&
+        (author.permissions.includes('PROJECT_APPROVE') || active.some((member) => member.active && member.role === 'OWNER' && member.userId === author.id))));
+      setMembers(active.filter((member) => member.active).map((member) => ({
+        id: member.userId, name: member.fullName, role: member.role, email: member.email, avatar: '',
+      })));
+    }).catch(() => {});
+    return () => controller.abort();
+  }, [project.id, author?.id, author?.permissions]);
   const [selectedBoardId, setSelectedBoardId] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   
   // Card State
-  const [selectedCard, setSelectedCard] = useState<KanbanCard | null>(null);
+  const [selectedCardId, setSelectedCardId] = useState<string>();
   
   // Modal States
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [newBoardName, setNewBoardName] = useState('');
   
   const [isRenameModalOpen, setIsRenameModalOpen] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState<KanbanBoardType | null>(null);
   const [editingBoard, setEditingBoard] = useState<KanbanBoardType | null>(null);
 
   const activeBoard = useMemo(() => boards.find(b => b.id === selectedBoardId), [boards, selectedBoardId]);
 
+  const selectedList = activeBoard?.lists.find((list) => list.cards.some(({ id }) => id === selectedCardId));
+  const selectedCard = selectedList?.cards.find(({ id }) => id === selectedCardId);
+
   // Filter boards by PROJECT, SIDEBAR FILTER, and SEARCH
   const filteredBoards = useMemo(() => {
     return boards.filter(b => {
-      const matchesProject = b.projectId === selectedProjectId;
+      const matchesProject = !b.projectId || b.projectId === selectedProjectId;
       const matchesFilter = sidebarFilter === 'todos' || b.isFavorite;
       const matchesSearch = b.title.toLowerCase().includes(searchQuery.toLowerCase());
       return matchesProject && matchesFilter && matchesSearch;
@@ -90,12 +128,6 @@ export function DiariosPage() {
     setBoards(prev => prev.map(b => b.id === id ? { ...b, isFavorite: !b.isFavorite } : b));
   };
 
-  const handleProjectSelect = (id: string) => {
-    setSelectedProjectId(id);
-    setSelectedBoardId(null);
-    setCurrentView('grid');
-  };
-
   const breadcrumbs = useMemo(() => {
     const items: { label: string; active: boolean; onClick?: (e: any) => void }[] = [
       { 
@@ -118,41 +150,33 @@ export function DiariosPage() {
       {/* ─── MAIN AREA ─── */}
       <main className={cn(
         "flex-1 flex flex-col min-w-0 bg-[var(--surface-page)] overflow-x-hidden",
-        currentView === 'grid' ? "overflow-y-auto custom-scrollbar" : "overflow-y-hidden"
+        currentView === 'grid' ? "overflow-y-auto custom-scrollbar bg-[var(--surface-base)]" : "overflow-y-hidden"
       )}>
         <PageWrapper
-          title={currentView === 'kanban' ? activeBoard?.title : 'Diarios de Progreso'}
+          title={currentView === 'kanban' ? activeBoard?.title : 'Diarios de progreso'}
           breadcrumbs={breadcrumbs as any}
           className={cn(currentView === 'kanban' && "h-full flex flex-col")}
-          action={
-            currentView === 'grid' ? (
-              <Button 
-                onClick={() => setIsCreateModalOpen(true)}
-                className="rounded-[var(--radius-md)] shadow-[var(--shadow-card)] bg-[var(--text-primary)] hover:bg-[var(--btn-primary-hover)] text-[var(--text-inverse)] flex items-center gap-2 px-4 h-10 border-none transition-all active:scale-95"
-              >
-                <Plus size={18} className="text-[var(--text-inverse)]" />
-                <span className="font-bold text-[var(--text-inverse)]">Crear Tablero</span>
-              </Button>
-            ) : null
-          }
+
         >
-          {currentView === 'grid' ? (
-            <div className="h-full flex flex-col">
+          {error && <div role="alert" className="flex flex-wrap items-center gap-3 text-sm text-[var(--color-danger)]">
+            {error}<Button variant="outlined" size="sm" disabled={saving || loading} onClick={() => { setCurrentView('grid'); setSelectedBoardId(null); setSelectedCardId(undefined); reload(); }}>Recargar tableros</Button>
+          </div>}
+          {loading ? <Skeleton className="h-40 w-full" /> : currentView === 'grid' || !activeBoard ? (
+            <div className="flex flex-col gap-4">
               {/* Horizontal Filter Bar */}
-              <div className="bg-[var(--surface-base)] border border-[var(--border-subtle)] rounded-[var(--radius-xl)] p-4 mb-8 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-[var(--shadow-xs)]">
-                <div className="flex flex-col sm:flex-row sm:items-center gap-4 flex-1">
+              <div className="bg-[var(--surface-base)] border border-[var(--border-subtle)] rounded-[var(--radius-xl)] p-3 flex flex-wrap items-center gap-3 shadow-[var(--shadow-xs)]">
+                <div className="flex min-w-0 flex-wrap items-center gap-3">
                   {/* Project Selector Dropdown */}
-                  <div className="w-full sm:w-72 shrink-0">
-                    <Select value={selectedProjectId || ''} onValueChange={handleProjectSelect}>
-                      <SelectTrigger className="h-11 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100/50">
+                  <div className="w-full sm:w-60">
+                    <Select value={selectedProjectId || ''} onValueChange={onSelect} disabled={saving}>
+                      <SelectTrigger aria-label="Proyecto" className="h-11 rounded-full">
                         <SelectValue placeholder="Seleccionar proyecto" />
                       </SelectTrigger>
                       <SelectContent>
-                        {MOCK_MY_TEAM_PROJECTS.map((project) => (
+                        {projects.map((project) => (
                           <SelectItem key={project.id} value={project.id}>
                             <div className="flex items-center gap-2">
-                              <span className="font-bold text-sm text-[var(--text-primary)]">{project.title}</span>
-                              <span className="text-[9px] bg-slate-100 text-slate-500 px-2 py-0.5 rounded-full font-black uppercase tracking-wider">{project.area}</span>
+                              <span className="font-bold text-sm text-[var(--text-primary)]">{project.name}</span>
                             </div>
                           </SelectItem>
                         ))}
@@ -166,6 +190,7 @@ export function DiariosPage() {
                       type="button"
                       variant="ghost"
                       size="sm"
+                      aria-pressed={sidebarFilter === 'todos'}
                       onClick={() => setSidebarFilter('todos')}
                       className={cn(
                         "h-9 flex items-center gap-2 px-4 rounded-[var(--radius-sm)] text-sm normal-case tracking-normal",
@@ -181,6 +206,7 @@ export function DiariosPage() {
                       type="button"
                       variant="ghost"
                       size="sm"
+                      aria-pressed={sidebarFilter === 'marcados'}
                       onClick={() => setSidebarFilter('marcados')}
                       className={cn(
                         "h-9 flex items-center gap-2 px-4 rounded-[var(--radius-sm)] text-sm normal-case tracking-normal",
@@ -196,14 +222,19 @@ export function DiariosPage() {
                 </div>
 
                 {/* Search Input */}
-                <div className="w-full md:w-72 shrink-0">
+                <div className="w-full min-w-0 flex-auto sm:w-auto sm:basis-52">
                   <SearchInput
+                    aria-label="Buscar tablero"
                     placeholder="Buscar tablero..."
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     onClear={() => setSearchQuery('')}
                   />
                 </div>
+                <Button type="button" variant="navy" size="sm" disabled={Boolean(error)} onClick={() => { setNewBoardName(''); setIsCreateModalOpen(true); }}
+                  className="mentor-raised-action mentor-raised-action--navy ml-auto whitespace-nowrap normal-case tracking-normal">
+                  <Plus size={17} aria-hidden="true" /> Crear tablero
+                </Button>
               </div>
 
               {filteredBoards.length === 0 ? (
@@ -221,14 +252,14 @@ export function DiariosPage() {
                    </div>
                 </div>
               ) : (
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                   {filteredBoards.map(board => (
                     <BoardCard 
                       key={board.id}
                       board={board}
                       onClick={() => { setSelectedBoardId(board.id); setCurrentView('kanban'); }}
                       onRename={() => { setEditingBoard(board); setNewBoardName(board.title); setIsRenameModalOpen(true); }}
-                      onDelete={() => handleDeleteBoard(board.id)}
+                      onDelete={() => setDeleteTarget(board)}
                       onToggleFavorite={() => toggleFavorite(board.id)}
                     />
                   ))}
@@ -239,8 +270,11 @@ export function DiariosPage() {
             <div className="flex-1 min-h-0 flex flex-col h-full">
               <KanbanBoard 
                 key={activeBoard?.id}
-                initialBoard={activeBoard!} 
-                onCardClick={setSelectedCard} 
+                board={activeBoard}
+                membersList={members}
+                setBoard={(update) => setBoards((current) => current.map((board) =>
+                  board.id === selectedBoardId ? (typeof update === 'function' ? update(board) : update) : board))}
+                onCardClick={(card) => setSelectedCardId(card.id)}
               />
             </div>
           )}
@@ -305,11 +339,46 @@ export function DiariosPage() {
         </ModalContent>
       </Modal>
 
-      <CardDetailModal 
-        isOpen={!!selectedCard} 
-        onClose={() => setSelectedCard(null)} 
-        card={selectedCard}
+      <ConfirmationModal
+        open={Boolean(deleteTarget)}
+        title="Eliminar tablero"
+        description={`¿Deseas eliminar «${deleteTarget?.title ?? ''}» y sus tareas?`}
+        confirmLabel="Eliminar"
+        onOpenChange={(open) => { if (!open) setDeleteTarget(null); }}
+        onConfirm={() => {
+          if (!deleteTarget) return;
+          handleDeleteBoard(deleteTarget.id);
+          setDeleteTarget(null);
+        }}
       />
+
+      {selectedCard && selectedList && activeBoard && (
+        <CardDetailModal key={selectedCard.id} card={selectedCard} listTitle={selectedList.title} author={author} membersList={members}
+          projectId={project.id} lists={activeBoard.lists} listId={selectedList.id} canUpload={canUpload} isSaving={saving}
+          onClose={() => setSelectedCardId(undefined)}
+          onArchive={() => {
+            setBoards((current) => current.map((board) => board.id !== activeBoard.id ? board : {
+              ...board, lists: board.lists.map((list) => list.id !== selectedList.id ? list : {
+                ...list, cards: list.cards.map((card) => card.id === selectedCard.id ? { ...card, archived: !card.archived } : card),
+              }),
+            }));
+            setSelectedCardId(undefined);
+          }}
+          onSave={(updated, destination) => setBoards((current) => current.map((board) => board.id !== activeBoard.id ? board : {
+            ...board, lists: board.lists.map((list) => {
+              if (list.id === selectedList.id && list.id === destination) return { ...list, cards: list.cards.map((card) => card.id === updated.id ? updated : card) };
+              if (list.id === selectedList.id) return { ...list, cards: list.cards.filter((card) => card.id !== updated.id) };
+              if (list.id === destination) return { ...list, cards: [...list.cards, updated] };
+              return list;
+            }),
+          }))}
+          onUpdate={(update: (current: KanbanCard) => KanbanCard) => setBoards((current) => current.map((board) =>
+            board.id !== activeBoard.id ? board : {
+              ...board, lists: board.lists.map((list) => list.id !== selectedList.id ? list : {
+                ...list, cards: list.cards.map((card) => card.id === selectedCard.id ? update(card) : card),
+              }),
+            }))} />
+      )}
     </div>
   );
 }

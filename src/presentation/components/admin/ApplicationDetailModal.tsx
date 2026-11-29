@@ -18,6 +18,7 @@ interface ApplicationDetailModalProps {
   onOpenChange: (open: boolean) => void;
   application: ApplicationDetail | null;
   isLoading: boolean;
+  action?: React.ReactNode;
   error: string | null;
 }
 
@@ -49,7 +50,7 @@ function Section({ icon, title, children }: { icon: React.ReactNode; title: stri
   );
 }
 
-export function ApplicationDetailModal({ open, onOpenChange, application, isLoading, error }: ApplicationDetailModalProps) {
+export function ApplicationDetailModal({ open, onOpenChange, application, isLoading, error, action }: ApplicationDetailModalProps) {
   return (
     <Modal open={open} onOpenChange={onOpenChange}>
       <ModalContent className="max-w-[720px] p-0">
@@ -152,6 +153,7 @@ export function ApplicationDetailModal({ open, onOpenChange, application, isLoad
             </div>
           ) : null}
         </div>
+        {action && <div className="shrink-0 border-t border-[var(--border-default)] p-5">{action}</div>}
       </ModalContent>
     </Modal>
   );

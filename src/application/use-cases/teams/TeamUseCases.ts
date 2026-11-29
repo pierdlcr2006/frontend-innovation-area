@@ -1,3 +1,4 @@
+import type { BulkTeamInvitationResult } from '@domain';
 import type { TeamActivity as TimelineActivity, TeamGroupingCandidate, AdminTeamDetail as RespondedTeam } from '@domain/entities/team';
 import type { GroupingSuggestionParams, TeamTimelineParams } from '@application/dtos';
 import type { PageResponse } from '@shared/pagination';
@@ -126,7 +127,7 @@ export class RemoveTeamMember {
 export class InviteTeamMembersBulk {
   private readonly repo: ITeamRepository;
   constructor(repo: ITeamRepository) { this.repo = repo; }
-  execute(teamId: string, payload: BulkInviteTeamMembersPayload): Promise<AdminTeamDetail> {
+  execute(teamId: string, payload: BulkInviteTeamMembersPayload): Promise<BulkTeamInvitationResult> {
     return this.repo.inviteTeamMembersBulk(teamId, payload);
   }
 }

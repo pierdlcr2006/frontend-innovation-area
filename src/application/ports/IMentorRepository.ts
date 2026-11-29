@@ -13,6 +13,7 @@ export interface IMentorRepository {
   getDashboard(signal?: AbortSignal): Promise<MentorDashboard>;
   getDashboardCover(projectId?: string, signal?: AbortSignal): Promise<Blob>;
   scheduleSession(projectId: string, payload: ScheduleMentorSessionPayload): Promise<MentorSession>;
+  getSession(sessionId: string, signal?: AbortSignal): Promise<MentorSessionRow>;
   listProjectSessions(projectId: string, signal?: AbortSignal): Promise<MentorSession[]>;
   listMySessionsPage(query: MentorSessionPageQuery, signal?: AbortSignal): Promise<PageResponse<MentorSessionRow>>;
   downloadMinutes(projectId: string, sessionId: string): Promise<File>;

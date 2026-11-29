@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useAuthStore } from '@infrastructure/store/useAuthStore';
 import { container } from '@infrastructure/di/container';
 import type { AdminProjectSummary, AdminProjectDetail, PageResponse } from '@domain';
@@ -62,20 +62,29 @@ export function useAdminProjects(filters: AdminProjectSearchParams) {
     return () => controller.abort();
   }, [loadProjects]);
 
+  const detailRequest = useRef<AbortController | null>(null);
+  useEffect(() => () => detailRequest.current?.abort(), []);
+
   const selectProject = useCallback(async (projectId: string) => {
+    detailRequest.current?.abort();
+    const request = new AbortController();
+    detailRequest.current = request;
     setState((curr) => ({ ...curr, isLoadingDetail: true, detailError: null }));
     try {
-      const detail = await container.projects.getById.execute(projectId);
+      const detail = await container.projects.getById.execute(projectId, request.signal);
+      if (request.signal.aborted) return null;
       setState((curr) => ({ ...curr, selectedProject: detail, isLoadingDetail: false }));
       return detail;
     } catch (err) {
+      if (request.signal.aborted) return null;
       setState((curr) => ({ ...curr, isLoadingDetail: false, detailError: getErrorMessage(err) }));
       return null;
     }
   }, [accessToken]);
 
   const clearSelectedProject = useCallback(() => {
-    setState((curr) => ({ ...curr, selectedProject: null, detailError: null }));
+    detailRequest.current?.abort();
+    setState((curr) => ({ ...curr, selectedProject: null, isLoadingDetail: false, detailError: null }));
   }, []);
 
   const changeStatus = useCallback(async (projectId: string, status: string, reason?: string) => {

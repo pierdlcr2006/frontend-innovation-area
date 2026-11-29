@@ -1,3 +1,4 @@
+import { EventCoverField } from '@presentation/components/events/EventCoverField';
 /* src/presentation/pages/admin/AdminCallFormPage.tsx */
 import { type FormEvent, useState, useMemo } from 'react';
 import { useNavigate, useParams, useLocation } from 'react-router-dom';
@@ -16,10 +17,11 @@ function formatDate(value?: string | null): string {
   if (!value) return 'Sin fecha';
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return value;
-  return new Intl.DateTimeFormat('es-PE', { day: '2-digit', month: 'short', year: 'numeric' }).format(date);
+  return new Intl.DateTimeFormat('es-PE', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(date);
 }
 
 export function AdminCallFormPage() {
+  const [cover, setCover] = useState<File>();
   const navigate = useNavigate();
   const { callId } = useParams<{ callId: string }>();
   const location = useLocation();
@@ -83,8 +85,8 @@ export function AdminCallFormPage() {
 
   // Validaciones
   const yearNum = selectedEdition ? selectedEdition.year : NaN;
-  const startYear = values.startDate ? new Date(values.startDate).getFullYear() : NaN;
-  const endYear = values.endDate ? new Date(values.endDate).getFullYear() : NaN;
+  const startYear = values.startDate ? new Date(values.startDate).getUTCFullYear() : NaN;
+  const endYear = values.endDate ? new Date(values.endDate).getUTCFullYear() : NaN;
   const endBeforeStart = new Date(values.endDate).getTime() < new Date(values.startDate).getTime();
 
   const isMidYear = selectedEdition ? selectedEdition.period === 'MID_YEAR' : false;
@@ -157,6 +159,7 @@ export function AdminCallFormPage() {
       rules: values.rules.trim() || undefined,
       requirements: values.requirements.trim() || undefined,
       maxTeamSize: Number(values.maxTeamSize) || undefined,
+      cover,
     };
 
     try {
@@ -335,6 +338,8 @@ export function AdminCallFormPage() {
             />
           </div>
         </Card>
+
+        <Card><EventCoverField value={cover} onChange={setCover} disabled={isLockedCall || isMutating} current={editingCall ? { kind: 'call', id: editingCall.id } : undefined} /></Card>
 
         {/* Acciones del Formulario */}
         <div className="flex flex-col-reverse gap-[var(--space-3)] sm:flex-row sm:items-center sm:justify-end">

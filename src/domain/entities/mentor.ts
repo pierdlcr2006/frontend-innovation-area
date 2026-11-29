@@ -94,3 +94,9 @@ export type MentorAlert = {
   days: number;
   message: string;
 };
+
+export type MentorCandidate = {
+  id: string;
+  fullName: string;
+  institutionalEmail: string;
+};

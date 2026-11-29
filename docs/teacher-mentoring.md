@@ -25,3 +25,17 @@
 - `pnpm run build` y `pnpm test`.
 - `pnpm run test:e2e e2e/teacher.spec.ts` en escritorio y móvil. Incluye filtros, agenda semanal, validación del acta, payload de cierre y consulta posterior.
 - Verificación local con API y almacenamiento reales de la descarga del acta, el DOCX dentro del modal y el aviso cuando falta el archivo.
+
+## Mi informe
+
+- Las sesiones por semana y las horas por proyecto se calculan con las sesiones propias en el rango inclusivo UTC. Las sesiones canceladas se excluyen y el cálculo de horas suma la duración registrada de las sesiones cerradas.
+- El avance de hitos muestra el estado actual de los proyectos asesorados. La línea de tiempo usa los próximos cinco hitos del dashboard y enlaza al seguimiento de cada hito. Ambas gráficas mantienen el contexto actual al cambiar el rango histórico.
+- La descarga PDF y Excel utiliza el contrato autenticado del informe de carga e incluye los totales y las cuatro gráficas. En Excel, cada gráfica tiene su propia hoja con los datos en celdas.
+
+## Proyectos referidos
+
+- La bandeja filtra los referidos propios por título, convocatoria y estado. Consume todas las páginas de la consulta autenticada antes de aplicar esos filtros y muestra diez resultados por página.
+- El detalle consulta el registro autorizado y muestra la observación, solución y nombres de documentos adjuntos.
+- Referir proyecto usa las ediciones abiertas de Pitch Competition y el formulario compartido de postulación. El primer estudiante seleccionado será el postulante y el docente queda registrado como referente. El documento inicial debe ser PDF o DOCX de hasta 10 MB.
+- En el detalle del referido se puede abrir una vista previa autenticada de adjuntos PDF o DOCX. El diagnóstico con IA se solicita por archivo y muestra un veredicto orientativo, su justificación y acciones sugeridas. El estado oficial de la postulación se sigue mostrando por separado.
+- Los hallazgos de IA incluyen gravedad, evidencia textual y una corrección sugerida. El visor de DOCX resalta las coincidencias en la vista previa. En PDF, los colores y fragmentos se muestran en la lista de hallazgos. El adjunto original no se modifica.

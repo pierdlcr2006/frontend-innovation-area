@@ -23,6 +23,7 @@ export type { MfaStatus, MfaSetup, MfaActivation } from './mfa';
 export type {
   MentorAssignmentStatus,
   MentorAssignment,
+  MentorCandidate,
   MentorProjectOverview,
   MentorDashboard,
   MentorDashboardWork,
@@ -60,6 +61,8 @@ export type {
   ApplicationDocument,
   ApplicationReview,
   ApplicationDetail,
+  ReferralDocumentReview,
+  ReferralDocumentFinding,
   ApplicationDocumentRequirement,
   ApplicationRequirements,
   ApplicationTeamLink,
@@ -78,6 +81,7 @@ export type {
   TeamActivityActor,
   TeamActivity,
   TeamGroupingCandidate,
+  BulkTeamInvitationResult,
 } from './team';
 
 export type {
@@ -141,3 +145,6 @@ export type {
 } from './deliverable';
 
 export type { ProjectMessageAttachment, ProjectMessage, ProjectMessagePage } from './message';
+export type { ApplicantAccessRequest } from './applicantAccess';
+
+export type { ApplicationChallengeOption } from './application';

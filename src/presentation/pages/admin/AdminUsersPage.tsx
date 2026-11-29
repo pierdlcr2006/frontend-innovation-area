@@ -142,17 +142,17 @@ export function AdminUsersPage() {
             {canImportUsers && (
               <Button
                 type="button"
-                variant="outlined"
+                variant="navy"
                 fullWidth
                 disabled={users.isMutating}
                 onClick={() => navigate('/admin/users/import')}
-                className="h-[54px] min-w-full border-2 border-[var(--border-default)] shadow-[var(--shadow-xs)] sm:w-auto xl:min-w-[200px]"
+                className="mentor-raised-action mentor-raised-action--blue h-[54px] min-w-full sm:w-auto xl:min-w-[200px]"
               >
                 <Upload size={17} aria-hidden="true" />
                 Importar usuarios
               </Button>
             )}
-            <Button type="button" variant="navy" fullWidth disabled={!users.capabilities.canCreate || users.isMutating} onClick={() => navigate('/admin/users/new')} className="h-[54px] min-w-full border border-[var(--surface-base)] shadow-[var(--shadow-card)] ring-1 ring-[var(--border-default)] xl:min-w-[210px]">
+            <Button type="button" variant="navy" fullWidth disabled={!users.capabilities.canCreate || users.isMutating} onClick={() => navigate('/admin/users/new')} className="mentor-raised-action mentor-raised-action--navy h-[54px] min-w-full xl:min-w-[210px]">
               <Plus size={17} aria-hidden="true" />
               Nuevo usuario
             </Button>

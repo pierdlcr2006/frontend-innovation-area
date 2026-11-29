@@ -276,7 +276,7 @@ export function AdminEventEditionsPage() {
       header: 'Acciones',
       headerClassName: 'text-right',
       cellClassName: 'flex justify-end',
-      render: (edition) => <AdminRowActions align="end" actions={buildActions(edition)} />,
+      render: (edition) => <AdminRowActions raised align="end" actions={buildActions(edition)} />,
     },
   ];
 
@@ -294,7 +294,7 @@ export function AdminEventEditionsPage() {
         {scopeSummary(edition)}
       </div>
       <div className="border-t border-[var(--border-subtle)] pt-3">
-        <AdminRowActions align="center" actions={buildActions(edition)} />
+        <AdminRowActions raised align="center" actions={buildActions(edition)} />
       </div>
     </Card>
   );
@@ -328,11 +328,13 @@ export function AdminEventEditionsPage() {
         search={{
           ariaLabel: 'Buscar ediciones',
           value: search,
-          placeholder: 'Buscar por evento, edición o estado',
+          placeholder: 'Buscar ediciones',
           onChange: setSearch,
         }}
         filters={filters}
         actionLabel="Crear edición"
+        actionClassName="mentor-raised-action mentor-raised-action--navy"
+        separateFilters
         onAction={() => navigate('/admin/events/editions/new')}
         actionDisabled={editions.isLoading || editions.events.length === 0}
       />
@@ -340,6 +342,7 @@ export function AdminEventEditionsPage() {
       {editions.error && <FeedbackAlert type="error" message={editions.error} />}
 
       <AdminDataTable
+        cardClassName="admin-list-table--raised"
         items={filteredEditions}
         columns={columns}
         getRowKey={(edition) => edition.id}

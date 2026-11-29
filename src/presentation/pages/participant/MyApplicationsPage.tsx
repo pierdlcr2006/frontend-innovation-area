@@ -1,11 +1,12 @@
+import { useSearchParams } from 'react-router-dom';
 import { useEffect, useMemo, useState } from 'react';
-import { CalendarDays, ChevronLeft, ChevronRight, Eye, Inbox, FileText, RotateCw, Trash2, Users } from 'lucide-react';
+import { CalendarDays, ChevronLeft, ChevronRight, Layers, Pencil, Inbox, FileText, RotateCw, Trash2, Users } from 'lucide-react';
 import { PageWrapper } from '../../components/layout/PageWrapper';
 import { AdminToolbar } from '../../components/admin/AdminToolbar';
 import { AdminEmptyState } from '../../components/admin/AdminEmptyState';
 import { Card } from '../../components/ui/Card';
 import { Button } from '../../components/ui/Button';
-import { Badge } from '../../components/ui/Badge';
+import { EventCoverImage } from '@presentation/components/events/EventCoverImage';
 import { Loading } from '../../components/ui/Spinner';
 import { FeedbackAlert } from '../../components/ui/FeedbackAlert';
 import { ConfirmationModal } from '../../components/ui/ConfirmationModal';
@@ -15,6 +16,9 @@ import {
   APPLICATION_STATUS_OPTIONS,
   APPLICATION_ORIGIN_OPTIONS,
 } from '../../components/admin/AdminStatusBadge';
+import { EditApplicationModal } from '@presentation/components/participant/EditApplicationModal';
+import { useApplicationRequirements } from '@presentation/hooks/participant/useApplicationRequirements';
+import type { UpdateApplicationInput } from '@application/dtos';
 import { MyApplicationDetailModal } from '../../components/participant/MyApplicationDetailModal';
 import { useMyApplications } from '../../hooks/participant/useMyApplications';
 import { ApiClientError } from '@shared/errors';
@@ -37,13 +41,35 @@ type FeedbackState = { type: 'success' | 'error'; message: string } | null;
  * paginado y ordenado desde la más reciente por el backend, con filtro de estado
  * resuelto por API. Búsqueda por título y filtro de origen se aplican sobre la
  * página actual. Permite ver el detalle completo y retirar cuando el estado lo
- * habilita (availableActions); editar sigue viviendo en el detalle de la convocatoria.
+ * habilita (availableActions), así como corregir y reenviar una postulación observada.
  */
 export function MyApplicationsPage() {
   const apps = useMyApplications();
   const [search, setSearch] = useState('');
   const [originFilter, setOriginFilter] = useState('all');
+  const [editTarget, setEditTarget] = useState<ApplicationSummary | null>(null);
+  const { requirements } = useApplicationRequirements(editTarget?.eventEditionId ?? undefined, editTarget?.originType, editTarget?.challengeId ?? undefined);
   const [detailTarget, setDetailTarget] = useState<ApplicationSummary | null>(null);
+  const [params] = useSearchParams();
+  const linkedApplicationId = params.get('applicationId');
+  const openCorrection = params.get('action') === 'correct';
+  const { getDetail } = apps;
+  useEffect(() => {
+    if (!linkedApplicationId) return;
+    const controller = new AbortController();
+    void getDetail(linkedApplicationId, controller.signal).then((application) => {
+      if (controller.signal.aborted) return;
+      if (openCorrection && application.status === 'OBSERVED' && (application.availableActions?.includes('EDIT') ?? true)) {
+        setEditTarget(application);
+      } else {
+        setDetailTarget(application);
+      }
+    }).catch(() => {
+      if (!controller.signal.aborted) setLinkedError('No se pudo abrir la postulación del aviso.');
+    });
+    return () => controller.abort();
+  }, [linkedApplicationId, getDetail, openCorrection]);
+  const [linkedError, setLinkedError] = useState<string | null>(null);
   const [withdrawTarget, setWithdrawTarget] = useState<ApplicationSummary | null>(null);
   const [feedback, setFeedback] = useState<FeedbackState>(null);
 
@@ -77,6 +103,19 @@ export function MyApplicationsPage() {
     }
   };
 
+  const handleEdit = async (id: string, input: UpdateApplicationInput) => {
+    try {
+      const updated = await apps.update(id, input);
+      setFeedback({ type: 'success', message: editTarget?.status === 'OBSERVED'
+        ? 'Se guardaron las correcciones. Cuando estén listas, reenvía la postulación.'
+        : 'Se guardaron los cambios de la postulación.' });
+      return updated;
+    } catch (error) {
+      setFeedback({ type: 'error', message: error instanceof ApiClientError ? error.message : 'No se pudieron guardar los cambios.' });
+      return null;
+    }
+  };
+
   const handleResubmit = async (app: ApplicationSummary) => {
     try {
       await apps.resubmit(app.id);
@@ -96,6 +135,7 @@ export function MyApplicationsPage() {
         ]}
         className="pb-20 space-y-6"
       >
+        {linkedError && <FeedbackAlert type="error" message={linkedError} onDismiss={() => setLinkedError(null)} /> }
         <AdminToolbar
           search={{
             ariaLabel: 'Buscar postulaciones',
@@ -124,11 +164,11 @@ export function MyApplicationsPage() {
         {feedback && <FeedbackAlert type={feedback.type} message={feedback.message} onDismiss={() => setFeedback(null)} />}
         {apps.error && <FeedbackAlert type="error" message={apps.error} />}
 
-        <section className="grid grid-cols-1 gap-[var(--space-4)] md:grid-cols-2 xl:grid-cols-3">
+        <section className="grid grid-cols-1 gap-[var(--space-4)]">
           {apps.isLoading ? (
             <Loading message="Cargando tus postulaciones..." className="col-span-full" />
           ) : filtered.length === 0 ? (
-            <div className="md:col-span-2 xl:col-span-3">
+            <div className="min-w-0">
               <AdminEmptyState
                 icon={<Inbox size={24} aria-hidden="true" />}
                 title={hasActiveFilters ? 'Sin resultados' : 'Aún no tienes postulaciones'}
@@ -137,65 +177,61 @@ export function MyApplicationsPage() {
               />
             </div>
           ) : (
-            filtered.map((app) => (
-              <Card
-                key={app.id}
-                className="flex min-h-[180px] flex-col gap-[var(--space-3)] border-none p-[var(--space-4)] shadow-[0px_8px_30px_rgba(30,39,63,0.06)]"
-              >
-                <div className="min-w-0">
-                  <div className="flex items-center justify-between gap-[var(--space-2)]">
-                    <Badge variant="role" size="sm" appearance="soft">{applicationOriginText(app.originType)}</Badge>
-                    <ApplicationStatusBadge status={app.status} size="sm" />
-                  </div>
-                  <h2 className="mt-2 break-words text-[length:var(--text-base)] font-black text-[var(--text-primary)]">{app.title}</h2>
-                  {(app.editionName || app.eventName) && (
-                    <p className="mt-0.5 truncate text-[length:var(--text-xs)] font-semibold text-[var(--text-muted)]">
-                      {app.editionName || app.eventName}
-                    </p>
-                  )}
-                  <p className="mt-1.5 inline-flex flex-wrap items-center gap-x-3 gap-y-1 text-[length:var(--text-xs)] font-semibold text-[var(--text-muted)]">
-                    <span className="inline-flex items-center gap-1"><CalendarDays size={13} aria-hidden="true" /> {formatDate(app.createdAt)}</span>
-                    <span className="inline-flex items-center gap-1"><Users size={13} aria-hidden="true" /> {app.memberCount}</span>
-                    <span className="inline-flex items-center gap-1"><FileText size={13} aria-hidden="true" /> {app.documentCount}</span>
-                  </p>
-                </div>
+            filtered.map((app) => {
+              const actions = app.availableActions ?? [];
+              const canEdit = actions.includes('EDIT');
+              const canResubmit = actions.includes('RESUBMIT');
+              const canWithdraw = actions.includes('WITHDRAW');
+              const editLabel = app.status === 'OBSERVED' ? 'Corregir postulación' : 'Editar postulación';
 
-                <div className="mt-auto flex flex-wrap items-center gap-[var(--space-2)] pt-[var(--space-2)]">
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => setDetailTarget(app)}
-                    className="min-h-10 gap-1.5 rounded-full border border-[var(--border-default)] bg-[var(--surface-base)] px-[var(--space-3)] normal-case text-[var(--text-primary)] shadow-[var(--shadow-xs)]"
-                  >
-                    <Eye size={14} aria-hidden="true" /> Ver detalle
-                  </Button>
-                  {(app.availableActions ?? []).includes('RESUBMIT') && (
-                    <Button
-                      type="button"
-                      variant="navy"
-                      size="sm"
-                      disabled={apps.isMutating}
-                      onClick={() => void handleResubmit(app)}
-                      className="min-h-10 gap-1.5 rounded-full px-[var(--space-3)] normal-case"
-                    >
-                      <RotateCw size={14} aria-hidden="true" /> Reenviar
+              return (
+                <Card key={app.id} className="grid min-w-0 items-center gap-4 border border-[var(--border-default)] p-3 shadow-none sm:grid-cols-[minmax(9rem,1fr)_minmax(0,2fr)] xl:grid-cols-[minmax(12rem,1fr)_minmax(0,2.5fr)_auto]">
+                  <div className="relative flex aspect-[16/9] w-full items-center justify-center overflow-hidden rounded-[var(--radius-md)] bg-[var(--surface-subtle)]">
+                    <FileText size={28} aria-hidden="true" className="text-[var(--text-muted)]" />
+                    <EventCoverImage editionId={app.eventEditionId ?? undefined} callId={app.callId}
+                      className="absolute inset-0 h-full w-full object-cover" />
+                  </div>
+                  <div className="min-w-0 space-y-3">
+                    <h2 className="break-words text-xl font-extrabold leading-tight [overflow-wrap:anywhere]">{app.title}</h2>
+                    <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-[var(--text-secondary)]">
+                      {(app.editionName || app.eventName) && <span className="inline-flex items-center gap-1.5"><Layers size={15} aria-hidden="true" />{app.editionName || app.eventName}</span>}
+                      <span className="inline-flex items-center gap-1.5"><Users size={15} aria-hidden="true" />{applicationOriginText(app.originType)}</span>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-[var(--text-secondary)]">
+                      <ApplicationStatusBadge status={app.status} size="sm" />
+                      <span className="inline-flex items-center gap-1.5"><CalendarDays size={15} aria-hidden="true" />{formatDate(app.submittedAt ?? app.createdAt)}</span>
+                      <span className="inline-flex items-center gap-1.5"><Users size={15} aria-hidden="true" />{app.memberCount} {app.memberCount === 1 ? 'integrante' : 'integrantes'}</span>
+                      <span className="inline-flex items-center gap-1.5"><FileText size={15} aria-hidden="true" />{app.documentCount} {app.documentCount === 1 ? 'documento' : 'documentos'}</span>
+                    </div>
+                  </div>
+                  <div className="application-card-actions flex flex-wrap items-center justify-end gap-2 sm:col-span-2 xl:col-span-1 xl:self-stretch xl:border-l xl:border-[var(--border-default)] xl:pl-4">
+                    <Button type="button" variant="navy" size="sm" onClick={() => setDetailTarget(app)}
+                      className="mentor-raised-action mentor-raised-action--navy min-h-10 whitespace-nowrap normal-case tracking-normal">
+                      Ver detalle
                     </Button>
-                  )}
-                  {(app.availableActions ?? []).includes('WITHDRAW') && (
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => setWithdrawTarget(app)}
-                      className="min-h-10 gap-1.5 rounded-full border border-[var(--color-danger)]/20 px-[var(--space-3)] normal-case text-[var(--color-danger)] hover:bg-[var(--color-danger-bg)]"
-                    >
-                      <Trash2 size={14} aria-hidden="true" /> Retirar
-                    </Button>
-                  )}
-                </div>
-              </Card>
-            ))
+                    {canEdit && (
+                      <Button type="button" variant="navy" size="sm" aria-label={editLabel} title={editLabel}
+                        className="mentor-raised-action mentor-raised-action--blue shrink-0 size-10 !p-0" onClick={() => setEditTarget(app)}>
+                        <Pencil size={17} aria-hidden="true" />
+                      </Button>
+                    )}
+                    {canWithdraw && (
+                      <Button type="button" variant="navy" size="sm" aria-label="Retirar postulación" title="Retirar postulación"
+                        className="mentor-raised-action mentor-raised-action--wine shrink-0 size-10 !p-0" onClick={() => setWithdrawTarget(app)}>
+                        <Trash2 size={17} aria-hidden="true" />
+                      </Button>
+                    )}
+                    {canResubmit && (
+                      <Button type="button" variant="navy" size="sm" aria-label="Reenviar a evaluación" title="Reenviar a evaluación"
+                        className="mentor-raised-action mentor-raised-action--navy shrink-0 size-10 !p-0" disabled={apps.isMutating}
+                        onClick={() => void handleResubmit(app)}>
+                        <RotateCw size={17} aria-hidden="true" />
+                      </Button>
+                    )}
+                  </div>
+                </Card>
+              );
+            })
           )}
         </section>
 
@@ -230,6 +266,10 @@ export function MyApplicationsPage() {
         )}
       </PageWrapper>
 
+      <EditApplicationModal open={Boolean(editTarget)} application={editTarget}
+        maxTeamSize={requirements?.maxTeamSize} isSaving={apps.isMutating} onSubmit={handleEdit}
+        onOpenChange={(open) => { if (!open) setEditTarget(null); }} />
+
       <MyApplicationDetailModal
         open={detailTarget !== null}
         onOpenChange={(open) => { if (!open) setDetailTarget(null); }}
@@ -242,6 +282,7 @@ export function MyApplicationsPage() {
         title="Retirar postulación"
         description={`¿Seguro que deseas retirar "${withdrawTarget?.title ?? ''}"? Quedará fuera del proceso de evaluación.`}
         confirmLabel="Retirar"
+        raised
         variant="danger"
         isConfirming={apps.isMutating}
         onOpenChange={(open) => { if (!open) setWithdrawTarget(null); }}

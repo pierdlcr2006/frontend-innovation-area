@@ -29,8 +29,8 @@ ModalOverlay.displayName = DialogPrimitive.Overlay.displayName
 
 const ModalContent = React.forwardRef<
   React.ElementRef<typeof DialogPrimitive.Content>,
-  React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content>
->(({ className, children, ...props }, ref) => {
+  React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content> & { placement?: "center" | "right" }
+>(({ className, children, placement = "center", ...props }, ref) => {
   const contentRef = React.useRef<React.ElementRef<typeof DialogPrimitive.Content> | null>(null)
 
   React.useImperativeHandle(ref, () => contentRef.current as React.ElementRef<typeof DialogPrimitive.Content>, [])
@@ -88,8 +88,12 @@ const ModalContent = React.forwardRef<
       <ModalOverlay />
       <DialogPrimitive.Content
         ref={contentRef}
+        data-placement={placement}
         className={cn(
-          "cdi-modal-content fixed left-[50%] top-[50%] z-50 grid w-full max-w-lg gap-4 border border-[var(--border-default)] bg-[var(--surface-base)] p-6 shadow-[var(--shadow-modal)] sm:rounded-[var(--radius-xl)] md:max-w-2xl lg:max-w-4xl focus:outline-none max-h-[95vh] overflow-hidden flex flex-col motion-reduce:opacity-100",
+          "cdi-modal-content fixed z-50 flex w-full flex-col overflow-hidden bg-[var(--surface-base)] shadow-[var(--shadow-modal)] focus:outline-none",
+          placement === "right"
+            ? "inset-y-0 right-0 max-w-[36rem]"
+            : "left-[50%] top-[50%] max-h-[95vh] max-w-lg gap-4 border border-[var(--border-default)] p-6 sm:rounded-[var(--radius-xl)] md:max-w-2xl lg:max-w-4xl",
           className
         )}
         onInteractOutside={blockIfTourActive}
@@ -103,7 +107,7 @@ const ModalContent = React.forwardRef<
         >
           {children}
         </div>
-        <DialogPrimitive.Close className="absolute right-6 top-6 rounded-full p-2 text-[var(--text-muted)] opacity-70 ring-offset-[var(--surface-base)] transition-all hover:bg-[var(--surface-subtle)] hover:text-[var(--text-primary)] hover:opacity-100 focus:outline-none disabled:pointer-events-none data-[state=open]:bg-[var(--surface-subtle)] data-[state=open]:text-[var(--text-primary)]">
+        <DialogPrimitive.Close data-modal-close className="absolute right-6 top-6 rounded-full p-2 text-[var(--text-muted)] opacity-70 ring-offset-[var(--surface-base)] transition-all hover:bg-[var(--surface-subtle)] hover:text-[var(--text-primary)] hover:opacity-100 focus:outline-none disabled:pointer-events-none data-[state=open]:bg-[var(--surface-subtle)] data-[state=open]:text-[var(--text-primary)]">
           <X className="h-5 w-5" />
           <span className="sr-only">Cerrar</span>
         </DialogPrimitive.Close>

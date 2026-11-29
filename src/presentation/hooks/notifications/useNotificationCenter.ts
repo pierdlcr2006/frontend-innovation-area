@@ -30,6 +30,7 @@ export function useNotificationCenter() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [preferences, setPreferences] = useState<NotificationPreference[]>([]);
+  const [respondedIds, setRespondedIds] = useState<string[]>([]);
   const [busyId, setBusyId] = useState<string | null>(null);
 
   const load = useCallback(async (signal?: AbortSignal) => {
@@ -73,18 +74,36 @@ export function useNotificationCenter() {
     setItems((current) => current.map((n) => (n.id === notificationId ? { ...n, read: true } : n)));
     setUnreadCount((count) => Math.max(0, count - 1));
     markReadLocal(notificationId);
-    try { await container.notifications.markRead.execute(notificationId); } catch { void load(); }
-  }, [load, markReadLocal]);
+    try {
+      await container.notifications.markRead.execute(notificationId);
+      if (tab === 'unread') await load();
+    } catch {
+      await load();
+      setError('No se pudo marcar el aviso como leído.');
+    }
+  }, [load, markReadLocal, tab]);
 
   const markAllRead = useCallback(async () => {
     markAllReadLocal();
-    try { await container.notifications.markAllRead.execute(); } finally { void load(); }
+    try {
+      await container.notifications.markAllRead.execute();
+      await load();
+    } catch {
+      await load();
+      setError('No se pudieron marcar todos los avisos como leídos.');
+    }
   }, [load, markAllReadLocal]);
 
   const archive = useCallback(async (notificationId: string) => {
     setItems((current) => current.filter((n) => n.id !== notificationId));
     removeLocal(notificationId);
-    try { await container.notifications.archive.execute(notificationId); } catch { void load(); }
+    try {
+      await container.notifications.archive.execute(notificationId);
+      await load();
+    } catch {
+      await load();
+      setError('No se pudo archivar el aviso.');
+    }
   }, [load, removeLocal]);
 
   const togglePreference = useCallback(async (eventType: string, enabled: boolean) => {
@@ -110,7 +129,8 @@ export function useNotificationCenter() {
         const team = accept
           ? await container.teams.acceptInvitation.execute(notification.referenceId)
           : await container.teams.rejectInvitation.execute(notification.referenceId);
-        await markRead(notification.id);
+        setRespondedIds(current => [...current, notification.id]);
+        if (!notification.read) await markRead(notification.id);
         return accept ? `Te uniste al equipo ${team.name}.` : `Rechazaste la invitación a ${team.name}.`;
       }
       // Avisos antiguos: referenciaban el equipo; se ubica la invitación pendiente en su detalle.
@@ -121,7 +141,8 @@ export function useNotificationCenter() {
       if (!invitation) throw new Error('La invitación ya fue respondida o venció.');
       if (accept) await container.teams.acceptInvitation.execute(invitation.id);
       else await container.teams.rejectInvitation.execute(invitation.id);
-      await markRead(notification.id);
+      setRespondedIds(current => [...current, notification.id]);
+      if (!notification.read) await markRead(notification.id);
       return accept ? `Te uniste al equipo ${team.name}.` : `Rechazaste la invitación a ${team.name}.`;
     } catch (err) {
       throw new Error(err instanceof Error && err.message ? err.message : 'No se pudo responder la invitación.');
@@ -132,7 +153,7 @@ export function useNotificationCenter() {
 
   return {
     tab, setTab, page, setPage, items, hasNext, totalElements, unreadCount,
-    isLoading, error, clearError: () => setError(null), preferences, busyId,
+    isLoading, error, clearError: () => setError(null), preferences, busyId, respondedIds,
     reload: () => load(), markRead, markAllRead, archive, togglePreference, respondInvitation,
   };
 }

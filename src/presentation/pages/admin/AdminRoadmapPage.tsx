@@ -1,17 +1,24 @@
+import { useLocation } from 'react-router-dom';
 import { useEffect, useState } from 'react';
-import { ProjectFollowUpModal } from '../../components/projects/ProjectFollowUpModal';
 import { useMediaQuery } from 'react-responsive';
-import { isMobile, isTablet } from 'react-device-detect';
-import { ChevronLeft, FolderKanban } from 'lucide-react';
-import { PageWrapper } from '../../components/layout/PageWrapper';
-import { FeedbackAlert } from '../../components/ui/FeedbackAlert';
-import { useAdminProjects } from '../../hooks/admin/useAdminProjects';
-import { AdminGanttChart } from '../../components/admin/AdminGanttChart';
-import { AdminFormModal } from '../../components/admin/AdminFormModal';
-import { AdminProjectSelectorPanel } from '../../components/admin/AdminProjectSelectorPanel';
-import { TourHelpButton } from '../../components/onboarding/TourHelpButton';
+import { isMobile } from 'react-device-detect';
+import { CalendarDays, ChevronDown, Plus } from 'lucide-react';
+import { ProjectFollowUpModal } from '@presentation/components/projects/ProjectFollowUpModal';
+import { PageWrapper } from '@presentation/components/layout/PageWrapper';
+import { FeedbackAlert } from '@presentation/components/ui/FeedbackAlert';
+import { Button } from '@presentation/components/ui/Button';
+import { Loading } from '@presentation/components/ui/Spinner';
+import { Modal, ModalContent, ModalDescription, ModalHeader, ModalTitle } from '@presentation/components/ui/Modal';
+import { useAdminProjects } from '@presentation/hooks/admin/useAdminProjects';
+import { useInnovationLines } from '@presentation/hooks/admin/useInnovationLines';
+import { AdminGanttChart } from '@presentation/components/admin/AdminGanttChart';
+import { AdminFormModal } from '@presentation/components/admin/AdminFormModal';
+import { AdminProjectSelectorPanel } from '@presentation/components/admin/AdminProjectSelectorPanel';
+import { roadmapLineCover, roadmapLineIcon } from '@presentation/components/admin/roadmap-line-icon';
+import { formatRoadmapDay, todayInLima } from '@presentation/components/admin/roadmap-calendar';
 import { useUIStore } from '@infrastructure/store/useUIStore';
-import type { AdminProjectSummary } from '@domain';
+import { getInnovationLineLabel } from '@shared/utils';
+import type { AdminProjectStage, AdminProjectSummary } from '@domain';
 
 type FeedbackState = {
   type: 'success' | 'error';
@@ -72,248 +79,159 @@ function getMockStagesForTour(projectStartStr: string, projectEndStr: string) {
 }
 
 export function AdminRoadmapPage() {
+  const compact = useMediaQuery({ maxWidth: 767 }) || isMobile;
   const [searchTerm, setSearchTerm] = useState('');
-  const [filters, setFilters] = useState({
-    page: 0,
-    size: 15, // Load more projects for selection in sidebar
-    search: '',
-  });
-
+  const [filters, setFilters] = useState({ page: 0, size: 15, search: '', sort: 'updatedAt,desc' });
   const projects = useAdminProjects(filters);
-  const [selectedProj, setSelectedProj] = useState<AdminProjectSummary | null>(null);
-  const [isAddStageOpen, setIsAddStageOpen] = useState(false);
-  const [followUpId, setFollowUpId] = useState<string | null>(null);
-  const [isSidebarVisible, setIsSidebarVisible] = useState(true);
-  const [stageInitialData, setStageInitialData] = useState<any>(null);
+  const { lines } = useInnovationLines();
+  const { state } = useLocation();
+  const initialProject = (state as { project?: AdminProjectSummary } | null)?.project ?? null;
+  const [selected, setSelected] = useState(initialProject);
+  const [selecting, setSelecting] = useState(false);
+  const [stageForm, setStageForm] = useState<Partial<AdminProjectStage> & { projectStartDate?: string; projectEndDate?: string }>();
+  const [followUpStage, setFollowUpStage] = useState<string>();
   const [feedback, setFeedback] = useState<FeedbackState>(null);
+  const isTourActive = useUIStore((s) => s.activeOnboardingTour === 'admin.roadmap');
+  const selectProject = projects.selectProject;
+  const firstProject = projects.page.content[0];
 
-  const isNarrow = useMediaQuery({ query: '(max-width: 1023px)' }) || isMobile || isTablet;
-
-  const activeTourKey = useUIStore((s) => s.activeOnboardingTour);
-  const isTourActive = activeTourKey === 'admin.roadmap';
-
-  const projectStart = projects.selectedProject?.startDate || selectedProj?.startDate || new Date().toISOString().split('T')[0];
-  const projectEnd = projects.selectedProject?.endDate || selectedProj?.endDate || new Date().toISOString().split('T')[0];
-
-  const stagesToRender = isTourActive
-    ? getMockStagesForTour(projectStart, projectEnd)
-    : (projects.selectedProject?.stages || []);
-
-  // Clear feedback alert after 4s
   useEffect(() => {
-    if (!feedback) return undefined;
-    const timer = window.setTimeout(() => setFeedback(null), 4000);
+    if (!selected && firstProject) setSelected(firstProject);
+  }, [selected, firstProject]);
+
+  useEffect(() => {
+    if (selected) void selectProject(selected.id);
+  }, [selected, selectProject]);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      setFilters((current) => current.search === searchTerm ? current : { ...current, search: searchTerm, page: 0 });
+    }, 300);
     return () => window.clearTimeout(timer);
-  }, [feedback]);
-
-  // Sync search query with debounce
-  useEffect(() => {
-    const handler = setTimeout(() => {
-      setFilters(curr => ({ ...curr, search: searchTerm, page: 0 }));
-    }, 400);
-    return () => clearTimeout(handler);
   }, [searchTerm]);
 
-  // Listen for onboarding selection events
   useEffect(() => {
-    const handleSelectFirst = async () => {
-      const firstProject = projects.page?.content?.[0];
-      if (firstProject) {
-        setSelectedProj(firstProject);
-        await projects.selectProject(firstProject.id);
-      }
+    const selectFirst = () => {
+      if (firstProject) setSelected(firstProject);
+      setSelecting(false);
     };
-
-    const handleClear = () => {
-      setSelectedProj(null);
-      projects.clearSelectedProject();
-    };
-
-    window.addEventListener('cdi:onboarding:roadmap-select-first-project', handleSelectFirst);
-    window.addEventListener('cdi:onboarding:roadmap-clear-selection', handleClear);
+    const clear = () => setSelecting(false);
+    window.addEventListener('cdi:onboarding:roadmap-select-first-project', selectFirst);
+    window.addEventListener('cdi:onboarding:roadmap-clear-selection', clear);
     return () => {
-      window.removeEventListener('cdi:onboarding:roadmap-select-first-project', handleSelectFirst);
-      window.removeEventListener('cdi:onboarding:roadmap-clear-selection', handleClear);
+      window.removeEventListener('cdi:onboarding:roadmap-select-first-project', selectFirst);
+      window.removeEventListener('cdi:onboarding:roadmap-clear-selection', clear);
     };
-  }, [projects]);
+  }, [firstProject]);
 
-  const handleSelectProject = async (project: AdminProjectSummary) => {
-    setSelectedProj(project);
-    await projects.selectProject(project.id);
-  };
+  const detail = projects.selectedProject?.id === selected?.id ? projects.selectedProject : null;
+  const project = detail ?? selected;
+  const line = lines.find(({ id }) => id === project?.innovationLineId);
+  const category = line?.name ?? getInnovationLineLabel(project?.innovationLineId);
+  const icon = roadmapLineIcon(line?.code ?? category);
+  const cover = roadmapLineCover(line?.code ?? category);
+  const today = todayInLima();
+  const showTourStages = isTourActive && !detail?.stages.length && project?.startDate && project.endDate;
+  const stages = showTourStages && project?.startDate && project.endDate
+    ? getMockStagesForTour(project.startDate, project.endDate)
+    : (detail?.stages ?? []);
 
-  const handleBackToList = () => {
-    setSelectedProj(null);
-    projects.clearSelectedProject();
-  };
-
-  const handleOpenAddStage = () => {
-    if (!selectedProj) return;
-    const currentStagesCount = projects.selectedProject?.stages?.length ?? 0;
-    
-    // Auto-fill dates based on project constraints if possible
-    const today = new Date().toISOString().split('T')[0];
-    const projStart = String(projects.selectedProject?.startDate || selectedProj.startDate || today).slice(0, 10);
-    const projEnd = String(projects.selectedProject?.endDate || selectedProj.endDate || today).slice(0, 10);
-    
-    setStageInitialData({
+  function openStageForm() {
+    if (!detail) return;
+    const start = detail.startDate?.slice(0, 10);
+    const end = detail.endDate?.slice(0, 10);
+    const now = new Date(today * 86_400_000).toISOString().slice(0, 10);
+    setStageForm({
       name: '',
       description: '',
-      startDate: projStart,
-      endDate: projEnd,
-      orderIndex: currentStagesCount + 1,
-      projectStartDate: projStart,
-      projectEndDate: projEnd,
+      startDate: start ?? now,
+      endDate: end ?? start ?? now,
+      orderIndex: Math.max(0, ...detail.stages.map(({ orderIndex }) => orderIndex)) + 1,
+      projectStartDate: start,
+      projectEndDate: end,
     });
-    setIsAddStageOpen(true);
-  };
+  }
 
-  const handleAddStageSubmit = async (payload: any) => {
-    if (!selectedProj) return;
-    await projects.addStage(
-      selectedProj.id,
-      payload.name,
-      payload.description,
-      payload.orderIndex,
-      payload.startDate,
-      payload.endDate
-    );
-    setFeedback({ type: 'success', message: `Etapa "${payload.name}" añadida correctamente.` });
-    // Reload project details to show updated Gantt chart
-    await projects.selectProject(selectedProj.id);
-  };
-
-  // Safe checks for project list content
-  const projectList = projects.page?.content || [];
-  const totalPages = projects.page?.totalPages || 0;
-  const isFirstPage = projects.page?.first ?? true;
-  const isLastPage = projects.page?.last ?? true;
-  const currentPage = projects.page?.page || 0;
+  async function addStage(payload: { name: string; description: string; orderIndex: number; startDate: string; endDate: string }) {
+    if (!detail) return null;
+    const stage = await projects.addStage(detail.id, payload.name, payload.description, payload.orderIndex, payload.startDate, payload.endDate);
+    setFeedback({ type: 'success', message: `Hito «${stage.name}» añadido.` });
+    return stage;
+  }
 
   return (
     <PageWrapper
-      breadcrumbs={[
-        { label: 'Dashboard', href: '/dashboard' },
-        { label: 'Hojas de ruta', active: true }
-      ]}
-      action={
-        <div className="sm:hidden">
-          <TourHelpButton tourKey="admin.roadmap" label="Repetir guía de hoja de ruta" />
-        </div>
-      }
-      className="overflow-hidden"
-      fullWidth
+      breadcrumbs={[{ label: 'Dashboard', href: '/dashboard' }, { label: 'Hojas de ruta', active: true }]}
+      className="min-h-full max-w-none space-y-4 bg-[var(--surface-base)]"
     >
-      {feedback && (
-        <div className="absolute top-6 right-6 z-50 max-w-sm">
-          <FeedbackAlert
-            type={feedback.type}
-            message={feedback.message}
-            onDismiss={() => setFeedback(null)}
-          />
-        </div>
-      )}
-
-      {/* Main split grid — flex-1 grows to fill PageWrapper, dual independent scrolls */}
-      <div className="flex w-full bg-[var(--surface-page)] border-t border-[var(--border-default)]" style={{ height: 'calc(100vh - 120px)' }}>
-        
-        {/* Left Side: Gantt chart — fills remaining space, SVAR manages its own internal scroll */}
-        {(!isNarrow || selectedProj) && (
-          <div className="flex-1 min-h-0 overflow-hidden flex flex-col bg-[var(--surface-base)]">
-            {/* Mobile back trigger */}
-            {isNarrow && selectedProj && (
-              <div className="p-4 shrink-0 border-b border-[var(--border-default)] bg-[var(--surface-base)]">
-                <button
-                  type="button"
-                  onClick={handleBackToList}
-                  className="flex items-center gap-2 text-xs font-black uppercase text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors self-start py-2 px-3 border border-[var(--border-default)] rounded-full bg-[var(--surface-base)] shadow-[var(--shadow-xs)]"
-                >
-                  <ChevronLeft size={16} /> Volver a proyectos
-                </button>
-              </div>
-            )}
-
-            {!selectedProj ? (
-              <div className="flex-1 flex flex-col items-center justify-center p-6 text-center select-none bg-[var(--surface-page)]">
-                <div className="w-20 h-20 rounded-full bg-[var(--color-brand-50)] flex items-center justify-center text-[var(--color-brand-700)] mb-4 shadow-[var(--shadow-xs)] border border-[var(--border-subtle)]">
-                  <FolderKanban size={36} />
-                </div>
-                <h3 className="text-lg font-black text-[var(--text-primary)]">
-                  Ver Hoja de Ruta de Proyecto
-                </h3>
-                <p className="text-sm text-[var(--text-muted)] max-w-sm mt-2 font-medium">
-                  Selecciona un proyecto del listado de la derecha para cargar y administrar su cronograma de etapas (Gantt).
-                </p>
-              </div>
-            ) : (
-              <AdminGanttChart
-                projectId={selectedProj.id}
-                projectName={selectedProj.name}
-                projectStartDate={projectStart}
-                projectEndDate={projectEnd}
-                stages={stagesToRender}
-                onAddStageClick={handleOpenAddStage}
-                isLoading={projects.isLoadingDetail}
-                isSidebarVisible={isSidebarVisible}
-                onToggleSidebar={() => setIsSidebarVisible(!isSidebarVisible)}
-                onOpenFollowUp={() => setFollowUpId(selectedProj.id)}
-              />
-            )}
+      {feedback && <FeedbackAlert {...feedback} onDismiss={() => setFeedback(null)} />}
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div className="flex min-w-0 items-center gap-3">
+          <div className="grid size-16 shrink-0 place-items-center rounded-[var(--radius-lg)] bg-[var(--color-success-bg)]">
+            <span className="roadmap-category-icon" role="img" aria-label={category} style={{ maskImage: `url(${icon})` }} />
           </div>
-        )}
-
-        {/* Right Side: Project Search & List — has its own independent scroll */}
-        {(!selectedProj || !isNarrow) && (isSidebarVisible || isNarrow) && (
-          <AdminProjectSelectorPanel
-            projects={projectList}
-            selectedProject={selectedProj}
-            searchValue={searchTerm}
-            isLoading={projects.isLoading}
-            title="Proyectos de Innovación"
-            searchPlaceholder="Buscar por nombre..."
-            searchAriaLabel="Buscar proyecto para hoja de ruta"
-            emptyDescription="No se encontraron proyectos para la busqueda actual."
-            className="min-h-0 w-full shrink-0 select-none rounded-none border-y-0 border-r-0 shadow-none lg:w-[360px]"
-            listClassName="p-[var(--space-4)]"
-            tourId="admin.roadmap.panel"
-            itemTourId="admin.roadmap.project-select"
-            getMetaLabel={(project) => project.startDate ? project.startDate.substring(0, 7) : 'Sin fecha'}
-            pagination={{
-              currentPage,
-              totalPages,
-              isFirstPage,
-              isLastPage,
-              onPreviousPage: () => setFilters(curr => ({ ...curr, page: curr.page - 1 })),
-              onNextPage: () => setFilters(curr => ({ ...curr, page: curr.page + 1 })),
-            }}
-            onSearchChange={setSearchTerm}
-            onSelectProject={handleSelectProject}
-          />
-        )}
-
+          <div className="min-w-0">
+            <span className="text-sm text-[var(--text-secondary)]">Proyecto</span>
+            <h1 className="break-words text-xl font-bold md:text-2xl">{project?.name ?? 'Hojas de ruta'}</h1>
+            <p className="flex flex-wrap items-center gap-2 text-sm text-[var(--text-secondary)]">
+              <CalendarDays size={15} aria-hidden="true" /> Hoy · {formatRoadmapDay(today, true)}
+              {showTourStages && <span>· Datos de ejemplo</span>}
+            </p>
+          </div>
+        </div>
+        <div className={compact ? "grid w-full grid-cols-2 gap-2" : "flex flex-wrap gap-2"}>
+          <Button type="button" variant="ghost" data-tour="admin.roadmap.project-select"
+            className="border border-[var(--border-default)] normal-case tracking-normal" onClick={() => setSelecting(true)}>
+            {project ? 'Cambiar proyecto' : 'Seleccionar proyecto'} <ChevronDown size={16} aria-hidden="true" />
+          </Button>
+          <Button type="button" variant="navy" data-tour="admin.roadmap.add-stage"
+            className="mentor-raised-action mentor-raised-action--navy normal-case tracking-normal"
+            disabled={!detail || projects.isLoadingDetail} onClick={openStageForm}>
+            <Plus size={16} aria-hidden="true" /> Añadir hito
+          </Button>
+        </div>
       </div>
 
-      <ProjectFollowUpModal
-        projectId={followUpId}
+      {((!detail && projects.isLoadingDetail) || (!project && projects.isLoading)) ? <Loading message="Cargando hoja de ruta…" />
+        : projects.detailError ? <FeedbackAlert type="error" message={projects.detailError} />
+        : !project ? <p>{projects.error ?? 'Aún no hay proyectos disponibles.'}</p>
+        : detail && <AdminGanttChart key={detail.id} stages={stages} projectStartDate={detail.startDate}
+          projectEndDate={detail.endDate} cover={cover} onOpenFollowUp={setFollowUpStage} />}
+
+      <Modal open={selecting} onOpenChange={setSelecting}>
+        <ModalContent className="max-w-xl">
+          <ModalHeader>
+            <ModalTitle>Seleccionar proyecto</ModalTitle>
+            <ModalDescription>Busca un proyecto para abrir su cronograma.</ModalDescription>
+          </ModalHeader>
+          <AdminProjectSelectorPanel projects={projects.page.content} selectedProject={selected}
+            searchValue={searchTerm} isLoading={projects.isLoading} title="Proyectos"
+            searchPlaceholder="Buscar por nombre…" searchAriaLabel="Buscar proyecto para hoja de ruta"
+            emptyDescription="No se encontraron proyectos."
+            listClassName="max-h-[42vh] overflow-y-auto p-2"
+            pagination={{
+              currentPage: projects.page.page, totalPages: projects.page.totalPages,
+              isFirstPage: projects.page.first, isLastPage: projects.page.last,
+              onPreviousPage: () => setFilters((current) => ({ ...current, page: Math.max(0, current.page - 1) })),
+              onNextPage: () => setFilters((current) => ({ ...current, page: current.page + 1 })),
+            }}
+            onSearchChange={setSearchTerm}
+            onSelectProject={(choice) => { setSelected(choice); setSelecting(false); }}
+          />
+        </ModalContent>
+      </Modal>
+
+      <ProjectFollowUpModal projectId={followUpStage ? project?.id ?? null : null}
+        focusStageId={followUpStage}
         onOpenChange={(open) => {
-          if (open || !followUpId) return;
-          const id = followUpId;
-          setFollowUpId(null);
-          void projects.selectProject(id);
+          if (open) return;
+          setFollowUpStage(undefined);
+          if (project) void selectProject(project.id);
         }}
-        onFeedback={(type, message) => setFeedback({ type, message })}
-      />
+        onFeedback={(type, message) => setFeedback({ type, message })} />
 
-      {/* Shared AdminFormModal for adding project stage */}
-      <AdminFormModal
-        open={isAddStageOpen}
-        onOpenChange={setIsAddStageOpen}
-        type="stage"
-        initialData={stageInitialData}
-        isSaving={projects.isMutating}
-        onSubmit={handleAddStageSubmit}
-      />
-
+      <AdminFormModal open={Boolean(stageForm)} onOpenChange={(open) => { if (!open) setStageForm(undefined); }}
+        type="stage" initialData={stageForm} isSaving={projects.isMutating} onSubmit={addStage} />
     </PageWrapper>
   );
 }

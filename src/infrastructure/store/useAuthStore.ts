@@ -70,9 +70,11 @@ export const useAuthStore = create<AuthState>()(
       merge: (persistedState, currentState) => {
         const persisted = persistedState as Pick<AuthState, 'session'> | undefined;
 
+        const session = persisted?.session ?? null;
+        const hasRetiredRole = session?.user.roles.some((code) => code === 'SUPER_ADMIN' || code === 'INNOVATION_COORDINATOR');
         return {
           ...currentState,
-          ...persisted,
+          session: session && hasRetiredRole ? { ...session, expiresAt: 0 } : session,
           status: persisted?.session ? 'authenticated' : 'anonymous',
         };
       },

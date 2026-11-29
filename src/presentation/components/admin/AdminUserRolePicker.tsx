@@ -4,11 +4,10 @@ import type { AccessRoleSummary } from '@domain';
 
 const ROLE_DISPLAY_NAMES: Record<string, string> = {
   ADMIN: 'Administrador',
-  SUPER_ADMIN: 'Super administrador',
   INNOVATION_ADMIN: 'Administrador de innovación',
-  INNOVATION_COORDINATOR: 'Coordinador de innovación',
   TEACHER: 'Docente',
   STUDENT: 'Participante',
+  APPLICANT: 'Postulante',
   GUEST: 'Invitado',
   STAFF: 'Staff institucional',
 };

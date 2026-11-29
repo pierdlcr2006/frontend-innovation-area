@@ -1,3 +1,7 @@
+import { AdminFormModal } from '@presentation/components/admin/AdminFormModal';
+import { Button } from '@presentation/components/ui/Button';
+import { useAuthStore } from '@infrastructure/store/useAuthStore';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useEffect, useMemo, useState } from 'react';
 import { useMediaQuery } from 'react-responsive';
 import { isMobile, isTablet } from 'react-device-detect';
@@ -23,8 +27,8 @@ import { IntelligenceChat } from '../../components/admin/intelligence/Intelligen
 import { useAdminApplications } from '../../hooks/admin/useAdminApplications';
 import { ApiClientError } from '@shared/errors';
 import { getInnovationLineLabel } from '@shared/utils';
-import type { ApplicationSummary } from '@domain';
-import type { ApplicationSearchParams, ReviewApplicationInput } from '@application/dtos';
+import type { ApplicationDetail, ApplicationSummary } from '@domain';
+import type { ApplicationSearchParams, CreateProjectPayload, ReviewApplicationInput } from '@application/dtos';
 
 type FeedbackState = { type: 'success' | 'error'; message: string } | null;
 
@@ -53,7 +57,29 @@ function formatDate(value?: string | null): string {
 }
 
 export function AdminApplicationsPage() {
-  const [filters, setFilters] = useState<ApplicationSearchParams>({ page: 0, size: 10 });
+  const navigate = useNavigate();
+  const canConvert = useAuthStore(({ session }) => {
+    const permissions = session?.user.permissions ?? [];
+    return permissions.includes('APPLICATION_CONVERT_TO_PROJECT') && permissions.includes('PROJECT_CREATE');
+  });
+  const canOpenProject = useAuthStore(({ session }) => session?.user.permissions?.includes('PROJECT_READ') ?? false);
+  const [conversion, setConversion] = useState<ApplicationDetail | null>(null);
+  const conversionInitialData = useMemo(() => conversion ? ({
+    name: conversion.title.slice(0, 180),
+    description: [conversion.problem, conversion.solution].filter(Boolean).join('\n\n').slice(0, 2000),
+    executiveSummary: (conversion.expectedImpact || conversion.solution || '').slice(0, 1200),
+    campusCode: conversion.campusCode,
+    careerCode: conversion.careerCode,
+    innovationLineCode: conversion.innovationLineCode,
+    visibility: 'INTERNAL',
+  }) : undefined, [conversion]);
+  const [openingProject, setOpeningProject] = useState(false);
+  const [searchParams] = useSearchParams();
+  const [filters, setFilters] = useState<ApplicationSearchParams>(() => ({
+    page: 0,
+    size: 10,
+    status: searchParams.get('status') === 'SUBMITTED' ? 'SUBMITTED' : undefined,
+  }));
   const isNarrow = useMediaQuery({ query: '(max-width: 1023px)' }) || isMobile || isTablet;
 
   const apps = useAdminApplications(filters);
@@ -72,10 +98,41 @@ export function AdminApplicationsPage() {
   const setFilter = (patch: Partial<ApplicationSearchParams>) =>
     setFilters((curr) => ({ ...curr, ...patch, page: 0 }));
 
+  const linkedApplicationId = searchParams.get('applicationId');
+  const { selectApplication } = apps;
+  useEffect(() => {
+    if (!linkedApplicationId) return;
+    setIsDetailOpen(true);
+    void selectApplication(linkedApplicationId);
+  }, [linkedApplicationId, selectApplication]);
+
   const openDetail = (app: ApplicationSummary) => {
     void apps.selectApplication(app.id);
     setIsDetailOpen(true);
   };
+
+  const openProject = (projectId: string) => navigate(`/admin/projects?projectId=${encodeURIComponent(projectId)}`);
+
+  const openConvertedProject = async (applicationId: string) => {
+    setOpeningProject(true);
+    try {
+      openProject(await apps.getConvertedProject(applicationId));
+    } catch {
+      setIsDetailOpen(false);
+      setFeedback({ type: 'error', message: 'No se pudo abrir el proyecto vinculado.' });
+    } finally {
+      setOpeningProject(false);
+    }
+  };
+
+  const handleConversion = async (input: CreateProjectPayload) => {
+    if (!conversion) return null;
+    const projectId = await apps.convert(conversion.id, input);
+    openProject(projectId);
+    return projectId;
+  };
+
+  const selectedApplication = apps.selected;
 
   const handleReview = async (input: ReviewApplicationInput) => {
     if (!reviewTarget) return null;
@@ -237,6 +294,7 @@ export function AdminApplicationsPage() {
         )}
 
         <AdminToolbar
+          separateFilters
           search={{
             ariaLabel: 'Buscar postulaciones',
             value: filters.q ?? '',
@@ -278,6 +336,7 @@ export function AdminApplicationsPage() {
         {apps.error && <FeedbackAlert type="error" message={apps.error} />}
 
         <AdminDataTable
+          cardClassName="admin-list-table--raised"
           items={apps.page.content}
           columns={columns}
           getRowKey={(app) => app.id}
@@ -299,7 +358,30 @@ export function AdminApplicationsPage() {
         application={apps.selected}
         isLoading={apps.isLoadingDetail}
         error={apps.detailError}
+        action={selectedApplication?.status === 'ACCEPTED' && canConvert ? (
+          <Button type="button" variant="navy" className="mentor-raised-action mentor-raised-action--navy"
+            onClick={() => { setConversion(selectedApplication); setIsDetailOpen(false); }}>
+            Convertir en proyecto
+          </Button>
+        ) : selectedApplication?.status === 'CONVERTED_TO_PROJECT' && canOpenProject ? (
+          <Button type="button" variant="navy" className="mentor-raised-action mentor-raised-action--navy"
+            disabled={openingProject} onClick={() => void openConvertedProject(selectedApplication.id)}>
+            Ver proyecto vinculado
+          </Button>
+        ) : undefined}
       />
+
+      {conversion && (
+        <AdminFormModal
+          open
+          onOpenChange={(open) => { if (!open) setConversion(null); }}
+          type="project"
+          convertApplication
+          initialData={conversionInitialData}
+          isSaving={apps.isMutating}
+          onSubmit={handleConversion}
+        />
+      )}
 
       <ApplicationReviewModal
         open={reviewTarget !== null}

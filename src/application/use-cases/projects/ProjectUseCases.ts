@@ -1,3 +1,4 @@
+import type { MentorCandidate } from '@domain';
 import type { MentoringFeedback, ProjectMentoring } from '@domain/entities/project';
 import type { MentorAssignment } from '@domain/entities/mentor';
 import type { StageFeedbackPayload } from '@application/dtos';
@@ -31,6 +32,14 @@ export class SearchProjects {
     return this.repo.searchProjects(params, signal);
   }
 }
+export class GetProjectCover {
+  private readonly repo: IProjectRepository;
+  constructor(repo: IProjectRepository) { this.repo = repo; }
+  execute(projectId: string, signal?: AbortSignal): Promise<Blob> {
+    return this.repo.getCover(projectId, signal);
+  }
+}
+
 export class GetProject {
   private readonly repo: IProjectRepository;
   constructor(repo: IProjectRepository) { this.repo = repo; }
@@ -86,6 +95,13 @@ export class AddProjectStage {
   constructor(repo: IProjectRepository) { this.repo = repo; }
   execute(projectId: string, payload: AddProjectStagePayload): Promise<AdminProjectStage> {
     return this.repo.addProjectStage(projectId, payload);
+  }
+}
+export class DownloadProjectDocument {
+  private readonly repo: IProjectRepository;
+  constructor(repo: IProjectRepository) { this.repo = repo; }
+  execute(url: string, signal?: AbortSignal): Promise<Blob> {
+    return this.repo.downloadProjectDocument(url, signal);
   }
 }
 export class ListProjectDocuments {
@@ -158,6 +174,16 @@ export class RecordProjectKpi {
     return this.repo.recordProjectKpi(projectId, payload);
   }
 }
+export class SearchMentorCandidates {
+  private readonly repo: IProjectRepository;
+
+  constructor(repo: IProjectRepository) { this.repo = repo; }
+
+  execute(projectId: string, search: string, signal?: AbortSignal): Promise<MentorCandidate[]> {
+    return this.repo.searchMentorCandidates(projectId, search, signal);
+  }
+}
+
 export class AssignProjectMentor {
   private readonly repo: IProjectRepository;
   constructor(repo: IProjectRepository) { this.repo = repo; }

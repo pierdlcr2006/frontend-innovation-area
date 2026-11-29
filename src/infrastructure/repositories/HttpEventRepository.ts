@@ -1,4 +1,4 @@
-import { apiRequest } from '@infrastructure/api/httpClient';
+import { apiBlobRequest, apiRequest } from '@infrastructure/api/httpClient';
 import { getAccessToken } from './session';
 import type { InnovationEvent, EventEdition, EventEditionListItem } from '@domain/entities/event';
 import type { EventCall, EventChallenge, EventCallSummary, EventChallengeSummary } from '@domain/entities/event-scope';
@@ -32,7 +32,22 @@ function toQueryString(params: Record<string, unknown>): string {
   return query ? `?${query}` : '';
 }
 
+function eventFormBody({ cover, ...fields }: { cover?: File }) {
+  if (!cover) return fields;
+  const form = new FormData();
+  form.append('data', new Blob([JSON.stringify(fields)], { type: 'application/json' }));
+  form.append('cover', cover);
+  return form;
+}
+
 export class HttpEventRepository implements IEventRepository {
+  getCover(kind: 'edition' | 'call', id: string, signal?: AbortSignal): Promise<Blob> {
+    const path = kind === 'edition' ? EDITIONS_PATH : '/v1/event-calls';
+    return apiBlobRequest(`${path}/${encodeURIComponent(id)}/cover`, {
+      accessToken: getAccessToken(), headers: { Accept: 'image/jpeg' }, signal,
+    });
+  }
+
   listEvents(signal?: AbortSignal): Promise<InnovationEvent[]> {
     return apiRequest<InnovationEvent[]>(EVENTS_PATH, {
       method: 'GET',
@@ -77,7 +92,7 @@ export class HttpEventRepository implements IEventRepository {
     return apiRequest<EventEdition>(`${EVENTS_PATH}/${eventId}/editions`, {
       method: 'POST',
       accessToken: getAccessToken(),
-      body: payload,
+      body: eventFormBody(payload),
     });
   }
 
@@ -85,7 +100,7 @@ export class HttpEventRepository implements IEventRepository {
     return apiRequest<EventEdition>(`${EVENTS_PATH}/${eventId}/editions/${editionId}`, {
       method: 'PUT',
       accessToken: getAccessToken(),
-      body: payload,
+      body: eventFormBody(payload),
     });
   }
 
@@ -110,7 +125,7 @@ export class HttpEventRepository implements IEventRepository {
     return apiRequest<EventCall>(`${EDITIONS_PATH}/${editionId}/calls`, {
       method: 'POST',
       accessToken: getAccessToken(),
-      body: payload,
+      body: eventFormBody(payload),
     });
   }
 
@@ -118,7 +133,7 @@ export class HttpEventRepository implements IEventRepository {
     return apiRequest<EventCall>(`${EDITIONS_PATH}/${editionId}/calls/${callId}`, {
       method: 'PATCH',
       accessToken: getAccessToken(),
-      body: payload,
+      body: eventFormBody(payload),
     });
   }
 
@@ -152,6 +167,12 @@ export class HttpEventRepository implements IEventRepository {
       method: 'POST',
       accessToken: getAccessToken(),
       body: payload,
+    });
+  }
+
+  updateChallenge(editionId: string, challengeId: string, payload: CreateChallengePayload): Promise<EventChallenge> {
+    return apiRequest<EventChallenge>(`${EDITIONS_PATH}/${editionId}/challenges/${challengeId}`, {
+      method: 'PATCH', accessToken: getAccessToken(), body: payload,
     });
   }
 

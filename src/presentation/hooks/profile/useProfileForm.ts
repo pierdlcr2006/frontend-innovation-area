@@ -79,12 +79,15 @@ export function useProfileForm(
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0) return;
     try {
+      const photoUrl = data.photoUrl === profile?.photoUrl && /^\/(?![\/\\])/.test(data.photoUrl)
+        ? new URL(data.photoUrl, window.location.origin).href
+        : data.photoUrl;
       await onSave({
         firstName: data.firstName,
         lastName: data.lastName,
         personalEmail: data.personalEmail || null,
         phone: data.phone || null,
-        photoUrl: data.photoUrl || null,
+        photoUrl: photoUrl || null,
         campusCode: data.campusCode || null,
         careerCode: data.careerCode || null,
         areaCode: data.areaCode || null,

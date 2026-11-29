@@ -237,7 +237,7 @@ export function AdminTeamInvitationsBoard() {
                   variant="navy"
                   size="sm"
                   onClick={() => openInviteModal(team)}
-                  className="min-h-11 px-[var(--space-4)] normal-case tracking-normal"
+                  className="mentor-raised-action mentor-raised-action--navy min-h-11 px-[var(--space-4)] normal-case tracking-normal"
                 >
                   <Users size={15} aria-hidden="true" />
                   Asignar miembros
@@ -249,7 +249,7 @@ export function AdminTeamInvitationsBoard() {
                     size="sm"
                     onClick={() => void openMembersManagementModal(team)}
                     aria-label={`Gestion de miembros de ${team.name}`}
-                    className="min-h-11 min-w-11 rounded-full border border-[var(--border-default)] bg-[var(--surface-base)] px-0 text-[var(--text-primary)] shadow-[var(--shadow-xs)]"
+                    className="mentor-raised-action min-h-11 min-w-11 rounded-full border border-[var(--border-default)] bg-[var(--surface-base)] px-0 text-[var(--text-primary)] shadow-[var(--shadow-xs)]"
                   >
                     <Users size={16} aria-hidden="true" />
                   </Button>
@@ -267,7 +267,7 @@ export function AdminTeamInvitationsBoard() {
                     size="sm"
                     onClick={() => void openTeamInvitationsModal(team)}
                     aria-label={`Ver invitaciones de ${team.name}`}
-                    className="min-h-11 min-w-11 rounded-full border border-[var(--border-default)] bg-[var(--surface-base)] px-0 text-[var(--text-primary)] shadow-[var(--shadow-xs)]"
+                    className="mentor-raised-action min-h-11 min-w-11 rounded-full border border-[var(--border-default)] bg-[var(--surface-base)] px-0 text-[var(--text-primary)] shadow-[var(--shadow-xs)]"
                   >
                     <Mail size={16} aria-hidden="true" />
                   </Button>
@@ -285,7 +285,7 @@ export function AdminTeamInvitationsBoard() {
                     size="sm"
                     onClick={() => setTimelineTeam(team)}
                     aria-label={`Actividades de ${team.name}`}
-                    className="min-h-11 min-w-11 rounded-full border border-[var(--border-default)] bg-[var(--surface-base)] px-0 text-[var(--text-primary)] shadow-[var(--shadow-xs)]"
+                    className="mentor-raised-action min-h-11 min-w-11 rounded-full border border-[var(--border-default)] bg-[var(--surface-base)] px-0 text-[var(--text-primary)] shadow-[var(--shadow-xs)]"
                   >
                     <FileSearch size={16} aria-hidden="true" />
                   </Button>
@@ -517,7 +517,7 @@ export function AdminTeamInvitationsBoard() {
                       size="sm"
                       disabled={cancelingInvitationId === invitation.id}
                       onClick={() => void handleCancelInvitation(invitation)}
-                      className="min-h-11 px-[var(--space-4)] normal-case tracking-normal"
+                      className="mentor-raised-action mentor-raised-action--navy min-h-11 px-[var(--space-4)] normal-case tracking-normal"
                     >
                       {cancelingInvitationId === invitation.id ? 'Cancelando' : 'Cancelar'}
                     </CancelButton>
@@ -584,7 +584,7 @@ export function AdminTeamInvitationsBoard() {
                         disabled={updatingMemberId === member.id}
                         onClick={() => teamMembersManagementState && void handleRemoveMember(teamMembersManagementState.team, member)}
                         aria-label={`Quitar miembro ${member.user?.fullName ?? getTeamMemberUserId(member)}`}
-                        className="min-h-11 px-[var(--space-4)] normal-case tracking-normal"
+                        className="mentor-raised-action mentor-raised-action--navy min-h-11 px-[var(--space-4)] normal-case tracking-normal"
                       >
                         <Trash2 size={15} aria-hidden="true" />
                         Quitar

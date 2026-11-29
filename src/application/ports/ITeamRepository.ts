@@ -1,3 +1,4 @@
+import type { BulkTeamInvitationResult } from '@domain';
 import type { PageResponse } from '@shared/pagination';
 import type {
   AdminTeamDetail,
@@ -37,7 +38,7 @@ export interface ITeamRepository {
   listTeamMembers(teamId: string, signal?: AbortSignal): Promise<TeamMember[]>;
   updateTeamMemberRole(teamId: string, userId: string, role: string): Promise<TeamMember>;
   removeTeamMember(teamId: string, userId: string): Promise<void>;
-  inviteTeamMembersBulk(teamId: string, payload: BulkInviteTeamMembersPayload): Promise<AdminTeamDetail>;
+  inviteTeamMembersBulk(teamId: string, payload: BulkInviteTeamMembersPayload): Promise<BulkTeamInvitationResult>;
   cancelTeamInvitation(teamId: string, invitationId: string): Promise<AdminTeamDetail>;
   getTeamActivity(teamId: string, signal?: AbortSignal): Promise<TeamActivity[]>;
   getTeamTimeline(teamId: string, params: TeamTimelineParams, signal?: AbortSignal): Promise<PageResponse<TeamActivity>>;

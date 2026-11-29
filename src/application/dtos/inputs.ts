@@ -52,6 +52,7 @@ export type AdminProjectSearchParams = {
 };
 
 export type CreateProjectPayload = {
+  cover?: File;
   name: string;
   description: string;
   executiveSummary?: string;
@@ -130,6 +131,7 @@ export type InviteTeamMemberPayload = {
 };
 
 export type BulkInviteTeamMembersPayload = {
+  sendEmail?: boolean;
   members: Array<{
     userId: string;
     role: TeamInvitationRole;
@@ -211,6 +213,7 @@ export type UpdateEventPayload = {
 };
 
 export type CreateEventEditionPayload = {
+  cover?: File;
   name: string;
   year: number;
   period: string;
@@ -222,6 +225,7 @@ export type CreateEventEditionPayload = {
 // Solo se puede actualizar una edición mientras está en estado DRAFT; el estado
 // se cambia por separado vía el endpoint de status.
 export type UpdateEventEditionPayload = {
+  cover?: File;
   name: string;
   year: number;
   period: string;
@@ -275,6 +279,7 @@ export type SearchCallsParams = {
 
 // Crear convocatoria (call) y reto (challenge) de una edición.
 export type CreateCallPayload = {
+  cover?: File;
   title: string;
   startDate: string;
   endDate: string;
@@ -288,6 +293,7 @@ export type CreateCallPayload = {
 // backend solo permite mantener/extender endDate y mantener/aumentar maxTeamSize;
 // startDate no puede cambiar. En DRAFT se puede editar todo. CLOSED/ARCHIVED no editable.
 export type UpdateCallPayload = {
+  cover?: File;
   title: string;
   startDate: string;
   endDate: string;
@@ -360,6 +366,8 @@ export type UploadApplicationDocumentInput = {
 // Multipart: parte JSON `application` + parte `file`. `members` son userIds de
 // integrantes adicionales (el postulante se agrega automáticamente en backend).
 export type SubmitEditionApplicationInput = {
+  teamId?: string;
+  challengeId?: string;
   title: string;
   solution: string;
   campusCode: string;

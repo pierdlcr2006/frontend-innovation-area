@@ -155,7 +155,7 @@ export function AdminTeamsPage() {
             fullWidth
             disabled={teams.isMutating}
             onClick={openCreateModal}
-            className="h-[54px] min-w-full border border-[var(--surface-base)] shadow-[var(--shadow-card)] ring-1 ring-[var(--border-default)] xl:min-w-[220px]"
+            className="mentor-raised-action mentor-raised-action--navy h-[54px] min-w-full xl:min-w-[220px]"
           >
             <Plus size={17} aria-hidden="true" />
             Nuevo team

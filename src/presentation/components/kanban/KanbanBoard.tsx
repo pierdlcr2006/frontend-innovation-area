@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type Dispatch, type SetStateAction } from 'react';
 import { DragDropContext, Droppable, Draggable } from '@hello-pangea/dnd';
 import type { DropResult } from '@hello-pangea/dnd';
 import type { KanbanBoard as KanbanBoardType, KanbanCard } from '@domain/entities/kanban';
@@ -6,18 +6,32 @@ import { KanbanList } from './KanbanList';
 import { Plus } from 'lucide-react';
 import { Button } from '../ui/Button';
 import { Input } from '../ui/Input';
-import type { TeamMember } from '@presentation/mocks/mockData';
+import { MOCK_TEAM_MEMBERS, type TeamMember } from '@presentation/mocks/mockData';
+import { SearchInput } from '../ui/SearchInput';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/Select';
+import { KanbanTaskEditor } from './KanbanTaskEditor';
+
+const columnTones = ['bg-[var(--color-warning-bg)]', 'bg-[var(--color-info-bg)]', 'bg-[var(--color-danger-bg)]', 'bg-[var(--color-success-bg)]'];
 
 interface KanbanBoardProps {
-  initialBoard: KanbanBoardType;
+  board: KanbanBoardType;
+  setBoard: Dispatch<SetStateAction<KanbanBoardType>>;
   onCardClick: (card: KanbanCard) => void;
   /** List of members to resolve card members. Falls back to mock data if not provided. */
   membersList?: TeamMember[];
 }
 
-export function KanbanBoard({ initialBoard, onCardClick, membersList }: KanbanBoardProps) {
-  const [board, setBoard] = useState<KanbanBoardType>(initialBoard);
+export function KanbanBoard({ board, setBoard, onCardClick, membersList }: KanbanBoardProps) {
+  const [query, setQuery] = useState('');
+  const [filter, setFilter] = useState('all');
+  const [jump, setJump] = useState('');
+  const [editingId, setEditingId] = useState<string>();
+  const editingList = board.lists.find((list) => list.cards.some((card) => card.id === editingId));
+  const editingCard = editingList?.cards.find((card) => card.id === editingId);
+  const search = query.trim().toLocaleLowerCase('es');
+  const filtered = Boolean(search || filter !== 'all');
   const [isAddingList, setIsAddingList] = useState(false);
+  const [renamingListId, setRenamingListId] = useState<string>();
   const [newListTitle, setNewListTitle] = useState('');
 
   const handleAddNewList = (e: React.FormEvent) => {
@@ -26,11 +40,14 @@ export function KanbanBoard({ initialBoard, onCardClick, membersList }: KanbanBo
 
     const newList = {
       id: `list-${Date.now()}`,
-      title: newListTitle,
+      title: newListTitle.trim(),
       cards: []
     };
 
-    setBoard(prev => ({ ...prev, lists: [...prev.lists, newList] }));
+    setBoard(prev => ({
+      ...prev, lists: renamingListId ? prev.lists.map((list) => list.id === renamingListId ? { ...list, title: newList.title } : list) : [...prev.lists, newList],
+    }));
+    setRenamingListId(undefined);
     setNewListTitle('');
     setIsAddingList(false);
   };
@@ -38,7 +55,7 @@ export function KanbanBoard({ initialBoard, onCardClick, membersList }: KanbanBo
   const onDragEnd = (result: DropResult) => {
     const { destination, source, type } = result;
 
-    if (!destination) return;
+    if (!destination || filtered) return;
 
     if (
       destination.droppableId === source.droppableId &&
@@ -67,14 +84,20 @@ export function KanbanBoard({ initialBoard, onCardClick, membersList }: KanbanBo
     const destListIndex = newLists.findIndex(l => l.id === destination.droppableId);
 
     const sourceCards = [...sourceList.cards];
-    const [movedCard] = sourceCards.splice(source.index, 1);
+    const sourceIndex = sourceCards.findIndex((card) => card.id === result.draggableId);
+    if (sourceIndex < 0) return;
+    const [movedCard] = sourceCards.splice(sourceIndex, 1);
+    const insert = (cards: KanbanCard[]) => {
+      const next = cards.filter((card) => !card.archived)[destination.index];
+      cards.splice(next ? cards.indexOf(next) : cards.length, 0, movedCard);
+    };
 
     if (source.droppableId === destination.droppableId) {
-      sourceCards.splice(destination.index, 0, movedCard);
+      insert(sourceCards);
       newLists[sourceListIndex] = { ...sourceList, cards: sourceCards };
     } else {
       const destCards = [...destList.cards];
-      destCards.splice(destination.index, 0, movedCard);
+      insert(destCards);
       newLists[sourceListIndex] = { ...sourceList, cards: sourceCards };
       newLists[destListIndex] = { ...destList, cards: destCards };
     }
@@ -82,10 +105,10 @@ export function KanbanBoard({ initialBoard, onCardClick, membersList }: KanbanBo
     setBoard({ ...board, lists: newLists });
   };
 
-  const handleAddCard = (listId: string) => {
+  const handleAddCard = (listId: string, title: string) => {
     const newCard: KanbanCard = {
       id: `new-card-${Date.now()}`,
-      title: 'Nueva Tarea',
+      title,
       labels: [],
       checklists: [],
       comments: [],
@@ -106,30 +129,81 @@ export function KanbanBoard({ initialBoard, onCardClick, membersList }: KanbanBo
 
   return (
     <DragDropContext onDragEnd={onDragEnd}>
-      <div className="h-full w-full relative bg-[var(--surface-dark)] rounded-[var(--radius-xl)] flex flex-col overflow-hidden">
-        {/* Subtle Grid Overlay */}
-        <div className="absolute inset-0 opacity-10 pointer-events-none" 
-             style={{ backgroundImage: 'radial-gradient(var(--color-accent-400) 1px, transparent 1px)', backgroundSize: '32px 32px' }} 
-         />
-
-        <Droppable droppableId="board" type="column" direction="horizontal">
+      <div className="flex min-h-0 w-full flex-1 flex-col bg-[var(--surface-base)] lg:flex-row">
+        <div className="flex min-w-0 flex-1 flex-col">
+          <div className="mb-3 flex flex-wrap items-center gap-2">
+            <div className="min-w-40 flex-1">
+              <SearchInput aria-label="Buscar tarea" placeholder="Buscar tarea…" value={query}
+                onChange={(event) => setQuery(event.target.value)} onClear={() => setQuery('')} />
+            </div>
+            <div className="w-40">
+              <Select value={filter} onValueChange={setFilter}>
+                <SelectTrigger aria-label="Filtros"><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">Todas las tareas</SelectItem>
+                  <SelectItem value="assigned">Con responsable</SelectItem>
+                  <SelectItem value="overdue">Vencidas</SelectItem>
+                  <SelectItem value="completed">Completadas</SelectItem>
+                  <SelectItem value="archived">Archivadas</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            {board.lists.length > 1 && (
+              <div className="w-40">
+                <Select value={jump} onValueChange={(id) => {
+                  document.getElementById(`kanban-column-${id}`)?.scrollIntoView({ block: 'nearest', inline: 'start' });
+                  setJump('');
+                }}>
+                  <SelectTrigger aria-label="Ir a columna"><SelectValue placeholder="Ir a columna" /></SelectTrigger>
+                  <SelectContent>{board.lists.map((list) => <SelectItem key={list.id} value={list.id}>{list.title}</SelectItem>)}</SelectContent>
+                </Select>
+              </div>
+            )}
+            <Button type="button" variant="navy" size="sm" onClick={() => { setRenamingListId(undefined); setNewListTitle(''); setIsAddingList(true); }}
+              className="mentor-raised-action mentor-raised-action--navy normal-case tracking-normal">
+              <Plus size={16} aria-hidden="true" /> Añadir columna
+            </Button>
+          </div>
+          {filtered && <p className="mb-2 text-xs text-[var(--text-muted)]">Quita la búsqueda y los filtros para arrastrar tarjetas.</p>}
+          {isAddingList && (
+            <form onSubmit={handleAddNewList} className="mb-3 flex flex-wrap items-center gap-2">
+              <div className="min-w-40 flex-1"><Input autoFocus required aria-label="Nombre de la columna" placeholder="Nombre de la columna"
+                value={newListTitle} onChange={(event) => setNewListTitle(event.target.value)} /></div>
+              <Button type="button" variant="ghost" size="sm" onClick={() => { setIsAddingList(false); setNewListTitle(''); }}>Cancelar</Button>
+              <Button type="submit" variant="navy" size="sm" disabled={!newListTitle.trim()}>Guardar columna</Button>
+            </form>
+          )}
+        <Droppable droppableId="board" type="column" direction="horizontal" isDropDisabled={filtered}>
           {(provided) => (
             <div 
               {...provided.droppableProps}
               ref={provided.innerRef}
-              className="h-full w-full overflow-x-auto overflow-y-hidden custom-scrollbar relative z-10"
+              className="min-h-0 w-full overflow-auto pb-3"
             >
-              <div className="flex min-h-full w-fit gap-6 p-8 items-start">
+              <div className="flex min-w-full gap-2 items-start">
                 {board.lists.map((list, index) => (
-                  <Draggable key={list.id} draggableId={list.id} index={index}>
+                  <Draggable key={list.id} draggableId={list.id} index={index} isDragDisabled={filtered}>
                     {(dragProvided) => (
                       <div
                         {...dragProvided.draggableProps}
                         ref={dragProvided.innerRef}
-                        className="h-full"
+                        id={`kanban-column-${list.id}`}
+                        className="min-w-44 max-w-72 flex-[0_0_calc((100%-1.5rem)/4)]"
                       >
                         <KanbanList 
-                          list={list} 
+                          list={{ ...list, cards: list.cards.filter((card) =>
+                            (filter === 'archived' ? card.archived : !card.archived) &&
+                            (!search || card.title.toLocaleLowerCase('es').includes(search)) &&
+                            (filter === 'all' || filter === 'archived' || (filter === 'assigned' && card.members.length > 0) ||
+                              (filter === 'overdue' && card.isOverdue && !card.isCompleted) ||
+                              (filter === 'completed' && card.isCompleted))) }}
+                          onRename={() => { setRenamingListId(list.id); setNewListTitle(list.title); setIsAddingList(true); }}
+                          onDelete={list.cards.length === 0 ? () => setBoard((current) => ({
+                            ...current, lists: current.lists.filter((column) => column.id !== list.id || column.cards.length > 0),
+                          })) : undefined}
+                          tone={columnTones[index % columnTones.length]}
+                          filtered={filtered}
+                          onEdit={(card) => setEditingId(card.id)}
                           dragHandleProps={dragProvided.dragHandleProps}
                           onCardClick={onCardClick} 
                           onAddCard={handleAddCard}
@@ -141,43 +215,30 @@ export function KanbanBoard({ initialBoard, onCardClick, membersList }: KanbanBo
                 ))}
                 {provided.placeholder}
 
-                {/* Add List Area */}
-                <div className="shrink-0 w-[280px]">
-                  {isAddingList ? (
-                    <div className="bg-[var(--surface-base)] rounded-[var(--radius-lg)] p-3 border border-[var(--border-subtle)] shadow-[var(--shadow-card)]">
-                      <form onSubmit={handleAddNewList} className="flex flex-col gap-3">
-                        <Input
-                          type="text"
-                          value={newListTitle}
-                          onChange={(e) => setNewListTitle(e.target.value)}
-                          placeholder="Nombre de la lista..."
-                          className="w-full h-10 px-3 bg-[var(--surface-subtle)] border border-[var(--border-default)] rounded-[var(--radius-md)] text-sm font-bold text-[var(--text-primary)] focus:bg-[var(--surface-base)] focus:border-[var(--color-brand-400)] focus:ring-4 focus:ring-[var(--color-brand-500)]/10 outline-none transition-all placeholder:font-normal"
-                          autoFocus
-                        />
-                        <div className="flex gap-2">
-                          <Button type="button" variant="ghost" onClick={() => { setIsAddingList(false); setNewListTitle(''); }} className="flex-1 h-9 text-xs">Cancelar</Button>
-                          <Button type="submit" disabled={!newListTitle.trim()} className="flex-1 h-9 text-xs">Guardar</Button>
-                        </div>
-                      </form>
-                    </div>
-                  ) : (
-                    <Button 
-                      variant="ghost"
-                      onClick={() => setIsAddingList(true)}
-                      className="w-full flex items-center justify-start gap-3 p-4 h-auto rounded-[var(--radius-lg)] border-2 border-dashed border-[var(--text-inverse)]/20 text-[var(--text-inverse)]/50 font-black text-sm hover:border-[var(--text-inverse)]/40 hover:text-[var(--text-inverse)]/80 hover:bg-[var(--text-inverse)]/5 transition-all group"
-                    >
-                      <div className="p-1 rounded-[var(--radius-sm)] bg-[var(--text-inverse)]/10 group-hover:bg-[var(--text-inverse)]/20 transition-colors">
-                        <Plus size={18} />
-                      </div>
-                      <span>Añadir otra lista</span>
-                    </Button>
-                  )}
-                </div>
               </div>
             </div>
           )}
         </Droppable>
 
+        </div>
+        {editingCard && editingList && (
+          <KanbanTaskEditor key={editingCard.id} card={editingCard} lists={board.lists} listId={editingList.id}
+            members={membersList ?? MOCK_TEAM_MEMBERS} onClose={() => setEditingId(undefined)}
+            onSave={(updated, destination) => {
+              setBoard((current) => ({
+                ...current,
+                lists: current.lists.map((list) => {
+                  if (list.id === editingList.id && list.id === destination) {
+                    return { ...list, cards: list.cards.map((card) => card.id === updated.id ? updated : card) };
+                  }
+                  if (list.id === editingList.id) return { ...list, cards: list.cards.filter((card) => card.id !== updated.id) };
+                  if (list.id === destination) return { ...list, cards: [...list.cards, updated] };
+                  return list;
+                }),
+              }));
+              setEditingId(undefined);
+            }} />
+        )}
       </div>
     </DragDropContext>
   );

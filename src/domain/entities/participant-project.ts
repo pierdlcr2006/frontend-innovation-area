@@ -31,8 +31,10 @@ export type ParticipantDashboardProject = {
 export type CertificateView = {
   id: string;
   title: string;
-  date: string;
+  issuedOn: string;
   code: string;
+  recipientName: string;
+  description: string;
   verified: boolean;
-  image: string;
+  imageKey?: string | null;
 };

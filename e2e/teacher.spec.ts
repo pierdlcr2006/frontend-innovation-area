@@ -51,6 +51,63 @@ async function mockTeacher(page: Page) {
 test.describe('perfil docente (API simulada)', () => {
   test.beforeEach(async ({ page }) => mockTeacher(page));
 
+  test('filtra referidos, muestra observaciones y envía un proyecto', async ({ page }, info) => {
+    const editionId = '93a3a273-8573-4d5f-8402-c42d49b02c07';
+    const observed = { id: '35167b65-7741-4e02-8be0-f54cb233bac1', title: 'Riego automático', status: 'OBSERVED', eventEditionId: editionId, editionName: 'Pitch 2026', submittedAt: '2026-11-28T12:30:00Z' };
+    const accepted = { ...observed, id: '82709d2f-fbeb-49f9-9f8e-78d018cb71fe', title: 'Agenda docente', status: 'ACCEPTED' };
+    const dataPage = (content: unknown[]) => ({ content, page: 0, size: 50, totalElements: content.length, totalPages: 1, first: true, last: true });
+    let created = false;
+    await page.route('**/api/v1/applications/referrals/me**', (route) => route.fulfill(ok(dataPage(
+      created ? [{ ...accepted, id: 'new', title: 'Control de energía', status: 'SUBMITTED' }, observed, accepted] : [observed, accepted],
+    ))));
+    await page.route(`**/api/v1/applications/referrals/${observed.id}`, (route) => route.fulfill(ok({
+      ...observed, solution: 'Monitoreo por sensores.', documents: [], members: [],
+      reviews: [{ id: 'review', decision: 'OBSERVED', comments: 'Adjuntar el presupuesto detallado.', reviewedAt: '2026-11-28T14:00:00Z' }],
+    })));
+    await page.route('**/api/v1/event-editions/public**', (route) => route.fulfill(ok(dataPage([{ id: editionId, name: 'Pitch 2026', status: 'OPEN' }]))));
+    await page.route('**/applications/member-candidates**', (route) => route.fulfill(ok(dataPage([{ id: 'student-1', fullName: 'Ana Ramos' }]))));
+    await page.route('**/applications/pitch-competition/teacher-referral', async (route) => {
+      const body = route.request().postDataBuffer()?.toString() ?? '';
+      expect(body).toContain('Control de energía');
+      expect(body).toContain('student-1');
+      expect(body).toContain('propuesta.pdf');
+      created = true;
+      await route.fulfill(ok({ ...accepted, title: 'Control de energía' }));
+    });
+
+    await page.goto('/teacher/referrals');
+    await expect(page.getByText('Riego automático', { exact: true })).toBeVisible();
+    if (info.project.name === 'desktop') {
+      const header = page.getByRole('columnheader', { name: 'Proyecto', exact: true }).locator('..');
+      await expect(header).toHaveCSS('background-image', /linear-gradient/);
+    }
+    await page.screenshot({ path: info.outputPath('proyectos-referidos.png') });
+    await page.getByRole('searchbox', { name: 'Buscar proyecto' }).fill('automatico');
+    await expect(page.getByText('Agenda docente', { exact: true })).toHaveCount(0);
+    await page.getByRole('button', { name: 'Revisar observación' }).click();
+    await expect(page.getByText('Adjuntar el presupuesto detallado.')).toBeVisible();
+    await page.screenshot({ path: info.outputPath('observacion.png') });
+    await page.keyboard.press('Escape');
+    await page.getByRole('button', { name: 'Referir proyecto', exact: true }).click();
+    const dialog = page.getByRole('dialog', { name: 'Referir proyecto' });
+    const selector = dialog.getByRole('combobox', { name: 'Convocatoria' });
+    await expect(selector).toHaveCSS('border-bottom-width', '1px');
+    const clearance = await selector.evaluate((element) =>
+      (element.closest('[data-modal-shell]')?.getBoundingClientRect().bottom ?? 0) - element.getBoundingClientRect().bottom);
+    expect(clearance).toBeGreaterThanOrEqual(8);
+    await page.screenshot({ path: info.outputPath('selector-convocatoria.png') });
+    await selector.click();
+    await page.getByRole('option', { name: 'Pitch 2026' }).click();
+    await dialog.getByLabel('Título', { exact: true }).fill('Control de energía');
+    await dialog.getByLabel('Solución', { exact: true }).fill('Medir el consumo semanal.');
+    await dialog.getByLabel('Documento de propuesta').setInputFiles({ name: 'propuesta.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4') });
+    await dialog.getByPlaceholder('Buscar por nombre o correo...').fill('Ana');
+    await dialog.getByRole('button', { name: 'Ana Ramos' }).click();
+    await dialog.getByRole('button', { name: 'Enviar referido' }).click();
+    await expect(page.getByText('El proyecto se refirió a la convocatoria.')).toBeVisible();
+    await expect(page.getByText('Control de energía', { exact: true })).toBeVisible();
+  });
+
   test('las asignaciones muestran detalle y envían los filtros al servidor', async ({ page }) => {
     await page.goto('/teacher/assignments');
     await page.getByRole('button', { name: 'Ver detalle' }).click();
@@ -206,6 +263,25 @@ test.describe('perfil docente (API simulada)', () => {
       .toEqual(['/api/v1/mentors/me/dashboard/cover']);
   });
 
+  test('el informe separa sesiones realizadas y programadas y conserva las próximas entregas', async ({ page }) => {
+    await page.route('**/api/v1/mentors/me/sessions/page**', (route) => route.fulfill(ok({
+      content: [
+        { session, projectName: project.projectName },
+        { session: { ...session, id: 'done', status: 'DONE', durationMinutes: 90 }, projectName: project.projectName },
+        { session: { ...session, id: 'cancelled', status: 'CANCELLED', durationMinutes: 120 }, projectName: project.projectName },
+      ],
+      page: 0, size: 50, totalElements: 3, totalPages: 1, first: true, last: true,
+    })));
+    await page.goto('/teacher/report');
+    await expect(page.getByLabel(/1 realizadas, 1 programadas/)).toBeVisible();
+    await expect(page.getByText(/1[.,]5 h/)).toBeVisible();
+    await expect(page.getByRole('img', { name: 'Completados: 2, Pendientes sin vencer: 2, Vencidos: 1' })).toBeVisible();
+    await expect(page.getByRole('link', { name: milestone.stageName })).toHaveAttribute('href', `${followUpPath}?stageId=${milestone.id}`);
+    const request = page.waitForRequest((req) => new URL(req.url()).searchParams.get('to') === '2026-11-28T00:00:00.000Z');
+    await page.getByLabel('Hasta', { exact: true }).fill('2026-11-27');
+    await request;
+  });
+
   test('no hay scroll horizontal en las páginas del docente', async ({ page }) => {
     for (const path of ['/dashboard', '/teacher/projects', followUpPath, '/teacher/deliverables', '/teacher/chat', '/teacher/report', '/teacher/assignments', '/teacher/sessions', '/teacher/referrals']) {
       await page.goto(path);
@@ -344,4 +420,16 @@ test.describe('perfil docente (API simulada)', () => {
     await page.goto(followUpPath);
     await expect(page).not.toHaveURL(/\/teacher\/projects/);
   });
+});
+
+test('el docente consulta los documentos independientes desde seguimiento', async ({ page }) => {
+  await mockTeacher(page);
+  await page.route(`**/api/v1/projects/${projectId}/documents`, (route) => route.fulfill(ok([
+    { id: 'doc-1', fileName: 'guia.pdf', fileUrl: 'https://example.test/guia.pdf' },
+    { id: 'doc-2', fileName: 'adjunto.pdf', fileUrl: 'https://example.test/adjunto.pdf', feedbackId: 'feedback-1' },
+  ])));
+  await page.goto(followUpPath);
+  await page.getByRole('button', { name: 'Ver documentos del proyecto' }).click();
+  await expect(page.getByRole('link', { name: 'Abrir guia.pdf' })).toHaveAttribute('href', 'https://example.test/guia.pdf');
+  await expect(page.getByText('adjunto.pdf', { exact: true })).toHaveCount(0);
 });

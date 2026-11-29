@@ -105,3 +105,9 @@ export type TeamGroupingCandidate = {
   photoUrl?: string | null;
   affinityScore: number;
 };
+
+export type BulkTeamInvitationResult = {
+  teamId: string;
+  created: Array<{ userId: string; invitationId: string; role: TeamInvitationRole; status: TeamInvitationStatus }>;
+  skipped: Array<{ userId: string | null; reason: string }>;
+};

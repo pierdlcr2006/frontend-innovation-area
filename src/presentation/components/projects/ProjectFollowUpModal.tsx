@@ -1,3 +1,4 @@
+import { ProjectSharedDocuments } from '@presentation/components/projects/ProjectSharedDocuments';
 import { CheckCircle2, GraduationCap } from 'lucide-react';
 import { Modal, ModalContent, ModalDescription, ModalHeader, ModalTitle } from '../ui/Modal';
 import { Skeleton } from '../ui/Skeleton';
@@ -64,6 +65,7 @@ export function ProjectFollowUpModal({ projectId, focusStageId, onOpenChange, on
                 />
               </section>
 
+              <ProjectSharedDocuments projectId={data.projectId} />
               <MentoringFeedbackSection data={data} mentoring={mentoring} run={run} />
             </>
           )}

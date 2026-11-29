@@ -1,5 +1,5 @@
 /* src/components/ui/Input.tsx */
-import { forwardRef } from 'react';
+import { forwardRef, useId } from 'react';
 import { cn } from '@shared/utils';
 
 export interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
@@ -29,12 +29,14 @@ function cleanInputClassName(className?: string): string {
 }
 
 const Input = forwardRef<HTMLInputElement, InputProps>(
-  ({ className, label, icon, trailing, error, labelClassName, iconClassName, ...props }, ref) => {
+  ({ className, label, icon, trailing, error, labelClassName, iconClassName, id, ...props }, ref) => {
+    const generatedId = useId();
+    const inputId = id ?? (label ? generatedId : undefined);
     const cleaned = cleanInputClassName(className);
     return (
       <div className="w-full space-y-1.5">
         {label && (
-          <label className={cn(
+          <label htmlFor={inputId} className={cn(
             "text-xs font-black text-[var(--text-primary)] uppercase tracking-[var(--tracking-label)] ml-1",
             labelClassName
           )}>
@@ -52,6 +54,7 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
           )}
           <input
             ref={ref}
+            id={inputId}
             className={cn(
               "w-full h-[50px] bg-[var(--surface-base)] border-none rounded-full px-4 outline-none focus-visible:outline-none transition-all duration-200",
               "shadow-[0_4px_16px_rgba(2,11,26,0.15),_0_2px_6px_rgba(2,11,26,0.08)] hover:shadow-[0_8px_24px_rgba(2,11,26,0.22),_0_4px_8px_rgba(2,11,26,0.10)]",

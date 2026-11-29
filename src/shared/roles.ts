@@ -1,7 +1,7 @@
 export type UserProfile = 'admin' | 'teacher' | 'participant';
 
 export const ROLE_CODES = {
-  admin: ['ADMIN', 'SUPER_ADMIN', 'INNOVATION_ADMIN'],
+  admin: ['ADMIN', 'INNOVATION_ADMIN'],
   teacher: ['TEACHER'],
 } as const;
 
@@ -38,4 +38,17 @@ export function isAdminRole(roles: string[] = []): boolean {
 
 export function isTeacherRole(roles: string[] = []): boolean {
   return getUserProfile(roles) === 'teacher';
+}
+
+export type ParticipantScope = 'student' | 'applicant' | 'guest';
+
+export function getParticipantScope(roles: readonly string[]): ParticipantScope {
+  const codes = roles.map((role) => role.toUpperCase());
+  if (codes.includes('STUDENT')) return 'student';
+  if (codes.includes('APPLICANT')) return 'applicant';
+  return codes.includes('GUEST') ? 'guest' : 'student';
+}
+
+export function isPlatformAdmin(roles: readonly string[]): boolean {
+  return roles.some((role) => role.toUpperCase() === 'ADMIN');
 }
