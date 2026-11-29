@@ -23,6 +23,10 @@ test('pliega la biblioteca derecha y conserva el archivo activo', async ({ page 
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
   await page.addInitScript(() => {
+    localStorage.setItem('cdi-ui-storage', JSON.stringify({
+      state: { completedOnboardingTours: ['admin.documents'] },
+      version: 0,
+    }));
     sessionStorage.setItem('cdi-auth-session', JSON.stringify({
       state: { session: { accessToken: 'test', refreshToken: 'test', tokenType: 'Bearer', expiresIn: 3600, expiresAt: Date.now() + 3_600_000, user: { id: 'admin', email: 'admin@example.test', fullName: 'Admin Prueba', roles: ['ADMIN'], permissions: ['USER_READ', 'PROJECT_MEMBER_MANAGE'] } } },
       version: 0,
