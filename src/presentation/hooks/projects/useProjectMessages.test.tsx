@@ -47,13 +47,18 @@ describe('useProjectMessages', () => {
     expect(fns.list).toHaveBeenLastCalledWith('p1', { afterId: 'm2' }, expect.anything());
   });
 
-  it('envía un mensaje, lo agrega y el siguiente sondeo parte de él', async () => {
-    fns.send.mockResolvedValue(msg('m3', 'nuevo'));
+  it('agrega el mensaje enviado y conserva el cursor hasta recuperar los mensajes intermedios', async () => {
+    const sent = { ...msg('m3', 'nuevo'), createdAt: '2026-10-28T10:02:00Z' };
+    fns.send.mockResolvedValue(sent);
     const { result } = renderHook(() => useProjectMessages('p1', { pollMs: 5000 }));
     await flush();
     await act(async () => { await result.current.send('nuevo'); });
     expect(fns.send).toHaveBeenCalledWith('p1', 'nuevo', undefined);
     expect(result.current.messages.map((m) => m.id)).toEqual(['m1', 'm2', 'm3']);
+    fns.list.mockResolvedValue({ content: [{ ...msg('intermedio'), createdAt: '2026-10-28T10:01:00Z' }, sent], nextCursor: 'm3' });
+    await tick(5000);
+    expect(fns.list).toHaveBeenLastCalledWith('p1', { afterId: 'm2' }, expect.anything());
+    expect(result.current.messages.map((message) => message.id)).toEqual(['m1', 'm2', 'intermedio', 'm3']);
     fns.list.mockResolvedValue({ content: [], nextCursor: null });
     await tick(5000);
     expect(fns.list).toHaveBeenLastCalledWith('p1', { afterId: 'm3' }, expect.anything());
