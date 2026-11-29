@@ -1,54 +1,66 @@
-import { useState, useMemo } from 'react';
-import { 
-  Calendar, 
-  Clock, 
-  Video, 
-  MapPin, 
-  FileText, 
-  CheckCircle2, 
-  ChevronRight,
-  ChevronLeft,
-  Search,
-  ExternalLink
-} from 'lucide-react';
-import { Button } from '../../components/ui/Button.tsx';
-import { Badge } from '../../components/ui/Badge.tsx';
-import { Card } from '../../components/ui/Card.tsx';
-import { Avatar } from '../../components/ui/Avatar.tsx';
-import { DocumentSheet } from '../../components/ui/DocumentSheet.tsx';
-import { OptionImageCard } from '../../components/ui/OptionImageCard.tsx';
-import { 
-  MOCK_MY_TEAM_PROJECTS, 
-  MOCK_SESSIONS_AND_ACTAS,
-  type SessionActa
-} from '@presentation/mocks/mockData';
-import { cn } from '@shared/utils';
+import { useMemo, useState } from 'react';
+import { Calendar, ChevronLeft, Clock, ExternalLink, FileText, Search } from 'lucide-react';
+import { isMobileOnly } from 'react-device-detect';
 import { useMediaQuery } from 'react-responsive';
-import { PageWrapper } from '../../components/layout/PageWrapper.tsx';
+import type { MentorSession } from '@domain';
+import { container } from '@infrastructure/di/container';
+import { ProjectCover } from '@presentation/components/admin/ProjectCover';
+import { AdminProjectDocumentViewer, safeDocumentLink } from '@presentation/components/admin/AdminProjectDocumentViewer';
+import { PageWrapper } from '@presentation/components/layout/PageWrapper';
+import { Button } from '@presentation/components/ui/Button';
+import { Card } from '@presentation/components/ui/Card';
+import { DocumentSheet } from '@presentation/components/ui/DocumentSheet';
+import { FeedbackAlert } from '@presentation/components/ui/FeedbackAlert';
+import { Modal, ModalContent, ModalDescription, ModalTitle, ModalTrigger } from '@presentation/components/ui/Modal';
+import { Loading } from '@presentation/components/ui/Spinner';
+import { OptionImageCard } from '@presentation/components/ui/OptionImageCard';
+import { useStudentResource } from '@presentation/hooks/participant/useStudentWorkspace';
+import { useMyProjects } from '@presentation/hooks/projects/useMyProjects';
+import { useProjectDocuments } from '@presentation/hooks/projects/useProjectDocuments';
+import { cn } from '@shared/utils';
 
-/**
- * AsesorSessionsPage — PAR-09 (Part 2)
- * Scheduled sessions and meeting minutes (actas).
- */
+const zone = { timeZone: 'America/Lima' };
+const date = new Intl.DateTimeFormat('es-PE', { ...zone, dateStyle: 'long' });
+const hour = new Intl.DateTimeFormat('es-PE', { ...zone, hour: '2-digit', minute: '2-digit', hour12: false });
+const modalities: Record<string, string> = { ONLINE: 'Virtual', IN_PERSON: 'Presencial', HYBRID: 'Híbrida' };
+
+function meetingLink(value?: string | null) {
+  if (!value) return undefined;
+  try {
+    const url = new URL(value);
+    return ['https:', 'http:'].includes(url.protocol) ? url.href : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+function hasMinutes(session: MentorSession) {
+  return Boolean(session.minutesText || session.attendeeNotes || session.commitments
+    || session.agreements || session.followUpDate || session.minutesDocumentId);
+}
 
 export function AsesorSessionsPage() {
-  const isMobile = useMediaQuery({ maxWidth: 767 });
-  const [selectedProjectId, setSelectedProjectId] = useState<string>(MOCK_MY_TEAM_PROJECTS[0].id);
+  const narrow = useMediaQuery({ maxWidth: 767 });
+  const isMobile = narrow || isMobileOnly;
+  const { projects, isLoading: loadingProjects } = useMyProjects();
+  const [projectChoice, setSelectedProjectId] = useState('');
+  const selectedProjectId = projects.find(({ id }) => id === projectChoice)?.id ?? projects[0]?.id;
+  const [attempt, setAttempt] = useState(0);
   const [showProjectList, setShowProjectList] = useState(false);
   const [activeTab, setActiveTab] = useState<'sessions' | 'actas'>('sessions');
   const [selectedActaId, setSelectedActaId] = useState<string | null>(null);
 
-  const projectSessions = useMemo(() => {
-    return MOCK_SESSIONS_AND_ACTAS.filter(s => s.projectId === selectedProjectId && s.status === 'upcoming');
-  }, [selectedProjectId]);
-
-  const projectActas = useMemo(() => {
-    return MOCK_SESSIONS_AND_ACTAS.filter(s => s.projectId === selectedProjectId && s.status === 'completed');
-  }, [selectedProjectId]);
-
-  const selectedActa = useMemo(() => {
-    return MOCK_SESSIONS_AND_ACTAS.find(s => s.id === selectedActaId);
-  }, [selectedActaId]);
+  const load = useMemo(() => selectedProjectId
+    ? (signal: AbortSignal) => container.mentors.listProjectSessions.execute(selectedProjectId, signal)
+    : undefined, [selectedProjectId, attempt]);
+  const sessions = useStudentResource(load);
+  const projectSessions = (sessions.data ?? [])
+    .filter((session) => session.status === 'SCHEDULED' && Date.parse(session.endsAt) > Date.now())
+    .sort((a, b) => Date.parse(a.startsAt) - Date.parse(b.startsAt));
+  const projectActas = (sessions.data ?? [])
+    .filter((session) => session.status !== 'CANCELLED' && hasMinutes(session))
+    .sort((a, b) => Date.parse(b.startsAt) - Date.parse(a.startsAt));
+  const selectedActa = projectActas.find(({ id }) => id === selectedActaId);
 
   return (
     <div className="flex flex-col md:flex-row h-full overflow-hidden bg-[var(--surface-base)]">
@@ -59,8 +71,8 @@ export function AsesorSessionsPage() {
         isMobile && showProjectList ? "hidden" : "flex"
       )}>
         <PageWrapper
-          title={selectedActaId ? "Detalle de Acta" : "Sesiones y Actas"}
-          breadcrumbs={selectedActaId ? [
+          title={selectedActa ? "Detalle de Acta" : "Sesiones y Actas"}
+          breadcrumbs={selectedActa ? [
             { label: 'Sesiones y Actas', onClick: () => setSelectedActaId(null) },
             { label: 'Acta', active: true }
           ] : [
@@ -76,19 +88,28 @@ export function AsesorSessionsPage() {
             )
           }
         >
-          <div className="px-6 pb-12 max-w-5xl mx-auto w-full">
+          <div className="sm:px-6 pb-12 max-w-5xl mx-auto w-full">
             
-            {!selectedActaId ? (
+            {loadingProjects || sessions.loading ? (
+              <Loading message="Cargando sesiones…" />
+            ) : sessions.failed ? (
+              <div className="space-y-3">
+                <FeedbackAlert type="error" message="No se pudieron cargar las sesiones del proyecto." />
+                <Button variant="outlined" onClick={() => setAttempt((value) => value + 1)}>Reintentar</Button>
+              </div>
+            ) : !selectedProjectId ? (
+              <EmptyState icon={Calendar} title="Aún no tienes proyectos" description="Las sesiones se muestran por proyecto." />
+            ) : !selectedActa ? (
               <>
                 {/* Tabs */}
-                <div className="flex p-1 bg-[var(--surface-subtle)] rounded-[var(--radius-lg)] w-fit mb-8">
+                <div className="flex flex-wrap p-1 bg-[var(--surface-subtle)] rounded-[var(--radius-lg)] w-fit mb-8">
                   <Button
                     type="button"
                     variant="ghost"
                     size="sm"
                     onClick={() => setActiveTab('sessions')}
                     className={cn(
-                      "h-10 px-6 rounded-[var(--radius-md)] text-sm normal-case tracking-normal flex items-center gap-2",
+                      "min-h-10 px-3 sm:px-6 rounded-[var(--radius-md)] text-sm normal-case tracking-normal flex items-center gap-2",
                       activeTab === 'sessions' 
                         ? "bg-[var(--surface-base)] text-[var(--text-primary)] shadow-[var(--shadow-xs)]" 
                         : "text-[var(--text-muted)] hover:text-[var(--text-secondary)]"
@@ -108,7 +129,7 @@ export function AsesorSessionsPage() {
                     size="sm"
                     onClick={() => setActiveTab('actas')}
                     className={cn(
-                      "h-10 px-6 rounded-[var(--radius-md)] text-sm normal-case tracking-normal flex items-center gap-2",
+                      "min-h-10 px-3 sm:px-6 rounded-[var(--radius-md)] text-sm normal-case tracking-normal flex items-center gap-2",
                       activeTab === 'actas' 
                         ? "bg-[var(--surface-base)] text-[var(--text-primary)] shadow-[var(--shadow-xs)]" 
                         : "text-[var(--text-muted)] hover:text-[var(--text-secondary)]"
@@ -120,7 +141,7 @@ export function AsesorSessionsPage() {
                 </div>
 
                 {/* Tab Content */}
-                <div className="animate-in fade-in slide-in-from-bottom-4 duration-500">
+                <div >
                   {activeTab === 'sessions' ? (
                     <div className="space-y-4">
                       {projectSessions.length > 0 ? (
@@ -155,7 +176,7 @@ export function AsesorSessionsPage() {
                 </div>
               </>
             ) : (
-              <div className="animate-in fade-in slide-in-from-left-4 duration-500">
+              <div >
                 {selectedActa && <ActaDetail acta={selectedActa} />}
               </div>
             )}
@@ -165,10 +186,10 @@ export function AsesorSessionsPage() {
 
       {/* ─── RIGHT SIDEBAR ─── */}
       <aside className={cn(
-        "w-full md:w-[280px] lg:w-[320px] shrink-0 bg-white flex flex-col border-l border-slate-100 transition-all",
+        "w-full md:w-[280px] lg:w-[320px] shrink-0 bg-[var(--surface-base)] flex flex-col border-l border-[var(--border-subtle)] transition-all",
         isMobile && !showProjectList ? "hidden" : "flex"
       )}>
-        <div className="p-5 lg:p-6 border-b border-slate-100 flex items-center justify-between">
+        <div className="p-5 lg:p-6 border-b border-[var(--border-subtle)] flex items-center justify-between">
           <div className="flex items-center gap-3">
             {isMobile && (
               <Button variant="ghost" size="sm" onClick={() => setShowProjectList(false)} className="p-0 h-8 w-8 rounded-full mr-1">
@@ -180,13 +201,12 @@ export function AsesorSessionsPage() {
         </div>
 
         <div className="flex-1 overflow-y-auto px-4 py-6 custom-scrollbar-minimal flex flex-col gap-3">
-          <h3 className="px-2 text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-1">Mis Proyectos</h3>
-          {MOCK_MY_TEAM_PROJECTS.map((project) => (
+          <h3 className="px-2 text-[10px] font-black text-[var(--text-muted)] uppercase tracking-[0.2em] mb-1">Mis Proyectos</h3>
+          {projects.map((project) => (
             <OptionImageCard 
               key={project.id}
-              title={project.title}
-              subtitle={project.area}
-              image={project.image}
+              title={project.name}
+              cover={<ProjectCover project={project} className="absolute inset-0 size-full rounded-none" />}
               isActive={selectedProjectId === project.id}
               onClick={() => {
                 setSelectedProjectId(project.id);
@@ -202,241 +222,87 @@ export function AsesorSessionsPage() {
   );
 }
 
-/** Session Card for upcoming meetings */
-function SessionCard({ session }: { session: SessionActa }) {
-  return (
-    <Card className="p-6 border-none shadow-sm hover:shadow-md transition-all flex flex-col md:flex-row items-start md:items-center gap-6 group">
-      <div className="w-16 h-16 rounded-2xl bg-[var(--color-brand-50)] text-[var(--color-brand-600)] flex flex-col items-center justify-center shrink-0 border border-[var(--color-brand-100)] group-hover:bg-[var(--color-brand-100)] transition-colors">
-         <span className="text-[10px] font-black uppercase leading-none mb-1">
-           {new Date(session.date).toLocaleDateString('es-ES', { month: 'short' })}
-         </span>
-         <span className="text-xl font-black leading-none">
-           {new Date(session.date).getDate()}
-         </span>
-      </div>
-      
-      <div className="flex-1 min-w-0">
-        <h4 className="text-base font-black text-[var(--text-primary)] mb-2 tracking-tight">{session.title}</h4>
-        <div className="flex flex-wrap gap-x-4 gap-y-2">
-          <div className="flex items-center gap-1.5 text-xs font-medium text-slate-500">
-            <Clock size={14} className="text-slate-400" />
-            {session.time}
-          </div>
-          <div className="flex items-center gap-1.5 text-xs font-medium text-slate-500">
-            {session.type === 'virtual' ? (
-              <><Video size={14} className="text-blue-500" /> Enlace Virtual</>
-            ) : (
-              <><MapPin size={14} className="text-orange-500" /> {session.location}</>
-            )}
-          </div>
-        </div>
-      </div>
 
-      <div className="shrink-0 w-full md:w-auto mt-4 md:mt-0">
-        {session.type === 'virtual' && session.link ? (
-          <a 
-            href={session.link} 
-            target="_blank" 
-            rel="noopener noreferrer"
-            className="w-full md:w-auto h-10 px-6 rounded-xl bg-[var(--text-primary)] hover:bg-[var(--btn-primary-hover)] text-white flex items-center justify-center gap-2 text-[11px] font-bold uppercase tracking-wider transition-all active:scale-95 shadow-lg"
-          >
-            Unirse a reunión
-            <ExternalLink size={14} />
-          </a>
-        ) : (
-          <Badge variant="default" className="h-10 px-6 border-slate-200 text-slate-500 font-bold bg-white">
-            Sesión Presencial
-          </Badge>
-        )}
+function SessionCard({ session }: { session: MentorSession }) {
+  const href = meetingLink(session.meetingUrl);
+  return (
+    <Card className="flex flex-wrap items-center justify-between gap-4 p-4 sm:p-6">
+      <div className="min-w-0 space-y-2">
+        <h3 className="break-words font-bold">{session.agenda}</h3>
+        <p className="flex flex-wrap items-center gap-2 text-sm text-[var(--text-muted)]">
+          <Clock size={16} aria-hidden="true" />
+          {date.format(new Date(session.startsAt))} · {hour.format(new Date(session.startsAt))}–{hour.format(new Date(session.endsAt))} · {modalities[session.modality] ?? session.modality}
+        </p>
       </div>
+      {href && session.modality !== 'IN_PERSON' && (
+        <a href={href} target="_blank" rel="noopener noreferrer" className="mentor-raised-action mentor-raised-action--navy inline-flex min-h-11 items-center gap-2 rounded-full bg-[var(--color-brand-500)] px-5 hover:brightness-125 text-sm font-bold text-[var(--text-inverse)]">
+          Unirse a reunión <ExternalLink size={16} aria-hidden="true" />
+        </a>
+      )}
     </Card>
   );
 }
 
-/** Acta Card for history */
-function ActaCard({ acta, onClick }: { acta: SessionActa; onClick: () => void }) {
+function ActaCard({ acta, onClick }: { acta: MentorSession; onClick: () => void }) {
   return (
-    <Card 
-      onClick={onClick}
-      className="p-5 border-none shadow-sm hover:shadow-lg hover:-translate-y-1 transition-all cursor-pointer group"
-    >
-      <div className="flex items-center justify-between mb-4">
-        <Badge className="bg-slate-100 text-slate-500 border-none font-black text-[9px] uppercase tracking-wider">
-          Acta #{acta.id}
-        </Badge>
-        <span className="text-[10px] font-bold ">
-          {new Date(acta.date).toLocaleDateString('es-ES', { day: '2-digit', month: 'long' })}
-        </span>
-      </div>
-      
-      <h4 className="text-sm font-black text-[var(--text-primary)] mb-3 tracking-tight group-hover:text-[var(--color-brand-600)] transition-colors">
-        {acta.title}
-      </h4>
-      
-      <p className="text-xs text-slate-500 line-clamp-2 mb-4 leading-relaxed">
-        {acta.acta?.summary}
-      </p>
-      
-      <div className="flex items-center justify-between pt-4 border-t border-slate-50">
-        <div className="flex items-center gap-1.5 text-[10px] font-bold text-[var(--color-success)] bg-[var(--color-success-bg)] px-2 py-1 rounded-lg">
-          <CheckCircle2 size={12} />
-          VALIDADA
-        </div>
-        <div className="flex items-center gap-1 text-[10px] font-bold group-hover:text-[var(--text-primary)] transition-colors">
-          Ver detalle
-          <ChevronRight size={14} />
-        </div>
-      </div>
+    <Card className="mentor-surface space-y-3 border border-[var(--border-subtle)] p-5">
+      <p className="text-sm text-[var(--text-muted)]">{date.format(new Date(acta.startsAt))}</p>
+      <h3 className="break-words font-bold">{acta.agenda}</h3>
+      <Button type="button" variant="navy" size="sm" onClick={onClick}
+        className="mentor-raised-action mentor-raised-action--navy min-h-10 normal-case tracking-normal">Ver acta</Button>
     </Card>
   );
 }
 
-/** Detailed Acta View — Document Style */
-function ActaDetail({ acta }: { acta: SessionActa }) {
+function ActaDetail({ acta }: { acta: MentorSession }) {
+  const documents = useProjectDocuments(acta.minutesDocumentId ? acta.projectId : null);
+  const attachment = documents.documents.find(({ id }) => id === acta.minutesDocumentId);
+  const href = attachment ? safeDocumentLink(attachment.fileUrl) : undefined;
   const sections = [
-    {
-      id: 'attendance',
-      title: 'Control de Asistencia',
-      content: (
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6">
-          {acta.acta?.attendance.map((person: { name: string; attended: boolean; avatar?: string }, i: number) => {
-            const formattedName = person.name.split(' ').slice(0, 2).join(' ');
-            return (
-              <div key={i} className="flex items-center gap-3 p-3 rounded-2xl bg-slate-50/50 border border-slate-100">
-                <Avatar 
-                  src={person.avatar || `https://i.pravatar.cc/150?u=${i}`} 
-                  fallback={person.name.substring(0, 2)} 
-                  className="w-11 h-11 border-2 border-white shadow-sm shrink-0" 
-                />
-                <div className="min-w-0">
-                  <p className="text-[11px] font-bold text-slate-700 truncate">{formattedName}</p>
-                  <span className={cn(
-                    "text-[9px] font-black tracking-tight uppercase",
-                    person.attended ? "text-emerald-500" : "text-rose-500"
-                  )}>
-                    {person.attended ? 'Presente' : 'Falta'}
-                  </span>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      )
-    },
-    {
-      id: 'summary',
-      title: 'Resumen Ejecutivo',
-      content: (
-        <div className="prose prose-slate max-w-none">
-          <p className="text-sm text-slate-600 leading-[1.8] font-medium text-justify">
-            {acta.acta?.summary}
-          </p>
-        </div>
-      )
-    },
-    {
-      id: 'agreements',
-      title: 'Acuerdos y Compromisos',
-      content: (
-        <ul className="space-y-4 ml-2">
-          {acta.acta?.agreements.map((ag: { id: string; task: string; dueDate: string; status: 'pending' | 'completed' }) => (
-            <li key={ag.id} className="flex items-baseline gap-3">
-              <span className="w-1.5 h-1.5 rounded-full bg-slate-300 shrink-0 mt-2" />
-              <div className="flex-1 flex justify-between items-baseline gap-4">
-                <p className="text-sm font-bold text-slate-700">{ag.task}</p>
-                <span className="text-[11px] font-black uppercase tracking-widest shrink-0">
-                  Vence {ag.dueDate}
-                </span>
-              </div>
-            </li>
-          ))}
-        </ul>
-      )
-    },
-    {
-      id: 'feedback',
-      title: 'Observaciones del Mentor',
-      className: 'pt-8 border-t border-slate-100',
-      content: (
-        <div className="p-8 bg-slate-50 rounded-[32px] border border-slate-100 relative overflow-hidden">
-          <div className="absolute top-0 right-0 w-32 h-32 bg-white/50 rounded-full -mr-16 -mt-16" />
-          <p className="text-sm text-slate-600 font-bold leading-relaxed italic relative z-10 text-center px-8 mb-8">
-            "{acta.acta?.mentorFeedback}"
-          </p>
-          <div className="flex flex-col items-center relative z-10">
-            {(() => {
-              const mentor = acta.acta?.attendance.find(p => p.role === 'Asesor');
-              return (
-                <>
-                  <Avatar 
-                    src={mentor?.avatar || "https://i.pravatar.cc/150?u=mentor"} 
-                    fallback="DR" 
-                    className="w-14 h-14 border-4 border-white shadow-md mb-3" 
-                  />
-                  <span className="text-xs font-black uppercase text-[var(--text-primary)] tracking-[0.2em] mb-1">
-                    {mentor?.name || 'Dr. José Ramírez'}
-                  </span>
-                  <span className="text-[10px] font-bold text-[var(--text-primary)] uppercase tracking-widest">
-                    {mentor?.role || 'Asesor Técnico CDI'}
-                  </span>
-                </>
-              );
-            })()}
-          </div>
-        </div>
-      )
-    }
-  ];
-
-  const metadata = [
-    { label: 'Fecha de Sesión', value: new Date(acta.date).toLocaleDateString('es-ES', { day: '2-digit', month: 'long', year: 'numeric' }) },
-    { label: 'Hora / Duración', value: `${acta.time} (60 min)` },
-    { label: 'Modalidad', value: acta.type === 'virtual' ? 'VIRTUAL' : 'PRESENCIAL' },
-    { label: 'ID de Acta', value: `#CDI-${acta.id.substring(0, 6).toUpperCase()}` }
-  ];
+    { id: 'minutes', title: 'Acta', text: acta.minutesText },
+    { id: 'attendees', title: 'Notas de asistencia', text: acta.attendeeNotes },
+    { id: 'agreements', title: 'Acuerdos', text: acta.agreements },
+    { id: 'commitments', title: 'Compromisos', text: acta.commitments },
+    { id: 'follow-up', title: 'Fecha de seguimiento', text: acta.followUpDate },
+  ].filter(({ text }) => text).map(({ id, title, text }) => ({
+    id, title, content: <p className="whitespace-pre-wrap break-words">{text}</p>,
+  }));
 
   return (
-    <DocumentSheet
-      title={acta.title}
-      subtitle="Documento Oficial de Seguimiento"
-      badge={
-        <Badge variant="success" className="py-2.5 px-6 rounded-2xl font-black flex items-center gap-2 shadow-xl shadow-emerald-100 bg-emerald-500 text-white border-none text-[11px] uppercase tracking-wider">
-          <CheckCircle2 size={16} />
-          VALIDADA
-        </Badge>
-      }
-      metadata={metadata}
-      sections={sections}
-      footer={
-        <div className="flex flex-col md:flex-row justify-between items-center gap-6">
-          <p className="text-[10px] font-bold text-slate-400 max-w-xs italic text-center md:text-left leading-relaxed">
-            Este documento es una evidencia formal de seguimiento y forma parte del expediente académico del proyecto ante el CDI.
-          </p>
-          <div className="flex gap-4">
-            <Button variant="ghost" className="bg-white border border-slate-200 text-slate-500 hover:text-slate-700 h-11 px-8 rounded-xl font-black text-[11px]">
-              DESCARGAR PDF
-            </Button>
-            <Button className="bg-[var(--text-primary)] hover:bg-[var(--btn-primary-hover)] text-white h-11 px-10 rounded-xl font-black text-[11px] shadow-xl">
-              VER ENTREGABLE
-            </Button>
-          </div>
-        </div>
-      }
+    <DocumentSheet title={acta.agenda} subtitle="Acta de asesoría" sections={sections}
+      metadata={[
+        { label: 'Fecha', value: date.format(new Date(acta.startsAt)) },
+        { label: 'Hora y duración', value: `${hour.format(new Date(acta.startsAt))} · ${acta.durationMinutes} min` },
+        { label: 'Modalidad', value: modalities[acta.modality] ?? acta.modality },
+      ]}
+      footer={acta.minutesDocumentId && (
+        href && attachment ? (
+          <Modal>
+            <ModalTrigger asChild>
+              <Button type="button" variant="navy"
+                className="mentor-raised-action mentor-raised-action--navy normal-case tracking-normal">Abrir archivo del acta</Button>
+            </ModalTrigger>
+            <ModalContent>
+              <ModalTitle className="pr-10">Archivo del acta</ModalTitle>
+              <ModalDescription className="sr-only">Vista previa y descarga del documento adjunto.</ModalDescription>
+              <div className="mt-3 min-h-0 overflow-y-auto">
+                <AdminProjectDocumentViewer document={attachment} />
+              </div>
+            </ModalContent>
+          </Modal>
+        )
+          : <p role="status">{documents.isLoading ? 'Cargando archivo…' : 'El archivo del acta no está disponible.'}</p>
+      )}
     />
   );
 }
 
-/** Empty State Helper */
-function EmptyState({ icon: Icon, title, description }: { icon: any; title: string; description: string }) {
+function EmptyState({ icon: Icon, title, description }: { icon: typeof Calendar; title: string; description: string }) {
   return (
-    <div className="flex flex-col items-center justify-center py-20 px-6 text-center bg-white rounded-[40px] border border-dashed border-slate-200">
-       <div className="w-20 h-20 rounded-[32px] bg-slate-50 flex items-center justify-center text-slate-300 mb-6 border border-slate-100">
-          <Icon size={40} strokeWidth={1.5} />
-       </div>
-       <h3 className="text-xl font-black text-[var(--text-primary)] tracking-tight mb-2">{title}</h3>
-       <p className="text-sm font-medium text-slate-400 max-w-xs leading-relaxed">
-         {description}
-       </p>
+    <div className="flex flex-col items-center gap-3 rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--surface-base)] px-6 py-12 text-center">
+      <Icon size={28} aria-hidden="true" className="text-[var(--text-muted)]" />
+      <h3 className="font-bold">{title}</h3>
+      <p className="text-sm text-[var(--text-muted)]">{description}</p>
     </div>
   );
 }

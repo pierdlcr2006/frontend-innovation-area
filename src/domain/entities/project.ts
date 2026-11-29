@@ -7,6 +7,7 @@ export type AdminProjectSummary = {
   innovationLineId?: string | null;
   status: string;
   visibility?: string | null;
+  tags?: string[];
   campusCode?: string | null;
   careerCode?: string | null;
   startDate?: string | null;
@@ -20,6 +21,7 @@ export type AdminProjectMember = {
   id: string;
   userId: string;
   fullName: string;
+  photoUrl?: string | null;
   email: string;
   role: string;
   active: boolean;
@@ -54,6 +56,7 @@ export type ProjectComment = {
 
 export type ProjectDocument = {
   id: string;
+  feedbackId?: string | null;
   projectId?: string;
   name?: string;
   fileName: string;

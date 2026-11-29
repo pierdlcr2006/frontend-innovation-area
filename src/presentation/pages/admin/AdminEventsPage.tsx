@@ -82,7 +82,7 @@ export function AdminEventsPage() {
         search={{
           ariaLabel: 'Buscar eventos',
           value: search,
-          placeholder: 'Buscar por tipo, nombre o descripción',
+          placeholder: 'Buscar eventos',
           onChange: setSearch,
         }}
         filters={[
@@ -99,6 +99,7 @@ export function AdminEventsPage() {
           },
         ]}
         actionLabel="Crear evento"
+        actionClassName="mentor-raised-action mentor-raised-action--navy"
         onAction={() => navigate('/admin/events/new')}
         actionDisabled={events.isMutating}
       />

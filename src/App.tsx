@@ -1,3 +1,4 @@
+import { AdminApplicantAccessPage } from '@presentation/pages/admin/AdminApplicantAccessPage';
 /* src/App.tsx */
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { LoginPage } from './presentation/pages/auth/LoginPage.tsx';
@@ -61,7 +62,10 @@ import { AsesorSessionsPage } from './presentation/pages/participant/AsesorSessi
 import { PropuestasPage } from './presentation/pages/participant/PropuestasPage.tsx';
 import { CronogramaPage } from './presentation/pages/participant/CronogramaPage.tsx';
 import { TrayectoriaPage } from './presentation/pages/participant/TrayectoriaPage.tsx';
+import { SettingsPage } from '@presentation/pages/profile/SettingsPage';
 import { UserProfilePage } from './presentation/pages/profile/UserProfilePage.tsx';
+import { NotificationProjectPage } from '@presentation/pages/notifications/NotificationProjectPage';
+import { NotificationSessionPage } from '@presentation/pages/notifications/NotificationSessionPage';
 import { NotificationsPage } from './presentation/pages/notifications/NotificationsPage.tsx';
 import { NotFoundPage } from './presentation/pages/NotFoundPage.tsx';
 
@@ -87,16 +91,17 @@ function App() {
           <Route element={<AuthGuard />}>
             <Route element={<AppShell />}>
               <Route path="/dashboard" element={<RoleDashboard />} />
-              <Route path="/admin/users" element={<RoleGuard allowedProfiles={['admin']}><AdminUsersPage /></RoleGuard>} />
-              <Route path="/admin/users/new" element={<RoleGuard allowedProfiles={['admin']}><AdminUserFormPage /></RoleGuard>} />
-              <Route path="/admin/users/:userId/edit" element={<RoleGuard allowedProfiles={['admin']}><AdminUserFormPage /></RoleGuard>} />
-              <Route path="/admin/users/import" element={<RoleGuard allowedProfiles={['admin']}><AdminUserImportPage /></RoleGuard>} />
-              <Route path="/admin/users/import/:batchId" element={<RoleGuard allowedProfiles={['admin']}><AdminUserImportPage /></RoleGuard>} />
-              <Route path="/admin/access" element={<RoleGuard allowedProfiles={['admin']}><AdminAccessPage /></RoleGuard>} />
-              <Route path="/admin/access/:roleCode" element={<RoleGuard allowedProfiles={['admin']}><AdminAccessPage /></RoleGuard>} />
-              <Route path="/admin/roles" element={<RoleGuard allowedProfiles={['admin']}><AdminRolesPage /></RoleGuard>} />
-              <Route path="/admin/roles/new" element={<RoleGuard allowedProfiles={['admin']}><AdminRoleFormPage /></RoleGuard>} />
-              <Route path="/admin/roles/:roleCode/edit" element={<RoleGuard allowedProfiles={['admin']}><AdminRoleFormPage /></RoleGuard>} />
+              <Route path="/admin/users" element={<RoleGuard platformAdminOnly allowedProfiles={['admin']}><AdminUsersPage /></RoleGuard>} />
+              <Route path="/admin/users/applicant-access" element={<RoleGuard platformAdminOnly allowedProfiles={['admin']}><AdminApplicantAccessPage /></RoleGuard>} />
+              <Route path="/admin/users/new" element={<RoleGuard platformAdminOnly allowedProfiles={['admin']}><AdminUserFormPage /></RoleGuard>} />
+              <Route path="/admin/users/:userId/edit" element={<RoleGuard platformAdminOnly allowedProfiles={['admin']}><AdminUserFormPage /></RoleGuard>} />
+              <Route path="/admin/users/import" element={<RoleGuard platformAdminOnly allowedProfiles={['admin']}><AdminUserImportPage /></RoleGuard>} />
+              <Route path="/admin/users/import/:batchId" element={<RoleGuard platformAdminOnly allowedProfiles={['admin']}><AdminUserImportPage /></RoleGuard>} />
+              <Route path="/admin/access" element={<RoleGuard platformAdminOnly allowedProfiles={['admin']}><AdminAccessPage /></RoleGuard>} />
+              <Route path="/admin/access/:roleCode" element={<RoleGuard platformAdminOnly allowedProfiles={['admin']}><AdminAccessPage /></RoleGuard>} />
+              <Route path="/admin/roles" element={<RoleGuard platformAdminOnly allowedProfiles={['admin']}><AdminRolesPage /></RoleGuard>} />
+              <Route path="/admin/roles/new" element={<RoleGuard platformAdminOnly allowedProfiles={['admin']}><AdminRoleFormPage /></RoleGuard>} />
+              <Route path="/admin/roles/:roleCode/edit" element={<RoleGuard platformAdminOnly allowedProfiles={['admin']}><AdminRoleFormPage /></RoleGuard>} />
               <Route path="/admin/projects" element={<RoleGuard allowedProfiles={['admin']}><AdminProjectsPage /></RoleGuard>} />
               <Route path="/admin/projects/roadmap" element={<RoleGuard allowedProfiles={['admin']}><AdminRoadmapPage /></RoleGuard>} />
               <Route path="/admin/projects/documents" element={<RoleGuard allowedProfiles={['admin']}><AdminProjectDocumentsPage /></RoleGuard>} />
@@ -117,6 +122,7 @@ function App() {
               <Route path="/admin/calls/new" element={<RoleGuard allowedProfiles={['admin']}><AdminCallFormPage /></RoleGuard>} />
               <Route path="/admin/calls/:callId/edit" element={<RoleGuard allowedProfiles={['admin']}><AdminCallFormPage /></RoleGuard>} />
               <Route path="/admin/challenges" element={<RoleGuard allowedProfiles={['admin']}><AdminChallengesPage /></RoleGuard>} />
+              <Route path="/admin/challenges/:editionId/:challengeId/edit" element={<RoleGuard allowedProfiles={['admin']}><AdminChallengeFormPage /></RoleGuard>} />
               <Route path="/admin/challenges/new" element={<RoleGuard allowedProfiles={['admin']}><AdminChallengeFormPage /></RoleGuard>} />
               <Route path="/admin/postulaciones" element={<RoleGuard allowedProfiles={['admin']}><AdminApplicationsPage /></RoleGuard>} />
               <Route path="/admin/reports" element={<RoleGuard allowedProfiles={['admin']}><AdminReportsPage /></RoleGuard>} />
@@ -135,9 +141,9 @@ function App() {
               <Route path="/projects" element={<RoleGuard allowedProfiles={['participant']}><ProjectsPage /></RoleGuard>} />
               <Route path="/projects/:id" element={<RoleGuard allowedProfiles={['participant']}><ProjectDetailPage /></RoleGuard>} />
               <Route path="/projects/:projectId/deliverables/:deliverableId" element={<RoleGuard allowedProfiles={['participant']}><DeliverableDetailPage /></RoleGuard>} />
-              <Route path="/convocatorias" element={<RoleGuard allowedProfiles={['participant']}><ConvocatoriasPage /></RoleGuard>} />
-              <Route path="/convocatorias/:id" element={<RoleGuard allowedProfiles={['participant']}><ConvocatoriaDetailPage /></RoleGuard>} />
-              <Route path="/postulaciones" element={<RoleGuard allowedProfiles={['participant']}><MyApplicationsPage /></RoleGuard>} />
+              <Route path="/convocatorias" element={<RoleGuard participantScopes={['student', 'applicant', 'guest']} allowedProfiles={['participant']}><ConvocatoriasPage /></RoleGuard>} />
+              <Route path="/convocatorias/:id" element={<RoleGuard participantScopes={['student', 'applicant', 'guest']} allowedProfiles={['participant']}><ConvocatoriaDetailPage /></RoleGuard>} />
+              <Route path="/postulaciones" element={<RoleGuard participantScopes={['student', 'applicant']} allowedProfiles={['participant']}><MyApplicationsPage /></RoleGuard>} />
               <Route path="/team/members" element={<RoleGuard allowedProfiles={['participant']}><TeamMembersPage /></RoleGuard>} />
               <Route path="/my-teams" element={<RoleGuard allowedProfiles={['participant', 'teacher']}><MyTeamsPage /></RoleGuard>} />
               <Route path="/team/chat" element={<RoleGuard allowedProfiles={['participant']}><TeamChatPage /></RoleGuard>} />
@@ -147,6 +153,9 @@ function App() {
               <Route path="/asesor/chat" element={<RoleGuard allowedProfiles={['participant']}><AsesorChatPage /></RoleGuard>} />
               <Route path="/asesor/sesiones" element={<RoleGuard allowedProfiles={['participant']}><AsesorSessionsPage /></RoleGuard>} />
               <Route path="/profile" element={<UserProfilePage />} />
+              <Route path="/settings" element={<RoleGuard allowedProfiles={['participant']} participantScopes={['student']}><SettingsPage /></RoleGuard>} />
+              <Route path="/notifications/project/:projectId" element={<NotificationProjectPage />} />
+              <Route path="/notifications/sessions/:sessionId" element={<NotificationSessionPage />} />
               <Route path="/notifications" element={<NotificationsPage />} />
             </Route>
           </Route>

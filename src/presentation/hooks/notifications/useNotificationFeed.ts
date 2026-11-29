@@ -9,6 +9,7 @@ import type { AppNotification } from '@domain';
  * alertas en vivo vía SSE mientras haya sesión. Reutiliza el store compartido.
  */
 export function useNotificationFeed() {
+  const userId = useAuthStore((state) => state.session?.user.id);
   const accessToken = useAuthStore((state) => state.session?.accessToken);
   const { latest, unreadCount, setSnapshot, pushLive, markReadLocal, removeLocal, markAllReadLocal } = useNotificationStore();
   const [isLoading, setIsLoading] = useState(false);
@@ -27,6 +28,11 @@ export function useNotificationFeed() {
   }, [setSnapshot]);
 
   useEffect(() => {
+    setSnapshot([], 0);
+    setLiveNotification(null);
+  }, [userId, setSnapshot]);
+
+  useEffect(() => {
     if (!accessToken) return undefined;
     const controller = new AbortController();
     void refresh(controller.signal);
@@ -35,7 +41,7 @@ export function useNotificationFeed() {
       setLiveNotification(notification);
     });
     return () => { controller.abort(); unsubscribe(); };
-  }, [accessToken, refresh, pushLive]);
+  }, [accessToken, userId, refresh, pushLive]);
 
   const markRead = useCallback(async (notificationId: string) => {
     markReadLocal(notificationId);

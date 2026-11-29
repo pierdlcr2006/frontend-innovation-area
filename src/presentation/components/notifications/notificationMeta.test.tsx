@@ -29,31 +29,31 @@ describe('notificationMeta', () => {
 
 describe('notificationTarget', () => {
   it('lleva al administrador a sus listados', () => {
-    expect(notificationTarget('APPLICATION', 'a1', 'admin')).toBe('/admin/postulaciones');
-    expect(notificationTarget('PROJECT', 'p1', 'admin')).toBe('/admin/projects');
+    expect(notificationTarget('APPLICATION', 'a1', 'admin')).toBe('/admin/postulaciones?applicationId=a1');
+    expect(notificationTarget('PROJECT', 'p1', 'admin')).toBe('/admin/projects?projectId=p1');
     expect(notificationTarget('TEAM', 't1', 'admin')).toBe('/admin/teams');
   });
 
   it('lleva al estudiante a sus pantallas', () => {
-    expect(notificationTarget('APPLICATION', 'a1', 'participant')).toBe('/postulaciones');
-    expect(notificationTarget('PROJECT', 'p1', 'participant')).toBe('/projects/p1');
-    expect(notificationTarget('PROJECT', null, 'participant')).toBe('/projects');
+    expect(notificationTarget('APPLICATION', 'a1', 'participant')).toBe('/postulaciones?applicationId=a1');
+    expect(notificationTarget('PROJECT', 'p1', 'participant')).toBe('/notifications/project/p1');
+    expect(notificationTarget('PROJECT', null, 'participant')).toBeNull();
     expect(notificationTarget('TEAM', 't1', 'participant')).toBe('/my-teams');
     expect(notificationTarget('TEAM_INVITATION', 'inv1', 'participant')).toBe('/my-teams');
-    expect(notificationTarget('MENTOR_SESSION', 's1', 'participant')).toBe('/asesor/sesiones');
+    expect(notificationTarget('MENTOR_SESSION', 's1', 'participant')).toBe('/notifications/sessions/s1');
   });
 
   it('lleva al docente a sus pantallas', () => {
-    expect(notificationTarget('APPLICATION', 'a1', 'teacher')).toBe('/teacher/referrals');
-    expect(notificationTarget('PROJECT', 'p1', 'teacher')).toBe('/teacher/projects');
+    expect(notificationTarget('APPLICATION', 'a1', 'teacher')).toBe('/teacher/referrals?applicationId=a1');
+    expect(notificationTarget('PROJECT', 'p1', 'teacher')).toBe('/teacher/projects/p1/follow-up');
     expect(notificationTarget('MENTOR_ASSIGNMENT', 'p1', 'teacher')).toBe('/teacher/assignments');
-    expect(notificationTarget('MENTOR_SESSION', 's1', 'teacher')).toBe('/teacher/sessions');
+    expect(notificationTarget('MENTOR_SESSION', 's1', 'teacher')).toBe('/teacher/sessions?sessionId=s1');
     expect(notificationTarget('TEAM_INVITATION', 'inv1', 'teacher')).toBe('/my-teams');
   });
 
   it('lleva los avisos de entregables a la pantalla de cada perfil (el id es del hito)', () => {
     expect(notificationTarget('DELIVERABLE', 'st1', 'teacher')).toBe('/teacher/deliverables');
-    expect(notificationTarget('DELIVERABLE', 'st1', 'participant')).toBe('/projects');
+    expect(notificationTarget('DELIVERABLE', 'st1', 'participant')).toBeNull();
     expect(notificationTarget('DELIVERABLE', 'st1', 'admin')).toBe('/admin/projects');
   });
 

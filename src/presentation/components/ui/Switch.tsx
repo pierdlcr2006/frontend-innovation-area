@@ -5,6 +5,7 @@ interface SwitchProps {
   onChange?: (checked: boolean) => void;
   disabled?: boolean;
   id?: string;
+  labelledBy?: string;
   className?: string;
   readOnly?: boolean;
 }
@@ -14,6 +15,7 @@ export function Switch({
   onChange,
   disabled = false,
   id,
+  labelledBy,
   className = '',
   readOnly = false,
 }: SwitchProps) {
@@ -62,6 +64,7 @@ export function Switch({
     <div
       role="switch"
       aria-checked={checked}
+      aria-labelledby={labelledBy}
       aria-disabled={disabled}
       tabIndex={disabled ? -1 : 0}
       id={id}

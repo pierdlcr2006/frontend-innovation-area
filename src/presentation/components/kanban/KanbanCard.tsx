@@ -1,7 +1,8 @@
 import { createPortal } from 'react-dom';
 import { Draggable } from '@hello-pangea/dnd';
 import type { KanbanCard as KanbanCardType } from '@domain/entities/kanban';
-import { MessageSquare, Paperclip, CheckSquare, Clock, AlignLeft } from 'lucide-react';
+import { MessageSquare, Paperclip, CheckSquare, Clock, AlignLeft, MoreHorizontal, Pencil } from 'lucide-react';
+import { Button } from '../ui/Button';
 import { Avatar } from '../ui/Avatar';
 import { cn } from '@shared/utils';
 import { MOCK_TEAM_MEMBERS, type TeamMember } from '@presentation/mocks/mockData';
@@ -9,6 +10,8 @@ import { MOCK_TEAM_MEMBERS, type TeamMember } from '@presentation/mocks/mockData
 interface KanbanCardProps {
   card: KanbanCardType;
   index: number;
+  onEdit: (card: KanbanCardType) => void;
+  filtered: boolean;
   onClick: (card: KanbanCardType) => void;
   /** 
    * List of members to resolve card members.
@@ -17,14 +20,14 @@ interface KanbanCardProps {
   membersList?: TeamMember[];
 }
 
-export function KanbanCard({ card, index, onClick, membersList }: KanbanCardProps) {
+export function KanbanCard({ card, index, onClick, onEdit, filtered, membersList }: KanbanCardProps) {
   // Calculate checklist progress if any
   const totalChecklistItems = card.checklists?.reduce((acc, cl) => acc + cl.items.length, 0) || 0;
   const completedChecklistItems = card.checklists?.reduce((acc, cl) => acc + cl.items.filter(i => i.isCompleted).length, 0) || 0;
   const isChecklistComplete = totalChecklistItems > 0 && completedChecklistItems === totalChecklistItems;
 
   return (
-    <Draggable draggableId={card.id} index={index}>
+    <Draggable draggableId={card.id} index={index} isDragDisabled={filtered}>
       {(provided, snapshot) => {
         const cardContent = (
           <div
@@ -36,7 +39,7 @@ export function KanbanCard({ card, index, onClick, membersList }: KanbanCardProp
               ...provided.draggableProps.style,
             }}
             className={cn(
-              "bg-[var(--surface-base)] rounded-[var(--radius-md)] p-4 shadow-[var(--shadow-card)] border border-[var(--border-subtle)] hover:shadow-[var(--shadow-elevated)] hover:-translate-y-0.5 transition-all select-none flex flex-col gap-3 group cursor-pointer",
+              "bg-[var(--surface-base)] rounded-[var(--radius-md)] p-2.5 shadow-[var(--shadow-xs)] border border-[var(--border-subtle)] hover:shadow-[var(--shadow-elevated)] hover:-translate-y-0.5 transition-all select-none flex flex-col gap-2 group cursor-pointer",
               snapshot.isDragging && "shadow-[var(--shadow-modal)] border-[var(--color-info)] z-[9999] opacity-95 transition-none !cursor-grabbing",
               card.isCompleted && "opacity-80"
             )}
@@ -47,14 +50,15 @@ export function KanbanCard({ card, index, onClick, membersList }: KanbanCardProp
                 {card.labels.map(label => (
                   <div
                     key={label.id}
-                    className="h-2 w-10 rounded-full"
-                    style={{ backgroundColor: label.color }}
+                    className="max-w-full truncate rounded-full px-2 py-0.5 text-[10px] font-semibold"
+                    style={{ backgroundColor: label.bgColor, color: label.color }}
                     title={label.name}
-                  />
+                  >{label.name}</div>
                 ))}
               </div>
             )}
 
+            <div className="flex items-start justify-between gap-1">
             {/* Title */}
             <h4 className={cn(
               "text-sm font-bold text-[var(--text-primary)] leading-tight tracking-tight",
@@ -62,6 +66,25 @@ export function KanbanCard({ card, index, onClick, membersList }: KanbanCardProp
             )}>
               {card.title}
             </h4>
+            <details className="relative shrink-0" onClick={(event) => {
+              event.stopPropagation();
+              if ((event.target as Element).closest('button')) event.currentTarget.open = false;
+            }} onKeyDown={(event) => {
+              if (event.key === 'Escape' && event.currentTarget.open) {
+                event.currentTarget.open = false;
+                event.currentTarget.querySelector('summary')?.focus();
+              }
+            }}>
+              <summary aria-label={`Opciones de ${card.title}`} className="grid size-7 cursor-pointer list-none place-items-center rounded-md hover:bg-[var(--surface-subtle)] [&::-webkit-details-marker]:hidden">
+                <MoreHorizontal size={17} aria-hidden="true" />
+              </summary>
+              <div className="absolute right-0 z-20 rounded-md border border-[var(--border-default)] bg-[var(--surface-base)] shadow-[var(--shadow-card)]">
+                <Button type="button" variant="ghost" size="sm" onClick={() => onEdit(card)} className="normal-case tracking-normal">
+                  <Pencil size={14} aria-hidden="true" /> Editar
+                </Button>
+              </div>
+            </details>
+            </div>
 
             {/* Metadata Row */}
             <div className="flex items-center flex-wrap gap-x-3 gap-y-2 mt-1">
@@ -114,7 +137,7 @@ export function KanbanCard({ card, index, onClick, membersList }: KanbanCardProp
             </div>
 
             {/* Bottom Row: Members (Right Aligned) */}
-            <div className="flex justify-end mt-1">
+            <div className="flex justify-end empty:hidden">
               {card.members && card.members.length > 0 && (
                 <div className="flex items-center -space-x-2">
                   {card.members.slice(0, 3).map((memberId) => {

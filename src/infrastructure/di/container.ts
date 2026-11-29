@@ -1,3 +1,11 @@
+import { ListCertificates, DownloadCertificate, DownloadCertificates } from '@application/use-cases/certificates/CertificateUseCases';
+import { HttpCertificateRepository } from '@infrastructure/repositories/HttpCertificateRepository';
+import { HttpProgressBoardsRepository } from '@infrastructure/repositories/HttpProgressBoardsRepository';
+import { LoadProgressBoards, SaveProgressBoards, ReadProgressActivity, DownloadProgressAttachment } from '@application/use-cases/progress/ProgressBoardUseCases';
+import {
+  ApproveApplicantAccess, GetMyApplicantAccess, ListPendingApplicantAccess, RejectApplicantAccess, RequestApplicantAccess,
+} from '@application/use-cases/applicant-access/ApplicantAccessUseCases';
+import { HttpApplicantAccessRepository } from '@infrastructure/repositories/HttpApplicantAccessRepository';
 /**
  * Composition root (raíz de composición).
  *
@@ -84,6 +92,7 @@ import {
 import {
   SearchProjects,
   GetProject,
+  GetProjectCover,
   ChangeProjectStatus,
   CreateProject,
   UpdateProject,
@@ -92,6 +101,7 @@ import {
   AddProjectStage,
   CompleteProjectStage,
   ListProjectDocuments,
+  DownloadProjectDocument,
   UploadProjectDocument,
   DeleteProjectDocument,
   EvaluateProject,
@@ -102,6 +112,7 @@ import {
   ListProjectKpis,
   RecordProjectKpi,
   AssignProjectMentor,
+  SearchMentorCandidates,
   AddProjectMember,
   RemoveProjectMember,
 } from '@application/use-cases/projects/ProjectUseCases';
@@ -121,6 +132,8 @@ import {
   SearchEventCalls,
   ListEventChallenges,
   CreateEventChallenge,
+  GetEventCover,
+  UpdateEventChallenge,
   ChangeChallengeStatus,
   SearchEventChallenges,
 } from '@application/use-cases/events/EventUseCases';
@@ -136,6 +149,8 @@ import {
   SearchApplications,
   GetApplication,
   ReviewApplication,
+  ConvertApplicationToProject,
+  GetConvertedApplicationProject,
   ListMyApplications,
   CreateApplication,
   WithdrawApplication,
@@ -149,6 +164,7 @@ import {
   GetMyApplicationHistory,
   GetMyApplicationById,
   GetApplicationRequirements,
+  ListOpenApplicationChallenges,
 } from '@application/use-cases/applications/ApplicationUseCases';
 import {
   DownloadUserImportTemplate,
@@ -178,10 +194,10 @@ import { ListProjectMessages, SendProjectMessage, DownloadMessageAttachment } fr
 import { ListProjectDeliverables, DownloadDeliverableDocument, ReviewDeliverableDocument, GetProjectRubric, EvaluateDeliverable, SubmitDeliverable, ListMyEvaluations } from '@application/use-cases/deliverables/DeliverableUseCases';
 import {
   ListMentorAssignments, ListMentorAssignmentsPage, GetMentorAssignmentProject, ListMentorAlerts, RespondMentorAssignment, ListMentorProjects, ListMentorProjectsPage, GetMentorDashboard, GetMentorDashboardCover, ScheduleMentorSession,
-  ListProjectSessions, ListMentorSessions, ListMentorSessionsPage, DownloadMentorMinutes, UpdateMentorSession, UploadMentorSessionMinutes,
+  GetMentorSession, ListProjectSessions, ListMentorSessions, ListMentorSessionsPage, DownloadMentorMinutes, UpdateMentorSession, UploadMentorSessionMinutes,
 } from '@application/use-cases/mentors/MentorUseCases';
 import { GetPublicUserProfile } from '@application/use-cases/users/UserUseCases';
-import { ResubmitApplication, CreateApplicationTeam, ListMyReferrals, GetMyReferral, SubmitTeacherReferral } from '@application/use-cases/applications/ApplicationUseCases';
+import { ResubmitApplication, CreateApplicationTeam, ListMyReferrals, GetMyReferral, SubmitTeacherReferral, DownloadReferralDocument, ReviewReferralDocument } from '@application/use-cases/applications/ApplicationUseCases';
 
 // ── Repositorios concretos (infraestructura) ──
 const authRepository = new HttpAuthRepository();
@@ -197,12 +213,24 @@ const applicationRepository = new HttpApplicationRepository();
 const userImportRepository = new HttpUserImportRepository();
 const notificationRepository = new HttpNotificationRepository();
 const mentorRepository = new HttpMentorRepository();
+const certificateRepository = new HttpCertificateRepository();
 const deliverableRepository = new HttpDeliverableRepository();
 const projectMessageRepository = new HttpProjectMessageRepository();
 const reportRepository = new HttpReportRepository();
 
 // ── Casos de uso (aplicación), agrupados por dominio ──
+const applicantAccessRepository = new HttpApplicantAccessRepository();
+
+const progressBoardsRepository = new HttpProgressBoardsRepository();
+
 export const container = {
+  applicantAccess: {
+    getMine: new GetMyApplicantAccess(applicantAccessRepository),
+    request: new RequestApplicantAccess(applicantAccessRepository),
+    listPending: new ListPendingApplicantAccess(applicantAccessRepository),
+    approve: new ApproveApplicantAccess(applicantAccessRepository),
+    reject: new RejectApplicantAccess(applicantAccessRepository),
+  },
   auth: {
     authenticate: new AuthenticateUser(authRepository),
     refresh: new RefreshSession(authRepository),
@@ -278,6 +306,12 @@ export const container = {
     cancelInvitation: new CancelTeamInvitation(teamRepository),
     getActivity: new GetTeamActivity(teamRepository),
   },
+  progressBoards: {
+    load: new LoadProgressBoards(progressBoardsRepository),
+    save: new SaveProgressBoards(progressBoardsRepository),
+    activity: new ReadProgressActivity(progressBoardsRepository),
+    download: new DownloadProgressAttachment(progressBoardsRepository),
+  },
   projects: {
     mentoring: new GetProjectMentoring(projectRepository),
     addMentorFeedback: new AddMentorFeedback(projectRepository),
@@ -286,6 +320,7 @@ export const container = {
     addStageFeedback: new AddStageFeedback(projectRepository),
     search: new SearchProjects(projectRepository),
     getById: new GetProject(projectRepository),
+    getCover: new GetProjectCover(projectRepository),
     changeStatus: new ChangeProjectStatus(projectRepository),
     create: new CreateProject(projectRepository),
     update: new UpdateProject(projectRepository),
@@ -294,6 +329,7 @@ export const container = {
     addStage: new AddProjectStage(projectRepository),
     completeStage: new CompleteProjectStage(projectRepository),
     listDocuments: new ListProjectDocuments(projectRepository),
+    downloadDocument: new DownloadProjectDocument(projectRepository),
     uploadDocument: new UploadProjectDocument(projectRepository),
     deleteDocument: new DeleteProjectDocument(projectRepository),
     evaluate: new EvaluateProject(projectRepository),
@@ -303,11 +339,13 @@ export const container = {
     listTimeline: new ListProjectTimeline(projectRepository),
     listKpis: new ListProjectKpis(projectRepository),
     recordKpi: new RecordProjectKpi(projectRepository),
+    searchMentorCandidates: new SearchMentorCandidates(projectRepository),
     assignMentor: new AssignProjectMentor(projectRepository),
     addMember: new AddProjectMember(projectRepository),
     removeMember: new RemoveProjectMember(projectRepository),
   },
   events: {
+    getCover: new GetEventCover(eventRepository),
     list: new ListEvents(eventRepository),
     create: new CreateEvent(eventRepository),
     update: new UpdateEvent(eventRepository),
@@ -322,6 +360,7 @@ export const container = {
     changeCallStatus: new ChangeCallStatus(eventRepository),
     searchCalls: new SearchEventCalls(eventRepository),
     listChallenges: new ListEventChallenges(eventRepository),
+    updateChallenge: new UpdateEventChallenge(eventRepository),
     createChallenge: new CreateEventChallenge(eventRepository),
     changeChallengeStatus: new ChangeChallengeStatus(eventRepository),
     searchChallenges: new SearchEventChallenges(eventRepository),
@@ -338,6 +377,8 @@ export const container = {
     search: new SearchApplications(applicationRepository),
     getById: new GetApplication(applicationRepository),
     review: new ReviewApplication(applicationRepository),
+    convertToProject: new ConvertApplicationToProject(applicationRepository),
+    getConvertedProject: new GetConvertedApplicationProject(applicationRepository),
     listMine: new ListMyApplications(applicationRepository),
     create: new CreateApplication(applicationRepository),
     withdraw: new WithdrawApplication(applicationRepository),
@@ -350,11 +391,14 @@ export const container = {
     getMyEdition: new GetMyEditionApplication(applicationRepository),
     getMyHistory: new GetMyApplicationHistory(applicationRepository),
     getMyById: new GetMyApplicationById(applicationRepository),
+    listOpenChallenges: new ListOpenApplicationChallenges(applicationRepository),
     getRequirements: new GetApplicationRequirements(applicationRepository),
     resubmit: new ResubmitApplication(applicationRepository),
     createTeam: new CreateApplicationTeam(applicationRepository),
     listReferrals: new ListMyReferrals(applicationRepository),
     getReferral: new GetMyReferral(applicationRepository),
+    downloadReferralDocument: new DownloadReferralDocument(applicationRepository),
+    reviewReferralDocument: new ReviewReferralDocument(applicationRepository),
     submitTeacherReferral: new SubmitTeacherReferral(applicationRepository),
   },
   mentors: {
@@ -368,6 +412,7 @@ export const container = {
     dashboard: new GetMentorDashboard(mentorRepository),
     dashboardCover: new GetMentorDashboardCover(mentorRepository),
     scheduleSession: new ScheduleMentorSession(mentorRepository),
+    getSession: new GetMentorSession(mentorRepository),
     listProjectSessions: new ListProjectSessions(mentorRepository),
     listMySessionsPage: new ListMentorSessionsPage(mentorRepository),
     downloadMinutes: new DownloadMentorMinutes(mentorRepository),
@@ -379,6 +424,11 @@ export const container = {
     list: new ListProjectMessages(projectMessageRepository),
     send: new SendProjectMessage(projectMessageRepository),
     downloadAttachment: new DownloadMessageAttachment(projectMessageRepository),
+  },
+  certificates: {
+    list: new ListCertificates(certificateRepository),
+    download: new DownloadCertificate(certificateRepository),
+    downloadAll: new DownloadCertificates(certificateRepository),
   },
   deliverables: {
     list: new ListProjectDeliverables(deliverableRepository),

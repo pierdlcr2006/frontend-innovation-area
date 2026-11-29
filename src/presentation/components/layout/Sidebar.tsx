@@ -22,7 +22,7 @@ import { BarChart3, CalendarClock, UserCheck, FileText,
   MessagesSquare,
 } from 'lucide-react';
 import { cn } from '@shared/utils';
-import { getUserProfile } from '@shared/roles';
+import { getParticipantScope, getUserProfile, isPlatformAdmin } from '@shared/roles';
 
 /*
  * Sidebar — CDI Platform
@@ -52,6 +52,7 @@ export function Sidebar({ className, forceOpen = false, onItemClick, ...props }:
   const roles = session?.user.roles ?? [];
   const profile = getUserProfile(roles);
   const isAdminProfile = profile === 'admin';
+  const participantScope = getParticipantScope(roles);
 
   const [isHovered, setIsHovered] = useState(false);
 
@@ -168,14 +169,26 @@ export function Sidebar({ className, forceOpen = false, onItemClick, ...props }:
               isExpanded={isExpanded}
               onClick={onItemClick}
             />
-            <NavItem
-              to="/admin/users"
-              icon={<UserCog size={20} />}
-              label="Gestión de usuarios"
-              active={location.pathname.startsWith('/admin/users')}
-              isExpanded={isExpanded}
-              onClick={onItemClick}
-            />
+            {isPlatformAdmin(roles) && (
+              <NavItem
+                to="/admin/users"
+                icon={<UserCog size={20} />}
+                label="Gestión de usuarios"
+                active={location.pathname.startsWith('/admin/users') && location.pathname !== '/admin/users/applicant-access'}
+                isExpanded={isExpanded}
+                onClick={onItemClick}
+              />
+            )}
+            {isPlatformAdmin(roles) && (
+              <NavItem
+                to="/admin/users/applicant-access"
+                icon={<UserCheck size={20} />}
+                label="Solicitudes de postulante"
+                active={location.pathname === '/admin/users/applicant-access'}
+                isExpanded={isExpanded}
+                onClick={onItemClick}
+              />
+            )}
             <div className="flex flex-col">
               <button
                 type="button"
@@ -220,7 +233,7 @@ export function Sidebar({ className, forceOpen = false, onItemClick, ...props }:
 
               <div style={{ maxHeight: (isExpanded && isAdminProjectsOpen) ? 240 : 0, overflow: 'hidden', transition: 'max-height 300ms ease' }}>
                 <div className="ml-5.5 relative space-y-0.5 border-l border-[var(--border-default)] pb-2 pl-4 pt-1">
-                  <TeamSubItem to="/admin/projects" label="Creación de proyecto" active={location.pathname === '/admin/projects'} onClick={onItemClick} />
+                  <TeamSubItem to="/admin/projects" label="Proyectos" active={location.pathname === '/admin/projects'} onClick={onItemClick} />
                   <TeamSubItem to="/admin/projects/roadmap" label="Hojas de ruta" active={location.pathname === '/admin/projects/roadmap'} onClick={onItemClick} />
                   <TeamSubItem to="/admin/projects/documents" label="Documentos" active={location.pathname === '/admin/projects/documents'} onClick={onItemClick} />
                   <TeamSubItem to="/admin/projects/assignments" label="Asignación de proyectos" active={location.pathname === '/admin/projects/assignments'} onClick={onItemClick} />
@@ -356,22 +369,55 @@ export function Sidebar({ className, forceOpen = false, onItemClick, ...props }:
               isExpanded={isExpanded}
               onClick={onItemClick}
             />
+            {isPlatformAdmin(roles) && (
+              <NavItem
+                to="/admin/access"
+                icon={<KeyRound size={20} />}
+                label="Matriz de permisos"
+                active={location.pathname.startsWith('/admin/access')}
+                isExpanded={isExpanded}
+                onClick={onItemClick}
+              />
+            )}
+            {isPlatformAdmin(roles) && (
+              <NavItem
+                to="/admin/roles"
+                icon={<ShieldCheck size={20} />}
+                label="Roles"
+                active={location.pathname.startsWith('/admin/roles')}
+                isExpanded={isExpanded}
+                onClick={onItemClick}
+              />
+            )}
+          </>
+        ) : participantScope !== 'student' ? (
+          <>
             <NavItem
-              to="/admin/access"
-              icon={<KeyRound size={20} />}
-              label="Matriz de permisos"
-              active={location.pathname.startsWith('/admin/access')}
+              to="/dashboard"
+              icon={<Home size={20} />}
+              label="Inicio"
+              active={location.pathname === '/dashboard' || location.pathname === '/'}
               isExpanded={isExpanded}
               onClick={onItemClick}
             />
             <NavItem
-              to="/admin/roles"
-              icon={<ShieldCheck size={20} />}
-              label="Roles"
-              active={location.pathname.startsWith('/admin/roles')}
+              to="/convocatorias"
+              icon={<Megaphone size={20} />}
+              label="Convocatorias"
+              active={location.pathname.startsWith('/convocatorias')}
               isExpanded={isExpanded}
               onClick={onItemClick}
             />
+            {participantScope === 'applicant' && (
+              <NavItem
+                to="/postulaciones"
+                icon={<ClipboardList size={20} />}
+                label="Mis postulaciones"
+                active={location.pathname.startsWith('/postulaciones')}
+                isExpanded={isExpanded}
+                onClick={onItemClick}
+              />
+            )}
           </>
         ) : (
           <>

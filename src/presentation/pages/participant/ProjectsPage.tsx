@@ -1,260 +1,111 @@
-import { useMemo, useRef } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { 
-  LayoutGrid, 
-  List, 
-  Calendar, 
-  ClipboardCheck, 
-  MessageCircle, 
-  ChevronRight, 
-  FileText
-} from 'lucide-react';
-import { PageWrapper } from '../../components/layout/PageWrapper.tsx';
-import { Card } from '../../components/ui/Card.tsx';
-import { MyProjectsSection } from '../../components/projects/MyProjectsSection.tsx';
-import { Avatar } from '../../components/ui/Avatar.tsx';
-import { Button } from '../../components/ui/Button.tsx';
-import { ProgressBar } from '../../components/ui/ProgressBar.tsx';
-import { cn } from '@shared/utils';
-import { gsap } from '@infrastructure/config/gsapConfig';
-import { useGSAP } from '@gsap/react';
+import { ArrowRight, LayoutGrid, List, Search } from 'lucide-react';
+import { useMediaQuery } from 'react-responsive';
+import { isMobile } from 'react-device-detect';
+import { AdminDataTableFooter } from '@presentation/components/admin/AdminTable';
+import { PageWrapper } from '@presentation/components/layout/PageWrapper';
+import { Button } from '@presentation/components/ui/Button';
+import { Card } from '@presentation/components/ui/Card';
+import { Input } from '@presentation/components/ui/Input';
+import { Loading } from '@presentation/components/ui/Spinner';
+import { FeedbackAlert } from '@presentation/components/ui/FeedbackAlert';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@presentation/components/ui/Select';
+import { ProjectCover } from '@presentation/components/admin/ProjectCover';
+import { PROJECT_STATUS_OPTIONS, ProjectStatusBadge } from '@presentation/components/admin/AdminStatusBadge';
+import { useStudentProjects } from '@presentation/hooks/participant/useStudentWorkspace';
 import { useProjectsStore } from '@infrastructure/store/useProjectsStore';
-import { MOCK_PROJECTS_DETAIL, type ProjectData } from '@presentation/mocks/mockData';
-import type { ParticipantProjectCard } from '@domain';
+import { cn } from '@shared/utils';
 
-type ProjectDeliverableItem = {
-  id: string;
-  title: string;
-  project: string;
-  date: string;
-  daysLeft: string;
-  type: 'doc' | 'upload';
-  status: 'pending' | 'upcoming';
-};
+const modes = [
+  { id: 'grid', label: 'Cuadrícula', Icon: LayoutGrid },
+  { id: 'list', label: 'Lista', Icon: List },
+] as const;
 
 export function ProjectsPage() {
-  const { viewMode, setViewMode } = useProjectsStore();
-  const projectCards = useMemo(() => Object.values(MOCK_PROJECTS_DETAIL).map(toMockProjectCard), []);
-  const containerRef = useRef<HTMLDivElement>(null);
+  const [page, setPage] = useState(0);
+  const [search, setSearch] = useState('');
+  const [status, setStatus] = useState('all');
+  const mode = useProjectsStore((state) => state.viewMode);
+  const setMode = useProjectsStore((state) => state.setViewMode);
+  const isCompact = useMediaQuery({ maxWidth: 639 }) || isMobile;
+  const projects = useStudentProjects(page, search, status === 'all' ? '' : status);
+  const list = mode === 'list';
+  const total = projects.data?.totalElements;
+  const hasFilters = Boolean(search.trim() || status !== 'all');
 
-  useGSAP(() => {
-    gsap.fromTo(containerRef.current, 
-      { opacity: 0, y: 10 },
-      { opacity: 1, y: 0, duration: 0.4, ease: 'power2.out' }
-    );
-  }, { dependencies: [viewMode] });
+  const clearFilters = () => {
+    setSearch('');
+    setStatus('all');
+    setPage(0);
+  };
 
   return (
-    <PageWrapper
-      breadcrumbs={[{ label: 'Mis Proyectos', active: true }]}
-      action={
-        <div className="flex items-center bg-[var(--surface-base)] rounded-[var(--radius-md)] border border-[var(--border-subtle)] p-1 shadow-[var(--shadow-xs)]">
-          <ViewButton active={viewMode === 'grid'} onClick={() => setViewMode('grid')} icon={<LayoutGrid size={18} />} />
-          <ViewButton active={viewMode === 'list'} onClick={() => setViewMode('list')} icon={<List size={18} />} />
-          <ViewButton active={viewMode === 'deliverables'} onClick={() => setViewMode('deliverables')} icon={<Calendar size={18} />} />
+    <PageWrapper breadcrumbs={[{ label: 'Mis proyectos', active: true }]} className="space-y-5 pb-12">
+      <h1 className="text-3xl font-extrabold tracking-tight text-[var(--text-primary)] sm:text-4xl">Mis proyectos</h1>
+      <div className="flex flex-wrap items-center gap-3">
+        <div className="min-w-0 flex-[1_1_16rem] sm:max-w-sm">
+          <Input type="search" aria-label="Buscar proyecto" placeholder="Buscar proyecto"
+            icon={<Search size={18} aria-hidden="true" />} value={search}
+            className="h-11 rounded-[var(--radius-md)] ring-1 ring-inset ring-[var(--border-default)]"
+            onChange={(event) => { setSearch(event.target.value); setPage(0); }} />
         </div>
-      }
-    >
-      <div className="flex flex-col md:flex-row gap-6 md:gap-8 pb-10">
-        
-        {/* Main Content Area */}
-        <div className="flex-1 min-w-0">
-          <MyProjectsSection />
-          <div ref={containerRef} className="min-h-[400px]">
-            {viewMode === 'grid' && (
-              projectCards.length > 0 ? <ProjectGrid projects={projectCards} /> : <ProjectsState message="No hay proyectos asignados." />
-            )}
-            {viewMode === 'list' && (
-              projectCards.length > 0 ? <ProjectList projects={projectCards} /> : <ProjectsState message="No hay proyectos asignados." />
-            )}
-            {viewMode === 'deliverables' && <ProjectDeliverables items={[]} />}
-          </div>
+        <Select value={status} onValueChange={(value) => { setStatus(value); setPage(0); }}>
+          <SelectTrigger aria-label="Filtrar por estado" className="h-11 min-w-0 flex-[1_1_10rem] rounded-[var(--radius-md)] sm:max-w-64">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">Todos los estados</SelectItem>
+            {PROJECT_STATUS_OPTIONS.map(({ value, label }) => <SelectItem key={value} value={value}>{label}</SelectItem>)}
+          </SelectContent>
+        </Select>
+        <div role="group" aria-label="Vista de proyectos" className="ml-auto inline-flex shrink-0 gap-2">
+          {modes.map(({ id, label, Icon }) => {
+            const selected = list ? id === 'list' : id === 'grid';
+            return <Button key={id} type="button" variant="ghost" size="sm" title={label}
+              aria-label={label} aria-pressed={selected} onClick={() => setMode(id)}
+              className={cn('mentor-raised-action h-10 w-10 rounded-full px-0 focus-visible:z-10', selected && 'bg-[var(--color-accent-400)]/25 text-[var(--text-primary)]')}>
+              <Icon size={20} aria-hidden="true" />
+            </Button>;
+          })}
         </div>
       </div>
+
+      {total !== undefined && <p role="status" className="text-sm font-medium text-[var(--text-secondary)]">
+        {total} {total === 1 ? 'proyecto' : 'proyectos'}
+      </p>}
+      {projects.loading && <Loading message="Cargando proyectos…" />}
+      {projects.failed && <FeedbackAlert type="error" message="No se pudieron cargar tus proyectos." />}
+      {total === 0 && <Card className="space-y-3 border border-[var(--border-default)]">
+        <h2 className="font-bold">{hasFilters ? 'No hay proyectos con esos filtros' : 'Aún no tienes proyectos vinculados'}</h2>
+        {hasFilters ? <Button type="button" variant="outlined" size="sm" className="mentor-raised-action" onClick={clearFilters}>Limpiar filtros</Button>
+          : <Link className="inline-block underline underline-offset-4" to="/postulaciones">Ver mis postulaciones</Link>}
+      </Card>}
+      <div className={cn('grid gap-4', list ? 'max-w-[58rem]' : 'max-w-[25rem] sm:max-w-[51rem] sm:grid-cols-2')}>
+        {projects.data?.content.map(project => (
+          <Card key={project.id} className={cn(
+            'flex min-w-0 flex-col overflow-hidden border border-[var(--border-default)] bg-[var(--surface-base)] p-0',
+            list && !isCompact && 'sm:grid sm:grid-cols-[minmax(0,11rem)_minmax(0,1fr)]',
+          )}>
+            <ProjectCover project={project} className={cn('rounded-none', list ? 'h-24 sm:h-full sm:min-h-28' : 'h-32 sm:h-40')} />
+            <div className="flex min-w-0 flex-1 flex-col items-start gap-2.5 p-4">
+              <div className="flex w-full flex-wrap items-start justify-between gap-x-3 gap-y-2">
+                <h2 className="min-w-0 flex-[1_1_10rem] break-words text-lg font-extrabold leading-tight text-[var(--text-primary)] sm:text-xl">{project.name}</h2>
+                <ProjectStatusBadge status={project.status} className="shrink-0" />
+              </div>
+              {project.executiveSummary && <p className="line-clamp-2 break-words text-sm text-[var(--text-secondary)]">{project.executiveSummary}</p>}
+              <Link to={`/projects/${project.id}`} aria-label={`Ver proyecto: ${project.name}`}
+                className="mentor-raised-action mentor-raised-action--navy mt-auto inline-flex min-h-10 items-center gap-2 rounded-full bg-[var(--color-brand-500)] px-4 py-2 text-sm font-bold text-[var(--text-inverse)] hover:bg-[var(--color-brand-600)]">
+                Ver proyecto <ArrowRight size={18} aria-hidden="true" />
+              </Link>
+            </div>
+          </Card>
+        ))}
+      </div>
+      {projects.data && projects.data.totalPages > 1 && <AdminDataTableFooter label="proyectos"
+        totalItems={projects.data.totalElements} page={projects.data.page} size={projects.data.size}
+        totalPages={projects.data.totalPages} first={projects.data.first} last={projects.data.last}
+        variant="card" onPageChange={setPage} />}
     </PageWrapper>
-  );
-}
-
-function toMockProjectCard(project: ProjectData): ParticipantProjectCard {
-  return {
-    id: project.id,
-    title: project.title,
-    code: project.subtitle,
-    image: project.image,
-    progress: project.progress,
-    status: project.progress >= 100 ? 'Completado' : 'En curso',
-    statusVariant: project.progress >= 100 ? 'success' : 'info',
-    deadline: project.milestones.find((milestone) => milestone.status === 'current')?.date ?? 'Cronograma activo',
-    tasksCount: project.deliverables.filter((deliverable) => deliverable.status === 'pending').length,
-    messagesCount: 2,
-    team: project.team.map((member) => ({
-      name: member.name,
-      avatar: member.avatar,
-    })),
-  };
-}
-
-function ViewButton({ active, onClick, icon }: { active: boolean, onClick: () => void, icon: React.ReactNode }) {
-  return (
-    <Button
-      type="button"
-      variant="ghost"
-      size="sm"
-      onClick={onClick}
-      className={cn(
-        "h-9 w-9 p-0 rounded-[var(--radius-sm)]",
-        active 
-          ? "bg-[var(--color-brand-100)] text-[var(--color-brand-700)] shadow-sm" 
-          : "text-[var(--text-muted)] hover:bg-[var(--surface-subtle)] hover:text-[var(--text-primary)]"
-      )}
-    >
-      {icon}
-    </Button>
-  );
-}
-
-function ProjectsState({ message }: { message: string }) {
-  return (
-    <Card className="min-h-[320px] flex items-center justify-center border-[var(--border-subtle)]">
-      <p className="text-sm font-bold text-[var(--text-muted)]">{message}</p>
-    </Card>
-  );
-}
-
-function statusToneClass(statusVariant: ParticipantProjectCard['statusVariant']): string {
-  if (statusVariant === 'success') return 'text-[var(--color-success)]';
-  if (statusVariant === 'warning') return 'text-[var(--color-warning)]';
-  if (statusVariant === 'info') return 'text-[var(--color-info)]';
-  return 'text-[var(--text-muted)]';
-}
-
-function ProjectGrid({ projects }: { projects: ParticipantProjectCard[] }) {
-  return (
-    <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
-      {projects.map((project) => (
-        <Link key={project.id} to={`/projects/${project.id}`}>
-          <Card className="p-0 overflow-hidden flex flex-col h-full group hover:shadow-2xl transition-all duration-500 border-[var(--border-subtle)]">
-            <div className="relative h-48 overflow-hidden">
-              <img src={project.image} alt={project.title} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
-            </div>
-            
-            <div className="p-6 flex flex-col flex-1">
-              <div className="mb-4">
-                <h3 className="text-lg font-bold text-[var(--text-primary)] mb-1 group-hover:text-[var(--color-brand-500)] transition-colors">{project.title}</h3>
-                <p className="text-[10px] font-medium text-[var(--text-muted)] uppercase tracking-wider">{project.code}</p>
-              </div>
-              
-              <div className="mt-auto pt-4 border-t border-[var(--border-subtle)] flex items-center justify-between">
-                <div className="flex items-center gap-4">
-                  <div className="flex items-center gap-1.5 text-[var(--text-muted)] hover:text-[var(--color-brand-500)] transition-colors">
-                    <ClipboardCheck size={18} />
-                    {project.tasksCount > 0 && <span className="text-[10px] font-bold bg-[var(--color-warning)] text-[var(--text-inverse)] w-4 h-4 flex items-center justify-center rounded-full ring-2 ring-[var(--surface-base)]">{project.tasksCount}</span>}
-                  </div>
-                  <div className="flex items-center gap-1.5 text-[var(--text-muted)] hover:text-[var(--color-brand-500)] transition-colors">
-                    <MessageCircle size={18} />
-                    {project.messagesCount > 0 && <span className="text-[10px] font-bold bg-[var(--color-info)] text-[var(--text-inverse)] w-4 h-4 flex items-center justify-center rounded-full ring-2 ring-[var(--surface-base)]">{project.messagesCount}</span>}
-                  </div>
-                </div>
-                
-                <div className="flex -space-x-2">
-                  {project.team.map((m, i) => (
-                    <Avatar key={i} src={m.avatar} fallback={m.name[0]} size="xs" className="ring-2 ring-[var(--surface-base)]" />
-                  ))}
-                </div>
-              </div>
-            </div>
-          </Card>
-        </Link>
-      ))}
-    </div>
-  );
-}
-
-function ProjectList({ projects }: { projects: ParticipantProjectCard[] }) {
-  return (
-    <div className="flex flex-col gap-4">
-      {projects.map((project) => (
-        <Link key={project.id} to={`/projects/${project.id}`}>
-          <Card className="p-4 flex flex-col sm:flex-row items-start sm:items-center gap-4 sm:gap-6 group hover:border-[var(--color-brand-500)]/30 transition-all">
-            <div className="w-full sm:w-24 h-32 sm:h-24 rounded-xl overflow-hidden shrink-0 shadow-md">
-              <img src={project.image} alt={project.title} className="w-full h-full object-cover" />
-            </div>
-            
-            <div className="flex-1 min-w-0">
-              <h3 className="font-bold text-[var(--text-primary)] text-lg mb-0.5">{project.title}</h3>
-              <p className="text-xs text-[var(--text-muted)]">{project.code}</p>
-            </div>
-            
-            <div className="flex flex-col items-end gap-1 shrink-0">
-              <span className={cn("text-sm font-bold", statusToneClass(project.statusVariant))}>
-                {project.status}
-              </span>
-              <span className="text-[10px] text-[var(--text-muted)] font-medium">{project.deadline}</span>
-            </div>
-            
-            <div className="w-full sm:w-32 flex flex-col gap-2">
-              <div className="flex justify-between items-center px-1">
-                <span className="text-[10px] font-bold text-[var(--text-muted)]">{project.progress}%</span>
-              </div>
-              <ProgressBar 
-                value={project.progress} 
-                height="xs" 
-                className={cn(
-                  "[&>div>div]:bg-current",
-                  statusToneClass(project.statusVariant)
-                )}
-              />
-            </div>
-            
-            <div className="flex -space-x-2 shrink-0">
-              {project.team.map((m, i) => (
-                <Avatar key={i} src={m.avatar} fallback={m.name[0]} size="xs" className="ring-2 ring-[var(--surface-base)]" />
-              ))}
-            </div>
-            
-            <ChevronRight size={20} className="text-slate-300 group-hover:text-[var(--color-brand-500)] group-hover:translate-x-1 transition-all" />
-          </Card>
-        </Link>
-      ))}
-    </div>
-  );
-}
-
-function ProjectDeliverables({ items }: { items: ProjectDeliverableItem[] }) {
-  const grouped = {
-    'ESTA SEMANA': items.filter(i => i.status === 'pending'),
-    'PRÓXIMAMENTE': items.filter(i => i.status === 'upcoming')
-  };
-
-  if (items.length === 0) {
-    return <ProjectsState message="No hay entregables pendientes." />;
-  }
-
-  return (
-    <div className="flex flex-col gap-8">
-      {Object.entries(grouped).map(([title, entries]) => (
-        <div key={title} className="flex flex-col gap-4">
-          <h2 className="text-[10px] font-bold tracking-[0.2em] text-[var(--text-muted)] uppercase px-2">{title}</h2>
-          {entries.map((item) => (
-            <Card key={item.id} className="p-4 border-l-4 border-l-amber-500 hover:shadow-lg transition-all group">
-              <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
-                <div className="p-3 bg-amber-50 text-amber-600 rounded-xl shrink-0">
-                  {item.type === 'doc' ? <FileText size={24} /> : <Calendar size={24} />}
-                </div>
-                <div className="flex-1">
-                  <h4 className="font-bold text-[var(--text-primary)] group-hover:text-amber-600 transition-colors">{item.title}</h4>
-                  <p className="text-xs text-[var(--text-muted)]">{item.project}</p>
-                </div>
-                <div className="text-right">
-                  <p className="text-sm font-bold text-amber-600">{item.date}</p>
-                  <p className="text-[10px] text-[var(--text-muted)] font-medium">{item.daysLeft}</p>
-                </div>
-              </div>
-            </Card>
-          ))}
-        </div>
-      ))}
-    </div>
   );
 }

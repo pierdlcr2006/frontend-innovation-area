@@ -1,3 +1,4 @@
+import type { ApplicationChallengeOption } from '@domain';
 import type { ApplicationTeamLink } from '@domain/entities/application';
 import type { ApplicationSummary, ApplicationDetail, ApplicationRequirements } from '@domain/entities/application';
 import type { MemberCandidate } from '@domain/entities/member-candidate';
@@ -6,6 +7,7 @@ import type { IApplicationRepository } from '@application/ports/IApplicationRepo
 import type {
   ApplicationSearchParams,
   ReviewApplicationInput,
+  CreateProjectPayload,
   CreateApplicationPayload,
   UploadApplicationDocumentInput,
   SubmitEditionApplicationInput,
@@ -28,6 +30,22 @@ export class GetApplication {
   constructor(repo: IApplicationRepository) { this.repo = repo; }
   execute(applicationId: string, signal?: AbortSignal): Promise<ApplicationDetail> {
     return this.repo.getApplicationById(applicationId, signal);
+  }
+}
+
+export class ConvertApplicationToProject {
+  private readonly repo: IApplicationRepository;
+  constructor(repo: IApplicationRepository) { this.repo = repo; }
+  execute(applicationId: string, input: CreateProjectPayload): Promise<string> {
+    return this.repo.convertToProject(applicationId, input);
+  }
+}
+
+export class GetConvertedApplicationProject {
+  private readonly repo: IApplicationRepository;
+  constructor(repo: IApplicationRepository) { this.repo = repo; }
+  execute(applicationId: string): Promise<string> {
+    return this.repo.getConvertedProjectId(applicationId);
   }
 }
 
@@ -180,5 +198,29 @@ export class SubmitTeacherReferral {
   constructor(repo: IApplicationRepository) { this.repo = repo; }
   execute(editionId: string, input: SubmitEditionApplicationInput): Promise<ApplicationDetail> {
     return this.repo.submitTeacherReferral(editionId, input);
+  }
+}
+
+export class DownloadReferralDocument {
+  private readonly repo: IApplicationRepository;
+  constructor(repo: IApplicationRepository) { this.repo = repo; }
+  execute(referralId: string, documentId: string, signal?: AbortSignal) {
+    return this.repo.downloadReferralDocument(referralId, documentId, signal);
+  }
+}
+
+export class ReviewReferralDocument {
+  private readonly repo: IApplicationRepository;
+  constructor(repo: IApplicationRepository) { this.repo = repo; }
+  execute(referralId: string, documentId: string, signal?: AbortSignal) {
+    return this.repo.reviewReferralDocument(referralId, documentId, signal);
+  }
+}
+
+export class ListOpenApplicationChallenges {
+  private readonly repo: IApplicationRepository;
+  constructor(repository: IApplicationRepository) { this.repo = repository; }
+  execute(editionId: string, signal?: AbortSignal): Promise<ApplicationChallengeOption[]> {
+    return this.repo.listOpenChallenges(editionId, signal);
   }
 }

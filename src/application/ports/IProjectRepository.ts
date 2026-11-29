@@ -1,3 +1,4 @@
+import type { MentorCandidate } from '@domain';
 import type { PageResponse } from '@shared/pagination';
 import type {
   AdminProjectDetail,
@@ -24,6 +25,7 @@ export type ProjectTeamCandidatesParams = { search?: string; campusCode?: string
 
 export interface IProjectRepository {
   searchProjects(params: AdminProjectSearchParams, signal?: AbortSignal): Promise<PageResponse<AdminProjectSummary>>;
+  getCover(projectId: string, signal?: AbortSignal): Promise<Blob>;
   getProjectById(projectId: string, signal?: AbortSignal): Promise<AdminProjectDetail>;
   changeProjectStatus(projectId: string, status: string, reason?: string): Promise<AdminProjectSummary>;
   createProject(payload: CreateProjectPayload): Promise<AdminProjectSummary>;
@@ -32,6 +34,7 @@ export interface IProjectRepository {
   listProjectStages(projectId: string, signal?: AbortSignal): Promise<AdminProjectStage[]>;
   addProjectStage(projectId: string, payload: AddProjectStagePayload): Promise<AdminProjectStage>;
   completeProjectStage(projectId: string, stageId: string): Promise<void>;
+  downloadProjectDocument(url: string, signal?: AbortSignal): Promise<Blob>;
   listProjectDocuments(projectId: string, signal?: AbortSignal): Promise<ProjectDocument[]>;
   uploadProjectDocumentFile(projectId: string, file: File, documentType: string): Promise<ProjectDocument>;
   deleteProjectDocument(projectId: string, documentId: string): Promise<void>;
@@ -42,6 +45,7 @@ export interface IProjectRepository {
   listProjectTimeline(projectId: string, signal?: AbortSignal): Promise<ProjectTimelineEvent[]>;
   listProjectKpis(projectId: string, signal?: AbortSignal): Promise<ProjectKpi[]>;
   recordProjectKpi(projectId: string, payload: RecordProjectKpiPayload): Promise<ProjectKpi>;
+  searchMentorCandidates(projectId: string, search: string, signal?: AbortSignal): Promise<MentorCandidate[]>;
   assignProjectMentor(projectId: string, mentorUserId: string): Promise<MentorAssignment>;
   addProjectMember(projectId: string, payload: AddMemberPayload): Promise<AdminProjectMember>;
   removeProjectMember(projectId: string, userId: string): Promise<void>;

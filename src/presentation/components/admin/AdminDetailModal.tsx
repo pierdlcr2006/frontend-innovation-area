@@ -100,6 +100,7 @@ interface AdminDetailModalProps {
   error?: string | null;
   summary: any;
   detail: any;
+  actions?: ReactNode;
 }
 
 export function AdminDetailModal({
@@ -110,6 +111,7 @@ export function AdminDetailModal({
   error,
   summary,
   detail,
+  actions,
 }: AdminDetailModalProps) {
   const contentRef = useRef<HTMLDivElement>(null);
   const activeDetail = detail ?? summary;
@@ -157,6 +159,7 @@ export function AdminDetailModal({
           <ModalTitle className="text-lg font-black text-[var(--text-primary)]">
             Detalle
           </ModalTitle>
+          <ModalDescription className="sr-only">Información del registro seleccionado.</ModalDescription>
         </ModalHeader>
       );
     }
@@ -473,6 +476,7 @@ export function AdminDetailModal({
           </div>
 
           <div data-modal-step className="flex flex-col-reverse gap-[var(--space-3)] border-t border-[var(--border-default)] bg-[var(--surface-base)] px-[var(--space-6)] py-[var(--space-4)] sm:flex-row sm:items-center sm:justify-end">
+            {actions}
             <Button
               type="button"
               variant="outlined"

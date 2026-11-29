@@ -173,6 +173,78 @@ html, body {
     }
   }
 
+  .cdi-modal-content[data-placement="right"] {
+    opacity: 1;
+    transform: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .cdi-modal-content[data-placement="right"][data-state="open"] {
+      animation-name: cdi-panel-enter;
+    }
+
+    .cdi-modal-content[data-placement="right"][data-state="closed"] {
+      animation-name: cdi-panel-exit;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cdi-modal-content[data-placement="right"][data-state] {
+      animation: none;
+      transform: none;
+    }
+  }
+
+  .cdi-modal-content[data-placement="right"] [role="tab"][aria-selected="true"] {
+    border-bottom-color: var(--color-brand-500);
+  }
+
+  .cdi-modal-content[data-placement="right"] > [data-modal-close] {
+    background: var(--color-brand-900);
+    color: var(--text-inverse);
+    opacity: 1;
+  }
+
+  .kanban-task-label {
+    --label-rim: color-mix(in srgb, var(--label-fill) 78%, var(--text-primary));
+    border: 1px solid var(--label-rim);
+    color: color-mix(in srgb, var(--label-ink) 42%, var(--text-primary));
+    background: linear-gradient(180deg, var(--label-fill), var(--label-rim));
+    box-shadow: inset 0 1px 0 var(--label-fill), 0 2px 0 var(--label-rim), var(--shadow-xs);
+  }
+
+  .kanban-task-label:has(input:checked) {
+    border-color: var(--color-brand-500);
+    box-shadow: inset 0 1px 3px var(--label-rim);
+  }
+
+  .kanban-task-editor.cdi-modal-content[data-placement="right"] > [data-modal-close] {
+    background: linear-gradient(180deg, var(--surface-base), var(--surface-subtle));
+    color: var(--text-secondary);
+    border: 1px solid var(--border-default);
+    box-shadow: 0 2px 0 var(--border-strong), var(--shadow-xs);
+  }
+
+  .kanban-task-editor.cdi-modal-content[data-placement="right"] > [data-modal-close]:hover {
+    color: var(--text-primary);
+    border-color: var(--border-strong);
+  }
+
+  .kanban-task-editor.cdi-modal-content[data-placement="right"] > [data-modal-close]:focus-visible {
+    outline: 2px solid var(--color-brand-500);
+    outline-offset: 2px;
+  }
+
+  @keyframes cdi-panel-enter {
+    from { transform: translateX(100%); }
+    to { transform: translateX(0); }
+  }
+
+  @keyframes cdi-panel-exit {
+    from { transform: translateX(0); }
+    to { transform: translateX(100%); }
+  }
+
   /* Custom Scrollbar Utilities */
   .custom-scrollbar-minimal {
     scrollbar-width: thin;

@@ -13,7 +13,7 @@ import { NotificationPreferencesCard } from '../../components/notifications/Noti
 import { notificationTarget } from '../../components/notifications/notificationMeta';
 import { useNotificationCenter, type NotificationTab } from '../../hooks/notifications/useNotificationCenter';
 import { useAuthStore } from '@infrastructure/store/useAuthStore';
-import { getUserProfile } from '@shared/roles';
+import { getParticipantScope, getUserProfile, isPlatformAdmin } from '@shared/roles';
 import type { AppNotification } from '@domain';
 
 type Feedback = { type: 'success' | 'error'; message: string } | null;
@@ -48,7 +48,8 @@ export function NotificationsPage() {
   };
 
   const open = (notification: AppNotification) => {
-    if (!notification.read) void center.markRead(notification.id);
+    if (notification.eventType === 'TEAM_INVITATION' && !isAdmin) return;
+    if (!notification.read && !notification.archived) void center.markRead(notification.id);
     const target = notificationTarget(notification.referenceType, notification.referenceId, profile);
     if (target) navigate(target);
   };
@@ -59,7 +60,7 @@ export function NotificationsPage() {
     const busy = center.busyId === notification.id;
     return (
       <>
-        {isInvitation && !notification.read && (
+        {isInvitation && !center.respondedIds.includes(notification.id) && (
           <>
             <Button size="sm" variant="navy" disabled={busy} onClick={() => void respond(notification, true)} className="min-h-9 gap-1.5 rounded-full px-[var(--space-4)] normal-case">
               <Check size={14} aria-hidden="true" /> {busy ? 'Procesando…' : 'Aceptar invitación'}
@@ -127,7 +128,7 @@ export function NotificationsPage() {
                 <NotificationItem
                   key={notification.id}
                   notification={notification}
-                  onOpen={() => open(notification)}
+                  onOpen={notification.eventType === 'TEAM_INVITATION' && !isAdmin ? undefined : () => open(notification)}
                   actions={renderActions(notification)}
                 />
               ))}
@@ -152,7 +153,13 @@ export function NotificationsPage() {
         </section>
 
         <aside className="lg:sticky lg:top-[var(--space-4)] lg:self-start">
-          <NotificationPreferencesCard preferences={center.preferences} onToggle={(type, enabled) => void center.togglePreference(type, enabled)} />
+          <NotificationPreferencesCard preferences={center.preferences.filter(({ eventType }) => {
+            if (eventType === 'APPLICANT_ACCESS_REQUESTED') return isPlatformAdmin(roles);
+            if (eventType === 'APPLICANT_ACCESS_DECIDED') return profile === 'participant' && getParticipantScope(roles) !== 'student';
+            if (eventType === 'APPLICATION_SUBMITTED') return profile === 'admin';
+            if (eventType === 'REFERRAL_STATUS') return profile === 'teacher';
+            return true;
+          })} onToggle={(type, enabled) => void center.togglePreference(type, enabled)} />
         </aside>
       </div>
     </PageWrapper>

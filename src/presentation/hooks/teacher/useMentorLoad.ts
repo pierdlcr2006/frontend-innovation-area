@@ -9,19 +9,20 @@ function errorText(error: unknown, fallback: string): string {
 }
 
 // Informe propio del docente: métricas del período y descarga PDF/XLSX.
-export function useMentorLoad(range: { from?: string; to?: string }) {
+export function useMentorLoad(range: { from?: string; to?: string }, enabled = true) {
   const { from, to } = range;
   const [state, setState] = useState<{ key: string; load: MentorLoad | null; error: string | null } | null>(null);
   const [exporting, setExporting] = useState<ReportExportFormat | null>(null);
   const key = `${from ?? ''}|${to ?? ''}`;
 
   useEffect(() => {
+    if (!enabled) return;
     const controller = new AbortController();
     container.reports.mentorLoad.execute({ from, to }, controller.signal)
       .then((load) => { if (!controller.signal.aborted) setState({ key, load, error: null }); })
       .catch((err) => { if (!controller.signal.aborted) setState({ key, load: null, error: errorText(err, 'No se pudo cargar tu informe.') }); });
     return () => controller.abort();
-  }, [from, to, key]);
+  }, [enabled, from, to, key]);
 
   const exportReport = useCallback(async (format: ReportExportFormat): Promise<string> => {
     setExporting(format);

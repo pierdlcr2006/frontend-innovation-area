@@ -1,9 +1,12 @@
-import { useEffect, useState } from 'react';
-import { Users, ClipboardList, FolderKanban } from 'lucide-react';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { AdminProjectMentorModal } from '@presentation/components/admin/AdminProjectMentorModal';
+import { useAuthStore } from '@infrastructure/store/useAuthStore';
+import { useEffect, useRef, useState } from 'react';
+import { FolderKanban, ArrowRight, Users, GraduationCap, Map, Files, History, ChevronRight } from 'lucide-react';
 import { PageWrapper } from '../../components/layout/PageWrapper';
 import { AdminToolbar } from '../../components/admin/AdminToolbar';
 import { AdminEmptyState } from '../../components/admin/AdminEmptyState';
-import { AdminStatusBadge } from '../../components/admin/AdminStatusBadge';
+import { ProjectStatusBadge, PROJECT_STATUS_OPTIONS } from '../../components/admin/AdminStatusBadge';
 import { Card } from '../../components/ui/Card';
 import { Button } from '../../components/ui/Button';
 import { Badge } from '../../components/ui/Badge';
@@ -13,6 +16,10 @@ import { useAdminProjects } from '../../hooks/admin/useAdminProjects';
 import { AdminProjectTeamAssignmentModal } from '../../components/admin/AdminProjectTeamAssignmentModal';
 import { AdminProjectTeamViewModal } from '../../components/admin/AdminProjectTeamViewModal';
 import { AdminProjectTimelineModal } from '../../components/admin/AdminProjectTimelineModal';
+import { Modal, ModalContent, ModalTitle, ModalDescription } from '@presentation/components/ui/Modal';
+import { SegmentedTabs } from '@presentation/components/ui/SegmentedTabs';
+import { useProjectAssignedTeam } from '@presentation/hooks/admin/useProjectAssignedTeam';
+import { ProjectCover } from '@presentation/components/admin/ProjectCover';
 import type { AdminProjectSummary } from '@domain';
 import type { AdminProjectSearchParams } from '@application/dtos';
 
@@ -32,25 +39,26 @@ const INNOVATION_LINES = [
   { value: 'SOCIAL_INNOVATION', label: 'Innovación Social' },
 ];
 
-const PROJECT_STATUSES = [
-  { value: 'all', label: 'Todos los estados' },
-  { value: 'DRAFT', label: 'Borrador' },
-  { value: 'SUBMITTED', label: 'Presentado' },
-  { value: 'IN_REVIEW', label: 'En revisión' },
-  { value: 'APPROVED', label: 'Aprobado' },
-  { value: 'REJECTED', label: 'Rechazado' },
-  { value: 'INCUBATION', label: 'En incubación' },
-  { value: 'COMPLETED', label: 'Completado' },
-  { value: 'ARCHIVED', label: 'Archivado' },
-];
+const PROJECT_STATUSES = [{ value: 'all', label: 'Todos los estados' }, ...PROJECT_STATUS_OPTIONS];
 
 export function AdminProjectAssignmentsPage() {
+  const navigate = useNavigate();
+  const { state } = useLocation();
+  const initialProject = (state as { project?: AdminProjectSummary } | null)?.project;
   const [filters, setFilters] = useState<AdminProjectSearchParams>({
     page: 0,
     size: 8,
     sort: 'createdAt,desc',
+    search: initialProject?.name,
   });
 
+  const canInviteMentor = useAuthStore((state) => state.session?.user.permissions?.includes('PROJECT_MEMBER_MANAGE') ?? false);
+  const [managingProject, setManagingProject] = useState<AdminProjectSummary | null>(null);
+  const [panelOpen, setPanelOpen] = useState(false);
+  const panelTrigger = useRef<HTMLButtonElement>(null);
+  const [activeTab, setActiveTab] = useState<'assignment' | 'resources'>('assignment');
+  const { assignedTeam, isLoading: loadingTeam, error: teamError } = useProjectAssignedTeam(managingProject, panelOpen);
+  const [mentorProject, setMentorProject] = useState<AdminProjectSummary | null>(null);
   const [assigningProject, setAssigningProject] = useState<AdminProjectSummary | null>(null);
   const [viewingProjectTeam, setViewingProjectTeam] = useState<AdminProjectSummary | null>(null);
   const [viewingProjectTimeline, setViewingProjectTimeline] = useState<AdminProjectSummary | null>(null);
@@ -157,12 +165,13 @@ export function AdminProjectAssignmentsPage() {
               key={project.id}
               className="flex min-h-[200px] flex-col gap-[var(--space-3)] border-none p-[var(--space-4)] shadow-[0px_8px_30px_rgba(30,39,63,0.06)] transition-all hover:-translate-y-0.5 hover:shadow-[0px_12px_40px_rgba(30,39,63,0.12)] motion-reduce:hover:translate-y-0"
             >
+              <ProjectCover project={project} />
               <div className="min-w-0 flex-1">
                 <div className="flex items-start justify-between gap-2">
                   <h2 className="line-clamp-2 text-[length:var(--text-lg)] font-black text-[var(--text-primary)] leading-6">
                     {project.name}
                   </h2>
-                  <AdminStatusBadge status={project.status} size="sm" />
+                  <ProjectStatusBadge status={project.status} size="sm" />
                 </div>
 
                 {project.executiveSummary ? (
@@ -181,66 +190,16 @@ export function AdminProjectAssignmentsPage() {
                       {project.campusCode}
                     </Badge>
                   )}
-                  {project.innovationLineId && (
-                    <Badge variant="neutral" size="sm" appearance="soft">
-                      Línea: {project.innovationLineId.slice(0, 8)}
-                    </Badge>
-                  )}
+
                 </div>
               </div>
 
-              {/* Card Actions */}
-              <div className="mt-auto flex flex-wrap items-center gap-[var(--space-2)] pt-[var(--space-2)] border-t border-[var(--border-subtle)]">
-                <Button
-                  type="button"
-                  variant="navy"
-                  size="sm"
-                  onClick={() => handleOpenAssignModal(project)}
-                  className="min-h-11 px-[var(--space-4)] normal-case tracking-normal font-semibold flex-1 justify-center"
-                >
-                  Asignar grupo
-                </Button>
-
-                {/* Team Details Action */}
-                <span className="group/tooltip relative inline-flex">
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => handleOpenViewTeamModal(project)}
-                    aria-label={`Ver equipo de ${project.name}`}
-                    className="min-h-11 min-w-11 rounded-full border border-[var(--border-default)] bg-[var(--surface-base)] px-0 text-[var(--text-primary)] shadow-[var(--shadow-xs)]"
-                  >
-                    <Users size={16} aria-hidden="true" />
-                  </Button>
-                  <span
-                    role="tooltip"
-                    className="pointer-events-none absolute bottom-[calc(100%+var(--space-2))] left-1/2 -translate-x-1/2 z-50 whitespace-nowrap rounded-full bg-[var(--color-brand-500)] px-[var(--space-3)] py-[var(--space-1)] text-[9px] font-black uppercase tracking-[var(--tracking-label)] text-[var(--text-inverse)] opacity-0 shadow-[var(--shadow-card)] transition-opacity duration-150 after:absolute after:bottom-[-2px] after:left-1/2 after:-translate-x-1/2 after:h-[6px] after:w-[6px] after:rotate-45 after:bg-[var(--color-brand-500)] group-hover/tooltip:opacity-100 group-focus-within/tooltip:opacity-100"
-                  >
-                    Equipo
-                  </span>
-                </span>
-
-                {/* Timeline Action */}
-                <span className="group/tooltip relative inline-flex">
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => setViewingProjectTimeline(project)}
-                    aria-label={`Timeline del proyecto ${project.name}`}
-                    className="min-h-11 min-w-11 rounded-full border border-[var(--border-default)] bg-[var(--surface-base)] px-0 text-[var(--text-primary)] shadow-[var(--shadow-xs)]"
-                  >
-                    <ClipboardList size={16} aria-hidden="true" />
-                  </Button>
-                  <span
-                    role="tooltip"
-                    className="pointer-events-none absolute bottom-[calc(100%+var(--space-2))] left-1/2 -translate-x-1/2 z-50 whitespace-nowrap rounded-full bg-[var(--color-brand-500)] px-[var(--space-3)] py-[var(--space-1)] text-[9px] font-black uppercase tracking-[var(--tracking-label)] text-[var(--text-inverse)] opacity-0 shadow-[var(--shadow-card)] transition-opacity duration-150 after:absolute after:bottom-[-2px] after:left-1/2 after:-translate-x-1/2 after:h-[6px] after:w-[6px] after:rotate-45 after:bg-[var(--color-brand-500)] group-hover/tooltip:opacity-100 group-focus-within/tooltip:opacity-100"
-                  >
-                    Timeline
-                  </span>
-                </span>
-              </div>
+              <Button type="button" variant="navy" size="sm"
+                className="mentor-raised-action mentor-raised-action--navy mt-auto w-full normal-case tracking-normal"
+                aria-haspopup="dialog"
+                onClick={(event) => { panelTrigger.current = event.currentTarget; setActiveTab('assignment'); setManagingProject(project); setPanelOpen(true); }}>
+                Gestionar asignación <ArrowRight size={16} aria-hidden="true" />
+              </Button>
             </Card>
           ))
         )}
@@ -285,7 +244,85 @@ export function AdminProjectAssignmentsPage() {
         </div>
       </div>
 
+      {mentorProject && (
+        <AdminProjectMentorModal
+          project={mentorProject}
+          onAssign={projects.assignMentor}
+          onClose={() => setMentorProject(null)}
+          onSuccess={() => {
+            setMentorProject(null);
+            setFeedback({ type: 'success', message: 'Invitación enviada. El docente puede responder desde Asignaciones.' });
+          }}
+        />
+      )}
+
       {/* Team Assignment Modal */}
+      <Modal open={panelOpen} onOpenChange={setPanelOpen}>
+        <ModalContent placement="right" onEscapeKeyDown={() => setPanelOpen(false)} onCloseAutoFocus={(event) => {
+          event.preventDefault();
+          if (panelTrigger.current?.isConnected && !document.querySelector('[role="dialog"][data-state="open"]')) {
+            panelTrigger.current.focus();
+          }
+        }}>
+          {managingProject && (
+            <>
+              <div className="relative shrink-0">
+                <ProjectCover project={managingProject} className="h-44 rounded-none sm:h-56" />
+                <div className="absolute inset-0 flex items-end bg-gradient-to-t from-[var(--color-brand-900)] to-transparent p-5 sm:p-7">
+                  <ModalTitle className="break-words text-left text-2xl font-bold text-[var(--text-inverse)]">{managingProject.name}</ModalTitle>
+                  <ModalDescription className="sr-only">Gestionar asignación del proyecto</ModalDescription>
+                </div>
+              </div>
+              <div className="min-h-0 flex-1 overflow-y-auto px-5 pb-8 sm:px-7">
+                <div className="border-b border-[var(--border-default)] pt-3">
+                  <SegmentedTabs
+                    ariaLabel="Gestión del proyecto"
+                    className="rounded-none bg-transparent p-0 [&_[role=tab]]:rounded-none [&_[role=tab]]:border-b-2 [&_[role=tab]]:border-transparent [&_[role=tab]]:shadow-none [&_[aria-selected=true]]:border-[var(--color-brand-500)]"
+                    value={activeTab}
+                    onChange={setActiveTab}
+                    options={[{ value: 'assignment', label: 'Asignación' }, { value: 'resources', label: 'Recursos' }]}
+                  />
+                </div>
+                {activeTab === 'assignment' ? (
+                  <div role="tabpanel" aria-label="Asignación">
+                    <section className="border-b border-[var(--border-default)] py-5">
+                      <h3 className="flex items-center gap-2 font-bold"><Users size={18} aria-hidden="true" /> Equipo</h3>
+                      <p className="mt-2 text-sm text-[var(--text-muted)]" role="status">
+                        {loadingTeam ? 'Consultando equipo…' : teamError ? 'No se pudo consultar el equipo.' : assignedTeam?.name ?? 'Sin equipo vinculado'}
+                      </p>
+                      <div className="mt-3 flex flex-wrap gap-2">
+                        <Button variant={assignedTeam ? 'ghost' : 'navy'} className="normal-case tracking-normal" onClick={() => {
+                          if (assignedTeam) handleOpenViewTeamModal(managingProject);
+                          else handleOpenAssignModal(managingProject);
+                          setPanelOpen(false);
+                        }}>{assignedTeam ? 'Ver equipo' : 'Vincular equipo'}</Button>
+                        {!assignedTeam && <Button variant="ghost" className="normal-case tracking-normal" onClick={() => { handleOpenViewTeamModal(managingProject); setPanelOpen(false); }}>Ver equipo</Button>}
+                      </div>
+                    </section>
+                    <section className="border-b border-[var(--border-default)] py-5">
+                      <h3 className="flex items-center gap-2 font-bold"><GraduationCap size={18} aria-hidden="true" /> Asesoría</h3>
+                      {canInviteMentor && <Button variant="ghost" className="mt-3 normal-case tracking-normal" onClick={() => { setMentorProject(managingProject); setPanelOpen(false); }}>Invitar asesor <ChevronRight size={16} aria-hidden="true" /></Button>}
+                    </section>
+                  </div>
+                ) : (
+                  <div role="tabpanel" aria-label="Recursos" className="divide-y divide-[var(--border-default)]">
+                    {[
+                      { label: 'Hoja de ruta', Icon: Map, action: () => navigate('/admin/projects/roadmap', { state: { project: managingProject } }) },
+                      { label: 'Documentos', Icon: Files, action: () => navigate('/admin/projects/documents', { state: { project: managingProject } }) },
+                      { label: 'Historial', Icon: History, action: () => { setViewingProjectTimeline(managingProject); setPanelOpen(false); } },
+                    ].map(({ label, Icon, action }) => (
+                      <Button key={label} variant="ghost" className="min-h-14 w-full justify-start rounded-none normal-case tracking-normal" onClick={action}>
+                        <Icon size={18} aria-hidden="true" /> {label} <ChevronRight className="ml-auto" size={16} aria-hidden="true" />
+                      </Button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </>
+          )}
+        </ModalContent>
+      </Modal>
+
       <AdminProjectTeamAssignmentModal
         open={Boolean(assigningProject)}
         onOpenChange={(open) => {

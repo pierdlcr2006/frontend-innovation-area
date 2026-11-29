@@ -762,7 +762,7 @@ export function AdminTable({
               <div className="flex items-center justify-end gap-[var(--space-2)]">
                 <InnovationLineStatusBadge active={line.active} />
                 {onEdit && (
-                  <AdminRowActions actions={[{ key: 'edit', label: 'Editar línea', icon: <Pencil size={16} aria-hidden="true" />, onClick: () => onEdit(line) }]} />
+                  <AdminRowActions actions={[{ key: 'edit', label: 'Editar línea', className: 'mentor-raised-action', icon: <Pencil size={16} aria-hidden="true" />, onClick: () => onEdit(line) }]} />
                 )}
               </div>
             ),
@@ -811,7 +811,7 @@ export function AdminTable({
             headerClassName: 'text-right',
             cellClassName: 'flex justify-end',
             render: (event) => (
-              <AdminRowActions onEdit={onEdit ? () => onEdit(event) : undefined} />
+              <AdminRowActions raised onEdit={onEdit ? () => onEdit(event) : undefined} />
             ),
           },
         ];
@@ -983,7 +983,7 @@ export function AdminTable({
                 });
               }
               if (actions.length === 0) return null;
-              return <AdminRowActions actions={actions} />;
+              return <AdminRowActions raised actions={actions} />;
             },
           },
         ];
@@ -1073,6 +1073,14 @@ export function AdminTable({
             cellClassName: 'flex justify-end',
             render: (challenge) => {
               const actions: AdminRowAction[] = [];
+              if (onEdit && (challenge.status === 'DRAFT' || challenge.status === 'OPEN')) {
+                actions.push({
+                  key: 'edit',
+                  label: 'Editar reto',
+                  icon: <Pencil size={14} aria-hidden="true" />,
+                  onClick: () => onEdit(challenge),
+                });
+              }
               if (challenge.status === 'DRAFT' && onStatusChange) {
                 actions.push({
                   key: 'open',
@@ -1084,8 +1092,8 @@ export function AdminTable({
               if (challenge.status === 'OPEN' && onStatusChange) {
                 actions.push({
                   key: 'close',
-                  label: 'Cerrar Reto',
-                  icon: <Pencil size={14} />,
+                  label: 'Cerrar reto',
+                  icon: <Lock size={14} aria-hidden="true" />,
                   onClick: () => onStatusChange(challenge.id, 'CLOSED'),
                 });
               }
@@ -1098,7 +1106,7 @@ export function AdminTable({
                 });
               }
               if (actions.length === 0) return null;
-              return <AdminRowActions actions={actions} />;
+              return <AdminRowActions raised actions={actions} />;
             },
           },
         ];
@@ -1358,7 +1366,7 @@ export function AdminTable({
             </p>
           )}
           {onEdit && (
-            <AdminRowActions showLabels align="end" actions={[{ key: 'edit', label: 'Editar', icon: <Pencil size={14} aria-hidden="true" />, onClick: () => onEdit(item) }]} />
+            <AdminRowActions showLabels align="end" actions={[{ key: 'edit', label: 'Editar línea', className: 'mentor-raised-action', icon: <Pencil size={14} aria-hidden="true" />, onClick: () => onEdit(item) }]} />
           )}
         </Card>
       );
@@ -1382,7 +1390,7 @@ export function AdminTable({
             </p>
           )}
           <div className="border-t border-[var(--border-subtle)] pt-[var(--space-3)]">
-            <AdminRowActions onEdit={onEdit ? () => onEdit(item) : undefined} />
+            <AdminRowActions raised onEdit={onEdit ? () => onEdit(item) : undefined} />
           </div>
         </Card>
       );
@@ -1434,7 +1442,10 @@ export function AdminTable({
         emptyState={customEmptyState ?? emptyState}
         tourId={tourId}
         rowClassName={(item) => selectedUserId === item.id ? 'bg-[var(--surface-subtle)]/70' : ''}
-        cardClassName={type === 'teams' ? 'overflow-visible' : undefined}
+        cardClassName={cn(
+          type === 'teams' && 'overflow-visible',
+          (type === 'users' || type === 'projects' || type === 'teams' || type === 'innovation_lines' || type === 'events' || type === 'calls' || type === 'challenges') && 'admin-list-table--raised',
+        )}
       />
 
       {/* Nested overlay modals maintained inside self-contained AdminTable */}

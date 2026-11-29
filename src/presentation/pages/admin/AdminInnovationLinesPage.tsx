@@ -121,6 +121,7 @@ export function AdminInnovationLinesPage() {
           },
         ]}
         actionLabel="Crear línea"
+        actionClassName="mentor-raised-action mentor-raised-action--navy"
         onAction={() => setIsCreateModalOpen(true)}
         actionDisabled={innovationLines.isMutating}
       />

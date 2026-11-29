@@ -105,6 +105,7 @@ export function useMyApplications() {
     setStatus,
     page,
     setPage: setPageState,
+    pageSize: PAGE_SIZE,
     totalPages,
     totalElements,
     create,

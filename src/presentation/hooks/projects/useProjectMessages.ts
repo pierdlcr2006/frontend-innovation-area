@@ -19,7 +19,9 @@ export function useProjectMessages(projectId: string | null, options: { pollMs?:
     setState((curr) => {
       const base = curr && curr.projectId === id ? curr.messages : [];
       const known = new Set(base.map((m) => m.id));
-      return { projectId: id, messages: [...base, ...incoming.filter((m) => !known.has(m.id))] };
+      const messages = [...base, ...incoming.filter((m) => !known.has(m.id))];
+      messages.sort((a, b) => Date.parse(a.createdAt) - Date.parse(b.createdAt));
+      return { projectId: id, messages };
     });
   }, []);
 
@@ -39,7 +41,7 @@ export function useProjectMessages(projectId: string | null, options: { pollMs?:
       } catch (err) {
         if (controller.signal.aborted) return;
         setError(errorText(err, 'No se pudo actualizar la conversación.'));
-        setState((curr) => curr ?? { projectId, messages: [] });
+        setState((curr) => curr?.projectId === projectId ? curr : { projectId, messages: [] });
       }
       if (!controller.signal.aborted) timer = setTimeout(cycle, pollMs);
     };
@@ -51,7 +53,7 @@ export function useProjectMessages(projectId: string | null, options: { pollMs?:
     if (!projectId) return;
     try {
       const created = await container.messages.send.execute(projectId, text, files);
-      merge(projectId, [created], created.id);
+      merge(projectId, [created], null);
     } catch (err) {
       throw new Error(errorText(err, 'No se pudo enviar el mensaje.'));
     }

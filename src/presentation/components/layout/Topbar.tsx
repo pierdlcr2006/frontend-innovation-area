@@ -38,7 +38,7 @@ export function Topbar({ onToggleSidebar }: TopbarProps) {
             ? 'Hojas de ruta'
             : location.pathname.startsWith('/admin/projects/assignments')
               ? 'Asignación de proyectos'
-              : 'Creación de proyecto'
+              : 'Proyectos'
         : location.pathname.startsWith('/admin/teams/participants')
           ? 'Participantes'
           : location.pathname.startsWith('/admin/teams')
@@ -93,7 +93,7 @@ export function Topbar({ onToggleSidebar }: TopbarProps) {
         </button>
         
         {headerBreadcrumbs && headerBreadcrumbs.length > 0 && (
-          <div className="hidden sm:flex items-center">
+          <div className={location.pathname === '/team/chat' ? 'flex items-center' : 'hidden items-center sm:flex'}>
             <Breadcrumbs items={headerBreadcrumbs} />
           </div>
         )}

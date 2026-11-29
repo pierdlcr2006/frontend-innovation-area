@@ -77,6 +77,19 @@
   --action-glint: color-mix(in srgb, var(--text-inverse) 14%, transparent);
 }
 
+.application-card-actions .mentor-raised-action:is(.mentor-raised-action--blue, .mentor-raised-action--wine) {
+  --action-glint: color-mix(in srgb, var(--text-inverse) 24%, transparent);
+  --action-shade: color-mix(in srgb, var(--color-brand-900) 45%, transparent);
+  --action-rim: color-mix(in srgb, var(--secondary-action-base) 45%, var(--color-brand-900));
+}
+
+.application-card-actions .mentor-raised-action:is(.mentor-raised-action--blue, .mentor-raised-action--wine):not(:active) {
+  box-shadow:
+    inset 0 1px 0 var(--action-glint),
+    0 3px 1px var(--action-rim),
+    0 6px 12px color-mix(in srgb, var(--color-brand-600) 22%, transparent);
+}
+
 .mentor-schedule-fields :is(input, textarea, button[role="combobox"]) {
   border: 1px solid var(--border-default);
   border-radius: var(--radius-md);
@@ -108,8 +121,8 @@
   box-shadow: inset 0 1px 0 var(--action-glint), 0 2px 1px var(--action-rim), var(--shadow-card);
 }
 
-/* Keep the raised header local to the mentor tables that opt in. */
-.mentor-list-table > [role="table"] > [role="row"]:first-child {
+/* Apply the raised finish to tables that opt in. */
+:is(.mentor-list-table, .admin-list-table--raised) > [role="table"] > [role="row"]:first-child {
   border-bottom-color: var(--color-brand-700);
   background: linear-gradient(
     180deg,
@@ -169,4 +182,24 @@
   .mentor-raised-action {
     transition: none;
   }
+}
+
+.mentor-report {
+  --mentor-report-green: color-mix(in srgb, var(--color-brand-800) 62%, var(--color-success));
+  --mentor-report-overdue: color-mix(in srgb, var(--color-brand-800) 34%, var(--color-danger));
+}
+
+.mentor-raised-action.mentor-report-excel {
+  --action-rim: color-mix(in srgb, var(--mentor-report-green) 60%, var(--color-brand-600));
+  --action-glint: color-mix(in srgb, var(--text-inverse) 13%, transparent);
+  --action-shade: color-mix(in srgb, var(--color-brand-600) 24%, transparent);
+
+  background-color: var(--mentor-report-green);
+}
+
+
+button.cancel-button {
+  background-color: color-mix(in srgb, var(--btn-danger-hover) 55%, var(--color-brand-900));
+  background-image: none;
+  --action-glint: transparent;
 }

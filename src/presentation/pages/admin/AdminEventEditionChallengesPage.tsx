@@ -114,7 +114,7 @@ export function AdminEventEditionChallengesPage() {
                 const action = SCOPE_NEXT_ACTION[challenge.status];
                 const ActionIcon = action?.icon;
                 return (
-                  <div key={challenge.id} className="flex items-start justify-between gap-[var(--space-3)] rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--surface-base)] p-[var(--space-4)] shadow-[var(--shadow-xs)]">
+                  <div key={challenge.id} className="flex flex-col items-start justify-between gap-[var(--space-3)] sm:flex-row rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--surface-base)] p-[var(--space-4)] shadow-[var(--shadow-xs)]">
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
                         <h4 className="break-words text-[length:var(--text-base)] font-black text-[var(--text-primary)]">{challenge.title}</h4>
@@ -124,6 +124,17 @@ export function AdminEventEditionChallengesPage() {
                         <p className="mt-1 line-clamp-2 break-words text-[length:var(--text-xs)] font-semibold text-[var(--text-muted)]">{challenge.problemStatement}</p>
                       )}
                     </div>
+                    <div className="flex shrink-0 flex-wrap justify-end gap-2">
+                      {(challenge.status === 'DRAFT' || challenge.status === 'OPEN') && (
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => navigate(`/admin/challenges/${editionId}/${challenge.id}/edit`)}
+                          className="normal-case tracking-normal"
+                        >
+                          Editar reto
+                        </Button>
+                      )}
                     {action ? (
                       <Button
                         type="button"
@@ -139,6 +150,7 @@ export function AdminEventEditionChallengesPage() {
                     ) : (
                       <span className="shrink-0 self-center text-[length:var(--text-xs)] font-semibold text-[var(--text-muted)]">Sin acciones</span>
                     )}
+                    </div>
                   </div>
                 );
               })}

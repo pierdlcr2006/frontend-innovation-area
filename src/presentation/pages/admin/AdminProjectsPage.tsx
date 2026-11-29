@@ -1,3 +1,4 @@
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useEffect, useState } from 'react';
 import { useMediaQuery } from 'react-responsive';
 import { isMobile, isTablet } from 'react-device-detect';
@@ -48,6 +49,9 @@ const PROJECT_STATUSES = [
 ];
 
 export function AdminProjectsPage() {
+  const navigate = useNavigate();
+  const [params, setParams] = useSearchParams();
+  const linkedProjectId = params.get('projectId');
   const [filters, setFilters] = useState<AdminProjectSearchParams>({
     page: 0,
     size: 5,
@@ -64,6 +68,15 @@ export function AdminProjectsPage() {
   const isNarrow = useMediaQuery({ query: '(max-width: 1023px)' }) || isMobile || isTablet;
 
   const projects = useAdminProjects(filters);
+  const selectProject = projects.selectProject;
+  const activeProject = projectForDetail ?? projects.selectedProject;
+
+  useEffect(() => {
+    if (!linkedProjectId) return;
+    setProjectForDetail(null);
+    setIsDetailModalOpen(true);
+    void selectProject(linkedProjectId);
+  }, [linkedProjectId, selectProject]);
 
   useEffect(() => {
     if (!feedback) return undefined;
@@ -130,27 +143,15 @@ export function AdminProjectsPage() {
   }, [projects, projects.page?.content]);
 
   const handleCreateProject = async (payload: CreateProjectPayload) => {
-    try {
-      const created = await projects.createProject(payload);
-      setFeedback({ type: 'success', message: 'Proyecto registrado correctamente.' });
-      return created;
-    } catch (error) {
-      setIsCreateModalOpen(false);
-      setFeedback({ type: 'error', message: translateProjectError(error, 'create') });
-      return null;
-    }
+    const created = await projects.createProject(payload);
+    setFeedback({ type: 'success', message: 'Proyecto registrado correctamente.' });
+    return created;
   };
 
   const handleUpdateProject = async (projectId: string, payload: UpdateProjectPayload) => {
-    try {
-      const updated = await projects.updateProject(projectId, payload);
-      setFeedback({ type: 'success', message: 'Proyecto editado correctamente.' });
-      return updated;
-    } catch (error) {
-      setIsEditModalOpen(false);
-      setFeedback({ type: 'error', message: translateProjectError(error, 'update') });
-      return null;
-    }
+    const updated = await projects.updateProject(projectId, payload);
+    setFeedback({ type: 'success', message: 'Proyecto editado correctamente.' });
+    return updated;
   };
 
   const handleDeleteProject = async (projectId: string) => {
@@ -177,8 +178,13 @@ export function AdminProjectsPage() {
     await projects.selectProject(project.id);
   };
 
-  const handleEditClick = (project: AdminProjectSummary) => {
-    setProjectForEdit(project);
+  const handleEditClick = async (project: AdminProjectSummary) => {
+    const detail = await selectProject(project.id);
+    if (!detail) {
+      setFeedback({ type: 'error', message: 'No se pudo cargar el proyecto para editarlo.' });
+      return;
+    }
+    setProjectForEdit(detail);
     setIsEditModalOpen(true);
   };
 
@@ -186,7 +192,7 @@ export function AdminProjectsPage() {
     <PageWrapper
       breadcrumbs={[
         { label: 'Dashboard', href: '/dashboard' },
-        { label: 'Creación de proyecto', active: true }
+        { label: 'Proyectos', active: true }
       ]}
       className="pb-20 space-y-6"
     >
@@ -238,7 +244,7 @@ export function AdminProjectsPage() {
             type="button"
             variant="navy"
             onClick={() => setIsCreateModalOpen(true)}
-            className="h-[54px] w-full shrink-0 rounded-full border-2 border-[var(--surface-base)] px-[var(--space-5)] text-[length:var(--text-xs)] text-[var(--text-inverse)] shadow-[var(--shadow-card)] ring-1 ring-[var(--border-default)] xl:min-w-[260px] xl:w-auto"
+            className="mentor-raised-action mentor-raised-action--navy h-[54px] w-full shrink-0 px-[var(--space-5)] text-[length:var(--text-xs)] xl:min-w-[260px] xl:w-auto"
           >
             <Plus size={16} /> Registrar Proyecto
           </Button>
@@ -279,6 +285,13 @@ export function AdminProjectsPage() {
           if (!open) {
             projects.clearSelectedProject();
             setProjectForDetail(null);
+            if (linkedProjectId) {
+              setParams((current) => {
+                const next = new URLSearchParams(current);
+                next.delete('projectId');
+                return next;
+              }, { replace: true });
+            }
           }
         }}
         type="project"
@@ -286,6 +299,13 @@ export function AdminProjectsPage() {
         error={projects.detailError}
         summary={projectForDetail}
         detail={projects.selectedProject}
+        actions={activeProject && (
+          <Button type="button" variant="navy" size="sm"
+            className="mentor-raised-action mentor-raised-action--navy normal-case tracking-normal"
+            onClick={() => navigate('/admin/projects/assignments', { state: { project: activeProject } })}>
+            Gestionar asignaciones
+          </Button>
+        )}
       />
 
       {/* Edit Project Modal */}

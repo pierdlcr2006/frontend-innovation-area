@@ -1,3 +1,4 @@
+import { EventCoverField } from '@presentation/components/events/EventCoverField';
 import { type FormEvent, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Plus } from 'lucide-react';
@@ -38,6 +39,7 @@ const emptyValues = {
 };
 
 export function AdminEventEditionFormPage() {
+  const [cover, setCover] = useState<File>();
   const navigate = useNavigate();
   const editions = useEventEditions();
 
@@ -60,8 +62,8 @@ export function AdminEventEditionFormPage() {
   };
 
   const yearNum = Number(values.year);
-  const startYear = values.startDate ? new Date(values.startDate).getFullYear() : NaN;
-  const endYear = values.endDate ? new Date(values.endDate).getFullYear() : NaN;
+  const startYear = values.startDate ? new Date(values.startDate).getUTCFullYear() : NaN;
+  const endYear = values.endDate ? new Date(values.endDate).getUTCFullYear() : NaN;
   const endBeforeStart = new Date(values.endDate).getTime() < new Date(values.startDate).getTime();
 
   const isMidYear = values.period === 'MID_YEAR';
@@ -108,6 +110,7 @@ export function AdminEventEditionFormPage() {
       startDate: values.startDate,
       endDate: values.endDate,
       status: values.status,
+      cover,
     };
 
     try {
@@ -223,6 +226,8 @@ export function AdminEventEditionFormPage() {
             </div>
           </div>
         </Card>
+
+        <Card><EventCoverField value={cover} onChange={setCover} disabled={editions.isMutating} /></Card>
 
         <div className="flex flex-col-reverse gap-[var(--space-3)] sm:flex-row sm:items-center sm:justify-end">
           <CancelButton

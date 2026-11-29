@@ -1,10 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { getUserProfile, isAdminRole, isTeacherRole } from './roles';
+import { getParticipantScope, getUserProfile, isAdminRole, isPlatformAdmin, isTeacherRole } from './roles';
 
 describe('getUserProfile', () => {
   it('reconoce administradores por cualquiera de sus códigos', () => {
     expect(getUserProfile(['ADMIN'])).toBe('admin');
-    expect(getUserProfile(['SUPER_ADMIN'])).toBe('admin');
     expect(getUserProfile(['INNOVATION_ADMIN'])).toBe('admin');
   });
 
@@ -29,5 +28,18 @@ describe('getUserProfile', () => {
     expect(getUserProfile(['TEACHER', 'ADMIN'])).toBe('admin');
     expect(getUserProfile(['STUDENT', 'TEACHER'])).toBe('teacher');
     expect(isAdminRole(['TEACHER'])).toBe(false);
+  });
+});
+
+describe('alcance de los roles institucionales', () => {
+  it('reserva gestión de usuarios y permisos para Administrador', () => {
+    expect(isPlatformAdmin(['INNOVATION_ADMIN'])).toBe(false);
+    expect(isPlatformAdmin(['INNOVATION_ADMIN', 'ADMIN'])).toBe(true);
+  });
+
+  it('conserva el acceso de Invitados con postulaciones previas y de estudiantes con roles mixtos', () => {
+    expect(getParticipantScope(['GUEST'])).toBe('guest');
+    expect(getParticipantScope(['GUEST', 'APPLICANT'])).toBe('applicant');
+    expect(getParticipantScope(['GUEST', 'APPLICANT', 'STUDENT'])).toBe('student');
   });
 });

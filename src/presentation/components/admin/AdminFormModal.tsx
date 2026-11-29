@@ -1,4 +1,4 @@
-import { type FormEvent, useEffect, useMemo, useState } from 'react';
+import { type FormEvent, useEffect, useId, useMemo, useState } from 'react';
 import { useMediaQuery } from 'react-responsive';
 import { isMobile } from 'react-device-detect';
 import { Save, Plus } from 'lucide-react';
@@ -92,6 +92,7 @@ interface AdminFormModalProps {
   onOpenChange: (open: boolean) => void;
   type: 'team' | 'project' | 'innovation_line' | 'stage';
   initialData?: any;
+  convertApplication?: boolean;
   isSaving: boolean;
 
   // Callbacks
@@ -103,19 +104,31 @@ export function AdminFormModal({
   onOpenChange,
   type,
   initialData,
+  convertApplication = false,
   isSaving,
   onSubmit,
 }: AdminFormModalProps) {
   const isCompact = useMediaQuery({ query: '(max-width: 767px)' }) || isMobile;
-  const isEdit = Boolean(initialData);
+  const formId = useId();
+  const isEdit = Boolean(type === 'stage' ? initialData?.id : initialData) && !convertApplication;
 
   // Form States
   const [teamValues, setTeamValues] = useState({ name: '', description: '', campusCode: 'LIMA', tags: [] as string[] });
   const [teamTagsText, setTeamTagsText] = useState('');
+  const [cover, setCover] = useState<File>();
+  const [coverPreview, setCoverPreview] = useState<string>();
+  useEffect(() => {
+    if (!open || !cover) return;
+    const url = URL.createObjectURL(cover);
+    setCoverPreview(url);
+    return () => URL.revokeObjectURL(url);
+  }, [open, cover]);
   const [projectValues, setProjectValues] = useState({
     name: '',
     description: '',
     executiveSummary: '',
+    visibility: 'INTERNAL',
+    tagsText: '',
     innovationLineCode: 'SUSTAINABILITY',
     campusCode: 'LIMA',
     careerCode: 'Diseño y Desarrollo de Software',
@@ -138,6 +151,8 @@ export function AdminFormModal({
   useEffect(() => {
     if (open) {
       setSubmitted(false);
+      setCover(undefined);
+      setCoverPreview(undefined);
       setError(null);
 
       if (type === 'team') {
@@ -153,7 +168,9 @@ export function AdminFormModal({
           name: initialData?.name ?? '',
           description: initialData?.description ?? initialData?.executiveSummary ?? '',
           executiveSummary: initialData?.executiveSummary ?? '',
-          innovationLineCode: mapIdToCode(initialData?.innovationLineId),
+          visibility: initialData?.visibility ?? (convertApplication ? 'PUBLIC' : 'INTERNAL'),
+          tagsText: (initialData?.tags ?? []).join(', '),
+          innovationLineCode: mapIdToCode(initialData?.innovationLineCode ?? initialData?.innovationLineId),
           campusCode: mapCampusCode(initialData?.campusCode),
           careerCode: mapCareerCode(initialData?.careerCode),
           startDate: initialData?.startDate ? initialData.startDate.slice(0, 10) : getTodayDate(),
@@ -235,6 +252,12 @@ export function AdminFormModal({
           return;
         }
 
+        const tags = [...new Set(projectValues.tagsText.split(',').map((tag) => tag.trim()).filter(Boolean))];
+        if (tags.some((tag) => tag.length > 40)) {
+          setError('Cada etiqueta puede tener hasta 40 caracteres.');
+          return;
+        }
+
         const payload = {
           name,
           description,
@@ -244,7 +267,9 @@ export function AdminFormModal({
           careerCode,
           startDate,
           endDate,
-          visibility: initialData?.visibility || 'PUBLIC',
+          visibility: projectValues.visibility,
+          tags,
+          cover,
         };
 
         const result = await onSubmit(payload, initialData?.id);
@@ -302,8 +327,10 @@ export function AdminFormModal({
         };
       case 'project':
         return {
-          title: isEdit ? 'Editar proyecto' : 'Registrar nuevo proyecto',
-          description: isEdit
+          title: convertApplication ? 'Convertir en proyecto' : isEdit ? 'Editar proyecto' : 'Registrar nuevo proyecto',
+          description: convertApplication
+            ? 'Revisa los datos antes de crear el borrador con los integrantes de la postulación.'
+            : isEdit
             ? 'Modifica los detalles del proyecto de innovación seleccionado.'
             : 'Inicia un nuevo proyecto de innovación en la plataforma del CDI.',
           sizeClass: 'max-w-xl',
@@ -317,13 +344,15 @@ export function AdminFormModal({
       case 'stage':
         return {
           title: isEdit ? 'Editar etapa del proyecto' : 'Añadir etapa del proyecto',
-          description: isEdit
+          description: convertApplication
+            ? 'Revisa los datos antes de crear el borrador con los integrantes de la postulación.'
+            : isEdit
             ? 'Modifica los detalles de la etapa seleccionada.'
             : 'Agrega una nueva fase al cronograma de desarrollo del proyecto.',
           sizeClass: 'max-w-lg',
         };
     }
-  }, [type, isEdit]);
+  }, [type, isEdit, convertApplication]);
 
   // Form Fields rendering
   const renderFormFields = () => {
@@ -414,6 +443,44 @@ export function AdminFormModal({
               />
             </div>
           </div>
+
+          {!convertApplication && (
+            <div className="space-y-2">
+              <Input
+                type="file"
+                label="Imagen de portada (opcional)"
+                aria-label="Imagen de portada"
+                accept="image/jpeg,.jpg,.jpeg"
+                aria-describedby={`${formId}-cover-help`}
+                onChange={(event) => {
+                  const file = event.currentTarget.files?.[0];
+                  setError(null);
+                  if (file && (file.type !== 'image/jpeg' || file.size > 2 * 1024 * 1024)) {
+                    event.currentTarget.value = '';
+                    setCover(undefined);
+                    setError('Selecciona una imagen JPEG de hasta 2 MB.');
+                    return;
+                  }
+                  setCover(file);
+                }}
+              />
+              <p id={`${formId}-cover-help`} className="text-sm text-[var(--text-muted)]">JPEG, hasta 2 MB. Usa una foto horizontal.</p>
+              {cover && coverPreview && <img src={coverPreview} alt="Vista previa de portada" className="h-32 w-full rounded-[var(--radius-md)] object-cover" />}
+            </div>
+          )}
+          <AdminSelectField
+            label="Visibilidad"
+            value={projectValues.visibility}
+            onChange={(value) => setField('visibility', value)}
+            options={[{ value: 'INTERNAL', label: 'Interna' }, { value: 'PUBLIC', label: 'Pública' }]}
+          />
+          {!convertApplication && <Input
+            label="Etiquetas (opcional)"
+            aria-label="Etiquetas"
+            placeholder="Riego, sensores, IoT"
+            value={projectValues.tagsText}
+            onChange={(event) => setField('tagsText', event.target.value)}
+          />}
 
           <div data-tour="admin.projects.form.context" className="space-y-4">
             <div data-modal-step className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -623,7 +690,7 @@ export function AdminFormModal({
       label = isEdit ? 'Guardar team' : 'Crear team';
       IconComponent = isEdit ? Save : Plus;
     } else if (type === 'project') {
-      label = isEdit ? 'Guardar Cambios' : 'Registrar Proyecto';
+      label = convertApplication ? 'Crear proyecto' : isEdit ? 'Guardar Cambios' : 'Registrar Proyecto';
       IconComponent = isEdit ? Save : Plus;
     } else if (type === 'innovation_line') {
       label = 'Crear línea';
@@ -634,10 +701,31 @@ export function AdminFormModal({
     }
 
     return { label, IconComponent };
-  }, [type, isEdit]);
+  }, [type, isEdit, convertApplication]);
 
   const { title, description: modalDesc, sizeClass } = modalInfo;
   const { label: submitLabel, IconComponent: SubmitIcon } = submitInfo;
+
+  const submitActions = (
+    <div data-tour={type === 'project' ? 'admin.projects.form.submit' : undefined} className="flex flex-col-reverse gap-[var(--space-3)] sm:flex-row sm:items-center sm:justify-end">
+      <CancelButton
+        onClick={() => onOpenChange(false)}
+        className="h-9 px-4 text-xs font-bold shadow-none"
+        disabled={isSaving}
+        size="sm"
+      />
+      <Button
+        type="submit"
+        form={formId}
+        variant="navy"
+        disabled={isSaving}
+        className="h-9 border border-[var(--border-brand)] px-4 text-xs font-bold text-[var(--text-inverse)] shadow-[var(--shadow-card)]"
+      >
+        <SubmitIcon size={16} aria-hidden="true" />
+        {isSaving ? 'Guardando...' : submitLabel}
+      </Button>
+    </div>
+  );
 
   return (
     <Modal open={open} onOpenChange={onOpenChange}>
@@ -646,8 +734,9 @@ export function AdminFormModal({
         description={modalDesc}
         className={sizeClass}
         bodyClassName="p-0"
+        footer={convertApplication ? submitActions : undefined}
       >
-        <form onSubmit={handleSubmit} className="flex min-h-0 flex-1 flex-col">
+        <form id={formId} onSubmit={handleSubmit} className="flex min-h-0 flex-1 flex-col">
           {error && (
             <div data-modal-step className="px-[var(--space-5)] pt-[var(--space-4)]">
               <FeedbackAlert type="error" message={error} onDismiss={() => setError(null)} />
@@ -658,23 +747,7 @@ export function AdminFormModal({
             {renderFormFields()}
           </div>
 
-          <div data-modal-step data-tour={type === 'project' ? 'admin.projects.form.submit' : undefined} className="flex flex-col-reverse gap-[var(--space-3)] border-t border-[var(--border-default)] bg-[var(--surface-base)] px-[var(--space-5)] py-[var(--space-4)] sm:flex-row sm:items-center sm:justify-end">
-            <CancelButton
-              onClick={() => onOpenChange(false)}
-              className="h-9 px-4 text-xs font-bold shadow-none"
-              disabled={isSaving}
-              size="sm"
-            />
-            <Button
-              type="submit"
-              variant="navy"
-              disabled={isSaving}
-              className="h-9 border border-[var(--border-brand)] px-4 text-xs font-bold text-[var(--text-inverse)] shadow-[var(--shadow-card)]"
-            >
-              <SubmitIcon size={16} aria-hidden="true" />
-              {isSaving ? 'Guardando...' : submitLabel}
-            </Button>
-          </div>
+          {!convertApplication && <div data-modal-step className="border-t border-[var(--border-default)] bg-[var(--surface-base)] px-[var(--space-5)] py-[var(--space-4)]">{submitActions}</div>}
         </form>
       </FormModalShell>
     </Modal>

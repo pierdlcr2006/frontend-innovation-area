@@ -1,3 +1,4 @@
+import { EventCoverField } from '@presentation/components/events/EventCoverField';
 import { type FormEvent, useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { Save } from 'lucide-react';
@@ -29,6 +30,7 @@ function errorMessage(err: unknown, fallback: string): string {
 }
 
 export function AdminEventEditionManagePage() {
+  const [cover, setCover] = useState<File>();
   const { editionId } = useParams<{ editionId: string }>();
   const navigate = useNavigate();
   const editions = useEventEditions();
@@ -56,8 +58,8 @@ export function AdminEventEditionManagePage() {
 
   const setField = (field: keyof typeof fields, value: string) => setFields((c) => ({ ...c, [field]: value }));
   const yearNum = Number(fields.year);
-  const startYear = fields.startDate ? new Date(fields.startDate).getFullYear() : NaN;
-  const endYear = fields.endDate ? new Date(fields.endDate).getFullYear() : NaN;
+  const startYear = fields.startDate ? new Date(fields.startDate).getUTCFullYear() : NaN;
+  const endYear = fields.endDate ? new Date(fields.endDate).getUTCFullYear() : NaN;
   const endBeforeStart = new Date(fields.endDate).getTime() < new Date(fields.startDate).getTime();
 
   const isMidYear = fields.period === 'MID_YEAR';
@@ -99,6 +101,7 @@ export function AdminEventEditionManagePage() {
         period: fields.period,
         startDate: fields.startDate,
         endDate: fields.endDate,
+        cover,
       });
       setFeedback({ type: 'success', message: 'Edición actualizada correctamente.' });
     } catch (err) {
@@ -249,6 +252,8 @@ export function AdminEventEditionManagePage() {
                 className="h-[46px] rounded-[var(--radius-md)] bg-[var(--surface-base)] text-[length:var(--text-sm)]"
               />
             </div>
+
+            <EventCoverField value={cover} onChange={setCover} disabled={!isDraft || editions.isMutating} current={edition ? { kind: 'edition', id: edition.id } : undefined} />
 
             {isDraft && (
               <div className="flex justify-end">

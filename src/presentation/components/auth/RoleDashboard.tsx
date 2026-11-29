@@ -1,7 +1,8 @@
+import { ApplicantHomePage } from '@presentation/pages/participant/ApplicantHomePage';
 import { ParticipantDashboard } from '../../pages/participant/ParticipantDashboard';
 import { AdminDashboardPage } from '../../pages/admin/AdminDashboardPage';
 import { TeacherDashboardPage } from '../../pages/teacher/TeacherDashboardPage';
-import { getUserProfile } from '@shared/roles';
+import { getParticipantScope, getUserProfile } from '@shared/roles';
 import { useAuthStore } from '@infrastructure/store/useAuthStore';
 
 export function RoleDashboard() {
@@ -14,6 +15,11 @@ export function RoleDashboard() {
 
   if (profile === 'teacher') {
     return <TeacherDashboardPage />;
+  }
+
+  const scope = getParticipantScope(roles);
+  if (scope !== 'student') {
+    return <ApplicantHomePage scope={scope} />;
   }
 
   return <ParticipantDashboard />;

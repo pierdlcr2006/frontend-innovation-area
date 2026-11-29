@@ -1,12 +1,14 @@
-import { apiRequest, getApiUrl, ApiClientError } from '@infrastructure/api/httpClient';
+import type { ApplicationChallengeOption } from '@domain';
+import { apiRequest, apiBlobRequest, getApiUrl, ApiClientError } from '@infrastructure/api/httpClient';
 import { getAccessToken } from './session';
-import type { ApplicationSummary, ApplicationDetail, ApplicationRequirements, ApplicationTeamLink } from '@domain/entities/application';
+import type { ApplicationSummary, ApplicationDetail, ApplicationRequirements, ApplicationTeamLink, ReferralDocumentReview } from '@domain/entities/application';
 import type { MemberCandidate } from '@domain/entities/member-candidate';
 import type { PageResponse } from '@shared/pagination';
 import type { IApplicationRepository } from '@application/ports/IApplicationRepository';
 import type {
   ApplicationSearchParams,
   ReviewApplicationInput,
+  CreateProjectPayload,
   CreateApplicationPayload,
   UploadApplicationDocumentInput,
   SubmitEditionApplicationInput,
@@ -36,6 +38,8 @@ type ApplicationRequirementsWire = {
   editionEndDate?: string | null;
   callId?: string | null;
   callTitle?: string | null;
+  callStartDate?: string | null;
+  callEndDate?: string | null;
   callRules?: string | null;
   callRequirements?: string | null;
   maxTeamSize?: number | null;
@@ -81,6 +85,20 @@ export class HttpApplicationRepository implements IApplicationRepository {
       accessToken: getAccessToken(),
       signal,
     });
+  }
+
+  async convertToProject(applicationId: string, input: CreateProjectPayload): Promise<string> {
+    const result = await apiRequest<{ projectId: string }>(`${APPLICATIONS_PATH}/${applicationId}/project`, {
+      method: 'POST', accessToken: getAccessToken(), body: input,
+    });
+    return result.projectId;
+  }
+
+  async getConvertedProjectId(applicationId: string): Promise<string> {
+    const result = await apiRequest<{ projectId: string }>(`${APPLICATIONS_PATH}/${applicationId}/project`, {
+      method: 'GET', accessToken: getAccessToken(),
+    });
+    return result.projectId;
   }
 
   reviewApplication(applicationId: string, input: ReviewApplicationInput): Promise<ApplicationDetail> {
@@ -146,6 +164,16 @@ export class HttpApplicationRepository implements IApplicationRepository {
     });
   }
 
+  downloadReferralDocument(referralId: string, documentId: string, signal?: AbortSignal): Promise<Blob> {
+    return apiBlobRequest(`${APPLICATIONS_PATH}/referrals/${referralId}/documents/${documentId}`,
+      { method: 'GET', accessToken: getAccessToken(), signal });
+  }
+
+  reviewReferralDocument(referralId: string, documentId: string, signal?: AbortSignal): Promise<ReferralDocumentReview> {
+    return apiRequest<ReferralDocumentReview>(`${APPLICATIONS_PATH}/referrals/${referralId}/documents/${documentId}/ai-review`,
+      { method: 'POST', accessToken: getAccessToken(), signal });
+  }
+
   submitTeacherReferral(editionId: string, input: SubmitEditionApplicationInput): Promise<ApplicationDetail> {
     return this.submitEditionApplication(`/v1/event-editions/${editionId}/applications/pitch-competition/teacher-referral`, input);
   }
@@ -196,6 +224,10 @@ export class HttpApplicationRepository implements IApplicationRepository {
       `${EDITIONS_PATH}/${editionId}/applications/me`,
       { method: 'GET', accessToken: getAccessToken(), signal },
     );
+  }
+
+  listOpenChallenges(editionId: string, signal?: AbortSignal): Promise<ApplicationChallengeOption[]> {
+    return apiRequest<ApplicationChallengeOption[]>(`/v1/event-editions/${editionId}/applications/open-challenges`, { accessToken: getAccessToken(), signal });
   }
 
   async getApplicationRequirements(editionId: string, params: ApplicationRequirementsParams, signal?: AbortSignal): Promise<ApplicationRequirements> {
@@ -251,6 +283,8 @@ export class HttpApplicationRepository implements IApplicationRepository {
     const { file, members, ...rest } = input;
     const application = {
       title: rest.title,
+      ...(rest.challengeId ? { challengeId: rest.challengeId } : {}),
+      ...(rest.teamId ? { teamId: rest.teamId } : {}),
       solution: rest.solution,
       campusCode: rest.campusCode,
       ...(rest.problem ? { problem: rest.problem } : {}),

@@ -96,7 +96,7 @@
   /* ═══════════════════════════════════════════════════════
      SUPERFICIES
      ═══════════════════════════════════════════════════════ */
-  --surface-page:    #f8fafc;
+  --surface-page:    var(--surface-base);
   --surface-base:    #ffffff;
   --surface-subtle:  #f1f5f9;
   --surface-raised:  #ffffff;

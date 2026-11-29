@@ -13,7 +13,7 @@ export const CancelButton = forwardRef<HTMLButtonElement, CancelButtonProps>(
         type="button"
         variant="danger"
         className={cn(
-          'bg-[var(--color-danger)] text-[var(--text-inverse)] hover:bg-[var(--btn-danger-hover)] active:scale-95 border-none shadow-md',
+          'cancel-button text-[var(--text-inverse)] active:scale-95 border-none shadow-md',
           className
         )}
         {...props}

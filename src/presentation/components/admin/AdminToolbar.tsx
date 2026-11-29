@@ -36,6 +36,8 @@ type AdminToolbarProps = {
   filters?: AdminToolbarFilter[];
   action?: ReactNode;
   actionLabel?: string;
+  actionClassName?: string;
+  separateFilters?: boolean;
   onAction?: () => void;
   actionDisabled?: boolean;
   extraFilters?: ReactNode;
@@ -51,6 +53,8 @@ export function AdminToolbar({
   filters = [],
   action,
   actionLabel,
+  actionClassName,
+  separateFilters = false,
   onAction,
   actionDisabled = false,
   extraFilters,
@@ -66,7 +70,7 @@ export function AdminToolbar({
       variant="navy"
       disabled={actionDisabled}
       onClick={onAction}
-      className="h-[54px] w-full rounded-full border-2 border-[var(--surface-base)] px-[var(--space-5)] text-[length:var(--text-xs)] text-[var(--text-inverse)] shadow-[var(--shadow-card)] ring-1 ring-[var(--border-default)] sm:w-auto md:min-w-[200px]"
+      className={cn("h-[54px] w-full px-[var(--space-5)] text-[length:var(--text-xs)] sm:w-auto md:min-w-[200px]", actionClassName ?? "rounded-full border-2 border-[var(--surface-base)] text-[var(--text-inverse)] shadow-[var(--shadow-card)] ring-1 ring-[var(--border-default)]")}
     >
       <Plus size={16} aria-hidden="true" />
       {actionLabel}
@@ -94,9 +98,9 @@ export function AdminToolbar({
   return (
     <div className={cn('space-y-[var(--space-3)]', className)}>
       <section className="rounded-[var(--radius-xl)] border border-[var(--border-default)] bg-[var(--surface-base)] p-[var(--space-3)] shadow-[var(--shadow-card)]">
-        <div className="flex flex-col gap-[var(--space-3)] lg:flex-row lg:items-center lg:justify-between">
-          <div className="flex flex-col gap-[var(--space-3)] sm:flex-row sm:items-center sm:flex-1">
-            <div data-tour={searchTourId} className={cn('w-full', searchWidthClass)}>
+        <div className={cn("gap-[var(--space-3)]", separateFilters ? "grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_auto]" : "flex flex-col lg:flex-row lg:items-center lg:justify-between")}>
+          <div className={separateFilters ? "contents" : "flex flex-col gap-[var(--space-3)] sm:flex-row sm:items-center sm:flex-1"}>
+            <div data-tour={searchTourId} className={cn('w-full min-w-0', separateFilters ? cn('sm:col-start-1 sm:row-start-1', !hasAction && !tourKey && 'sm:col-span-2') : searchWidthClass)}>
               <Input
                 aria-label={search.ariaLabel}
                 value={search.value}
@@ -107,13 +111,14 @@ export function AdminToolbar({
             </div>
 
             <div data-tour={filtersTourId} className={cn(
-              'flex flex-col gap-[var(--space-3)] sm:flex-row sm:items-center',
-              filtersContainerClass,
+              separateFilters
+                ? 'order-last grid grid-cols-1 gap-[var(--space-3)] sm:col-span-2 sm:grid-cols-[repeat(auto-fit,minmax(min(100%,10rem),1fr))]'
+                : cn('flex flex-col gap-[var(--space-3)] sm:flex-row sm:items-center', filtersContainerClass),
             )}>
               {filters.map((filter) => (
                 <div
                   key={filter.ariaLabel}
-                  className={cn('w-full', filterItemClass)}
+                  className={cn('w-full min-w-0', !separateFilters && filterItemClass)}
                 >
                   <Select value={filter.value} onValueChange={filter.onChange}>
                     <SelectTrigger
@@ -136,9 +141,9 @@ export function AdminToolbar({
           </div>
 
           {(resolvedAction || tourKey) && (
-            <div className="flex items-center gap-[var(--space-2)] w-full lg:w-auto lg:shrink-0 lg:ml-[var(--space-3)]">
+            <div className={cn("flex items-center gap-[var(--space-2)]", separateFilters ? "sm:col-start-2 sm:row-start-1" : "w-full lg:w-auto lg:shrink-0 lg:ml-[var(--space-3)]")}>
               {resolvedAction && (
-                <div data-tour={actionTourId} className="w-full lg:w-auto">
+                <div data-tour={actionTourId} className={separateFilters ? "w-full sm:w-auto" : "w-full lg:w-auto"}>
                   {resolvedAction}
                 </div>
               )}

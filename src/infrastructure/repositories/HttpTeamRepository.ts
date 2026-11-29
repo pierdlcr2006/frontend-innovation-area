@@ -1,3 +1,4 @@
+import type { BulkTeamInvitationResult } from '@domain';
 import { apiRequest } from '@infrastructure/api/httpClient';
 import { getAccessToken } from './session';
 import type { PageResponse } from '@shared/pagination';
@@ -142,8 +143,8 @@ export class HttpTeamRepository implements ITeamRepository {
     });
   }
 
-  inviteTeamMembersBulk(teamId: string, payload: BulkInviteTeamMembersPayload): Promise<AdminTeamDetail> {
-    return apiRequest<AdminTeamDetail>(`/v1/teams/${teamId}/invitations/bulk`, {
+  inviteTeamMembersBulk(teamId: string, payload: BulkInviteTeamMembersPayload): Promise<BulkTeamInvitationResult> {
+    return apiRequest<BulkTeamInvitationResult>(`/v1/teams/${teamId}/invitations/bulk`, {
       method: 'POST',
       accessToken: getAccessToken(),
       body: payload,

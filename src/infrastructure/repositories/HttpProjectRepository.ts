@@ -1,5 +1,6 @@
+import type { MentorCandidate } from '@domain';
 import * as projectsApi from '@infrastructure/api/projectsApi';
-import { apiRequest, getApiUrl, ApiClientError } from '@infrastructure/api/httpClient';
+import { apiBlobRequest, apiRequest, getApiUrl, ApiClientError } from '@infrastructure/api/httpClient';
 import { getAccessToken } from './session';
 import type { PageResponse } from '@shared/pagination';
 import type {
@@ -45,6 +46,12 @@ export class HttpProjectRepository implements IProjectRepository {
       ? projectsApi.changeProjectStatus(getAccessToken(), projectId, status)
       : projectsApi.changeProjectStatus(getAccessToken(), projectId, status, reason);
   }
+  getCover(projectId: string, signal?: AbortSignal): Promise<Blob> {
+    return apiBlobRequest(`/v1/projects/${encodeURIComponent(projectId)}/cover`, {
+      accessToken: getAccessToken(), headers: { Accept: 'image/jpeg' }, signal,
+    });
+  }
+
   createProject(payload: CreateProjectPayload): Promise<AdminProjectSummary> {
     return projectsApi.createProject(getAccessToken(), payload);
   }
@@ -61,8 +68,23 @@ export class HttpProjectRepository implements IProjectRepository {
     await apiRequest<unknown>(`/v1/projects/${projectId}/stages/${stageId}/complete`, { method: 'PATCH', accessToken: getAccessToken() });
   }
 
-  addProjectStage(projectId: string, payload: AddProjectStagePayload): Promise<AdminProjectStage> {
-    return projectsApi.addProjectStage(getAccessToken(), projectId, payload);
+  async addProjectStage(projectId: string, payload: AddProjectStagePayload): Promise<AdminProjectStage> {
+    const project = await projectsApi.addProjectStage(getAccessToken(), projectId, payload);
+    const stage = project.stages.find(({ orderIndex }) => orderIndex === payload.orderIndex);
+    if (!stage) throw new Error('La respuesta del servidor no incluye el hito registrado.');
+    return stage;
+  }
+  async downloadProjectDocument(fileUrl: string, signal?: AbortSignal): Promise<Blob> {
+    const url = new URL(fileUrl, window.location.origin);
+    const filesBase = new URL(getApiUrl('/files/project-documents/'), window.location.origin);
+    if (url.origin === filesBase.origin && url.pathname.startsWith(filesBase.pathname)) {
+      const path = '/files/project-documents/' + url.pathname.slice(filesBase.pathname.length);
+      return apiBlobRequest(path + url.search, { method: 'GET', accessToken: getAccessToken(), signal });
+    }
+    if (url.protocol !== 'https:' && url.protocol !== 'http:') throw new Error('Enlace de archivo no válido.');
+    const response = await fetch(url, { signal, credentials: 'omit' });
+    if (!response.ok) throw new Error('No se pudo cargar el archivo.');
+    return response.blob();
   }
   listProjectDocuments(projectId: string, signal?: AbortSignal): Promise<ProjectDocument[]> {
     return projectsApi.listProjectDocuments(getAccessToken(), projectId, signal);
@@ -94,6 +116,10 @@ export class HttpProjectRepository implements IProjectRepository {
   recordProjectKpi(projectId: string, payload: RecordProjectKpiPayload): Promise<ProjectKpi> {
     return projectsApi.recordProjectKpi(getAccessToken(), projectId, payload);
   }
+  searchMentorCandidates(projectId: string, search: string, signal?: AbortSignal): Promise<MentorCandidate[]> {
+    return projectsApi.searchMentorCandidates(getAccessToken(), projectId, search, signal);
+  }
+
   assignProjectMentor(projectId: string, mentorUserId: string): Promise<MentorAssignment> {
     return projectsApi.assignProjectMentor(getAccessToken(), projectId, mentorUserId);
   }

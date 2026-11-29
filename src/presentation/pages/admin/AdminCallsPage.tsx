@@ -125,12 +125,14 @@ export function AdminCallsPage() {
         <AdminToolbar
           search={{
             ariaLabel: 'Buscar convocatorias',
-            placeholder: 'Buscar convocatoria por título o descripción...',
+            placeholder: 'Buscar convocatorias',
             value: params.search ?? '',
             onChange: (val) => updateFilters({ search: val || undefined }),
           }}
           filters={filters}
           actionLabel="Nueva convocatoria"
+          actionClassName="mentor-raised-action mentor-raised-action--navy"
+          separateFilters
           onAction={() => navigate('/admin/calls/new')}
         />
 

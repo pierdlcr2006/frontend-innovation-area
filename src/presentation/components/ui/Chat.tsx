@@ -1,5 +1,5 @@
 import { Fragment, useRef, useEffect, useState } from 'react';
-import { Send, Smile, Circle, Paperclip, Download, FileText } from 'lucide-react';
+import { Send, Smile, Circle, Paperclip, Download, Eye, FileText } from 'lucide-react';
 import { Avatar } from './Avatar.tsx';
 import { Input } from './Input.tsx';
 import { Button } from './Button.tsx';
@@ -20,6 +20,34 @@ export interface ChatMessage {
 export interface ChatMessageAttachment {
   id: string;
   fileName: string;
+  size?: number;
+}
+
+export function ChatFile({ file, onDownload, onPreview }: { file: ChatMessageAttachment; onDownload: () => void; onPreview?: () => void }) {
+  const extension = file.fileName.split('.').at(-1)?.toUpperCase() ?? '';
+  const type = file.fileName.includes('.') && extension.length <= 5 ? extension : '';
+  const tone = type === 'PDF' ? 'bg-[color-mix(in_srgb,var(--btn-danger-hover)_68%,var(--color-brand-600))] text-[var(--text-inverse)]'
+    : ['XLS', 'XLSX', 'CSV'].includes(type) ? 'bg-[var(--color-success-bg)]'
+    : 'bg-[var(--color-info-bg)]';
+  const size = file.size === undefined ? '' : file.size < 1024
+    ? `${file.size} B`
+    : file.size < 1024 ** 2
+      ? `${Math.round(file.size / 1024)} KB`
+      : `${(file.size / 1024 ** 2).toLocaleString('es-PE', { maximumFractionDigits: 1 })} MB`;
+
+  return (
+    <div className="flex min-h-12 w-full items-center gap-2 py-2 text-sm text-[var(--text-primary)]">
+      <span aria-hidden="true" className={cn('grid size-9 shrink-0 place-items-center rounded-[var(--radius-sm)] text-[10px] font-bold', tone)}>
+        {type || <FileText size={16} />}
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block [overflow-wrap:anywhere]">{file.fileName}</span>
+        {size && <span className="block text-xs text-[var(--text-muted)]">{size}</span>}
+      </span>
+      {onPreview && <Button type="button" variant="ghost" size="sm" aria-label={`Vista previa de ${file.fileName}`} onClick={onPreview} className="size-10 shrink-0 p-0"><Eye size={17} aria-hidden="true" /></Button>}
+      <Button type="button" variant="ghost" size="sm" aria-label={`Descargar ${file.fileName}`} onClick={onDownload} className="size-10 shrink-0 p-0"><Download size={17} aria-hidden="true" /></Button>
+    </div>
+  );
 }
 
 interface ChatProps {
@@ -29,11 +57,13 @@ interface ChatProps {
   currentUserId: string;
   allowFiles?: boolean;
   maxFiles?: number;
+  onPreviewAttachment?: (messageId: string, attachment: ChatMessageAttachment) => void;
   onOpenAttachment?: (messageId: string, attachment: ChatMessageAttachment) => void;
   placeholder?: string;
   header?: React.ReactNode;
   className?: string;
   compact?: boolean;
+  advisorLayout?: boolean;
 }
 
 export function Chat({
@@ -43,10 +73,12 @@ export function Chat({
   allowFiles = false,
   maxFiles = 3,
   onOpenAttachment,
+  onPreviewAttachment,
   placeholder = "Escribe un mensaje...",
   header,
   className,
   compact = false,
+  advisorLayout = false,
 }: ChatProps) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const [messageInput, setMessageInput] = useState('');
@@ -91,7 +123,7 @@ export function Chat({
                   </div>
                 )}
                 <div className={cn("flex gap-3", compact ? "items-start" : "items-end", isMe && "flex-row-reverse")}>
-                  {(compact || !isMe) && (
+                  {((compact && !advisorLayout) || !isMe) && (
                     <Avatar
                       src={msg.senderAvatar}
                       fallback={compact ? msg.senderName.trim().split(/\s+/).slice(0, 2).map((name) => name.charAt(0)).join('').toUpperCase() : msg.senderName.substring(0, 2)}
@@ -99,15 +131,16 @@ export function Chat({
                     />
                   )}
                   <div className={cn(
-                    "flex flex-col gap-1 max-w-[80%] md:max-w-[65%] lg:max-w-[55%]",
+                    "flex min-w-0 flex-col gap-1",
+                    advisorLayout ? "max-w-[calc(100%-2.75rem)] sm:max-w-[80%]" : "max-w-[80%] md:max-w-[65%] lg:max-w-[55%]",
                     isMe ? "items-end" : "items-start"
                   )}>
-                    {compact ? (
+                    {compact && !advisorLayout ? (
                       <div className="flex flex-wrap items-baseline gap-x-2 text-xs">
                         <span className="font-semibold text-[var(--text-primary)]">{msg.senderName}</span>
                         {msg.timestamp && <span className="text-[var(--text-muted)]">{msg.timestamp}</span>}
                       </div>
-                    ) : !isMe && <span className="text-[10px] font-black text-[var(--text-primary)] uppercase ml-2 tracking-wider">{msg.senderName}</span>}
+                    ) : !compact && !isMe && <span className="text-[10px] font-black text-[var(--text-primary)] uppercase ml-2 tracking-wider">{msg.senderName}</span>}
                     <div className={cn(
                       compact ? cn(
                         "min-w-0 max-w-full whitespace-pre-wrap break-words rounded-[var(--radius-md)] px-3 py-2 text-sm leading-relaxed text-[var(--text-primary)]",
@@ -118,7 +151,10 @@ export function Chat({
                         : "bg-[var(--surface-base)] text-[var(--text-primary)] rounded-bl-sm border border-[var(--border-subtle)]")
                     )}>
                       {msg.content}
-                      {msg.attachments?.map((attachment) => (
+                      {advisorLayout && msg.timestamp && <span className="block text-right text-xs text-[var(--text-secondary)]">{msg.timestamp}</span>}
+                      {msg.attachments?.map((attachment) => advisorLayout ? (
+                        <div key={attachment.id} className="mt-2 border-t border-[var(--border-default)]"><ChatFile file={attachment} onDownload={() => onOpenAttachment?.(msg.id, attachment)} onPreview={onPreviewAttachment && (() => onPreviewAttachment(msg.id, attachment))} /></div>
+                      ) : (
                         <button
                           key={attachment.id}
                           type="button"
@@ -147,7 +183,7 @@ export function Chat({
       </div>
 
       {/* Input Area */}
-      <div className={cn("shrink-0 border-t border-[var(--border-default)]", compact ? "py-3" : "bg-[var(--surface-base)] p-3 md:p-5")}>
+      <div className={cn("shrink-0 border-t border-[var(--border-default)]", compact ? (advisorLayout ? "p-3" : "py-3") : "bg-[var(--surface-base)] p-3 md:p-5")}>
         {files.length > 0 && (
           <div className="mb-2 flex flex-wrap items-center gap-2">
             {files.map((file) => (
@@ -200,6 +236,7 @@ export function Chat({
             disabled={!messageInput.trim()}
             size="sm"
             className={cn(
+              advisorLayout && "mentor-raised-action mentor-raised-action--navy",
               compact ? "h-11 shrink-0 rounded-[var(--radius-md)] px-3 text-sm normal-case tracking-normal md:px-5" : "w-11 h-11 md:w-12 md:h-12 p-0 rounded-2xl shadow-lg transition-all transform active:scale-95 shrink-0",
               !compact && (messageInput.trim()
                 ? "bg-[var(--color-brand-700)] hover:bg-[var(--color-brand-800)] text-white"

@@ -14,10 +14,12 @@ interface SegmentedTabsProps<T extends string> {
   onChange: (value: T) => void;
   ariaLabel: string;
   className?: string;
+  appearance?: 'segmented' | 'underline';
+  panelId?: string;
 }
 
 // Control segmentado accesible (role=tablist, flechas para moverse entre opciones).
-export function SegmentedTabs<T extends string>({ value, options, onChange, ariaLabel, className }: SegmentedTabsProps<T>) {
+export function SegmentedTabs<T extends string>({ value, options, onChange, ariaLabel, className, appearance = 'segmented', panelId }: SegmentedTabsProps<T>) {
   const refs = useRef<Array<HTMLButtonElement | null>>([]);
 
   const handleKeyDown = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
@@ -32,7 +34,7 @@ export function SegmentedTabs<T extends string>({ value, options, onChange, aria
     <div
       role="tablist"
       aria-label={ariaLabel}
-      className={cn('inline-flex max-w-full gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden rounded-[var(--radius-lg)] bg-[var(--surface-subtle)] p-1', className)}
+      className={cn('inline-flex max-w-full gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ', appearance === 'underline' ? 'w-full rounded-none border-b border-[var(--border-default)]' : 'rounded-[var(--radius-lg)] bg-[var(--surface-subtle)] p-1', className)}
     >
       {options.map((option, index) => {
         const selected = option.value === value;
@@ -42,13 +44,18 @@ export function SegmentedTabs<T extends string>({ value, options, onChange, aria
             ref={(el) => { refs.current[index] = el; }}
             type="button"
             role="tab"
+            id={panelId && `${panelId}-${option.value}`}
+            aria-controls={panelId}
             aria-selected={selected}
             tabIndex={selected ? 0 : -1}
             onClick={() => onChange(option.value)}
             onKeyDown={(event) => handleKeyDown(event, index)}
             className={cn(
               'inline-flex min-h-10 shrink-0 cursor-pointer items-center gap-2 rounded-[var(--radius-md)] px-[var(--space-3)] text-[length:var(--text-sm)] font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent-500)]',
-              selected
+              appearance === 'underline' && 'min-h-11 rounded-none border-b-[3px] border-transparent px-2 sm:px-5 focus-visible:ring-inset',
+              appearance === 'underline'
+                ? selected ? 'border-[var(--color-brand-500)] text-[var(--color-brand-700)]' : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                : selected
                 ? 'bg-[var(--surface-base)] text-[var(--text-primary)] shadow-[var(--shadow-xs)]'
                 : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]',
             )}

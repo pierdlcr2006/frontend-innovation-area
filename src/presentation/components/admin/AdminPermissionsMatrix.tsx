@@ -5,21 +5,19 @@ import type { AccessPermissionSummary, AccessRoleSummary } from '@domain';
 
 const ROLE_DISPLAY_NAMES: Record<string, string> = {
   ADMIN: 'Administrador',
-  SUPER_ADMIN: 'Super Administrador',
   INNOVATION_ADMIN: 'Admin. Innovación',
-  INNOVATION_COORDINATOR: 'Coordinador Innovación',
   TEACHER: 'Docente',
   STUDENT: 'Participante',
+  APPLICANT: 'Postulante',
   GUEST: 'Invitado',
 };
 
 const ROLE_ORDER = [
-  'SUPER_ADMIN',
   'ADMIN',
   'INNOVATION_ADMIN',
-  'INNOVATION_COORDINATOR',
   'TEACHER',
   'STUDENT',
+  'APPLICANT',
   'GUEST',
 ];
 
@@ -116,12 +114,13 @@ export function AdminPermissionsMatrix({
         <table className="w-full min-w-[800px] border-collapse text-left">
           <thead>
             <tr className="bg-[var(--surface-subtle)]/50">
-              <th className="sticky left-0 z-10 min-w-[280px] bg-[var(--surface-subtle)] px-[var(--space-5)] py-[var(--space-4)] text-xs font-extrabold uppercase tracking-[var(--tracking-label)] text-[var(--text-secondary)] border-r border-b border-[var(--border-default)]">
+              <th scope="col" className="sticky left-0 z-10 w-40 min-w-40 max-w-40 sm:w-auto sm:min-w-[280px] sm:max-w-none bg-[var(--surface-subtle)] px-[var(--space-5)] py-[var(--space-4)] text-xs font-extrabold uppercase tracking-[var(--tracking-label)] text-[var(--text-secondary)] border-r border-b border-[var(--border-default)]">
                 Permiso
               </th>
               {activeRoles.map((role) => (
                 <th
                   key={role.code}
+                  scope="col"
                   data-tour={role.code === 'ADMIN' ? rolesTourId : undefined}
                   className="bg-[var(--surface-subtle)] px-[var(--space-4)] py-[var(--space-4)] text-center min-w-[120px] border-b border-[var(--border-default)]"
                 >
@@ -156,14 +155,14 @@ export function AdminPermissionsMatrix({
                     key={permission.code}
                     className="group border-b border-[var(--border-subtle)] hover:bg-[var(--surface-subtle)]/20 transition-colors"
                   >
-                    <td className="sticky left-0 z-10 bg-[var(--surface-base)] px-[var(--space-5)] py-[var(--space-4)] border-r border-[var(--border-default)] group-hover:bg-[var(--surface-subtle)]/30 transition-colors">
+                    <th scope="row" className="sticky left-0 z-10 max-w-40 text-left sm:max-w-none bg-[var(--surface-base)] px-[var(--space-5)] py-[var(--space-4)] border-r border-[var(--border-default)] group-hover:bg-[var(--surface-subtle)]/30 transition-colors">
                       <span className="block text-sm font-bold text-[var(--text-primary)]">
                         {permission.description}
                       </span>
-                      <span className="mt-[var(--space-1)] block font-mono text-[10px] font-bold text-[var(--text-muted)]">
+                      <span className="mt-[var(--space-1)] block break-all font-mono text-[10px] font-bold text-[var(--text-muted)]">
                         {permission.code}
                       </span>
-                    </td>
+                    </th>
 
                     {activeRoles.map((role) => {
                       const hasPermission = rolePermissions[role.code]?.includes(permission.code) ?? false;
@@ -174,6 +173,7 @@ export function AdminPermissionsMatrix({
                           className="px-[var(--space-4)] py-[var(--space-4)] text-center align-middle"
                         >
                           <div className="flex items-center justify-center min-h-[36px]">
+                            <span className="sr-only">{hasPermission ? 'Permitido' : 'Sin permiso'}</span>
                             {hasPermission ? (
                               <div className="flex size-6 items-center justify-center rounded-full bg-[var(--color-brand-500)] text-[var(--text-inverse)] shadow-[var(--shadow-xs)]">
                                 <Check size={14} aria-hidden="true" strokeWidth={3} />

@@ -16,6 +16,7 @@ import type {
 } from '@application/dtos';
 
 export interface IEventRepository {
+  getCover(kind: 'edition' | 'call', id: string, signal?: AbortSignal): Promise<Blob>;
   listEvents(signal?: AbortSignal): Promise<InnovationEvent[]>;
   createEvent(payload: CreateEventPayload): Promise<InnovationEvent>;
   updateEvent(eventId: string, payload: UpdateEventPayload): Promise<InnovationEvent>;
@@ -35,6 +36,7 @@ export interface IEventRepository {
   // ── Retos (challenges) ──
   listChallenges(editionId: string, signal?: AbortSignal): Promise<EventChallenge[]>;
   createChallenge(editionId: string, payload: CreateChallengePayload): Promise<EventChallenge>;
+  updateChallenge(editionId: string, challengeId: string, payload: CreateChallengePayload): Promise<EventChallenge>;
   changeChallengeStatus(editionId: string, challengeId: string, status: string): Promise<EventChallenge>;
   searchChallenges(params: SearchChallengesParams, signal?: AbortSignal): Promise<PageResponse<EventChallengeSummary>>;
 }

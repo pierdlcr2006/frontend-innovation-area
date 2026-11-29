@@ -40,6 +40,10 @@ export function EditApplicationModal({ open, onOpenChange, application, isSaving
   const [members, setMembers] = useState<string[]>([]);
   const [submitted, setSubmitted] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [correctionFile, setCorrectionFile] = useState<File>();
+  const [isUploading, setIsUploading] = useState(false);
+  const [documentFeedback, setDocumentFeedback] = useState<{ type: 'success' | 'error'; message: string }>();
+  const [observation, setObservation] = useState<string>();
   const [loadError, setLoadError] = useState<string | null>(null);
 
   // Prefill desde el detalle propio al abrir: GET /v1/applications/me/{applicationId}.
@@ -49,10 +53,20 @@ export function EditApplicationModal({ open, onOpenChange, application, isSaving
     setIsLoading(true);
     setSubmitted(false);
     setLoadError(null);
+    setObservation(undefined);
+    setCorrectionFile(undefined);
+    setDocumentFeedback(undefined);
     // No usar `getById`: exige APPLICATION_REVIEW (detalle de admin), no el propio.
     container.applications.getMyById
       .execute(application.id, controller.signal)
       .then((detail) => {
+        if (controller.signal.aborted) return;
+        if (application.status === 'OBSERVED') {
+          const latest = [...(detail.reviews ?? [])]
+            .filter((review) => review.decision === 'OBSERVED' && review.comments)
+            .sort((a, b) => b.reviewedAt.localeCompare(a.reviewedAt))[0];
+          setObservation(latest?.comments ?? undefined);
+        }
         setValues({
           title: detail.title ?? '',
           problem: detail.problem ?? '',
@@ -73,6 +87,21 @@ export function EditApplicationModal({ open, onOpenChange, application, isSaving
     return () => controller.abort();
   }, [open, application]);
 
+  const uploadCorrection = async () => {
+    if (!application || !correctionFile || isUploading) return;
+    setIsUploading(true);
+    setDocumentFeedback(undefined);
+    try {
+      await container.applications.uploadDocument.execute(application.id, { file: correctionFile, documentType: 'PROPOSAL' });
+      setCorrectionFile(undefined);
+      setDocumentFeedback({ type: 'success', message: 'Versión corregida adjuntada. Puedes reenviar la postulación cuando termines.' });
+    } catch (error) {
+      setDocumentFeedback({ type: 'error', message: error instanceof ApiClientError ? error.message : 'No se pudo adjuntar el documento.' });
+    } finally {
+      setIsUploading(false);
+    }
+  };
+
   const setField = (field: keyof typeof values, value: string) => setValues((c) => ({ ...c, [field]: value }));
 
   const errors = {
@@ -82,7 +111,7 @@ export function EditApplicationModal({ open, onOpenChange, application, isSaving
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
-    if (!application) return;
+    if (!application || isUploading) return;
     setSubmitted(true);
     if (!values.title.trim() || !values.solution.trim()) return;
 
@@ -100,10 +129,10 @@ export function EditApplicationModal({ open, onOpenChange, application, isSaving
   };
 
   return (
-    <Modal open={open} onOpenChange={onOpenChange}>
+    <Modal open={open} onOpenChange={(next) => { if (!isUploading) onOpenChange(next); }}>
       <ModalContent className="max-w-[640px] p-0">
         <ModalHeader className="border-b border-[var(--border-subtle)] px-[var(--space-6)] pb-[var(--space-4)] pt-[var(--space-6)] pr-[var(--space-12)]">
-          <ModalTitle className="text-[length:var(--text-2xl)] font-black text-[var(--text-primary)]">Editar postulación</ModalTitle>
+          <ModalTitle className="text-[length:var(--text-2xl)] font-black text-[var(--text-primary)]">{application?.status === 'OBSERVED' ? 'Corregir postulación' : 'Editar postulación'}</ModalTitle>
           <ModalDescription className="text-[length:var(--text-sm)] font-semibold text-[var(--text-muted)]">
             Puedes editar mientras la postulación esté enviada u observada.
           </ModalDescription>
@@ -114,13 +143,14 @@ export function EditApplicationModal({ open, onOpenChange, application, isSaving
         ) : (
           <form onSubmit={handleSubmit} className="flex max-h-[70vh] flex-col overflow-y-auto custom-scrollbar-minimal">
             <div className="grid grid-cols-1 gap-[var(--space-4)] px-[var(--space-6)] py-[var(--space-5)] sm:grid-cols-2">
+              {observation && <div className="sm:col-span-2"><p className="mb-2 font-semibold">Observación del revisor</p><FeedbackAlert type="warning" message={observation} /></div>}
               {loadError && (
                 <div className="sm:col-span-2">
                   <FeedbackAlert type="error" message={loadError} />
                 </div>
               )}
               <div className="sm:col-span-2">
-                <Input label="Título" value={values.title} onChange={(e) => setField('title', e.target.value)} error={errors.title} labelClassName="font-semibold" className={inputClass} />
+                <Input label="Título" aria-label="Título" value={values.title} onChange={(e) => setField('title', e.target.value)} error={errors.title} labelClassName="font-semibold" className={inputClass} />
               </div>
               <AdminSelectField label="Sede" value={values.campusCode} options={CAMPUS_OPTIONS} onChange={(v) => setField('campusCode', v)} triggerClassName="h-[46px] rounded-[var(--radius-md)] border-[var(--border-default)] bg-[var(--surface-base)] text-[length:var(--text-sm)]" labelClassName="font-semibold" />
               <Input label="Carrera" value={values.careerCode} onChange={(e) => setField('careerCode', e.target.value)} placeholder="Opcional" labelClassName="font-semibold" className={inputClass} />
@@ -138,23 +168,30 @@ export function EditApplicationModal({ open, onOpenChange, application, isSaving
                 <textarea value={values.expectedImpact} onChange={(e) => setField('expectedImpact', e.target.value)} rows={2} placeholder="Opcional" className={textareaClass} />
               </div>
 
-              {/* Documento: preparado para cuando el endpoint soporte reemplazarlo. */}
-              <div className="sm:col-span-2">
-                <label className={labelClass}>Documento de propuesta</label>
-                <div className="mt-1.5 flex w-full items-center gap-3 rounded-[var(--radius-md)] border border-dashed border-[var(--border-default)] bg-[var(--surface-subtle)]/30 px-[var(--space-4)] py-[var(--space-4)] opacity-60">
-                  <FileText size={20} className="shrink-0 text-[var(--text-muted)]" aria-hidden="true" />
-                  <span className="text-[length:var(--text-xs)] font-semibold text-[var(--text-muted)]">El reemplazo del documento estará disponible próximamente.</span>
+              {application?.status === 'OBSERVED' && (
+                <div className="space-y-2 sm:col-span-2">
+                  <Input type="file" key={documentFeedback?.type === 'success' ? 'uploaded' : 'proposal'}
+                    label="Versión corregida de la propuesta" aria-label="Versión corregida de la propuesta" accept=".pdf,.docx"
+                    disabled={isSaving || isUploading} onChange={(event) => setCorrectionFile(event.target.files?.[0])} />
+                  <p className="text-xs text-[var(--text-secondary)]">PDF o DOCX, hasta 10 MB. El archivo anterior queda en el historial.</p>
+                  <Button type="button" size="sm" variant="outlined" disabled={!correctionFile || isSaving || isUploading}
+                    className="mentor-raised-action normal-case" onClick={() => void uploadCorrection()}>
+                    <FileText size={16} aria-hidden="true" /> {isUploading ? 'Adjuntando…' : 'Adjuntar versión corregida'}
+                  </Button>
+                  {documentFeedback && <FeedbackAlert {...documentFeedback} />}
                 </div>
-              </div>
+              )}
 
               <div className="sm:col-span-2">
-                {application && <MemberPicker editionId={application.eventEditionId ?? ''} value={members} onChange={setMembers} maxMembers={maxTeamSize} />}
+                {open && application && (application.teamId
+                  ? <p className="text-sm text-[var(--text-secondary)]">Esta postulación conserva su equipo vinculado.</p>
+                  : <MemberPicker editionId={application.eventEditionId ?? ''} value={members} onChange={setMembers} maxMembers={maxTeamSize} />)}
               </div>
             </div>
 
             <div className="flex flex-col-reverse gap-[var(--space-3)] border-t border-[var(--border-default)] bg-[var(--surface-base)] px-[var(--space-6)] py-[var(--space-4)] sm:flex-row sm:items-center sm:justify-end">
-              <CancelButton type="button" onClick={() => onOpenChange(false)}>Cancelar</CancelButton>
-              <Button type="submit" variant="navy" disabled={isSaving} className="min-h-11 gap-2 rounded-full px-6 normal-case">
+              <CancelButton className="mentor-raised-action" type="button" disabled={isUploading} onClick={() => onOpenChange(false)}>Cancelar</CancelButton>
+              <Button type="submit" variant="navy" disabled={isSaving || isUploading} className="mentor-raised-action mentor-raised-action--navy min-h-11 gap-2 px-6 normal-case">
                 <Save size={16} aria-hidden="true" />
                 {isSaving ? 'Guardando...' : 'Guardar cambios'}
               </Button>

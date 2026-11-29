@@ -1,332 +1,172 @@
-import { useEffect, useMemo, useState, useRef } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { 
-  ArrowRightLeft, 
-  MessageSquare, LayoutGrid, CheckCircle2, 
-  Megaphone, Leaf, 
-  Stethoscope, Microscope, ArrowRight,
-  CloudSun
-} from 'lucide-react';
-import { PageWrapper } from '../../components/layout/PageWrapper.tsx';
-import { Card } from '../../components/ui/Card.tsx';
-import { Badge } from '../../components/ui/Badge.tsx';
-import { Avatar } from '../../components/ui/Avatar.tsx';
-import { Button } from '../../components/ui/Button.tsx';
-import { ProgressBar } from '../../components/ui/ProgressBar.tsx';
-import { StaggerList } from '../../components/animations/StaggerList.tsx';
-import { InfiniteCarousel } from '../../components/ui/InfiniteCarousel.tsx';
-import { useGSAP } from '@gsap/react';
-import { gsap } from '@infrastructure/config/gsapConfig';
-import { MOCK_PROJECTS_DETAIL } from '@presentation/mocks/mockData';
+import { useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { ArrowRight, ArrowRightLeft, LayoutGrid, Megaphone, MessageSquare } from 'lucide-react';
+import { PageWrapper } from '@presentation/components/layout/PageWrapper';
+import { Card } from '@presentation/components/ui/Card';
+import { Badge } from '@presentation/components/ui/Badge';
+import { Button } from '@presentation/components/ui/Button';
+import { ProgressBar } from '@presentation/components/ui/ProgressBar';
+import { FeedbackAlert } from '@presentation/components/ui/FeedbackAlert';
+import { Loading } from '@presentation/components/ui/Spinner';
+import { EventCoverImage } from '@presentation/components/events/EventCoverImage';
+import { ProjectCover } from '@presentation/components/admin/ProjectCover';
+import { ApplicationStatusBadge } from '@presentation/components/admin/AdminStatusBadge';
+import { notificationMeta, notificationTarget } from '@presentation/components/notifications/notificationMeta';
+import { useStudentProjects, useStudentResource } from '@presentation/hooks/participant/useStudentWorkspace';
+import { container } from '@infrastructure/di/container';
+
+const loadApplications = (signal: AbortSignal) => container.applications.listMine.execute(signal);
+const loadActivity = (signal: AbortSignal) => container.notifications.list.execute({ size: 4, page: 0 }, signal);
+const formatDate = new Intl.DateTimeFormat('es-PE', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+const activityDate = new Intl.DateTimeFormat('es-PE', { dateStyle: 'medium', timeZone: 'America/Lima' });
+const inactiveStatuses = new Set(['REJECTED', 'ARCHIVED', 'COMPLETED']);
+const applicationPriority = ['OBSERVED', 'CONVERTED_TO_PROJECT', 'ACCEPTED', 'DRAFT', 'UNDER_REVIEW', 'PRE_SELECTED', 'SUBMITTED'];
+
+const loadCalls = async (signal: AbortSignal) => {
+  const page = await container.events.searchPublicEditions.execute({ size: 8, sort: 'endDate,asc' }, signal);
+  const entries = await Promise.all(page.content.map(async (edition) => {
+    if (edition.event.type !== 'PITCH_COMPETITION') return { edition, deadline: edition.endDate, actual: true };
+    try {
+      const requirements = await container.applications.getRequirements.execute(edition.id, { originType: 'OPEN_CALL' }, signal);
+      return { edition, deadline: requirements.callEndDate ?? edition.endDate, actual: Boolean(requirements.callEndDate), callId: requirements.callId };
+    } catch {
+      return { edition, deadline: edition.endDate, actual: false };
+    }
+  }));
+  return entries.sort((left, right) => left.deadline.localeCompare(right.deadline));
+};
+
+const actionClass = 'inline-flex items-center gap-2 font-semibold underline underline-offset-4';
 
 export function ParticipantDashboard() {
-  const navigate = useNavigate();
-  const projectCardRef = useRef<HTMLDivElement>(null);
-  const [activeProjectIdx, setActiveProjectIdx] = useState(0);
-  const dashboardProjects = useMemo(() => Object.values(MOCK_PROJECTS_DETAIL).map((project) => ({
-    id: project.id,
-    title: project.title,
-    stage: project.milestones.find((milestone) => milestone.status === 'current')?.label ?? 'Proyecto activo',
-    progress: project.progress,
-    phase: project.subtitle.split('·')[0]?.trim() || 'Innovación',
-    image: project.image,
-    mentor: {
-      name: project.deliverables[0]?.advisor.name ?? 'Asesor CDI',
-      avatar: project.deliverables[0]?.advisor.avatar ?? '',
-      online: true,
-    },
-  })), []);
-  const activeProject = dashboardProjects[activeProjectIdx];
-
-    const upcomingCalls = [
-    { 
-      id: 1, 
-      title: 'Agrotech', 
-      category: 'AGROTECNOLOGÍA', 
-      status: 'CIERRA HOY', 
-      variant: 'danger', 
-      icon: Leaf,
-      image: 'https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=800&q=80'
-    },
-    { 
-      id: 2, 
-      title: 'Renovables', 
-      category: 'SOSTENIBILIDAD', 
-      status: 'EN 2 DÍAS', 
-      variant: 'warning', 
-      icon: CloudSun,
-      image: 'https://images.unsplash.com/photo-1509395176047-4a66953fd231'
-    },
-    { 
-      id: 3, 
-      title: 'EdTech Sur', 
-      category: 'EDUCACIÓN', 
-      status: '15 ABR', 
-      variant: 'info', 
-      icon: Megaphone,
-      image: 'https://igniteonline.la/wp-content/uploads/2022/08/IGNITE-Tecnologia-educativa-1080x675.png'
-    },
-    { 
-      id: 4, 
-      title: 'MedTech', 
-      category: 'SALUD & TECH', 
-      status: '25 ABR', 
-      variant: 'neutral', 
-      icon: Stethoscope,
-      image: 'https://peru.unir.net/wp-content/uploads/sites/2/2024/09/Tecnologia-medica-La-revolucion-digital-en-la-salud.jpg'
-    },
-    { 
-      id: 5, 
-      title: 'BioTech', 
-      category: 'BIOTECNOLOGÍA', 
-      status: 'FUTURA', 
-      variant: 'neutral', 
-      icon: Microscope,
-      image: 'https://images.unsplash.com/photo-1532187863486-abf9dbad1b69'
-    },
-    { 
-      id: 6, 
-      title: 'AI Frontier', 
-      category: 'TECNOLOGÍA', 
-      status: 'PRÓXIMAMENTE', 
-      variant: 'neutral', 
-      icon: Microscope,
-      image: 'https://images.unsplash.com/photo-1677442136019-21780ecad995'
-    },
-  ];
-
-
-
-  const handleSwitchProject = () => {
-    if (dashboardProjects.length <= 1) return;
-    if (!projectCardRef.current) return;
-    
-    gsap.to(projectCardRef.current, {
-      opacity: 0,
-      y: 15,
-      duration: 0.25,
-      ease: 'power1.in',
-      force3D: true,
-      onComplete: () => setActiveProjectIdx((prev) => (prev + 1) % dashboardProjects.length)
-    });
-  };
-
-  useEffect(() => {
-    if (activeProjectIdx >= dashboardProjects.length) {
-      setActiveProjectIdx(0);
-    }
-  }, [activeProjectIdx, dashboardProjects.length]);
-
-  useGSAP(() => {
-    if (!projectCardRef.current) return;
-    
-    gsap.fromTo(projectCardRef.current, 
-      { opacity: 0, y: -15 },
-      { opacity: 1, y: 0, duration: 0.4, ease: 'power2.out', force3D: true }
-    );
-  }, { dependencies: [activeProjectIdx], scope: projectCardRef });
+  const projects = useStudentProjects();
+  const apps = useStudentResource(loadApplications);
+  const calls = useStudentResource(loadCalls);
+  const activity = useStudentResource(loadActivity);
+  const [selectedId, setSelectedId] = useState<string>();
+  const activeProjects = projects.data?.content.filter(({ status }) => !inactiveStatuses.has(status)) ?? [];
+  const project = activeProjects.find(({ id }) => id === selectedId) ?? activeProjects[0];
+  const loadProject = useMemo(() => project?.id
+    ? (signal: AbortSignal) => container.projects.getById.execute(project.id, signal)
+    : undefined, [project?.id]);
+  const detail = useStudentResource(loadProject);
+  const app = apps.data && [...apps.data].filter(({ status }) => applicationPriority.includes(status)).sort((a, b) =>
+    applicationPriority.indexOf(a.status) - applicationPriority.indexOf(b.status)
+    || (b.updatedAt ?? '').localeCompare(a.updatedAt ?? ''))[0];
+  const loadConverted = useMemo(() => !project && app?.status === 'CONVERTED_TO_PROJECT'
+    ? async (signal: AbortSignal) => {
+      const id = await container.applications.getConvertedProject.execute(app.id);
+      return container.projects.getById.execute(id, signal);
+    } : undefined, [app?.id, app?.status, project?.id]);
+  const converted = useStudentResource(loadConverted);
+  const stages = detail.data?.stages ?? [];
+  const next = [...stages].sort((a, b) => a.orderIndex - b.orderIndex).find(({ completed }) => !completed);
+  const progress = stages.length ? Math.round(stages.filter(({ completed }) => completed).length / stages.length * 100) : null;
+  const mentor = detail.data?.members.find((member) => member.active && member.role === 'MENTOR');
 
   return (
-    <PageWrapper>
-        <div className="flex flex-col gap-10 pb-10">
-          
-          {/* 1. SECCIÓN: PROYECTO ACTIVO */}
-          <div className="flex flex-col gap-4">
-            <div className="flex items-center gap-2 text-[var(--text-primary)] font-bold text-[10px] tracking-widest uppercase ml-1">
-              PROYECTO ACTIVO 
-              <Button 
-                variant="navy"
-                onClick={handleSwitchProject}
-                className="p-1.5 h-auto w-auto rounded-lg bg-[var(--text-primary)] hover:bg-[var(--text-primary)]/90 text-white transition-all active:scale-90 shadow-sm border-none flex items-center justify-center shrink-0"
-                title="Cambiar proyecto"
-              >
-                <ArrowRightLeft size={14} />
-              </Button>
-            </div>
-
-            <div 
-              ref={projectCardRef} 
-              style={{ opacity: 0, willChange: 'transform, opacity' }}
-            >
-              {!activeProject && <DashboardProjectState message="No hay proyectos activos asignados." />}
-              {activeProject && (
-                <Card 
-                  onClick={() => navigate(`/projects/${activeProject.id}`)}
-                  className="p-6 sm:p-8 relative overflow-hidden border-0 shadow-2xl shadow-slate-200/50 cursor-pointer group min-h-[300px] flex flex-col justify-between"
-                >
-                  {/* Fondo de imagen con overlay */}
-                  <div 
-                    className="absolute inset-0 bg-cover bg-center transition-transform duration-700 group-hover:scale-[1.02]"
-                    style={{ backgroundImage: `url(${activeProject.image})`, willChange: 'transform' }}
-                  />
-                  <div className="absolute inset-0 bg-black/60 group-hover:bg-black/50 transition-all duration-500" />
-                  
-                  <div className="relative z-10 flex flex-col gap-6">
-                    {/* Title & Stage Inside */}
-                    <div className="flex items-center gap-4 mb-2">
-                      <h1 className="text-3xl font-extrabold text-white tracking-tight">{activeProject.title}</h1>
-                      <Badge className="bg-white/20 text-white border-white/10 backdrop-blur-md font-bold">{activeProject.stage}</Badge>
-                    </div>
-
-                    {/* Status & Progress */}
-                    <div className="flex flex-col gap-4">
-                      <div className="flex justify-between items-end">
-                        <span className="text-[10px] font-black text-white/80 uppercase tracking-[0.2em]">
-                          Hitos completados
-                        </span>
-                        <span className="text-lg font-black text-white">{activeProject.progress}%</span>
-                      </div>
-                      <ProgressBar 
-                        value={activeProject.progress} 
-                        height="sm" 
-                        className="[&>div>div]:bg-white rounded-full bg-white/20" 
-                      />
-                    </div>
-                  </div>
-
-                  {/* Mentor Row */}
-                  <div className="relative z-10 flex flex-col sm:flex-row items-center justify-between gap-6 pt-6 border-t border-white/10 mt-6">
-                    <div className="flex items-center gap-4">
-                    <Avatar 
-                      src={activeProject.mentor.avatar} 
-                      fallback={activeProject.mentor.name.substring(0, 2).toUpperCase()}
-                        className="w-12 h-12 ring-4 ring-white/10"
-                      />
-                      <div className="flex flex-col">
-                        <span className="font-bold text-white">{activeProject.mentor.name}</span>
-                        <div className="flex items-center gap-2">
-                          <span className={`w-2 h-2 rounded-full ${activeProject.mentor.online ? 'bg-emerald-400 animate-pulse' : 'bg-slate-500'}`} />
-                          <span className="text-xs text-white/60 font-medium">En línea <span className="mx-1">·</span> Mentor</span>
-                        </div>
-                      </div>
-                    </div>
-                    
-                    <div className="flex items-center gap-2">
-                      <Badge variant="neutral" className="bg-white/10 text-white border-white/10 backdrop-blur-md font-bold">{activeProject.phase}</Badge>
-                    </div>
-                  </div>
-                </Card>
-              )}
-              </div>
-            </div>
-          {/* 2. SECCIÓN: PRÓXIMAS CONVOCATORIAS (INFINITE CAROUSEL) */}
-          <div className="flex flex-col gap-6">
-            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-              <div className="flex items-center gap-3">
-                <div className="p-2 bg-[var(--text-primary)] text-white rounded-lg shadow-lg shrink-0">
-                  <LayoutGrid size={20} />
-                </div>
-                <h2 className="text-sm sm:text-lg font-bold text-[var(--text-primary)] uppercase tracking-widest">Próximas Convocatorias</h2>
-              </div>
-            </div>
-
-            <div className="relative">
-              <InfiniteCarousel speed={50} gap={20}>
-                {upcomingCalls.map((call) => (
-                  <div key={call.id} className="w-[220px] sm:w-[280px] group cursor-pointer py-2">
-                    <Card 
-                      className="p-0 overflow-hidden border-0 relative h-[300px] sm:h-[350px] shadow-xl group-hover:shadow-2xl transition-all duration-500 group"
-                    >
-                      {/* Imagen de fondo */}
-                      <div 
-                        className="absolute inset-0 bg-cover bg-center transition-transform duration-700 group-hover:scale-105"
-                        style={{
-                          backgroundImage: `url(${call.image})`
-                        }}
-                      />
-
-                      {/* Overlay oscuro */}
-                      <div className="absolute inset-0 bg-black/50 group-hover:bg-black/40 transition-all duration-500"></div>
-                      
-                      {/* Icono pequeño arriba */}
-                      <div className="absolute top-4 right-4 z-20">
-                        <div className="bg-white/10 backdrop-blur-md rounded-full p-2 text-white/70 border border-white/10 group-hover:text-white transition-colors">
-                          <call.icon size={16} />
-                        </div>
-                      </div>
-
-                      {/* Contenido */}
-                      <div className="absolute inset-0 z-20 p-6 flex flex-col justify-end">
-                        <div className="flex flex-col gap-2">
-                          <span className="text-[9px] font-extrabold text-[var(--color-accent-400)] tracking-[0.2em] uppercase">
-                            {call.category}
-                          </span>
-
-                          <h3 className="text-xl font-extrabold text-white leading-tight tracking-tight">
-                            {call.title}
-                          </h3>
-
-                          <div className="mt-3">
-                            <Badge 
-                              className={`
-                                ${call.variant === 'danger' ? 'bg-[var(--color-danger)]' : 
-                                  call.variant === 'warning' ? 'bg-[var(--color-warning)]' : 
-                                  call.variant === 'info' ? 'bg-[var(--color-info)]' : 'bg-[var(--text-secondary)]'}
-                                text-white border-0 font-extrabold text-[8px] px-4 py-2 rounded-full uppercase tracking-widest
-                              `}
-                            >
-                              {call.status}
-                            </Badge>
-                          </div>
-                        </div>
-                      </div>
-                    </Card>
-                  </div>
-                ))}
-              </InfiniteCarousel>
-            </div>
-          </div>
-
-          {/* 3. SECCIÓN: BITÁCORA */}
-          <div className="flex flex-col gap-6">
-            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between border-b border-[var(--border-subtle)] pb-4 gap-4">
-              <div className="flex items-center gap-3">
-                <div className="p-2 bg-slate-100 text-[var(--text-primary)] rounded-lg shrink-0">
-                  <MessageSquare size={20} />
-                </div>
-                <h2 className="text-sm sm:text-lg font-bold text-[var(--text-primary)]">Bitácora — Últimas actualizaciones</h2>
-              </div>
-              <Button 
-                variant="ghost" 
-                className="flex items-center gap-2 text-sm font-bold text-[var(--text-primary)] hover:gap-3 transition-all h-auto w-auto p-0 hover:bg-transparent border-none uppercase-none tracking-normal"
-              >
-                Ver todo <ArrowRight size={18} />
-              </Button>
-            </div>
-
-            <StaggerList className="flex flex-col gap-3">
-              {[1, 2].map((item) => (
-                <div key={item} className="group cursor-pointer">
-                  <Card className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-[var(--border-subtle)] bg-slate-50/30 hover:bg-white hover:shadow-lg hover:border-[var(--text-primary)]/20 transition-all">
-                    <div className="flex items-center gap-5">
-                      <div className="w-12 h-12 rounded-2xl bg-white shadow-sm flex items-center justify-center text-[var(--text-primary)] group-hover:scale-110 transition-transform">
-                        <CheckCircle2 size={24} />
-                      </div>
-                      <div className="flex flex-col gap-1">
-                        <h4 className="font-bold text-[var(--text-primary)] group-hover:text-[var(--text-primary)] transition-colors">
-                          Revisión de metodología actualizada
-                        </h4>
-                        <p className="text-xs text-[var(--text-muted)]">
-                          EcoTech 2024 <span className="mx-1">·</span> ayer, 4:00 pm
-                        </p>
-                      </div>
-                    </div>
-                    <Badge className="bg-emerald-50 text-emerald-600 border-emerald-100 self-start sm:self-center">Completado</Badge>
-                  </Card>
-                </div>
-              ))}
-            </StaggerList>
-          </div>
-
+    <PageWrapper className="space-y-10 pb-12">
+      <section aria-labelledby="student-work" className="space-y-4">
+        <div className="flex items-center gap-3">
+          <h2 id="student-work" className="text-xs font-bold uppercase tracking-widest text-[var(--text-primary)]">
+            {project ? 'Proyecto activo' : 'Tu trabajo'}
+          </h2>
+          {activeProjects.length > 1 && project && (
+            <Button variant="navy" size="sm" aria-label="Cambiar proyecto" onClick={() => {
+              const index = activeProjects.findIndex(({ id }) => id === project.id);
+              setSelectedId(activeProjects[(index + 1) % activeProjects.length]?.id);
+            }}><ArrowRightLeft size={16} aria-hidden="true" /> Cambiar proyecto</Button>
+          )}
         </div>
-      </PageWrapper>
-  );
-}
+        {projects.loading ? <Loading message="Cargando proyectos…" /> : project ? (
+          <Card className="relative isolate flex min-h-[300px] flex-col justify-between gap-6 overflow-hidden bg-[var(--color-brand-500)] text-[var(--text-inverse)] sm:p-8">
+            <ProjectCover project={project} className="absolute inset-0 -z-20 size-full object-cover" />
+            <div className="absolute inset-0 -z-10 bg-gradient-to-b from-[var(--color-brand-900)]/65 via-[var(--color-brand-900)]/20 to-[var(--color-brand-900)]/85 sm:bg-gradient-to-r sm:from-[var(--color-brand-900)]/80 sm:via-[var(--color-brand-900)]/30 sm:to-[var(--color-brand-900)]/45" />
+            <div>
+              <h1 className="break-words text-2xl font-extrabold tracking-tight sm:text-3xl">{project.name}</h1>
+              <p className="mt-2 text-sm">{next ? `Siguiente hito · ${next.name}` : stages.length ? 'Todos los hitos completados' : detail.loading ? 'Cargando cronograma…' : 'Sin hitos registrados'}</p>
+            </div>
+            {progress !== null && <div>
+              <p className="mb-2 text-sm font-semibold">Hitos completados · {progress}%</p>
+              <ProgressBar value={progress} height="sm" />
+            </div>}
+            {detail.failed && <p className="text-sm">No se pudo cargar el avance del proyecto.</p>}
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-current/20 pt-4 text-sm [text-shadow:0_1px_4px_var(--color-brand-900)]">
+              {detail.data && <span>{mentor?.fullName ? `Asesor · ${mentor.fullName}` : mentor ? 'Asesor asignado' : 'Sin asesor asignado'}</span>}
+              <Link to={`/projects/${project.id}`} className={actionClass}>Ver proyecto <ArrowRight size={16} /></Link>
+            </div>
+          </Card>
+        ) : <>
+          {projects.failed && <FeedbackAlert type="error" message="No se pudieron cargar tus proyectos." />}
+          {apps.loading ? <Loading message="Cargando postulaciones…" /> : apps.failed
+            ? <FeedbackAlert type="error" message="No se pudieron cargar tus postulaciones." />
+            : app ? (
+              <Card className="space-y-3 border border-[var(--border-default)]">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <h3 className="break-words text-xl font-bold">{app.title}</h3><ApplicationStatusBadge status={app.status} />
+                </div>
+                {app.status === 'ACCEPTED' && <p className="text-sm text-[var(--text-secondary)]">Aceptada. Pendiente de formalización como proyecto.</p>}
+                {app.status === 'CONVERTED_TO_PROJECT' && converted.failed && <p className="text-sm text-[var(--text-secondary)]">El proyecto vinculado aún no está disponible en tu cuenta.</p>}
+                {converted.data ? <Link className={actionClass} to={`/projects/${converted.data.id}`}>Ver proyecto <ArrowRight size={16} /></Link>
+                  : <Link className={actionClass} to={`/postulaciones?${new URLSearchParams({ applicationId: app.id, ...(app.status === 'OBSERVED' ? { action: 'correct' } : {}) })}`}>
+                    {app.status === 'OBSERVED' ? 'Corregir postulación' : 'Ver postulación'} <ArrowRight size={16} />
+                  </Link>}
+              </Card>
+            ) : (
+              <Card className="space-y-2 border border-[var(--border-default)]">
+                <h3 className="font-bold">Aún no tienes un proyecto activo</h3>
+                <Link className={actionClass} to="/convocatorias">Explorar convocatorias <ArrowRight size={16} /></Link>
+              </Card>
+            )}
+        </>}
+      </section>
 
-function DashboardProjectState({ message }: { message: string }) {
-  return (
-    <Card className="min-h-[300px] flex items-center justify-center border-[var(--border-subtle)]">
-      <p className="text-sm font-bold text-[var(--text-muted)]">{message}</p>
-    </Card>
+      <section aria-labelledby="student-calls" className="space-y-4">
+        <header className="flex flex-wrap items-center justify-between gap-3">
+          <h2 id="student-calls" className="flex items-center gap-2 text-lg font-bold"><LayoutGrid size={20} /> Próximas convocatorias</h2>
+          <Link className={actionClass} to="/convocatorias">Ver catálogo <ArrowRight size={16} /></Link>
+        </header>
+        {calls.loading && <Loading message="Cargando convocatorias…" />}
+        {calls.failed && <FeedbackAlert type="error" message="No se pudieron cargar las convocatorias." />}
+        {calls.data?.length === 0 && <Card>No hay convocatorias abiertas por ahora.</Card>}
+        {Boolean(calls.data?.length) && <div className="flex snap-x gap-4 overflow-x-auto pb-3">
+          {calls.data?.map(({ edition, deadline, actual, callId }) => (
+            <Link key={edition.id} to={`/convocatorias/${edition.id}`} state={{ edition }}
+              className="relative isolate flex min-h-64 w-60 shrink-0 snap-start flex-col justify-end overflow-hidden rounded-[var(--radius-lg)] bg-[var(--color-brand-500)] p-5 text-[var(--text-inverse)] sm:w-72">
+              <EventCoverImage editionId={edition.id} callId={callId} className="absolute inset-0 -z-20 size-full object-cover" />
+              <div className="absolute inset-0 -z-10 bg-gradient-to-t from-[var(--color-brand-900)]/95 via-[var(--color-brand-900)]/40 to-[var(--color-brand-900)]/10" />
+              <Megaphone size={20} className="absolute right-4 top-4" aria-hidden="true" />
+              <p className="mb-1 text-xs font-bold text-[var(--color-accent-400)]">{edition.event.name}</p>
+              <h3 className="break-words text-xl font-bold">{edition.name}</h3>
+              <Badge variant="neutral" className="mt-3 self-start">{actual ? 'Cierre' : 'Fin de edición'} · {formatDate.format(new Date(deadline))}</Badge>
+            </Link>
+          ))}
+        </div>}
+      </section>
+
+      <section aria-labelledby="student-activity" className="space-y-4">
+        <header className="flex flex-wrap items-center justify-between gap-3">
+          <h2 id="student-activity" className="flex items-center gap-2 text-lg font-bold"><MessageSquare size={20} /> Actividad reciente</h2>
+          <Link className={actionClass} to="/notifications">Ver todo <ArrowRight size={16} /></Link>
+        </header>
+        {activity.loading && <Loading message="Cargando actividad…" />}
+        {activity.failed && <FeedbackAlert type="error" message="No se pudo cargar tu actividad." />}
+        {activity.data?.content.length === 0 && <Card>Aún no tienes avisos recientes.</Card>}
+        {activity.data?.content.map((notice) => {
+          const meta = notificationMeta(notice.eventType);
+          const target = notificationTarget(notice.referenceType, notice.referenceId, 'participant') ?? '/notifications';
+          return <Link to={target} key={notice.id} className="block">
+            <Card className="flex min-w-0 items-start gap-4 border border-[var(--border-subtle)]">
+              <span className={`rounded-[var(--radius-sm)] p-2 ${meta.tone}`}>{meta.icon}</span>
+              <div className="min-w-0 break-words">
+                <h3 className="font-bold">{notice.title}</h3>
+                <p className="text-sm text-[var(--text-secondary)]">{notice.body}</p>
+                <p className="mt-1 text-xs text-[var(--text-muted)]">{activityDate.format(new Date(notice.createdAt))}</p>
+              </div>
+            </Card>
+          </Link>;
+        })}
+      </section>
+    </PageWrapper>
   );
 }

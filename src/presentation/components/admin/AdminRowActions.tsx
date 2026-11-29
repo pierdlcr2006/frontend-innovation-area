@@ -12,6 +12,7 @@ export type AdminRowAction = {
   tone?: AdminRowActionTone;
   disabled?: boolean;
   tooltip?: string;
+  className?: string;
   onClick?: () => void;
 };
 
@@ -22,6 +23,7 @@ type AdminRowActionsProps = {
   onDelete?: () => void;
   align?: 'end' | 'center';
   showLabels?: boolean;
+  raised?: boolean;
   className?: string;
 };
 
@@ -32,6 +34,7 @@ export function AdminRowActions({
   onDelete,
   align = 'end',
   showLabels = false,
+  raised = false,
   className,
 }: AdminRowActionsProps) {
   const handleAction = (event: MouseEvent<HTMLButtonElement>, action: AdminRowAction) => {
@@ -62,6 +65,8 @@ export function AdminRowActions({
             className={cn(
               'min-h-[44px] shrink-0 cursor-pointer rounded-full border border-transparent bg-[var(--surface-subtle)] text-[var(--text-primary)] shadow-[var(--shadow-xs)] group-hover:bg-[var(--surface-base)] group-hover:border-[var(--border-subtle)] group-hover:shadow-[var(--shadow-card)] hover:bg-[var(--color-brand-100)] group-hover:hover:bg-[var(--color-brand-100)] disabled:cursor-not-allowed',
               showLabels ? 'gap-1.5 px-[var(--space-3)] text-xs font-bold' : 'min-w-[44px] px-[var(--space-3)]',
+              raised && 'mentor-raised-action',
+              action.className,
               action.tone === 'danger' && 'text-[var(--color-danger)] hover:bg-[var(--color-danger-bg)] group-hover:hover:bg-[var(--color-danger-bg)]',
             )}
           >

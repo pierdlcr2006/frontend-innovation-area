@@ -1,4 +1,4 @@
-import { apiRequest, getApiUrl, ApiClientError } from '@infrastructure/api/httpClient';
+import { apiBlobRequest, apiRequest, getApiUrl, ApiClientError } from '@infrastructure/api/httpClient';
 import { getAccessToken } from './session';
 import type { ProjectMessage, ProjectMessagePage } from '@domain/entities/message';
 import type { IProjectMessageRepository } from '@application/ports/IProjectMessageRepository';
@@ -41,10 +41,8 @@ export class HttpProjectMessageRepository implements IProjectMessageRepository {
   }
 
   // La descarga exige el token, por eso no se usa un enlace directo.
-  async downloadAttachment(downloadPath: string): Promise<Blob> {
-    const path = downloadPath.replace(/^\/api/, '');
-    const response = await fetch(getApiUrl(path), { headers: authHeader() });
-    if (!response.ok) throw new ApiClientError('No se pudo descargar el archivo.', response.status);
-    return response.blob();
+  async downloadAttachment(downloadPath: string, signal?: AbortSignal): Promise<Blob> {
+    const path = downloadPath.replace(/^\/api(?=\/v1\/)/, '');
+    return apiBlobRequest(path, { method: 'GET', accessToken: getAccessToken(), signal });
   }
 }

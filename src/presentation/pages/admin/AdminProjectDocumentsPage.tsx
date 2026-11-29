@@ -1,12 +1,10 @@
+import { useLocation } from 'react-router-dom';
 import { useEffect, useMemo, useState } from 'react';
-import { useMediaQuery } from 'react-responsive';
-import { isMobile, isTablet } from 'react-device-detect';
 import { PageWrapper } from '../../components/layout/PageWrapper';
 import { FeedbackAlert } from '../../components/ui/FeedbackAlert';
 import { AdminProjectDocumentsPanel } from '../../components/admin/AdminProjectDocumentsPanel';
-import { TourHelpButton } from '../../components/onboarding/TourHelpButton';
 import { useAdminProjects } from '../../hooks/admin/useAdminProjects';
-import { useAdminProjectDocuments } from '../../hooks/admin/useAdminProjectDocuments';
+import { useProjectDocuments } from '@presentation/hooks/projects/useProjectDocuments';
 import type { AdminProjectSummary } from '@domain';
 import type { AdminProjectSearchParams } from '@application/dtos';
 
@@ -17,9 +15,10 @@ type FeedbackState = {
 
 export function AdminProjectDocumentsPage() {
   const [projectSearch, setProjectSearch] = useState('');
-  const [selectedProject, setSelectedProject] = useState<AdminProjectSummary | null>(null);
+  const { state } = useLocation();
+  const initialProject = (state as { project?: AdminProjectSummary } | null)?.project ?? null;
+  const [selectedProject, setSelectedProject] = useState<AdminProjectSummary | null>(initialProject);
   const [feedback, setFeedback] = useState<FeedbackState>(null);
-  const isNarrow = useMediaQuery({ query: '(max-width: 1023px)' }) || isMobile || isTablet;
 
   const filters = useMemo<AdminProjectSearchParams>(() => ({
     page: 0,
@@ -29,7 +28,11 @@ export function AdminProjectDocumentsPage() {
   }), [projectSearch]);
 
   const projects = useAdminProjects(filters);
-  const documents = useAdminProjectDocuments(selectedProject?.id);
+  const documents = useProjectDocuments(selectedProject?.id);
+  const firstProject = projects.page.content[0];
+  useEffect(() => {
+    if (!selectedProject && firstProject) setSelectedProject(firstProject);
+  }, [selectedProject, firstProject]);
 
   useEffect(() => {
     if (!feedback) return undefined;
@@ -88,13 +91,9 @@ export function AdminProjectDocumentsPage() {
         { label: 'Dashboard', href: '/dashboard' },
         { label: 'Documentos', active: true },
       ]}
-      action={
-        <div className="sm:hidden">
-          <TourHelpButton tourKey="admin.documents" label="Repetir guía de documentos" />
-        </div>
-      }
-      className="pb-20 space-y-4"
+      className="min-h-full max-w-none space-y-4 bg-[var(--surface-base)] pb-20"
     >
+      {documents.error && !feedback && <FeedbackAlert type="error" message={documents.error} />}
       {feedback && (
         <FeedbackAlert
           type={feedback.type}
@@ -111,7 +110,6 @@ export function AdminProjectDocumentsPage() {
         isLoadingProjects={projects.isLoading}
         isLoadingDocuments={documents.isLoading}
         isMutating={documents.isMutating}
-        isCompact={isNarrow}
         onProjectSearchChange={setProjectSearch}
         onSelectProject={setSelectedProject}
         onUploadDocument={handleUploadDocument}

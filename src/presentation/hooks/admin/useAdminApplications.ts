@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { container } from '@infrastructure/di/container';
 import { ApiClientError } from '@shared/errors';
 import type { ApplicationSummary, ApplicationDetail, PageResponse } from '@domain';
-import type { ApplicationSearchParams, ReviewApplicationInput } from '@application/dtos';
+import type { ApplicationSearchParams, CreateProjectPayload, ReviewApplicationInput } from '@application/dtos';
 
 type ApplicationsState = {
   page: PageResponse<ApplicationSummary>;
@@ -76,6 +76,18 @@ export function useAdminApplications(filters: ApplicationSearchParams) {
     }
   }, []);
 
+  const convert = async (applicationId: string, input: CreateProjectPayload) => {
+    setState((current) => ({ ...current, isMutating: true }));
+    try {
+      return await container.applications.convertToProject.execute(applicationId, input);
+    } finally {
+      setState((current) => ({ ...current, isMutating: false }));
+    }
+  };
+
+  const getConvertedProject = (applicationId: string) =>
+    container.applications.getConvertedProject.execute(applicationId);
+
   const clearSelected = useCallback(() => {
     setState((curr) => ({ ...curr, selected: null, detailError: null }));
   }, []);
@@ -108,6 +120,8 @@ export function useAdminApplications(filters: ApplicationSearchParams) {
     detailError: state.detailError,
     selectApplication,
     clearSelected,
+    convert,
+    getConvertedProject,
     review,
     reload: () => load(),
   };

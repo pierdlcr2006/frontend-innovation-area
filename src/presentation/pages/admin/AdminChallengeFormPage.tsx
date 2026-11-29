@@ -1,6 +1,6 @@
 /* src/presentation/pages/admin/AdminChallengeFormPage.tsx */
 import { type FormEvent, useState, useMemo, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import { Save, AlertCircle } from 'lucide-react';
 
 const PERIOD_LABELS: Record<string, string> = {
@@ -12,7 +12,7 @@ function formatDate(value?: string | null): string {
   if (!value) return 'Sin fecha';
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return value;
-  return new Intl.DateTimeFormat('es-PE', { day: '2-digit', month: 'short', year: 'numeric' }).format(date);
+  return new Intl.DateTimeFormat('es-PE', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(date);
 }
 import { PageWrapper } from '../../components/layout/PageWrapper';
 import { Card } from '../../components/ui/Card';
@@ -26,6 +26,10 @@ import { container } from '@infrastructure/di/container';
 
 export function AdminChallengeFormPage() {
   const navigate = useNavigate();
+  const { editionId, challengeId } = useParams();
+  const [editing, setEditing] = useState(false);
+  const [editStatus, setEditStatus] = useState<string>();
+  const isEdit = Boolean(editionId && challengeId);
   const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [innovationLines, setInnovationLines] = useState<{ code: string; name: string }[]>([]);
@@ -58,15 +62,41 @@ export function AdminChallengeFormPage() {
     };
   }, []);
 
+  useEffect(() => {
+    if (!editionId || !challengeId) return;
+    const controller = new AbortController();
+    void container.events.listChallenges.execute(editionId, controller.signal).then((items) => {
+      if (controller.signal.aborted) return;
+      const challenge = items.find((item) => item.id === challengeId);
+      if (!challenge) {
+        setError('No se encontró el reto en esta edición.');
+        return;
+      }
+      setSelectedEditionId(editionId);
+      setEditStatus(challenge.status);
+      setValues({
+        title: challenge.title,
+        problemStatement: challenge.problemStatement ?? '',
+        description: challenge.description ?? '',
+        expectedOutcome: challenge.expectedOutcome ?? '',
+        sponsor: challenge.sponsor ?? '',
+        innovationLineCode: challenge.innovationLineCode ?? '',
+      });
+    }).catch(() => {
+      if (!controller.signal.aborted) setError('No se pudo cargar el reto.');
+    });
+    return () => controller.abort();
+  }, [editionId, challengeId]);
+
   const editionOptions = useMemo(() => {
     const list = editions
-      .filter((ed) => ed.event.type === 'INNOVATION_CHALLENGE' && (ed.status === 'DRAFT' || ed.status === 'OPEN'))
+      .filter((ed) => ed.event.type === 'INNOVATION_CHALLENGE' && (ed.status === 'DRAFT' || ed.status === 'OPEN' || ed.id === editionId))
       .map((ed) => ({ value: ed.id, label: `${ed.name} (${ed.status === 'DRAFT' ? 'Borrador' : 'Abierta'})` }));
     if (list.length === 0) {
       return [{ value: 'NONE', label: 'No hay ediciones disponibles', disabled: true }];
     }
     return list;
-  }, [editions]);
+  }, [editions, editionId]);
 
   // Obtener datos de la edición seleccionada
   const selectedEdition = useMemo(() => {
@@ -87,7 +117,7 @@ export function AdminChallengeFormPage() {
     edition: submitted && (!selectedEditionId || selectedEditionId === 'NONE') ? 'Selecciona una edición de destino.' : '',
     title: submitted && !values.title.trim() ? 'Ingresa un título.' : '',
     problemStatement: submitted && !values.problemStatement.trim() ? 'Ingresa la declaración del problema.' : '',
-    innovationLineCode: submitted && !values.innovationLineCode ? 'Selecciona una línea de innovación.' : '',
+    innovationLineCode: submitted && !isEdit && !values.innovationLineCode ? 'Selecciona una línea de innovación.' : '',
   };
 
   const handleSubmit = async (evt: FormEvent) => {
@@ -95,21 +125,29 @@ export function AdminChallengeFormPage() {
     setSubmitted(true);
     setError(null);
 
-    if (!selectedEditionId || selectedEditionId === 'NONE' || !values.title.trim() || !values.problemStatement.trim() || !values.innovationLineCode) return;
+    if (!selectedEditionId || selectedEditionId === 'NONE' || !values.title.trim() || !values.problemStatement.trim() || (!isEdit && !values.innovationLineCode) || editing || (isEdit && !['DRAFT', 'OPEN'].includes(editStatus ?? ''))) return;
 
     try {
-      await createChallenge(selectedEditionId, {
+      const payload = {
         title: values.title.trim(),
         problemStatement: values.problemStatement.trim(),
         description: values.description.trim() || undefined,
         expectedOutcome: values.expectedOutcome.trim() || undefined,
         sponsor: values.sponsor.trim() || undefined,
-        innovationLineCode: values.innovationLineCode,
-      });
+        innovationLineCode: values.innovationLineCode || undefined,
+      };
+      if (editionId && challengeId) {
+        setEditing(true);
+        await container.events.updateChallenge.execute(editionId, challengeId, payload);
+      } else {
+        await createChallenge(selectedEditionId, payload);
+      }
 
-      navigate('/admin/challenges', { state: { feedback: { type: 'success', message: 'Reto creado correctamente.' } } });
+      navigate('/admin/challenges', { state: { feedback: { type: 'success', message: isEdit ? 'Reto actualizado correctamente.' : 'Reto creado correctamente.' } } });
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'No se pudo crear el reto.');
+      setError(err instanceof Error ? err.message : 'No se pudo guardar el reto.');
+    } finally {
+      setEditing(false);
     }
   };
 
@@ -120,7 +158,7 @@ export function AdminChallengeFormPage() {
       breadcrumbs={[
         { label: 'Dashboard', href: '/dashboard' },
         { label: 'Retos', href: '/admin/challenges' },
-        { label: 'Nuevo reto', active: true },
+        { label: isEdit ? 'Editar reto' : 'Nuevo reto', active: true },
       ]}
       className="pb-20"
     >
@@ -138,7 +176,7 @@ export function AdminChallengeFormPage() {
                 label="Edición de destino"
                 value={selectedEditionId}
                 options={editionOptions}
-                disabled={isMutating || editionOptions[0]?.value === 'NONE'}
+                disabled={isEdit || isMutating || editionOptions[0]?.value === 'NONE'}
                 onChange={setSelectedEditionId}
                 placeholder={editionOptions[0]?.value === 'NONE' ? 'No hay edición' : 'Selecciona una edición...'}
                 labelClassName={labelClassName}
@@ -243,11 +281,11 @@ export function AdminChallengeFormPage() {
           <Button
             type="submit"
             variant="navy"
-            disabled={isMutating}
+            disabled={isMutating || editing || (isEdit && !['DRAFT', 'OPEN'].includes(editStatus ?? ''))}
             className="h-10 px-5 text-xs font-bold text-[var(--text-inverse)] shadow-[var(--shadow-card)]"
           >
             <Save size={16} aria-hidden="true" />
-            {isMutating ? 'Guardando...' : 'Crear reto'}
+            {isMutating || editing ? 'Guardando...' : isEdit ? 'Guardar cambios' : 'Crear reto'}
           </Button>
         </div>
       </form>

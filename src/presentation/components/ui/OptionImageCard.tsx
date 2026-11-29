@@ -1,9 +1,11 @@
+import type { ReactNode } from 'react';
 import { cn } from '@shared/utils';
 
 interface OptionImageCardProps {
   title: string;
   subtitle?: string;
-  image: string;
+  image?: string;
+  cover?: ReactNode;
   isActive: boolean;
   onClick: () => void;
   activeIndicatorColor?: 'white' | 'emerald' | string;
@@ -14,6 +16,7 @@ export function OptionImageCard({
   title,
   subtitle,
   image,
+  cover,
   isActive,
   onClick,
   activeIndicatorColor = 'white',
@@ -21,6 +24,8 @@ export function OptionImageCard({
 }: OptionImageCardProps) {
   return (
     <button
+      type="button"
+      aria-pressed={isActive}
       onClick={onClick}
       className={cn(
         "relative w-full h-24 rounded-[20px] transition-all duration-500 transform active:scale-[0.98] shrink-0 overflow-hidden group border-2",
@@ -31,19 +36,19 @@ export function OptionImageCard({
       )}
     >
       {/* Background Image */}
-      <img
+      {cover ?? <img
         src={image}
-        alt={title}
+        alt=""
         className={cn(
           "absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-110",
           !isActive && "grayscale-[0.2] opacity-90"
         )}
-      />
+      />}
 
       {/* Overlay */}
       <div className={cn(
         "absolute inset-0 transition-colors duration-500",
-        isActive ? "bg-slate-900/40" : "bg-slate-900/60 group-hover:bg-slate-900/50"
+        isActive ? "bg-[var(--color-brand-900)]/45" : "bg-[var(--color-brand-900)]/65 group-hover:bg-[var(--color-brand-900)]/55"
       )} />
 
       {/* Content */}
@@ -64,7 +69,7 @@ export function OptionImageCard({
       {/* Active Indicator */}
       {isActive && (
         <div
-          className="absolute top-4 right-4 w-2 h-2 rounded-full"
+          className="absolute top-4 right-4 size-3 rounded-full ring-2 ring-[var(--text-inverse)]"
           style={{
             backgroundColor: activeIndicatorColor === 'white' ? '#ffffff' : activeIndicatorColor === 'emerald' ? '#10b981' : activeIndicatorColor,
             boxShadow: activeIndicatorColor === 'white'

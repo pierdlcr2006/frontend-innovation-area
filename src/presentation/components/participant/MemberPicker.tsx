@@ -13,13 +13,14 @@ interface MemberPickerProps {
   // Tamaño máximo del equipo (incluye al postulante). Cuando se alcanza, se
   // bloquea agregar más integrantes. Viene de las reglas de la convocatoria.
   maxMembers?: number | null;
+  externalApplicant?: boolean;
 }
 
 const labelClass = 'ml-1 text-xs font-black uppercase tracking-[var(--tracking-label)] text-[var(--text-primary)]';
 
-export function MemberPicker({ editionId, value, onChange, initialLabels, maxMembers }: MemberPickerProps) {
+export function MemberPicker({ editionId, value, onChange, initialLabels, maxMembers, externalApplicant = false }: MemberPickerProps) {
   // El postulante ocupa un cupo automáticamente, por eso se resta 1 al límite.
-  const maxAdditionalMembers = typeof maxMembers === 'number' ? Math.max(0, maxMembers - 1) : undefined;
+  const maxAdditionalMembers = typeof maxMembers === 'number' ? Math.max(0, maxMembers - (externalApplicant ? 0 : 1)) : undefined;
   const limitReached = maxAdditionalMembers !== undefined && value.length >= maxAdditionalMembers;
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<MemberCandidate[]>([]);
@@ -66,9 +67,9 @@ export function MemberPicker({ editionId, value, onChange, initialLabels, maxMem
 
   return (
     <div>
-      <label className={labelClass}>Integrantes (opcional)</label>
+      <label className={labelClass}>{externalApplicant ? 'Estudiantes del equipo' : 'Integrantes (opcional)'}</label>
       <p className="ml-1 mt-0.5 text-[10px] font-semibold text-[var(--text-muted)]">
-        {maxAdditionalMembers !== undefined
+        {externalApplicant ? 'El primer estudiante seleccionado será el líder y postulante.' : maxAdditionalMembers !== undefined
           ? `Tú quedas como postulante automáticamente. Equipo máximo: ${maxMembers} integrantes (puedes añadir hasta ${maxAdditionalMembers} más).`
           : 'Tú quedas como postulante automáticamente. Busca estudiantes para añadirlos al equipo.'}
       </p>

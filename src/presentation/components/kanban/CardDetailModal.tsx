@@ -1,179 +1,174 @@
-import { Modal, ModalContent } from '../ui/Modal';
+import { container } from '@infrastructure/di/container';
+import type { KanbanList, ProgressActivity } from '@domain/entities/kanban';
+import { Download } from 'lucide-react';
+import { SegmentedTabs } from '../ui/SegmentedTabs';
+import { KanbanTaskEditor } from './KanbanTaskEditor';
+import { useEffect, useState } from 'react';
+import { CheckSquare, Paperclip, Pencil } from 'lucide-react';
 import type { KanbanCard } from '@domain/entities/kanban';
-import { X, AlignLeft, CheckSquare, Clock, Paperclip, Tag, Users } from 'lucide-react';
-import { Avatar } from '../ui/Avatar';
 import { MOCK_TEAM_MEMBERS, type TeamMember } from '@presentation/mocks/mockData';
 import { Button } from '../ui/Button';
+import { Checkbox } from '../ui/Checkbox';
+import { Modal, ModalContent, ModalDescription, ModalHeader, ModalTitle } from '../ui/Modal';
+import { Textarea } from '../ui/Textarea';
 
-interface CardDetailModalProps {
-  isOpen: boolean;
+const dateFormat = new Intl.DateTimeFormat('es-PE', { dateStyle: 'medium', timeZone: 'America/Lima' });
+
+export function CardDetailModal({ onClose, card, listTitle, membersList = MOCK_TEAM_MEMBERS, onUpdate, author, projectId, lists, listId, onSave, onArchive, canUpload, isSaving }: {
   onClose: () => void;
-  card: KanbanCard | null;
-  listTitle?: string;
-  /** 
-   * List of members to resolve card members.
-   * Falls back to mock data if not provided, for CDI DiariosPage compatibility.
-   */
+  card: KanbanCard;
+  listTitle: string;
   membersList?: TeamMember[];
-}
+  onUpdate: (update: (current: KanbanCard) => KanbanCard) => void;
+  projectId: string;
+  lists: KanbanList[];
+  listId: string;
+  onSave: (card: KanbanCard, listId: string) => void;
+  onArchive: () => void;
+  canUpload: boolean;
+  isSaving?: boolean;
+  author?: { id: string; fullName: string };
+}) {
+  const [comment, setComment] = useState('');
+  const [tab, setTab] = useState('summary');
+  const [editing, setEditing] = useState(false);
+  const [activity, setActivity] = useState<ProgressActivity[]>([]);
+  const [loadingActivity, setLoadingActivity] = useState(false);
+  const [activityError, setActivityError] = useState('');
+  const [attachmentError, setAttachmentError] = useState('');
+  useEffect(() => {
+    if (tab !== 'activity' || isSaving) return;
+    const request = new AbortController();
+    setLoadingActivity(true);
+    setActivityError('');
+    void container.progressBoards.activity.execute(projectId, card.id, request.signal)
+      .then((items) => { if (!request.signal.aborted) setActivity(items); })
+      .catch(() => { if (!request.signal.aborted) setActivityError('No se pudo cargar el historial de cambios.'); })
+      .finally(() => { if (!request.signal.aborted) setLoadingActivity(false); });
+    return () => request.abort();
+  }, [card.id, projectId, tab, isSaving]);
 
-export function CardDetailModal({ isOpen, onClose, card, listTitle, membersList }: CardDetailModalProps) {
-  if (!card) return null;
-
-  const resolvedMembers = membersList || MOCK_TEAM_MEMBERS;
+  const download = async (name: string, documentId: string) => {
+    setAttachmentError('');
+    try {
+      const blob = await container.progressBoards.download.execute(projectId, documentId);
+      const href = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = href;
+      link.download = name;
+      link.click();
+      window.setTimeout(() => URL.revokeObjectURL(href), 1000);
+    } catch {
+      setAttachmentError('No se pudo descargar el adjunto.');
+    }
+  };
+  const assigned = membersList.filter((member) => card.members.includes(member.id));
+  const dueDate = card.dueDate && new Date(card.dueDate.length === 10 ? `${card.dueDate}T12:00:00-05:00` : card.dueDate);
 
   return (
-    <Modal open={isOpen} onOpenChange={(open) => !open && onClose()}>
-      <ModalContent className="max-w-3xl w-full p-0 overflow-hidden bg-[var(--surface-subtle)]">
-        <div className="flex flex-col h-full max-h-[85vh]">
-          
-          {/* Header */}
-          <div className="flex items-start justify-between p-6 bg-[var(--surface-base)] border-b border-[var(--border-subtle)] shrink-0 relative">
-            <div className="pr-10">
-              <h2 className="text-xl font-black text-[var(--text-primary)] mb-1">{card.title}</h2>
-              <p className="text-sm font-medium text-[var(--text-muted)]">
-                en la lista <span className="underline cursor-pointer">{listTitle}</span>
-              </p>
-            </div>
-            <Button 
-              variant="ghost" 
-              onClick={onClose} 
-              className="h-9 w-9 p-0 text-[var(--text-muted)] hover:text-[var(--text-secondary)] rounded-full hover:bg-[var(--surface-subtle)] transition-colors absolute top-4 right-4"
-            >
-              <X size={20} />
+    <Modal open onOpenChange={(open) => { if (!open) onClose(); }}>
+      <ModalContent className="gap-3 p-4 sm:p-6">
+        <ModalHeader className="pr-9">
+          <ModalTitle className="break-words text-xl font-bold">{card.title}</ModalTitle>
+          <ModalDescription className="sr-only">Detalle de la tarea</ModalDescription>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="rounded-full bg-[var(--color-info-bg)] px-3 py-1 text-sm font-semibold text-[var(--text-primary)]">{listTitle}</span>
+            <Button type="button" variant="navy" size="sm" onClick={() => setEditing(true)}
+              className="mentor-raised-action mentor-raised-action--navy normal-case tracking-normal">
+              <Pencil size={15} aria-hidden="true" /> Editar
             </Button>
           </div>
-
-          {/* Body */}
-          <div className="flex flex-col md:flex-row flex-1 overflow-y-auto">
-            
-            {/* Main Column */}
-            <div className="flex-1 p-6 flex flex-col gap-8">
-              
-              {/* Meta data row (Labels, Members, Due Date) */}
-              <div className="flex flex-wrap gap-6">
-                {card.members && card.members.length > 0 && (
-                  <div>
-                    <h4 className="text-xs font-bold text-[var(--text-muted)] uppercase tracking-widest mb-2">Miembros</h4>
-                    <div className="flex items-center -space-x-2">
-                      {card.members.map(mId => {
-                        const m = resolvedMembers.find(member => member.id === mId);
-                        if (!m) return null;
-                        return <Avatar key={m.id} src={m.avatar} fallback={m.name.substring(0,2)} className="w-8 h-8 border-2 border-[var(--surface-base)] ring-2 ring-transparent hover:ring-[var(--color-brand-300)] transition-all cursor-pointer" />;
-                      })}
-                      <Button variant="ghost" className="w-8 h-8 p-0 rounded-full bg-[var(--surface-subtle)] flex items-center justify-center text-[var(--text-muted)] hover:bg-[var(--border-strong)] border-2 border-[var(--surface-base)] ml-2 transition-colors">
-                        <span className="text-lg leading-none mb-1">+</span>
-                      </Button>
-                    </div>
-                  </div>
-                )}
-
-                {card.labels && card.labels.length > 0 && (
-                  <div>
-                    <h4 className="text-xs font-bold text-[var(--text-muted)] uppercase tracking-widest mb-2">Etiquetas</h4>
-                    <div className="flex flex-wrap gap-2">
-                      {card.labels.map(l => (
-                        <span key={l.id} className="px-3 py-1 rounded text-xs font-bold" style={{ backgroundColor: l.bgColor, color: l.color }}>
-                          {l.name}
-                        </span>
-                      ))}
-                      <Button variant="ghost" className="w-8 h-8 p-0 rounded bg-[var(--surface-subtle)] flex items-center justify-center text-[var(--text-muted)] hover:bg-[var(--border-strong)] transition-colors">
-                        <span className="text-lg leading-none mb-1">+</span>
-                      </Button>
-                    </div>
-                  </div>
-                )}
-              </div>
-
-              {/* Description */}
-              <div>
-                <div className="flex items-center gap-3 mb-4 text-[var(--text-primary)]">
-                  <AlignLeft size={20} />
-                  <h3 className="text-lg font-bold">Descripción</h3>
+        </ModalHeader>
+        <SegmentedTabs appearance="underline" ariaLabel="Detalle de tarea" value={tab} onChange={setTab}
+          options={[{ value: 'summary', label: 'Resumen' }, { value: 'activity', label: 'Actividad' }]} />
+        <div className="min-h-0 overflow-y-auto">
+          <div className="grid gap-4 lg:flex lg:items-start">
+            <div className="min-w-0 flex-1">
+              {tab === 'summary' ? <div className="grid gap-4 md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+                <div className="min-w-0 space-y-4">
+          <section>
+            <h3 className="mb-1 font-bold">Descripción</h3>
+            <p className="whitespace-pre-wrap break-words text-sm text-[var(--text-secondary)]">{card.description || 'Sin descripción.'}</p>
+          </section>
+          {card.checklists.map((checklist) => {
+            const complete = checklist.items.filter(({ isCompleted }) => isCompleted).length;
+            return (
+              <section key={checklist.id} className="space-y-2">
+                <h3 className="flex items-center gap-2 font-bold"><CheckSquare size={17} /> {checklist.title} <span className="text-sm text-[var(--text-muted)]">{complete}/{checklist.items.length}</span></h3>
+                {checklist.items.length > 0 && <progress className="h-2 w-full accent-[var(--color-success)]" aria-label={checklist.title} value={complete} max={checklist.items.length} />}
+                {checklist.items.map((item) => (
+                  <label key={item.id} className="flex items-center gap-2 text-sm">
+                    <Checkbox checked={item.isCompleted} onChange={(event) => {
+                      const isCompleted = event.target.checked;
+                      onUpdate((current) => ({ ...current, checklists: current.checklists.map((list) => list.id !== checklist.id ? list : {
+                        ...list, items: list.items.map((entry) => entry.id === item.id ? { ...entry, isCompleted } : entry),
+                      }) }));
+                    }} />
+                    {item.text}
+                  </label>
+                ))}
+              </section>
+            );
+          })}
                 </div>
-                <div className="pl-8">
-                  {card.description ? (
-                    <p className="text-sm text-[var(--text-secondary)] leading-relaxed whitespace-pre-wrap">{card.description}</p>
-                  ) : (
-                    <div className="p-4 bg-[var(--surface-subtle)] rounded-lg text-sm text-[var(--text-muted)] cursor-pointer hover:bg-[var(--border-strong)] transition-colors">
-                      Añade una descripción más detallada...
-                    </div>
-                  )}
-                </div>
-              </div>
-
-              {/* Checklists */}
-              {card.checklists?.map(checklist => {
-                const completed = checklist.items.filter(i => i.isCompleted).length;
-                const total = checklist.items.length;
-                const percentage = total === 0 ? 0 : Math.round((completed / total) * 100);
-
-                return (
-                  <div key={checklist.id}>
-                    <div className="flex items-center gap-3 mb-4 text-[var(--text-primary)]">
-                      <CheckSquare size={20} />
-                      <h3 className="text-lg font-bold">{checklist.title}</h3>
-                    </div>
-                    <div className="pl-8">
-                      <div className="flex items-center gap-4 mb-4">
-                        <span className="text-xs font-bold text-[var(--text-muted)] w-8">{percentage}%</span>
-                        <div className="flex-1 h-2 bg-[var(--border-default)] rounded-full overflow-hidden">
-                          <div 
-                            className="h-full bg-[var(--color-success)] transition-all duration-300"
-                            style={{ width: `${percentage}%` }}
-                          />
-                        </div>
-                      </div>
-                      <div className="flex flex-col gap-2">
-                        {checklist.items.map(item => (
-                          <div key={item.id} className="flex items-start gap-3 group">
-                            <input 
-                              type="checkbox" 
-                              checked={item.isCompleted} 
-                              readOnly
-                              className="mt-1 w-4 h-4 rounded border-[var(--border-default)] text-[var(--color-brand-500)] focus:ring-[var(--color-brand-500)]"
-                            />
-                            <span className={`text-sm flex-1 ${item.isCompleted ? 'text-[var(--text-muted)] line-through' : 'text-[var(--text-secondary)]'}`}>
-                              {item.text}
-                            </span>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
+                <section className="min-w-0 space-y-4 border-[var(--border-default)] md:border-l md:pl-4">
+                  <h3 className="font-bold">Detalles</h3>
+                  <div><h4 className="text-sm font-semibold">Responsables</h4>
+                    <p className="text-sm text-[var(--text-secondary)]">{assigned.map((member) => member.name).join(', ') || 'Sin asignar'}</p></div>
+                  <div><h4 className="text-sm font-semibold">Etiquetas</h4>
+                    <div className="mt-1 flex flex-wrap gap-1">{card.labels.length ? card.labels.map((label) =>
+                      <span key={label.id} className="rounded-full px-2 py-1 text-xs font-semibold" style={{ color: label.color, backgroundColor: label.bgColor }}>{label.name}</span>)
+                      : <span className="text-sm text-[var(--text-secondary)]">Sin etiquetas</span>}</div></div>
+                  <div><h4 className="text-sm font-semibold">Vencimiento</h4>
+                    <p className="text-sm text-[var(--text-secondary)]">{dueDate && Number.isFinite(dueDate.getTime()) ? dateFormat.format(dueDate) : 'Sin fecha'}</p></div>
+                  <div className="space-y-1"><h4 className="text-sm font-semibold">Adjuntos</h4>
+                    {!card.attachments.length && <p className="text-sm text-[var(--text-secondary)]">Sin adjuntos</p>}
+                    {card.attachments.map((file) => {
+                      return <div key={file.id} className="flex items-center gap-2 rounded-[var(--radius-md)] bg-[var(--surface-subtle)] p-2 text-sm">
+                        <Paperclip size={15} className="shrink-0" aria-hidden="true" />
+                        <span className="min-w-0 flex-1 break-all">{file.name}</span>
+                        <Button type="button" variant="ghost" size="sm" aria-label={`Descargar ${file.name}`}
+                          className="size-8 !p-0" onClick={() => void download(file.name, file.id)}><Download size={16} /></Button>
+                      </div>;
+                    })}
+                    {attachmentError && <p role="alert" className="text-sm text-[var(--color-danger)]">{attachmentError}</p>}
                   </div>
-                );
-              })}
-
+                </section>
+              </div> : <div className="space-y-4">
+                <section className="space-y-2">
+                  <h3 className="font-bold">Historial de cambios</h3>
+                  {loadingActivity || isSaving ? <p className="text-sm">Cargando historial…</p> : activityError ? <p role="alert" className="text-sm">{activityError}</p>
+                    : activity.length ? <ul className="space-y-1 text-sm">{activity.map((entry) => (
+                      <li key={entry.revision}>{entry.actor} · {dateFormat.format(new Date(entry.occurredAt))} · Revisión {entry.revision}</li>
+                    ))}</ul> : <p className="text-sm text-[var(--text-secondary)]">Aún no hay cambios registrados.</p>}
+                </section>
+          <section className="space-y-3 border-t border-[var(--border-default)] pt-4">
+            <h3 className="font-bold">Comentarios</h3>
+            {card.comments.map((entry) => <div key={entry.id} className="rounded-[var(--radius-md)] bg-[var(--surface-subtle)] p-3 text-sm">
+              <p className="font-semibold">{entry.authorName}</p><p className="whitespace-pre-wrap break-words">{entry.text}</p>
+            </div>)}
+            {author && <form className="space-y-2" onSubmit={(event) => {
+              event.preventDefault();
+              const text = comment.trim();
+              if (!text) return;
+              const entry = { id: crypto.randomUUID(), text, authorId: author.id, authorName: author.fullName, authorAvatar: '', createdAt: new Date().toISOString() };
+              onUpdate((current) => ({ ...current, comments: [...current.comments, entry] }));
+              setComment('');
+            }}>
+              <Textarea aria-label="Comentario" value={comment} onChange={(event) => setComment(event.target.value)} placeholder="Escribe un comentario…" rows={2} />
+              <Button type="submit" size="sm" variant="navy" disabled={!comment.trim()} className="normal-case">Publicar</Button>
+            </form>}
+          </section>
+              </div>}
             </div>
-
-            {/* Side Column (Actions) */}
-            <div className="w-full md:w-48 bg-[var(--surface-base)] border-l border-[var(--border-subtle)] p-6 flex flex-col gap-6 shrink-0">
-              
-              <div>
-                <h4 className="text-xs font-bold text-[var(--text-muted)] uppercase tracking-widest mb-3">Añadir a la tarjeta</h4>
-                <div className="flex flex-col gap-2">
-                  <Button variant="ghost" className="justify-start h-9 px-3 w-full font-semibold text-xs gap-2 bg-[var(--surface-subtle)] text-[var(--text-secondary)] hover:bg-[var(--border-default)]">
-                    <Users size={14} /> Miembros
-                  </Button>
-                  <Button variant="ghost" className="justify-start h-9 px-3 w-full font-semibold text-xs gap-2 bg-[var(--surface-subtle)] text-[var(--text-secondary)] hover:bg-[var(--border-default)]">
-                    <Tag size={14} /> Etiquetas
-                  </Button>
-                  <Button variant="ghost" className="justify-start h-9 px-3 w-full font-semibold text-xs gap-2 bg-[var(--surface-subtle)] text-[var(--text-secondary)] hover:bg-[var(--border-default)]">
-                    <CheckSquare size={14} /> Checklist
-                  </Button>
-                  <Button variant="ghost" className="justify-start h-9 px-3 w-full font-semibold text-xs gap-2 bg-[var(--surface-subtle)] text-[var(--text-secondary)] hover:bg-[var(--border-default)]">
-                    <Clock size={14} /> Fechas
-                  </Button>
-                  <Button variant="ghost" className="justify-start h-9 px-3 w-full font-semibold text-xs gap-2 bg-[var(--surface-subtle)] text-[var(--text-secondary)] hover:bg-[var(--border-default)]">
-                    <Paperclip size={14} /> Adjunto
-                  </Button>
-                </div>
-              </div>
-
-            </div>
-
           </div>
         </div>
+
+        {editing && (
+          <KanbanTaskEditor key={`${card.id}:${listId}`} card={card} lists={lists} listId={listId} members={membersList}
+            onClose={() => setEditing(false)} onSave={(updated, destination) => { onSave(updated, destination); setEditing(false); }}
+            onArchive={onArchive} uploadProjectId={canUpload ? projectId : undefined} />
+        )}
       </ModalContent>
     </Modal>
   );

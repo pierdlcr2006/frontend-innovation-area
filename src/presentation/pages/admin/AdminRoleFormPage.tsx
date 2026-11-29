@@ -47,11 +47,17 @@ export function AdminRoleFormPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [roleCode]);
 
-  const isSuperAdminRole = isEdit && code.trim().toUpperCase() === 'SUPER_ADMIN';
+  const roleBeingEdited = isEdit ? code.trim().toUpperCase() : '';
+  const fixedPermissions = roleBeingEdited === 'ADMIN' || roleBeingEdited === 'GUEST';
+  const editablePermissions = roleBeingEdited === 'INNOVATION_ADMIN'
+    ? roles.permissions.filter(({ code }) => !code.startsWith('USER_') && !code.startsWith('ROLE_'))
+    : roles.permissions;
+  const permissionHelp = roleBeingEdited === 'ADMIN' ? 'Los permisos de Administrador están protegidos.'
+    : roleBeingEdited === 'GUEST' ? 'Invitado solo tiene acceso al catálogo de convocatorias.' : undefined;
 
   const codeError = submitted && !isEdit && !code.trim() ? 'Ingresa un código.' : '';
   const nameError = submitted && !name.trim() ? 'Ingresa un nombre.' : '';
-  const permissionsError = submitted && !isSuperAdminRole && permissionCodes.length === 0 ? 'Selecciona al menos un permiso.' : '';
+  const permissionsError = submitted && !fixedPermissions && permissionCodes.length === 0 ? 'Selecciona al menos un permiso.' : '';
 
   const handleSubmit = async (event: FormEvent) => {
     event.preventDefault();
@@ -59,10 +65,10 @@ export function AdminRoleFormPage() {
     setError(null);
 
     if (isEdit) {
-      if (!name.trim() || (!isSuperAdminRole && permissionCodes.length === 0)) return;
+      if (!name.trim() || (!fixedPermissions && permissionCodes.length === 0)) return;
       try {
         await roles.updateRole(roleCode!, { name: name.trim(), description: optionalText(description) });
-        if (!isSuperAdminRole) {
+        if (!fixedPermissions) {
           await roles.updateRolePermissions(roleCode!, permissionCodes);
         }
         navigate('/admin/roles', { state: { feedback: { type: 'success', message: 'Rol actualizado correctamente.' } } });
@@ -142,11 +148,11 @@ export function AdminRoleFormPage() {
         </Card>
 
         <AdminPermissionPicker
-          permissions={roles.permissions}
+          permissions={editablePermissions}
           selectedCodes={permissionCodes}
           isLoading={roles.isLoadingPermissions || isLoadingRole}
-          disabled={roles.isMutating || isSuperAdminRole}
-          error={roles.permissionsError ?? permissionsError ?? (isSuperAdminRole ? 'Super Administrador tiene todos los permisos por defecto y no se pueden modificar.' : undefined)}
+          disabled={roles.isMutating || fixedPermissions}
+          error={roles.permissionsError ?? (permissionsError || permissionHelp)}
           onChange={setPermissionCodes}
         />
 

@@ -78,6 +78,12 @@ export class HttpMentorRepository implements IMentorRepository {
     return apiRequest<MentorSession>(`/v1/projects/${projectId}/sessions`, { method: 'POST', accessToken: getAccessToken(), body: payload });
   }
 
+  getSession(sessionId: string, signal?: AbortSignal) {
+    return apiRequest<import('@domain').MentorSessionRow>(`/v1/mentoring/sessions/${encodeURIComponent(sessionId)}`, {
+      accessToken: getAccessToken(), signal,
+    });
+  }
+
   listProjectSessions(projectId: string, signal?: AbortSignal): Promise<MentorSession[]> {
     return apiRequest<MentorSession[]>(`/v1/projects/${projectId}/sessions`, { method: 'GET', accessToken: getAccessToken(), signal });
   }

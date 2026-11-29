@@ -1,5 +1,6 @@
-import { useMemo, useRef, useState } from 'react';
-import { Download, FolderOpen, Trash2, UploadCloud } from 'lucide-react';
+import { AdminDocumentThumbnail } from './AdminDocumentThumbnail';
+import { useId, useRef, useState } from 'react';
+import { FolderOpen, LayoutGrid, List, Search, PanelRightClose, PanelRightOpen, Trash2, UploadCloud } from 'lucide-react';
 import { Card } from '../ui/Card';
 import { Button } from '../ui/Button';
 import { Loading } from '../ui/Spinner';
@@ -8,6 +9,10 @@ import { AdminEmptyState } from './AdminEmptyState';
 import { AdminDocumentIcon, resolveDocumentType } from './AdminDocumentIcon';
 import { AdminProjectSelectorPanel } from './AdminProjectSelectorPanel';
 import { cn } from '@shared/utils';
+import { Input } from '@presentation/components/ui/Input';
+import { Modal, ModalContent, ModalDescription, ModalHeader, ModalTitle } from '@presentation/components/ui/Modal';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@presentation/components/ui/Select";
+import { AdminProjectDocumentViewer, safeDocumentLink } from './AdminProjectDocumentViewer';
 import type { AdminProjectSummary, ProjectDocument } from '@domain';
 
 type AdminProjectDocumentsPanelProps = {
@@ -18,7 +23,6 @@ type AdminProjectDocumentsPanelProps = {
   isLoadingProjects: boolean;
   isLoadingDocuments: boolean;
   isMutating: boolean;
-  isCompact?: boolean;
   onProjectSearchChange: (value: string) => void;
   onSelectProject: (project: AdminProjectSummary) => void;
   onUploadDocument: (file: File, documentType: string) => Promise<ProjectDocument | null>;
@@ -26,13 +30,13 @@ type AdminProjectDocumentsPanelProps = {
 };
 
 const formatSize = (size: number) => {
-  if (!Number.isFinite(size) || size <= 0) return 'Tamano no disponible';
+  if (!Number.isFinite(size) || size <= 0) return 'Tamaño no disponible';
   const units = ['B', 'KB', 'MB', 'GB'];
   const index = Math.min(Math.floor(Math.log(size) / Math.log(1024)), units.length - 1);
   return `${(size / 1024 ** index).toFixed(index === 0 ? 0 : 1)} ${units[index]}`;
 };
 
-const formatDate = (value: string) => new Intl.DateTimeFormat('es-PE', {
+const formatDate = (value: string) => Number.isNaN(Date.parse(value)) ? 'Sin fecha' : new Intl.DateTimeFormat('es-PE', {
   day: '2-digit',
   month: 'short',
   year: 'numeric',
@@ -48,7 +52,6 @@ export function AdminProjectDocumentsPanel({
   isLoadingProjects,
   isLoadingDocuments,
   isMutating,
-  isCompact = false,
   onProjectSearchChange,
   onSelectProject,
   onUploadDocument,
@@ -57,10 +60,23 @@ export function AdminProjectDocumentsPanel({
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [documentToDelete, setDocumentToDelete] = useState<ProjectDocument | null>(null);
 
-  const stats = useMemo(() => ({
-    totalSize: documents.reduce((total, document) => total + (document.size || 0), 0),
-    types: new Set(documents.map((document) => document.documentType)).size,
-  }), [documents]);
+  const libraryId = useId();
+  const [libraryOpen, setLibraryOpen] = useState(true);
+  const [projectPickerOpen, setProjectPickerOpen] = useState(false);
+  const [layout, setLayout] = useState<'grid' | 'list'>('grid');
+  const [fileType, setFileType] = useState('all');
+  const [query, setQuery] = useState('');
+  const [selection, setSelection] = useState<{ projectId: string; documentId: string }>();
+  const formatOf = ({ fileName, contentType }: ProjectDocument) => resolveDocumentType(fileName, contentType);
+  const formats = [...new Set(documents.map(formatOf))].sort();
+  const activeType = formats.includes(fileType) ? fileType : 'all';
+  const files = documents.filter((file) =>
+    (activeType === 'all' || formatOf(file) === activeType)
+    && file.fileName.toLocaleLowerCase('es').includes(query.trim().toLocaleLowerCase('es')),
+  );
+  const selectedFile = (selection?.projectId === selectedProject?.id
+    ? documents.find(({ id }) => id === selection?.documentId)
+    : undefined) ?? documents[0];
 
   const handleFileChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -89,7 +105,7 @@ export function AdminProjectDocumentsPanel({
         disabled={!selectedProject || isMutating}
         onClick={() => fileInputRef.current?.click()}
         data-tour="admin.documents.upload"
-        className="h-11 w-full px-[var(--space-4)] sm:w-auto"
+        className="mentor-raised-action mentor-raised-action--navy h-11 normal-case tracking-normal"
       >
         <UploadCloud size={16} aria-hidden="true" />
         Subir documento
@@ -98,164 +114,127 @@ export function AdminProjectDocumentsPanel({
   );
 
   return (
-    <section className="grid min-h-[620px] gap-[var(--space-4)] lg:h-[calc(100vh-188px)] lg:grid-cols-[minmax(0,1fr)_360px] lg:overflow-hidden">
-      <Card className="order-2 flex min-h-[520px] flex-col overflow-hidden border border-[var(--border-default)] bg-[var(--surface-base)] p-0 lg:order-1 lg:min-h-0">
-        <div className="flex shrink-0 flex-col gap-[var(--space-3)] border-b border-[var(--border-subtle)] p-[var(--space-4)] sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <p className="text-[10px] font-black uppercase tracking-[var(--tracking-label)] text-[var(--text-muted)]">
-              Biblioteca documental
-            </p>
-            <h2 className="mt-1 text-[length:var(--text-xl)] font-black text-[var(--text-primary)]">
-              {selectedProject ? selectedProject.name : 'Selecciona un proyecto'}
-            </h2>
-            {selectedProject && (
-              <p className="mt-1 text-[length:var(--text-sm)] text-[var(--text-muted)]">
-                {documents.length} documentos · {formatSize(stats.totalSize)} · {stats.types} tipos
-              </p>
-            )}
-          </div>
-          {uploadAction}
-        </div>
+    <section className="space-y-4">
+      <div className="grid items-center gap-3 border-b border-[var(--border-default)] pb-4 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]">
+        <Button type="button" variant="navy" size="sm" data-tour="admin.documents.project-select"
+          className="mentor-raised-action mentor-raised-action--slate h-11 min-w-0 justify-start normal-case tracking-normal"
+          onClick={() => setProjectPickerOpen(true)}>
+          <FolderOpen size={16} className="shrink-0" aria-hidden="true" />
+          <span className="truncate">{selectedProject?.name ?? 'Seleccionar proyecto'}</span>
+        </Button>
+        <Input type="search" aria-label="Buscar archivos" placeholder="Buscar archivos…" value={query}
+          icon={<Search size={16} aria-hidden="true" />} onChange={(event) => {
+            setQuery(event.target.value);
+            if (event.target.value) setLibraryOpen(true);
+          }} />
+        {uploadAction}
+      </div>
 
-        <div className="min-h-0 flex-1 overflow-y-auto p-[var(--space-4)] custom-scrollbar" data-tour="admin.documents.list">
-          {!selectedProject ? (
-            <AdminEmptyState
-              icon={<FolderOpen size={30} aria-hidden="true" />}
-              title="Ningun proyecto seleccionado"
-              description="El panel de documentos permanece vacio hasta que elijas un proyecto en la barra lateral derecha."
-              minHeightClassName="min-h-full"
-            />
-          ) : isLoadingDocuments ? (
-            <DocumentSkeletonGrid />
-          ) : documents.length === 0 ? (
-            <AdminEmptyState
-              icon={<UploadCloud size={30} aria-hidden="true" />}
-              title="Sin documentos registrados"
-              description="Arrastra un documento aqui o dale a Subir documento para registrar el primer archivo del proyecto."
-              action={(
-                <div
-                  role="button"
-                  tabIndex={0}
-                  onClick={() => fileInputRef.current?.click()}
-                  onKeyDown={(event) => {
-                    if (event.key === 'Enter' || event.key === ' ') {
-                      event.preventDefault();
-                      fileInputRef.current?.click();
-                    }
-                  }}
-                  onDragOver={(event) => event.preventDefault()}
-                  onDrop={(event) => void handleDrop(event)}
-                  className="mt-[var(--space-2)] flex min-h-[104px] w-full max-w-[520px] cursor-pointer flex-col items-center justify-center rounded-[var(--radius-xl)] border border-dashed border-[var(--border-default)] bg-[var(--surface-subtle)] px-[var(--space-5)] py-[var(--space-4)] text-center transition-colors hover:border-[var(--border-accent)] hover:bg-[var(--color-brand-50)] focus:outline-none focus:ring-2 focus:ring-[var(--border-accent)]/30"
-                >
-                  <p className="text-[length:var(--text-sm)] font-black uppercase tracking-[var(--tracking-label)] text-[var(--text-primary)]">
-                    Arrastra un documento
-                  </p>
-                  <p className="mt-1 text-[length:var(--text-xs)] font-semibold text-[var(--text-muted)]">
-                    O usa el boton Subir documento del encabezado
-                  </p>
-                </div>
-              )}
-              minHeightClassName="min-h-full"
-            />
-          ) : (
-            <div className="grid grid-cols-1 gap-[var(--space-3)] xl:grid-cols-2">
-              {documents.map((document) => (
-                <DocumentCard
-                  key={document.id}
-                  document={document}
-                  isCompact={isCompact}
-                  isMutating={isMutating}
-                  onAskDelete={() => setDocumentToDelete(document)}
-                />
-              ))}
-            </div>
+      <div className={cn('grid items-start gap-4', libraryOpen ? 'lg:grid-cols-[minmax(0,1fr)_minmax(19rem,36%)]' : 'lg:grid-cols-[minmax(0,1fr)_auto]')}>
+        <Card className="min-w-0 overflow-hidden border border-[var(--border-default)] p-0"
+          onDragOver={(event) => { if (selectedProject) event.preventDefault(); }} onDrop={(event) => void handleDrop(event)}>
+          {isLoadingDocuments ? <Loading message="Cargando documentos…" />
+            : selectedFile ? <AdminProjectDocumentViewer key={selectedFile.id} document={selectedFile} />
+            : <AdminEmptyState icon={<FolderOpen size={30} aria-hidden="true" />}
+              title={selectedProject ? 'Sin documentos registrados' : 'Selecciona un proyecto'}
+              description={selectedProject ? 'Arrastra un archivo o usa Subir documento para empezar.' : 'Elige un proyecto para consultar sus archivos.'} />}
+        </Card>
+
+        <div className="min-w-0 lg:col-start-2 lg:row-start-1">
+          {!libraryOpen && (
+            <Button type="button" variant="ghost" size="sm" aria-expanded={false} aria-controls={libraryId}
+              aria-label="Mostrar documentos" title="Mostrar documentos" className="size-9 p-0"
+              onClick={() => setLibraryOpen(true)}>
+              <PanelRightOpen size={16} aria-hidden="true" />
+            </Button>
           )}
+        <aside id={libraryId} hidden={!libraryOpen} aria-label="Biblioteca de documentos" data-tour="admin.documents.list">
+          <Card className="space-y-3 border border-[var(--border-default)] p-3">
+            <div>
+              <h2 className="flex items-center gap-2 text-xl font-bold"><FolderOpen size={21} aria-hidden="true" /> Documentos</h2>
+              <p className="mt-1 text-sm text-[var(--text-muted)]">{documents.length} {documents.length === 1 ? 'archivo' : 'archivos'}</p>
+            </div>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <Select value={activeType} onValueChange={setFileType}>
+                <SelectTrigger aria-label="Filtrar por tipo de archivo" className="w-auto min-w-36">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">Todos los tipos</SelectItem>
+                  {formats.map((format) => <SelectItem value={format} key={format}>{format.toUpperCase()}</SelectItem>)}
+                </SelectContent>
+              </Select>
+              <div className="flex gap-1" role="group" aria-label="Vista de documentos">
+                <Button type="button" variant={layout === 'grid' ? 'navy' : 'ghost'} size="sm"
+                  aria-label="Cuadrícula" aria-pressed={layout === 'grid'} className="size-9 p-0" onClick={() => setLayout('grid')}><LayoutGrid size={16} /></Button>
+                <Button type="button" variant={layout === 'list' ? 'navy' : 'ghost'} size="sm"
+                  aria-label="Lista" aria-pressed={layout === 'list'} className="size-9 p-0" onClick={() => setLayout('list')}><List size={16} /></Button>
+                <Button type="button" variant="ghost" size="sm" aria-expanded={true} aria-controls={libraryId}
+                  aria-label="Ocultar documentos" title="Ocultar documentos" className="size-9 p-0"
+                  onClick={() => setLibraryOpen(false)}>
+                  <PanelRightClose size={16} aria-hidden="true" />
+                </Button>
+              </div>
+            </div>
+            {!isLoadingDocuments && !files.length && <p className="text-sm text-[var(--text-secondary)]">No hay archivos para mostrar.</p>}
+            <ul className={cn("grid max-h-[65vh] gap-2 overflow-y-auto", layout === 'grid' && "grid-cols-2")}>
+              {!isLoadingDocuments && files.map((document) => {
+                const format = formatOf(document);
+                return (
+                <li key={document.id} className={cn("flex min-w-0 gap-1", layout === 'grid' ? "relative flex-col" : "items-center")}>
+                  <Button type="button" size="sm" variant="ghost" aria-pressed={selectedFile?.id === document.id}
+                    className={cn('h-auto min-h-12 min-w-0 flex-1 justify-start rounded-[var(--radius-md)] border px-2 py-2 text-left normal-case tracking-normal',
+                      layout === 'grid' && 'min-h-28 w-full flex-col items-start',
+                      selectedFile?.id === document.id ? 'border-[var(--color-success)] ring-1 ring-inset ring-[var(--color-success)] bg-[var(--surface-base)]' : 'border-[var(--border-default)]')}
+                    onClick={() => selectedProject && setSelection({ projectId: selectedProject.id, documentId: document.id })}>
+                    {layout === 'grid' ? (
+                      <AdminDocumentThumbnail key={document.fileUrl} format={format} url={safeDocumentLink(document.fileUrl)} />
+                    ) : <AdminDocumentIcon documentType={format} />}
+                    <span className="min-w-0 break-all">{document.fileName}
+                      <span className="block font-normal text-[var(--text-secondary)]">{formatSize(document.size)} · {formatDate(document.uploadedAt)}</span>
+                    </span>
+                  </Button>
+                  <Button type="button" variant="ghost" size="sm" disabled={isMutating} aria-label={`Eliminar ${document.fileName}`}
+                    className={cn("size-9 shrink-0 bg-[var(--surface-base)] p-0 text-[var(--color-danger)]", layout === 'grid' && "absolute right-2 top-2")} onClick={() => setDocumentToDelete(document)}>
+                    <Trash2 size={16} aria-hidden="true" />
+                  </Button>
+                </li>
+                );
+              })}
+            </ul>
+          </Card>
+        </aside>
         </div>
-      </Card>
+      </div>
 
-      <AdminProjectSelectorPanel
-        projects={projects}
-        selectedProject={selectedProject}
-        searchValue={projectSearch}
-        isLoading={isLoadingProjects}
-        searchAriaLabel="Buscar proyecto para documentos"
-        emptyDescription="Ajusta la busqueda para encontrar proyectos con documentos."
-        className="order-1 max-h-[460px] lg:order-2 lg:max-h-none"
-        onSearchChange={onProjectSearchChange}
-        onSelectProject={onSelectProject}
-        tourId="admin.documents.panel"
-        itemTourId="admin.documents.project-select"
-      />
+      <Modal open={projectPickerOpen} onOpenChange={setProjectPickerOpen}>
+        <ModalContent className="max-w-xl">
+          <ModalHeader>
+            <ModalTitle>Seleccionar proyecto</ModalTitle>
+            <ModalDescription>Elige el proyecto cuyos archivos quieres consultar.</ModalDescription>
+          </ModalHeader>
+          <AdminProjectSelectorPanel projects={projects} selectedProject={selectedProject}
+            searchValue={projectSearch} isLoading={isLoadingProjects} searchAriaLabel="Buscar proyecto para documentos"
+            emptyDescription="No se encontraron proyectos." listClassName="max-h-[42vh] overflow-y-auto"
+            onSearchChange={onProjectSearchChange} onSelectProject={(project) => {
+              setQuery('');
+              setFileType('all');
+              onSelectProject(project);
+              setProjectPickerOpen(false);
+              setLibraryOpen(true);
+            }} tourId="admin.documents.panel" />
+        </ModalContent>
+      </Modal>
 
-      <ConfirmationModal
-        open={documentToDelete !== null}
-        title="Eliminar documento"
-        description={`Se quitara la metadata de "${documentToDelete?.fileName ?? 'este documento'}" del proyecto seleccionado.`}
-        confirmLabel="Eliminar"
-        isConfirming={isMutating}
+      <ConfirmationModal open={documentToDelete !== null} title="Eliminar documento"
+        description={`Se eliminará «${documentToDelete?.fileName ?? 'este documento'}» del proyecto.`}
+        confirmLabel="Eliminar" isConfirming={isMutating}
         onOpenChange={(open) => !open && setDocumentToDelete(null)}
         onConfirm={async () => {
           if (!documentToDelete) return;
           await onDeleteDocument(documentToDelete.id);
           setDocumentToDelete(null);
-        }}
-      />
+        }} />
     </section>
-  );
-}
-
-function DocumentCard({ document, isCompact, isMutating, onAskDelete }: {
-  document: ProjectDocument;
-  isCompact: boolean;
-  isMutating: boolean;
-  onAskDelete: () => void;
-}) {
-  const visualDocumentType = resolveDocumentType(document.fileName, document.contentType);
-
-  return (
-    <article className="group flex min-h-[128px] gap-[var(--space-3)] rounded-[var(--radius-xl)] border border-[var(--border-subtle)] bg-[var(--surface-base)] p-[var(--space-4)] shadow-[var(--shadow-xs)] transition-all hover:border-[var(--border-default)] hover:shadow-[var(--shadow-card)]">
-      <AdminDocumentIcon documentType={visualDocumentType} />
-      <div className="min-w-0 flex-1">
-        <h3 className="line-clamp-2 text-[length:var(--text-sm)] font-black text-[var(--text-primary)]">
-          {document.fileName}
-        </h3>
-        <p className="mt-1 text-[length:var(--text-xs)] font-semibold uppercase tracking-[var(--tracking-label)] text-[var(--text-muted)]">
-          {visualDocumentType} · {formatSize(document.size)}
-        </p>
-        <p className="mt-2 text-[length:var(--text-xs)] text-[var(--text-muted)]">
-          Subido {formatDate(document.uploadedAt)}
-        </p>
-        <div className="mt-[var(--space-3)] flex flex-wrap gap-[var(--space-2)]">
-          <Button
-            type="button"
-            variant="outlined"
-            size="sm"
-            disabled={document.fileUrl === '#'}
-            onClick={() => window.open(document.fileUrl, '_blank', 'noopener,noreferrer')}
-            className={cn('h-10 px-[var(--space-3)]', isCompact && 'min-h-11')}
-          >
-            <Download size={14} aria-hidden="true" />
-            Abrir
-          </Button>
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            disabled={isMutating}
-            onClick={onAskDelete}
-            className={cn('h-10 px-[var(--space-3)] text-[var(--color-danger)]', isCompact && 'min-h-11')}
-          >
-            <Trash2 size={14} aria-hidden="true" />
-            Eliminar
-          </Button>
-        </div>
-      </div>
-    </article>
-  );
-}
-
-function DocumentSkeletonGrid() {
-  return (
-    <Loading message="Cargando documentos..." />
   );
 }

@@ -17,5 +17,5 @@ export class SendProjectMessage {
 export class DownloadMessageAttachment {
   private readonly repo: IProjectMessageRepository;
   constructor(repo: IProjectMessageRepository) { this.repo = repo; }
-  execute(downloadPath: string): Promise<Blob> { return this.repo.downloadAttachment(downloadPath); }
+  execute(downloadPath: string, signal?: AbortSignal): Promise<Blob> { return this.repo.downloadAttachment(downloadPath, signal); }
 }

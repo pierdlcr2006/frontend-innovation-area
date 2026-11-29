@@ -130,6 +130,18 @@ export class ListEventChallenges {
   }
 }
 
+export class UpdateEventChallenge {
+  private readonly repository: IEventRepository;
+
+  constructor(repository: IEventRepository) {
+    this.repository = repository;
+  }
+
+  execute(editionId: string, challengeId: string, payload: CreateChallengePayload): Promise<EventChallenge> {
+    return this.repository.updateChallenge(editionId, challengeId, payload);
+  }
+}
+
 export class CreateEventChallenge {
   private readonly repo: IEventRepository;
   constructor(repo: IEventRepository) { this.repo = repo; }
@@ -151,5 +163,17 @@ export class SearchEventChallenges {
   constructor(repo: IEventRepository) { this.repo = repo; }
   execute(params: SearchChallengesParams, signal?: AbortSignal): Promise<PageResponse<EventChallengeSummary>> {
     return this.repo.searchChallenges(params, signal);
+  }
+}
+
+export class GetEventCover {
+  private readonly repository: IEventRepository;
+
+  constructor(repository: IEventRepository) {
+    this.repository = repository;
+  }
+
+  execute(kind: 'edition' | 'call', id: string, signal?: AbortSignal): Promise<Blob> {
+    return this.repository.getCover(kind, id, signal);
   }
 }

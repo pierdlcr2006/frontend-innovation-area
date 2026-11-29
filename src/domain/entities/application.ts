@@ -15,6 +15,7 @@ export type ApplicationOriginType = 'OPEN_CALL' | 'TEACHER_REFERRAL' | 'CHALLENG
 
 export type ApplicationSummary = {
   id: string;
+  teamId?: string | null;
   title: string;
   originType: string;
   status: string;
@@ -23,6 +24,7 @@ export type ApplicationSummary = {
   eventName?: string | null;
   editionName?: string | null;
   callTitle?: string | null;
+  callDescription?: string | null;
   challengeTitle?: string | null;
   applicantName?: string | null;
   eventEditionId?: string | null;
@@ -100,6 +102,9 @@ export type ApplicationRequirements = {
   editionEndDate?: string | null;
   callId?: string | null;
   callTitle?: string | null;
+  callDescription?: string | null;
+  callStartDate?: string | null;
+  callEndDate?: string | null;
   callRules?: string | null;
   callRequirements?: string | null;
   maxTeamSize?: number | null;
@@ -118,3 +123,19 @@ export type ApplicationTeamLink = {
   teamId: string;
   teamName: string;
 };
+
+export type ReferralDocumentFinding = {
+  severity: 'ERROR' | 'MEJORA' | 'VERIFICAR';
+  quote: string | null;
+  issue: string;
+  correction: string;
+};
+
+export type ReferralDocumentReview = {
+  verdict: 'MAL' | 'NECESITA_MEJORA' | 'LISTO';
+  summary: string;
+  findings: ReferralDocumentFinding[];
+  partial: boolean;
+};
+
+export type ApplicationChallengeOption = { id: string; title: string };

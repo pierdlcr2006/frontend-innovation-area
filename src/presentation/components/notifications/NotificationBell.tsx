@@ -44,7 +44,12 @@ export function NotificationBell() {
     return () => window.removeEventListener('keydown', onKey);
   }, [open]);
 
-  const openNotification = (id: string, referenceType?: string | null, referenceId?: string | null) => {
+  const openNotification = (id: string, eventType: string, referenceType?: string | null, referenceId?: string | null) => {
+    if (eventType === 'TEAM_INVITATION' && profile !== 'admin') {
+      setOpen(false);
+      navigate('/notifications');
+      return;
+    }
     void feed.markRead(id);
     const target = notificationTarget(referenceType, referenceId, profile);
     setOpen(false);
@@ -80,7 +85,7 @@ export function NotificationBell() {
             ref={panelRef}
             role="dialog"
             aria-label="Notificaciones recientes"
-            className="absolute right-0 z-50 mt-3 w-[min(24rem,calc(100vw-2rem))] overflow-hidden rounded-[var(--radius-xl)] border border-[var(--border-subtle)] bg-[var(--surface-base)] shadow-[var(--shadow-elevated)]"
+            className="fixed inset-x-4 top-20 z-50 sm:absolute sm:left-auto sm:right-0 sm:top-auto sm:mt-3 sm:w-96 overflow-hidden rounded-[var(--radius-xl)] border border-[var(--border-subtle)] bg-[var(--surface-base)] shadow-[var(--shadow-elevated)]"
           >
             <header className="flex items-center justify-between gap-[var(--space-3)] border-b border-[var(--border-subtle)] px-[var(--space-5)] py-[var(--space-4)]">
               <div>
@@ -112,7 +117,7 @@ export function NotificationBell() {
                     key={notification.id}
                     compact
                     notification={notification}
-                    onOpen={() => openNotification(notification.id, notification.referenceType, notification.referenceId)}
+                    onOpen={() => openNotification(notification.id, notification.eventType, notification.referenceType, notification.referenceId)}
                   />
                 ))
               )}

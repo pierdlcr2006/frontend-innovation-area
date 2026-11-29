@@ -144,12 +144,14 @@ export function AdminChallengesPage() {
         <AdminToolbar
           search={{
             ariaLabel: 'Buscar retos',
-            placeholder: 'Buscar reto por título o declaración...',
+            placeholder: 'Buscar retos',
             value: params.search ?? '',
             onChange: (val) => updateFilters({ search: val || undefined }),
           }}
           filters={filters}
           actionLabel="Nuevo reto"
+          actionClassName="mentor-raised-action mentor-raised-action--navy"
+          separateFilters
           onAction={() => navigate('/admin/challenges/new')}
         />
 
@@ -167,6 +169,7 @@ export function AdminChallengesPage() {
             last: (params.page ?? 0) >= totalPages - 1,
           }}
           onPageChange={(page) => updateFilters({ page })}
+          onEdit={(challenge) => navigate(`/admin/challenges/${challenge.editionId}/${challenge.id}/edit`)}
           onStatusChange={handleStatusChange}
           emptyState={
             <AdminEmptyState

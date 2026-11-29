@@ -43,6 +43,7 @@ export interface KanbanCard {
   isDueSoon?: boolean;
   isOverdue?: boolean;
   isCompleted?: boolean;
+  archived?: boolean;
   checklists: KanbanChecklist[];
   comments: KanbanComment[];
   attachments: KanbanAttachment[];
@@ -62,3 +63,6 @@ export interface KanbanBoard {
   projectId?: string;
   isFavorite?: boolean;
 }
+
+export type ProgressWorkspace = { revision: number; boards: KanbanBoard[] };
+export type ProgressActivity = { revision: number; actor: string; occurredAt: string };

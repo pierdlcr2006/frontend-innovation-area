@@ -1,103 +1,55 @@
-import { Download, CheckCircle2, QrCode } from 'lucide-react';
-import { Card } from '../ui/Card.tsx';
-import { Button } from '../ui/Button.tsx';
-import { Badge } from '../ui/Badge.tsx';
+import { ArrowLeft, Download } from 'lucide-react';
+import { Card } from '../ui/Card';
+import { Button } from '../ui/Button';
 import type { CertificateView } from '@domain';
 
-// ─── COMPONENTE: PREVISUALIZACIÓN DE CERTIFICADO ───
 interface CertificatePreviewProps {
   cert: CertificateView;
-  userName: string;
   onClose: () => void;
-  onDownload: (id: string) => void;
-  downloadingId: string | null;
+  onDownload: () => void;
+  downloading: boolean;
+  error: string;
 }
 
-export function CertificatePreview({ cert, userName, onClose, onDownload, downloadingId }: CertificatePreviewProps) {
-  return (
-    <div className="flex flex-col gap-8 animate-in fade-in slide-in-from-left-4 duration-500">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <Button
-          onClick={onClose}
-          className="flex items-center justify-center text-[var(--text-inverse)] font-black uppercase text-[10px] tracking-[0.1em] rounded-[var(--radius-xl)] px-6 h-10 shadow-[var(--shadow-card)] w-fit"
-          style={{ background: 'var(--color-button-bg)' }}
-        >
-          Volver a Certificados
-        </Button>
+const dateLabel = new Intl.DateTimeFormat('es-PE', { month: 'long', year: 'numeric', timeZone: 'UTC' });
 
-        <Button
-          onClick={() => onDownload(cert.id)}
-          disabled={!!downloadingId}
-          className="h-10 px-6 rounded-[var(--radius-xl)] bg-[var(--color-brand-500)] text-[var(--text-inverse)] font-black uppercase tracking-widest text-[10px] gap-2 w-fit sm:w-auto"
-        >
-          {downloadingId === cert.id ? (
-            <span className="flex items-center gap-2">Descargando...</span>
-          ) : (
-            <span className="flex items-center gap-2">Descargar PDF <Download size={14} /></span>
-          )}
+export function CertificatePreview({ cert, onClose, onDownload, downloading, error }: CertificatePreviewProps) {
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <Button type="button" variant="ghost" size="sm" onClick={onClose} className="normal-case tracking-normal">
+          <ArrowLeft size={16} aria-hidden="true" /> Certificados
+        </Button>
+        <Button type="button" variant="navy" size="sm" onClick={onDownload} disabled={downloading}
+          className="mentor-raised-action mentor-raised-action--navy min-h-10 normal-case tracking-normal">
+          <Download size={16} aria-hidden="true" /> {downloading ? 'Descargando…' : 'Descargar PDF'}
         </Button>
       </div>
-
-      {/* Certificate Preview Card */}
-      <Card className="p-0 border-none shadow-[var(--shadow-elevated)] bg-[var(--surface-base)] overflow-hidden relative flex flex-col items-center justify-center text-center py-16 px-6 md:px-20 min-h-[600px] md:min-h-[700px] border-[16px] border-[var(--surface-subtle)]">
-         {/* Decorative frame elements */}
-         <div className="absolute top-0 left-0 w-32 h-32 border-t-8 border-l-8 border-[var(--color-accent-400)]/20 m-4 rounded-tl-3xl" />
-         <div className="absolute bottom-0 right-0 w-32 h-32 border-b-8 border-r-8 border-[var(--color-warning)]/20 m-4 rounded-br-3xl" />
-         <div className="absolute top-0 right-0 w-64 h-64 bg-[var(--color-accent-500)]/5 rounded-full -mr-32 -mt-32 blur-3xl" />
-         <div className="absolute bottom-0 left-0 w-64 h-64 bg-[var(--color-warning)]/5 rounded-full -ml-32 -mb-32 blur-3xl" />
-
-         {/* Content Container */}
-         <div className="relative z-10 flex flex-col items-center w-full max-w-4xl">
-            <div className="flex flex-col items-center gap-2 mb-12">
-              <div className="w-14 h-14 bg-[var(--color-brand-500)] rounded-2xl flex items-center justify-center text-[var(--text-inverse)] shadow-[var(--shadow-elevated)]">
-                 <CheckCircle2 size={28} />
-              </div>
-              <Badge className="bg-[var(--color-brand-500)]/10 text-[var(--color-brand-500)] border-none font-black uppercase tracking-[0.2em] text-[8px]">Certificado Oficial CDI</Badge>
+      {error && <p role="alert">{error}</p>}
+      <Card className="@container border-2 border-[var(--color-brand-500)] bg-[var(--surface-base)] p-2 shadow-[var(--shadow-card)] sm:p-4">
+        <article className="relative grid grid-cols-[minmax(0,0.18fr)_minmax(0,1fr)] overflow-hidden border border-[var(--border-strong)] bg-[var(--surface-base)] @min-[36rem]:grid-cols-[minmax(0,1fr)_minmax(0,3fr)]">
+          <div aria-hidden="true" className="relative isolate overflow-hidden bg-[var(--color-brand-500)]">
+            <div className="absolute inset-0 bg-[linear-gradient(145deg,var(--color-brand-800),var(--color-brand-500)_45%,var(--color-brand-600))]" />
+            <div className="absolute inset-0 bg-[var(--color-brand-900)]/45 [clip-path:polygon(0_0,100%_12%,0_68%)]" />
+            <div className="absolute inset-0 bg-[var(--color-brand-600)]/60 [clip-path:polygon(100%_8%,100%_85%,0_58%)]" />
+            <div className="absolute inset-0 bg-[var(--color-brand-700)]/60 [clip-path:polygon(0_39%,100%_83%,70%_100%,0_100%)]" />
+          </div>
+          <div className="min-w-0 px-4 py-6 @min-[36rem]:px-8 @min-[36rem]:py-8">
+            <div className="mb-5 flex items-start justify-between gap-3">
+              <img src="/logo.png" alt="Centro de Innovación Tecsup" className="h-9 max-w-full object-contain @min-[36rem]:h-12" />
+              <img src="/certificates/medallion.png" alt="" className="-mt-6 h-20 w-14 shrink-0 object-contain object-top @min-[36rem]:-mt-8 @min-[36rem]:h-24 @min-[36rem]:w-20" />
             </div>
-
-            <h1 className="text-4xl md:text-7xl font-black text-[var(--text-primary)] mb-6 tracking-tight">CERTIFICADO</h1>
-            <p className="text-[var(--text-muted)] font-bold uppercase tracking-[0.4em] text-xs mb-10">Este documento se otorga con honor a:</p>
-
-            <h2 className="text-3xl md:text-5xl font-serif text-[var(--text-primary)] mb-10 italic border-b-2 border-[var(--border-subtle)] px-12 pb-4">
-              {userName}
-            </h2>
-
-            <div className="max-w-2xl mx-auto mb-16">
-               <p className="text-[var(--text-muted)] text-base leading-relaxed font-medium mb-6">
-                  Por su destacada participación y compromiso en el Área de Innovación CDI, demostrando excelencia técnica y liderazgo estratégico en la ejecución del proyecto:
-               </p>
-               <div className="bg-[var(--surface-subtle)] p-6 rounded-2xl border border-[var(--border-subtle)]">
-                 <p className="text-xl md:text-2xl font-black text-[var(--text-primary)] uppercase tracking-tight">
-                    {cert.title}
-                 </p>
-               </div>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-3 w-full gap-12 items-end">
-               <div className="flex flex-col items-center gap-4">
-                  <div className="w-40 h-px bg-[var(--border-default)]" />
-                  <span className="text-[10px] font-bold text-[var(--text-muted)] uppercase tracking-widest text-center leading-relaxed">
-                    Dr. Ricardo Palma<br/>
-                    <span className="text-[8px] opacity-60">Director Académico</span>
-                  </span>
-               </div>
-
-               <div className="flex flex-col items-center order-first md:order-none">
-                  <div className="p-4 bg-[var(--surface-base)] rounded-3xl shadow-[var(--shadow-elevated)] border border-[var(--border-subtle)] mb-3 group transition-transform hover:scale-105 duration-500">
-                     <QrCode size={48} className="text-[var(--text-primary)]" />
-                  </div>
-                  <span className="text-[8px] font-black text-[var(--text-muted)] uppercase tracking-widest">VERIFICACIÓN: {cert.id}</span>
-               </div>
-
-               <div className="flex flex-col items-center gap-4">
-                  <div className="w-40 h-px bg-[var(--border-default)]" />
-                  <span className="text-[10px] font-bold text-[var(--text-muted)] uppercase tracking-widest text-center leading-relaxed">
-                    Ing. Sofía Valderrama<br/>
-                    <span className="text-[8px] opacity-60">Coordinadora CDI</span>
-                  </span>
-               </div>
-            </div>
-         </div>
+            <p className="font-serif text-xl uppercase tracking-wide text-[var(--color-brand-500)] @min-[36rem]:text-2xl">Certificado</p>
+            <p className="mt-4 text-sm text-[var(--text-secondary)]">Otorgado a</p>
+            <h2 className="mt-1 break-words border-b border-[var(--border-strong)] pb-2 font-serif text-2xl font-medium italic text-[var(--color-brand-500)] @min-[36rem]:text-4xl">{cert.recipientName}</h2>
+            <p className="mt-4 break-words text-base font-bold text-[var(--color-brand-500)] @min-[36rem]:text-lg">{cert.title}</p>
+            {cert.description && <p className="mt-2 whitespace-pre-wrap break-words text-sm leading-relaxed text-[var(--text-secondary)]">{cert.description}</p>}
+            <dl className="mt-6 grid gap-3 text-sm text-[var(--text-secondary)] @min-[36rem]:grid-cols-2">
+              <div className="border-t border-[var(--border-strong)] pt-2"><dt className="text-xs font-semibold">Fecha de emisión</dt><dd>{dateLabel.format(new Date(cert.issuedOn))}</dd></div>
+              <div className="border-t border-[var(--border-strong)] pt-2"><dt className="text-xs font-semibold">Código</dt><dd className="break-words font-semibold">{cert.code}</dd></div>
+            </dl>
+          </div>
+        </article>
       </Card>
     </div>
   );

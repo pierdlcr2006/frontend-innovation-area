@@ -1,30 +1,30 @@
-import { useState, useRef } from 'react';
+import { useState, useRef, useMemo } from 'react';
 import { PageWrapper } from '../../components/layout/PageWrapper.tsx';
 import { Card } from '../../components/ui/Card.tsx';
 import { Button } from '../../components/ui/Button.tsx';
 import { Badge } from '../../components/ui/Badge.tsx';
-import { Avatar } from '../../components/ui/Avatar.tsx';
-import { cn } from '@shared/utils';
+import { Link } from 'react-router-dom';
+import { ProjectCover } from '@presentation/components/admin/ProjectCover';
 import { 
   History, 
   FileCheck, 
   Download, 
   ExternalLink, 
-  Search,
   ChevronRight,
   Award,
   Calendar,
-  MapPin,
   ClipboardCheck,
-  MessageSquare,
   CheckCircle2,
-  FolderOpen,
-  FileText
+  FileText,
 } from 'lucide-react';
 import { useGSAP } from '@gsap/react';
 import { gsap } from '@infrastructure/config/gsapConfig';
 import { OptionImageCard } from '../../components/ui/OptionImageCard.tsx';
-import { MOCK_EVALUATIONS, type Evaluation } from '@presentation/mocks/mockData';
+import { container } from '@infrastructure/di/container';
+import { AdminSelectField } from '@presentation/components/admin/AdminSelectField';
+import { useMyProjects } from '@presentation/hooks/projects/useMyProjects';
+import { useStudentResource } from '@presentation/hooks/participant/useStudentWorkspace';
+import type { AdminProjectSummary, DeliverableEvaluation, ProjectDeliverable } from '@domain';
 import { RubricTable } from '../../components/projects/RubricTable.tsx';
 import { SearchInput } from '../../components/ui/SearchInput.tsx';
 import { CertificatePreview } from '../../components/participant/CertificatePreview.tsx';
@@ -56,6 +56,7 @@ const TABS = [
 
 export function TrayectoriaPage() {
   const [activeTab, setActiveTab] = useState('grades');
+  const [historicalProject, setHistoricalProject] = useState<AdminProjectSummary>();
   const containerRef = useRef<HTMLDivElement>(null);
 
   useGSAP(() => {
@@ -65,13 +66,11 @@ export function TrayectoriaPage() {
 
   return (
     <PageWrapper 
-      title="Mi Trayectoria"
-      subtitle="Tu legado de innovación en el CDI"
       breadcrumbs={[
         { label: 'INICIO', href: '/dashboard' },
         { label: 'Mi Trayectoria', active: true }
       ]}
-      className="pb-20 pt-8"
+      className="pb-20 pt-4 lg:pt-6"
     >
       <div ref={containerRef} className="flex flex-col lg:flex-row gap-12 items-start">
         
@@ -81,7 +80,7 @@ export function TrayectoriaPage() {
           {/* Tab Content */}
           <div className="tray-content min-h-[600px]">
             {activeTab === 'grades' && <GradesTab />}
-            {activeTab === 'history' && <HistoryTab />}
+            {activeTab === 'history' && <HistoryTab selectedProject={historicalProject} onSelectProject={setHistoricalProject} />}
             {activeTab === 'certificates' && <CertificatesTab />}
           </div>
         </div>
@@ -104,7 +103,10 @@ export function TrayectoriaPage() {
                     subtitle={tab.description}
                     image={tab.image}
                     isActive={activeTab === tab.id}
-                    onClick={() => setActiveTab(tab.id)}
+                    onClick={() => {
+                      setHistoricalProject(undefined);
+                      setActiveTab(tab.id);
+                    }}
                     activeIndicatorColor="white"
                   />
                 ))}
@@ -117,446 +119,351 @@ export function TrayectoriaPage() {
 }
 
 // ─── TAB 1: GRADES & FEEDBACK ───
-function GradesTab() {
-  const [selectedEval, setSelectedEval] = useState<Evaluation | null>(null);
+type GradeRow = {
+  projectId: string;
+  projectName: string;
+  milestone: string;
+  evaluation: DeliverableEvaluation;
+};
 
-  if (selectedEval) {
-    return (
-      <div className="flex flex-col gap-6 animate-in fade-in slide-in-from-left-4 duration-500">
-        <div className="flex items-center justify-between mb-4">
-          <Button 
-            onClick={() => setSelectedEval(null)}
-            className="flex items-center justify-center text-white font-black uppercase text-[10px] tracking-[0.1em] rounded-xl px-6 h-10 shadow-lg shadow-slate-200/50"
-            style={{ background: 'var(--color-button-bg)' }}
-          >
-            Volver a Evaluaciones
-          </Button>
-          <div className="flex items-center gap-3">
-             <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Mentor:</span>
-             <div className="flex items-center gap-2 bg-white px-3 py-1.5 rounded-full border border-slate-100 shadow-sm">
-                <Avatar size="sm" src={selectedEval.mentor.avatar} fallback={selectedEval.mentor.name[0]} className="w-5 h-5" />
-                <span className="text-[10px] font-bold text-slate-700">{selectedEval.mentor.name}</span>
-             </div>
-          </div>
-        </div>
-        
-        <RubricTable 
-          milestone={selectedEval.milestone} 
-          rubric={selectedEval.rubric} 
-          totalScore={selectedEval.score} 
-        />
-      </div>
-    );
-  }
+const decisions: Record<string, string> = {
+  APPROVED: 'Aprobado',
+  CHANGES_REQUESTED: 'Cambios solicitados',
+};
+
+const gradeDate = new Intl.DateTimeFormat('es-PE', { dateStyle: 'medium', timeZone: 'America/Lima' });
+
+function GradesTab() {
+  const { projects, isLoading } = useMyProjects();
+  const [selected, setSelected] = useState<GradeRow>();
+  const [query, setQuery] = useState('');
+  const [projectId, setProjectId] = useState('all');
+  const [decision, setDecision] = useState('all');
+  const [attempt, setAttempt] = useState(0);
+  const load = useMemo(() => {
+    if (!projects.length) return undefined;
+    return async (signal: AbortSignal) => {
+      const results = await Promise.all(projects.map(async (project) => {
+        const rows: GradeRow[] = [];
+        let page = 0;
+        let totalPages = 1;
+        while (page < totalPages && !signal.aborted) {
+          const result = await container.deliverables.list.execute(project.id, signal, { page, size: 50 });
+          for (const item of result.content) {
+            if (item.latestEvaluation) rows.push({
+              projectId: project.id, projectName: project.name, milestone: item.stageName, evaluation: item.latestEvaluation,
+            });
+          }
+          totalPages = result.totalPages;
+          page += 1;
+        }
+        return rows;
+      }));
+      return results.flat().sort((a, b) => Date.parse(b.evaluation.createdAt) - Date.parse(a.evaluation.createdAt));
+    };
+  }, [projects, attempt]);
+  const grades = useStudentResource(load);
+  const rubricId = selected?.evaluation.rubricId;
+  const loadRubric = useMemo(() => rubricId
+    ? (signal: AbortSignal) => container.deliverables.getRubric.execute(rubricId, signal)
+    : undefined, [rubricId]);
+  const rubric = useStudentResource(loadRubric);
+
+  if (selected) return (
+    <RubricTable milestone={selected.milestone} rubric={rubric.data} evaluation={selected.evaluation}
+      onBack={() => setSelected(undefined)}
+      notice={rubric.loading ? 'Cargando criterios…' : !rubric.data ? 'No se pudo consultar el detalle de la rúbrica.' : undefined} />
+  );
+
+  const search = query.trim().toLocaleLowerCase('es-PE');
+  const rows = (grades.data ?? []).filter((row) =>
+    (projectId === 'all' || row.projectId === projectId)
+    && (decision === 'all' || row.evaluation.decision === decision)
+    && [row.milestone, row.projectName, row.evaluation.generalComment].some((value) =>
+      value?.toLocaleLowerCase('es-PE').includes(search)));
 
   return (
-    <div className="flex flex-col gap-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
-      <div className="flex flex-col gap-4">
-        {MOCK_EVALUATIONS.map((ev) => (
-          <Card 
-            key={ev.id} 
-            className="p-5 md:p-6 border-[var(--border-subtle)] hover:border-[var(--text-primary)] transition-all group overflow-hidden"
-          >
-            <div className="flex flex-col lg:flex-row lg:items-center gap-6">
-              
-              {/* Milestone Info */}
-              <div className="flex flex-col min-w-[200px]">
-                <span className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">{ev.date}</span>
-                <h3 className="text-lg font-black text-[var(--text-primary)] mt-1">{ev.milestone}</h3>
-              </div>
-
-              {/* Feedback Box */}
-              <div className="flex-1 p-4 rounded-2xl bg-slate-50 border border-slate-100 flex items-start gap-4 relative">
-                <div className="w-8 h-8 rounded-xl bg-white border border-slate-100 flex items-center justify-center shrink-0 shadow-sm mt-0.5">
-                  <MessageSquare size={14} className="text-[var(--text-primary)]" />
-                </div>
-                <div className="flex flex-col gap-1">
-                  <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Feedback del Mentor</span>
-                  <p className="text-xs text-slate-600 leading-relaxed italic">
-                    "{ev.feedback}"
-                  </p>
-                </div>
-              </div>
-
-              {/* Score & Meta */}
-              <div className="flex items-center justify-between lg:justify-end gap-10 shrink-0 border-t lg:border-t-0 lg:border-l border-slate-100 pt-5 lg:pt-0 lg:pl-10">
-                
-                {/* Score Circle */}
-                <div className="flex flex-col items-center">
-                  <div className="relative flex items-center justify-center">
-                    <span className="text-3xl font-black text-[var(--text-primary)] tracking-tighter">{ev.score}</span>
-                  </div>
-                  <Badge variant="success" className="mt-1 text-[8px] font-black uppercase tracking-widest px-2 py-0.5 rounded-full">
-                    {ev.status}
-                  </Badge>
-                </div>
-
-                {/* Mentor & Action */}
-                <div className="flex flex-col items-end gap-2">
-                  <div className="flex items-center gap-2">
-                    <Avatar size="sm" src={ev.mentor.avatar} fallback={ev.mentor.name[0]} className="w-6 h-6 border-2 border-white shadow-sm" />
-                    <span className="text-[10px] font-bold text-slate-500">{ev.mentor.name}</span>
-                  </div>
-                  <Button 
-                    variant="ghost" 
-                    size="sm" 
-                    onClick={() => setSelectedEval(ev)}
-                    className="text-[10px] font-black uppercase text-[var(--text-primary)] h-8 px-0 hover:bg-transparent group/btn"
-                  >
-                    Ver Rúbrica 
-                    <ChevronRight size={14} className="ml-1 transition-transform group-hover/btn:translate-x-1" />
-                  </Button>
-                </div>
-
-              </div>
-            </div>
-          </Card>
-        ))}
+    <div className="space-y-4">
+      <div className="grid items-end gap-3 sm:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_minmax(10rem,1fr)_minmax(10rem,1fr)]">
+        <SearchInput aria-label="Buscar calificaciones" placeholder="Buscar calificaciones…" value={query}
+          onChange={(event) => setQuery(event.target.value)} onClear={() => setQuery('')} />
+        <AdminSelectField label="Proyecto" value={projectId} onChange={setProjectId}
+          options={[{ value: 'all', label: 'Todos los proyectos' }, ...projects.map((p) => ({ value: p.id, label: p.name }))]} />
+        <AdminSelectField label="Resultado" value={decision} onChange={setDecision}
+          options={[{ value: 'all', label: 'Todos los resultados' }, ...Object.entries(decisions).map(([value, label]) => ({ value, label }))]} />
       </div>
+      {isLoading || grades.loading ? <p role="status">Cargando calificaciones…</p>
+        : grades.failed ? <div className="space-y-2">
+          <p role="alert">No se pudieron cargar las calificaciones.</p>
+          <Button type="button" variant="outlined" onClick={() => setAttempt((value) => value + 1)}>Reintentar</Button>
+        </div>
+        : rows.length === 0 ? <p className="py-6 text-[var(--text-muted)]">
+          {grades.data?.length ? 'No hay calificaciones que coincidan con los filtros.' : 'Aún no tienes entregables evaluados.'}
+        </p>
+        : rows.map((row) => {
+          const { evaluation } = row;
+          return (
+            <Card key={evaluation.id} className="flex flex-wrap items-center justify-between gap-5 p-5">
+              <div className="min-w-0 flex-1 basis-52 space-y-2">
+                <p className="break-words text-sm text-[var(--text-muted)]">{row.projectName} · {gradeDate.format(new Date(evaluation.createdAt))}</p>
+                <h3 className="break-words text-lg font-bold">{row.milestone}</h3>
+                {evaluation.generalComment && <p className="whitespace-pre-wrap break-words text-sm text-[var(--text-secondary)]">{evaluation.generalComment}</p>}
+              </div>
+              <div className="flex flex-wrap items-center gap-4">
+                <div className="space-y-1">
+                  <p className="text-xl font-bold tabular-nums">{evaluation.totalScore} / 20</p>
+                  <Badge variant={evaluation.decision === 'APPROVED' ? 'success' : 'default'}>{decisions[evaluation.decision] ?? evaluation.decision}</Badge>
+                </div>
+                <Button type="button" variant="navy" size="sm" onClick={() => setSelected(row)}
+                  className="mentor-raised-action mentor-raised-action--navy min-h-10 normal-case tracking-normal">
+                  Ver rúbrica <ChevronRight size={15} aria-hidden="true" />
+                </Button>
+              </div>
+            </Card>
+          );
+        })}
     </div>
   );
 }
 
 // ─── TAB 2: HISTORY ───
-function HistoryTab() {
+const historicalStatus: Record<string, string> = { COMPLETED: 'Finalizado', ARCHIVED: 'Archivado' };
+
+function HistoryTab({ selectedProject, onSelectProject }: {
+  selectedProject?: AdminProjectSummary;
+  onSelectProject: (project: AdminProjectSummary) => void;
+}) {
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedProject, setSelectedProject] = useState<any>(null);
+  const { projects, isLoading, error } = useMyProjects(true);
+  const query = searchQuery.trim().toLocaleLowerCase('es-PE');
+  const history = projects.filter((project) => Boolean(historicalStatus[project.status]));
+  const visibleProjects = history.filter((project) => project.name.toLocaleLowerCase('es-PE').includes(query));
 
-  const projects = [
-    { 
-      id: 1, 
-      title: 'EcoTech Smart Grid', 
-      year: '2023', 
-      location: 'Sede Central', 
-      role: 'Líder de Proyecto', 
-      convocatoria: 'Innovación Sostenible', 
-      status: 'Finalizado', 
-      image: 'https://images.unsplash.com/photo-1473341304170-971dccb5ac1e?w=800&auto=format&fit=crop',
-      team: [
-        { name: 'Jair Román Mauricio', avatar: 'https://i.pravatar.cc/150?u=jair' },
-        { name: 'Ana García', avatar: 'https://i.pravatar.cc/150?u=ana' },
-        { name: 'Carlos Mendoza', avatar: 'https://i.pravatar.cc/150?u=carlos' }
-      ],
-      deliverables: [
-        { id: 'd1', title: 'Propuesta Inicial', type: 'PDF', stage: 'Etapa 1', date: '15 Ene', score: 19.5, status: 'delivered' },
-        { id: 'd2', title: 'Prototipo v1', type: 'PDF', stage: 'Etapa 1', date: '28 Feb', score: 18.0, status: 'delivered' },
-        { id: 'd3', title: 'Informe Final', type: 'PDF', stage: 'Etapa 2', date: '10 Dic', score: 19.0, status: 'delivered' },
-      ]
-    },
-    { 
-      id: 2, 
-      title: 'BioScan Mobile', 
-      year: '2022', 
-      location: 'Sede Norte', 
-      role: 'Integrante', 
-      convocatoria: 'Salud Digital', 
-      status: 'Finalizado', 
-      image: 'https://images.unsplash.com/photo-1576091160550-2173dba999ef?w=800&auto=format&fit=crop',
-      team: [
-        { name: 'Jair Román Mauricio', avatar: 'https://i.pravatar.cc/150?u=jair' },
-        { name: 'Sofía López', avatar: 'https://i.pravatar.cc/150?u=sofia' }
-      ],
-      deliverables: [
-        { id: 'd4', title: 'Investigación UX', type: 'PDF', stage: 'Etapa 1', date: '12 Mar', score: 17.5, status: 'delivered' },
-        { id: 'd5', title: 'Mockups Finales', type: 'IMG', stage: 'Etapa 1', date: '05 May', score: 18.5, status: 'delivered' },
-      ]
-    },
-  ];
-
-  const filteredProjects = projects.filter(p => 
-    p.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    p.convocatoria.toLowerCase().includes(searchQuery.toLowerCase())
-  );
-
-  if (selectedProject) {
-    return (
-      <div className="flex flex-col gap-8 animate-in fade-in slide-in-from-left-4 duration-500">
-        <div className="flex items-center justify-between">
-          <Button 
-            variant="ghost" 
-            onClick={() => setSelectedProject(null)}
-            className="flex items-center gap-2 text-[var(--text-primary)] font-black uppercase text-[10px] tracking-widest hover:bg-slate-100 rounded-xl px-4 h-10 shadow-lg shadow-slate-200/50"
-            style={{ background: 'var(--color-button-bg)', color: 'white' }}
-          >
-            Volver a Proyectos
-          </Button>
-          
-          <div className="flex -space-x-3">
-             {selectedProject.team.map((m: any, i: number) => (
-                <Avatar key={i} size="sm" src={m.avatar} fallback={m.name[0]} className="w-8 h-8 border-2 border-white shadow-sm hover:z-10 transition-all cursor-pointer" />
-             ))}
-             <div className="w-8 h-8 rounded-full bg-slate-100 border-2 border-white flex items-center justify-center text-[10px] font-black text-slate-400">
-               +{selectedProject.team.length}
-             </div>
-          </div>
-        </div>
-
-        <div className="flex flex-col gap-6">
-          <div className="flex items-center gap-4 text-[var(--color-brand-500)]">
-             <FolderOpen size={24} />
-             <h3 className="font-black text-2xl text-[var(--text-primary)] tracking-tight">Entregables: {selectedProject.title}</h3>
-          </div>
-
-          <Card className="p-0 border-[var(--border-subtle)] shadow-xl overflow-hidden">
-             <div className="divide-y divide-slate-100">
-               {selectedProject.deliverables.map((item: any) => (
-                 <div key={item.id} className="p-6 flex items-center justify-between group hover:bg-slate-50/50 transition-all">
-                   <div className="flex items-center gap-6">
-                      <div className="w-1.5 h-14 rounded-full bg-emerald-500 shadow-[0_0_12px_rgba(16,185,129,0.3)]" />
-                      <div className="p-4 bg-slate-100 rounded-2xl text-slate-400 group-hover:text-[var(--color-brand-500)] group-hover:bg-blue-50 transition-all">
-                        <FileText size={24} />
-                      </div>
-                      <div>
-                        <h4 className="font-black text-lg text-[var(--text-primary)] mb-1">{item.title}</h4>
-                        <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest flex items-center gap-2">
-                          {item.type} • {item.stage} • <Calendar size={12} /> {item.date}
-                        </p>
-                      </div>
-                   </div>
-
-                   <div className="flex items-center gap-10">
-                      <div className="flex flex-col items-center">
-                         <span className="text-xl font-black text-[var(--text-primary)]">{item.score}</span>
-                         <span className="text-[8px] font-black text-slate-400 uppercase tracking-widest">Puntaje</span>
-                      </div>
-                      <Badge className="bg-emerald-50 text-emerald-600 border-emerald-100 font-black uppercase text-[9px] tracking-widest px-4 py-1.5 rounded-full">
-                        Entregado
-                      </Badge>
-                   </div>
-                 </div>
-               ))}
-             </div>
-          </Card>
-        </div>
-      </div>
-    );
-  }
+  if (selectedProject) return <HistoricalDeliverables project={selectedProject} />;
 
   return (
-    <div className="flex flex-col gap-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
-        <h2 className="text-2xl font-black text-[var(--text-primary)] tracking-tight">Proyectos Anteriores</h2>
-        <SearchInput 
-          placeholder="Buscar por título o convocatoria..." 
-          value={searchQuery}
-          onChange={(e) => setSearchQuery(e.target.value)}
-          onClear={() => setSearchQuery('')}
-          containerClassName="sm:w-80"
-        />
+    <div className="space-y-5">
+      <div className="flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-center">
+        <h2 className="text-xl font-bold">Proyectos anteriores</h2>
+        <SearchInput aria-label="Buscar proyectos anteriores" placeholder="Buscar por título…"
+          value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)}
+          onClear={() => setSearchQuery('')} containerClassName="w-full sm:w-72" />
       </div>
-
-      <div className="grid md:grid-cols-2 gap-8">
-        {filteredProjects.length > 0 ? filteredProjects.map((proj) => (
-          <Card key={proj.id} className="p-0 border-none shadow-2xl relative overflow-hidden group min-h-[340px] flex flex-col justify-end">
-            {/* Background Image with Overlay */}
-            <div className="absolute inset-0 z-0">
-              <img 
-                src={proj.image} 
-                alt={proj.title} 
-                className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" 
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-[var(--color-brand-500)] via-[var(--color-brand-500)]/80 to-transparent" />
-            </div>
-            
-            <div className="relative z-10 p-8">
-              <div className="flex items-center justify-between mb-4">
-                <Badge className="bg-emerald-500/10 text-emerald-400 border-emerald-500/20 font-black uppercase text-[8px] tracking-widest backdrop-blur-md">
-                  {proj.status}
-                </Badge>
-                <span className="text-[10px] font-black text-white/50 uppercase tracking-widest">{proj.year}</span>
-              </div>
-
-              <h3 className="text-2xl font-black text-white mb-4 tracking-tight leading-tight group-hover:text-[var(--text-accent)] transition-colors duration-300">
-                {proj.title}
-              </h3>
-              
-              <div className="grid grid-cols-2 gap-6 mb-8">
-                <div className="flex flex-col gap-1">
-                  <span className="text-[9px] font-black text-white/40 uppercase tracking-widest">Rol</span>
-                  <span className="text-sm font-bold text-white/90">{proj.role}</span>
+      {isLoading ? <p role="status">Cargando proyectos…</p>
+        : error ? <p role="alert">No se pudieron consultar los proyectos anteriores.</p>
+        : visibleProjects.length === 0 ? <p className="py-6 text-[var(--text-muted)]">
+          {history.length ? 'No se encontraron proyectos con ese título.' : 'Aún no tienes proyectos finalizados o archivados.'}
+        </p> : (
+          <div className="grid gap-4 xl:grid-cols-2">
+            {visibleProjects.map((project) => (
+              <Card key={project.id} className="relative isolate flex min-h-60 flex-col justify-end gap-3 overflow-hidden bg-[var(--color-brand-500)] p-5 text-[var(--text-inverse)]">
+                <ProjectCover project={project} className="absolute inset-0 -z-20 size-full rounded-none" />
+                <div className="absolute inset-0 -z-10 bg-gradient-to-t from-[var(--color-brand-600)] via-[var(--color-brand-600)]/90 to-[var(--color-brand-600)]/25" />
+                <div className="flex flex-wrap items-center gap-2">
+                  <Badge variant={project.status === 'COMPLETED' ? 'success' : 'default'}>{historicalStatus[project.status]}</Badge>
+                  {project.endDate && <span className="text-sm">{project.endDate.slice(0, 4)}</span>}
                 </div>
-                <div className="flex flex-col gap-1">
-                  <span className="text-[9px] font-black text-white/40 uppercase tracking-widest">Convocatoria</span>
-                  <span className="text-sm font-bold text-white/90">{proj.convocatoria}</span>
+                <h3 className="break-words text-xl font-bold">{project.name}</h3>
+                <div className="flex flex-wrap items-center gap-2">
+                  <Button type="button" variant="navy" size="sm" onClick={() => onSelectProject(project)}
+                    className="mentor-raised-action mentor-raised-action--blue min-h-10 gap-1.5 px-3 text-xs normal-case tracking-normal">
+                    <FileCheck size={15} aria-hidden="true" /> Ver entregables
+                  </Button>
+                  <Link to={`/projects/${project.id}`} aria-label={`Ver proyecto ${project.name}`} title="Ver proyecto"
+                    className="inline-flex size-10 items-center justify-center rounded-full bg-[var(--surface-base)] text-[var(--text-primary)] shadow-[var(--shadow-xs)] hover:bg-[var(--surface-subtle)]">
+                    <ExternalLink size={15} aria-hidden="true" />
+                  </Link>
                 </div>
-                <div className="flex items-center gap-1.5 text-xs text-white/60 font-medium col-span-2">
-                  <MapPin size={12} className="text-emerald-400" /> {proj.location}
-                </div>
-              </div>
-
-              <div className="flex items-center gap-3">
-                <Button 
-                  onClick={() => setSelectedProject(proj)}
-                  className="flex-1 rounded-xl h-12 bg-white text-[var(--text-inverse)] hover:bg-slate-100 gap-2 font-black uppercase tracking-widest text-[10px] transition-all active:scale-95 shadow-lg shadow-black/20"
-                >
-                  <FileCheck size={16} /> Ver Entregables
-                </Button>
-                <Button variant="ghost" className="w-12 h-12 rounded-xl border-white/10 bg-white/5 hover:bg-white/10 text-white backdrop-blur-md transition-all active:scale-95">
-                  <ExternalLink size={18} />
-                </Button>
-              </div>
-            </div>
-          </Card>
-        )) : (
-          <div className="col-span-full py-20 flex flex-col items-center justify-center text-slate-400 gap-4">
-             <div className="p-6 bg-slate-100 rounded-full">
-                <Search size={48} className="opacity-20" />
-             </div>
-             <p className="font-bold text-sm tracking-widest uppercase">No se encontraron proyectos</p>
+              </Card>
+            ))}
           </div>
         )}
-      </div>
     </div>
   );
 }
 
+// El historial muestra los resultados y archivos del proyecto en modo de consulta.
+function HistoricalDeliverables({ project }: { project: AdminProjectSummary }) {
+  const [page, setPage] = useState(0);
+  const [downloading, setDownloading] = useState<string>();
+  const [error, setError] = useState('');
+  const load = useMemo(() => (signal: AbortSignal) =>
+    container.deliverables.list.execute(project.id, signal, { page, size: 10 }), [project.id, page]);
+  const result = useStudentResource(load);
+
+  async function download(item: ProjectDeliverable) {
+    if (!item.documentId || downloading) return;
+    setDownloading(item.id);
+    setError('');
+    try {
+      const blob = await container.deliverables.downloadDocument.execute(project.id, item.id, item.documentId);
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = item.fileName?.replace(/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}-/i, '') || 'entregable';
+      link.click();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch {
+      setError('No se pudo descargar el entregable.');
+    } finally {
+      setDownloading(undefined);
+    }
+  }
+
+  return (
+    <section className="space-y-4">
+      <h2 className="break-words text-xl font-bold">Entregables de {project.name}</h2>
+      {error && <p role="alert">{error}</p>}
+      {result.loading ? <p role="status">Cargando entregables…</p>
+        : result.failed ? <p role="alert">No se pudieron consultar los entregables.</p>
+        : !result.data?.content.length ? <p>No hay entregables registrados.</p>
+        : <ul className="divide-y divide-[var(--border-subtle)]">
+          {result.data.content.map((item) => (
+            <li key={item.id} className="flex flex-wrap items-center justify-between gap-3 py-4">
+              <div className="min-w-0">
+                <h3 className="break-words font-semibold">{item.stageName}</h3>
+                <p className="break-all text-sm text-[var(--text-muted)]">{item.fileName || 'Sin archivo'}</p>
+                {item.latestEvaluation && <p className="text-sm">Puntaje {item.latestEvaluation.totalScore} / 20</p>}
+              </div>
+              {item.documentId && <Button type="button" variant="navy" size="sm" disabled={Boolean(downloading)}
+                onClick={() => void download(item)} className="normal-case tracking-normal">
+                <Download size={15} aria-hidden="true" /> {downloading === item.id ? 'Descargando…' : 'Descargar'}
+              </Button>}
+            </li>
+          ))}
+        </ul>}
+      {(page > 0 || (result.data?.totalPages ?? 0) > 1) && <div className="flex flex-wrap items-center gap-2">
+        <Button type="button" variant="outlined" size="sm" disabled={page === 0 || result.loading} onClick={() => setPage(page - 1)}>Anterior</Button>
+        <span className="text-sm">Página {page + 1}</span>
+        <Button type="button" variant="outlined" size="sm" disabled={result.loading || page + 1 >= (result.data?.totalPages ?? 0)}
+          onClick={() => setPage(page + 1)}>Siguiente</Button>
+      </div>}
+    </section>
+  );
+}
+
 // ─── TAB 3: CERTIFICATES ───
+const certificateDate = new Intl.DateTimeFormat('es-PE', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+const certificateImages: Record<string, string> = {
+  technology: '/certificates/technology.jpg',
+  agrotech: '/certificates/agrotech.jpg',
+  design: 'https://images.unsplash.com/photo-1558655146-d09347e92766?w=800&fit=crop',
+};
+
 function CertificatesTab() {
+  const [query, setQuery] = useState('');
+  const [year, setYear] = useState('all');
+  const [verification, setVerification] = useState('all');
   const [downloadingAll, setDownloadingAll] = useState(false);
   const [downloadingId, setDownloadingId] = useState<string | null>(null);
   const [selectedCert, setSelectedCert] = useState<CertificateView | null>(null);
 
-  const certs: CertificateView[] = [
-    { 
-      id: 'CDI-2024-001', 
-      title: 'Líder de Proyecto Innovación Tecnológica', 
-      date: 'Marzo 2024', 
-      verified: true, 
-      code: '001',
-      image: 'https://images.unsplash.com/photo-1557804506-669a67965ba0?w=800&auto=format&fit=crop'
-    },
-    { 
-      id: 'CDI-2023-042', 
-      title: 'Participación Destacada  Agrotech', 
-      date: 'Octubre 2023', 
-      verified: true, 
-      code: '042',
-      image: 'https://images.unsplash.com/photo-1523348837708-15d4a09cfac2?w=800&auto=format&fit=crop'
-    },
-    { 
-      id: 'CDI-2023-015', 
-      title: 'Certificación en Diseño de Prototipos', 
-      date: 'Julio 2023', 
-      verified: true, 
-      code: '015',
-      image: 'https://images.unsplash.com/photo-1558655146-d09347e92766?w=800&auto=format&fit=crop'
-    },
-  ];
+  const [error, setError] = useState('');
+  const [attempt, setAttempt] = useState(0);
+  const load = useMemo(() => {
+    const controller = (signal: AbortSignal) => container.certificates.list.execute(signal);
+    return controller;
+  }, [attempt]);
+  const certificates = useStudentResource(load);
+  const certs = certificates.data ?? [];
 
-  const handleDownloadAll = () => {
-    setDownloadingAll(true);
-    setTimeout(() => setDownloadingAll(false), 2000);
-  };
-
-  const handleDownloadSingle = (id: string) => {
-    setDownloadingId(id);
-    setTimeout(() => setDownloadingId(null), 1500);
-  };
+  async function download(cert?: CertificateView) {
+    if (downloadingAll || downloadingId) return;
+    setError('');
+    setDownloadingAll(!cert);
+    setDownloadingId(cert?.id ?? null);
+    try {
+      const file = cert ? await container.certificates.download.execute(cert.id) : await container.certificates.downloadAll.execute();
+      const url = URL.createObjectURL(file);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = cert ? `${cert.code}.pdf` : 'certificados.zip';
+      document.body.append(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch {
+      setError('No se pudo descargar el certificado. Intenta nuevamente.');
+    } finally {
+      setDownloadingAll(false);
+      setDownloadingId(null);
+    }
+  }
 
   if (selectedCert) {
     return (
       <CertificatePreview 
         cert={selectedCert}
-        userName="Jair Román Mauricio" // Esto podría venir de un contexto de usuario
-        onClose={() => setSelectedCert(null)}
-        onDownload={handleDownloadSingle}
-        downloadingId={downloadingId}
+        onClose={() => { setSelectedCert(null); setError(''); }}
+        onDownload={() => void download(selectedCert)}
+        downloading={Boolean(downloadingId || downloadingAll)}
+        error={error}
       />
     );
   }
 
+  const normalize = (value: string) => value.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLocaleLowerCase('es-PE');
+  const search = normalize(query.trim());
+  const years = [...new Set(certs.map((cert) => cert.issuedOn.slice(0, 4)))].sort().reverse();
+  const visible = certs.filter((cert) =>
+    (year === 'all' || cert.issuedOn.startsWith(year))
+    && (verification === 'all' || cert.verified === (verification === 'verified'))
+    && [cert.title, cert.code].some((value) => normalize(value).includes(search)));
+  const actionStyle = 'mentor-raised-action mentor-raised-action--navy min-h-10 rounded-[var(--radius-md)]! px-3 text-sm normal-case tracking-normal';
+
   return (
-    <div className="flex flex-col gap-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
-       <div className="p-8 rounded-[2rem] bg-slate-900 text-white flex flex-col lg:flex-row lg:items-center justify-between gap-8 relative overflow-hidden shadow-2xl border border-slate-800">
-          {/* Decorative Glows */}
-          <div className="absolute -top-24 -left-24 w-64 h-64 bg-blue-500/20 rounded-full blur-[100px] pointer-events-none" />
-          <div className="absolute -bottom-24 -right-24 w-80 h-80 bg-cyan-500/20 rounded-full blur-[120px] pointer-events-none" />
-          
-          <div className="relative z-10">
-            <h2 className="text-3xl md:text-4xl font-black mb-3 text-white tracking-tight leading-tight">Consolidado de Logros</h2>
-            <p className="text-slate-300 text-sm max-w-lg font-medium leading-relaxed">Obtén un resumen oficial de todas tus certificaciones y méritos acumulados en el sistema CDI.</p>
+    <section aria-label="Certificados" className="@container space-y-4">
+      <Card className="flex flex-wrap items-center justify-between gap-3 border border-[var(--border-subtle)] p-4">
+        <h2 className="text-xl font-bold">Certificados</h2>
+        <Button type="button" variant="navy" size="sm" onClick={() => void download()} disabled={downloadingAll || Boolean(downloadingId) || !certs.length} className={actionStyle}>
+          <Download size={16} aria-hidden="true" /> {downloadingAll ? 'Procesando…' : 'Descargar todo'}
+        </Button>
+      </Card>
+      <div className="grid items-end gap-3 sm:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_minmax(9rem,auto)_minmax(9rem,auto)]">
+        <SearchInput aria-label="Buscar certificados" placeholder="Buscar por título o código…" containerClassName="sm:col-span-2 xl:col-span-1"
+          value={query} onChange={(event) => setQuery(event.target.value)} onClear={() => setQuery('')} />
+        <AdminSelectField label="Año" value={year} onChange={setYear}
+          options={[{ value: 'all', label: 'Todos los años' }, ...years.map((value) => ({ value, label: value }))]} />
+        <AdminSelectField label="Estado" value={verification} onChange={setVerification}
+          options={[{ value: 'all', label: 'Todos los estados' }, { value: 'verified', label: 'Verificado' }, { value: 'unverified', label: 'Sin verificar' }]} />
+      </div>
+      {error && <p role="alert">{error}</p>}
+      {certificates.loading ? <p role="status">Cargando certificados…</p>
+        : certificates.failed ? <div className="space-y-2">
+          <p role="alert">No se pudieron consultar los certificados.</p>
+          <Button type="button" variant="outlined" onClick={() => setAttempt((value) => value + 1)}>Reintentar</Button>
+        </div>
+        : visible.length ? visible.map((cert) => (
+        <Card key={cert.id} className="relative grid gap-3 border border-[var(--border-subtle)] bg-[var(--surface-base)] p-3 @min-[27rem]:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] @min-[39rem]:grid-cols-[minmax(0,2fr)_minmax(0,3fr)_auto] @min-[39rem]:items-center">
+          <div className="relative aspect-[2.3] overflow-hidden rounded-[var(--radius-md)] bg-[var(--surface-subtle)] @min-[27rem]:self-center">
+            <img src={certificateImages[cert.imageKey ?? ''] ?? '/admin-call-cover.jpg'} alt="" loading="lazy" className="absolute inset-0 size-full object-cover" />
           </div>
-
-          <Button 
-            onClick={handleDownloadAll}
-            disabled={downloadingAll}
-            className={cn(
-              "relative z-10 h-14 px-8 rounded-2xl font-black uppercase tracking-widest text-[10px] transition-all duration-300 active:scale-95 shadow-xl border-none",
-              downloadingAll 
-                ? "bg-emerald-500 text-[var(--text-inverse)]" 
-                : "bg-slate-800 text-[var(--text-inverse)] hover:bg-slate-700"
-            )}
-          >
-            {downloadingAll ? (
-              <span className="flex items-center gap-3">
-                 <div className="w-4 h-4 border-2 border-slate-900 border-t-transparent rounded-full animate-spin" />
-                 Procesando...
-              </span>
-            ) : (
-              <span className="flex items-center gap-2">Descargar Todo <Download size={18} /></span>
-            )}
-          </Button>
-       </div>
-
-       <div className="grid grid-cols-1 gap-6">
-         {certs.map(cert => (
-           <Card 
-             key={cert.id} 
-             onClick={() => setSelectedCert(cert)}
-             className="group p-0 rounded-[1.5rem] bg-white border-none shadow-lg hover:shadow-xl transition-all duration-500 flex flex-col md:flex-row md:h-[180px] overflow-hidden cursor-pointer"
-           >
-              {/* Image Section */}
-              <div className="relative w-full md:w-64 h-48 md:h-full shrink-0 overflow-hidden">
-                <img src={cert.image} alt={cert.title} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
-                <div className="absolute inset-0 bg-gradient-to-r from-slate-900/90 via-slate-900/60 to-transparent" />
-              </div>
-
-              {/* Content Section */}
-              <div className="flex-1 p-6 md:p-8 flex flex-col xl:flex-row xl:items-center justify-between gap-6 min-w-0">
-                <div className="flex flex-col gap-2 min-w-0">
-                  <h3 className="font-black text-lg text-slate-900 leading-tight tracking-tight group-hover:text-cyan-600 transition-colors">
-                    {cert.title}
-                  </h3>
-                  <div className="flex flex-wrap items-center gap-4 text-[10px] font-black text-slate-400 uppercase tracking-widest mt-1">
-                    <span className="flex items-center gap-1.5"><Calendar size={14} className="text-cyan-500" /> {cert.date}</span>
-                    <span className="flex items-center gap-1.5 px-2.5 py-1 bg-slate-50 rounded-lg">ID: {cert.id}</span>
-                  </div>
-                </div>
-
-                <div className="flex flex-col sm:flex-row items-start sm:items-center gap-6 shrink-0 border-t xl:border-t-0 xl:border-l border-slate-100 pt-6 xl:pt-0 xl:pl-8">
-                  <div className="flex flex-col sm:items-end gap-1">
-                    <div className="flex items-center gap-1.5 text-emerald-600 font-black text-[9px] uppercase tracking-widest bg-emerald-50 px-3 py-1 rounded-full border border-emerald-100">
-                       <CheckCircle2 size={12} /> Verificado
-                    </div>
-                    <span className="text-[9px] font-black text-slate-400 sm:mr-2">COD: {cert.code}</span>
-                  </div>
-                  <Button 
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      handleDownloadSingle(cert.id);
-                    }}
-                    disabled={downloadingId === cert.id}
-                    className={cn(
-                      "h-12 px-6 rounded-xl font-black uppercase tracking-widest text-[10px] shadow-md transition-all duration-300 active:scale-95 border-none w-full sm:w-auto",
-                      downloadingId === cert.id 
-                        ? "bg-emerald-500 text-white" 
-                        : "bg-slate-900 text-white hover:bg-slate-800"
-                    )}
-                  >
-                    {downloadingId === cert.id ? (
-                      <span className="flex items-center justify-center gap-2">
-                         <div className="w-3 h-3 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                         ...
-                      </span>
-                    ) : 'Descargar'}
-                  </Button>
-                </div>
-              </div>
-           </Card>
-         ))}
-       </div>
-    </div>
+          <div className="min-w-0 space-y-2 px-1 py-2 @min-[27rem]:border-l @min-[27rem]:border-[var(--border-subtle)] @min-[27rem]:pl-3">
+            <h3 className="break-words text-lg font-bold leading-tight">
+              <Button type="button" variant="ghost" size="sm" onClick={() => setSelectedCert(cert)}
+                className="h-auto justify-start rounded-[var(--radius-sm)] p-0 text-left text-lg leading-tight text-[var(--text-primary)] normal-case tracking-normal hover:bg-transparent after:absolute after:inset-0">
+                {cert.title}
+              </Button>
+            </h3>
+            <div className="flex flex-wrap gap-x-4 gap-y-2 text-sm text-[var(--text-secondary)]">
+              <span className="inline-flex items-center gap-2"><Calendar size={16} aria-hidden="true" /> {certificateDate.format(new Date(cert.issuedOn))}</span>
+              <span className="inline-flex items-center gap-2"><FileText size={16} aria-hidden="true" /> {cert.code}</span>
+            </div>
+          </div>
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-subtle)] px-1 pt-2 @min-[27rem]:col-span-2 @min-[39rem]:col-span-1 @min-[39rem]:flex-col @min-[39rem]:items-start @min-[39rem]:border-l @min-[39rem]:border-t-0 @min-[39rem]:pl-3 @min-[39rem]:pt-0">
+            <Badge variant={cert.verified ? 'success' : 'default'} className="gap-1.5 normal-case tracking-normal">
+              {cert.verified && <CheckCircle2 size={14} aria-hidden="true" />}
+              {cert.verified ? 'Verificado' : 'Sin verificar'}
+            </Badge>
+            <Button type="button" variant="navy" size="sm" onClick={() => void download(cert)}
+              disabled={downloadingAll || Boolean(downloadingId)} className={`relative z-10 ${actionStyle}`} aria-label={`Descargar ${cert.title}`}>
+              <Download size={16} aria-hidden="true" /> {downloadingId === cert.id ? 'Procesando…' : 'Descargar'}
+            </Button>
+          </div>
+        </Card>
+      )) : (
+        <p role="status" className="py-6 text-[var(--text-muted)]">{certs.length ? 'No hay certificados que coincidan con los filtros.' : 'Aún no tienes certificados registrados.'}</p>
+      )}
+    </section>
   );
 }
-
-// ─── TAB 4: ANALYTICS ───

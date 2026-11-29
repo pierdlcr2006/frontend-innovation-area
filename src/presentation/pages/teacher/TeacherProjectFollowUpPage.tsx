@@ -1,3 +1,4 @@
+import { ProjectSharedDocuments } from '@presentation/components/projects/ProjectSharedDocuments';
 import { useEffect, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { isMobileOnly } from 'react-device-detect';
@@ -137,6 +138,7 @@ function FollowUpPage({ projectId, stageId }: { projectId: string | null; stageI
           </div>
 
           <Card className={panelClass}>
+            <ProjectSharedDocuments projectId={data.projectId} />
             <MentoringFeedbackSection data={data} mentoring={mentoring} run={run} pageLayout={{ composerOpen, inputRef: input }} />
           </Card>
         </>

@@ -15,6 +15,7 @@ type ConfirmationModalProps = {
   confirmLabel?: string;
   cancelLabel?: string;
   isConfirming?: boolean;
+  raised?: boolean;
   variant?: 'danger' | 'navy' | 'primary';
   onOpenChange: (open: boolean) => void;
   onConfirm: () => Promise<void> | void;
@@ -27,6 +28,7 @@ export function ConfirmationModal({
   confirmLabel = 'Confirmar',
   cancelLabel = 'Cancelar',
   isConfirming = false,
+  raised = false,
   variant = 'danger',
   onOpenChange,
   onConfirm,
@@ -50,7 +52,7 @@ export function ConfirmationModal({
           <CancelButton
             disabled={isConfirming}
             onClick={() => onOpenChange(false)}
-            className="h-10 px-[var(--space-5)]"
+            className={`h-10 px-[var(--space-5)] ${raised ? 'mentor-raised-action mentor-raised-action--wine' : ''}`}
             size="sm"
           >
             {cancelLabel}
@@ -61,7 +63,7 @@ export function ConfirmationModal({
             size="sm"
             disabled={isConfirming}
             onClick={() => void onConfirm()}
-            className="h-10 px-[var(--space-5)]"
+            className={`h-10 px-[var(--space-5)] ${raised ? 'mentor-raised-action' : ''}`}
           >
             {isConfirming ? 'Procesando' : confirmLabel}
           </Button>

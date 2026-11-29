@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { container } from '@infrastructure/di/container';
 import { ApiClientError } from '@shared/errors';
-import type { ApplicationRequirements } from '@domain';
+import type { ApplicationChallengeOption, ApplicationRequirements } from '@domain';
 
 function getErrorMessage(error: unknown): string {
   if (error instanceof ApiClientError && error.message) return error.message;
@@ -14,7 +14,8 @@ function getErrorMessage(error: unknown): string {
  * equipo máximo, formatos de documento admitidos y motivos de bloqueo, si los hay.
  * Se consulta al entrar al detalle de la convocatoria, antes de abrir el formulario.
  */
-export function useApplicationRequirements(editionId: string | undefined, originType: string | undefined) {
+export function useApplicationRequirements(editionId: string | undefined, originType: string | undefined, challengeId?: string, showChallengeOptions = false) {
+  const [challengeOptions, setChallengeOptions] = useState<ApplicationChallengeOption[]>([]);
   const [requirements, setRequirements] = useState<ApplicationRequirements | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -23,8 +24,16 @@ export function useApplicationRequirements(editionId: string | undefined, origin
     if (!editionId || !originType) { setIsLoading(false); return; }
     setIsLoading(true);
     setError(null);
+    setChallengeOptions([]);
+    setRequirements(null);
     try {
-      const result = await container.applications.getRequirements.execute(editionId, { originType }, signal);
+      if (showChallengeOptions && originType === 'CHALLENGE') {
+        const options = await container.applications.listOpenChallenges.execute(editionId, signal);
+        if (signal?.aborted) return;
+        setChallengeOptions(options);
+        if (options.length > 1 && !challengeId) return;
+      }
+      const result = await container.applications.getRequirements.execute(editionId, { originType, challengeId }, signal);
       if (signal?.aborted) return;
       setRequirements(result);
     } catch (err) {
@@ -34,7 +43,7 @@ export function useApplicationRequirements(editionId: string | undefined, origin
     } finally {
       if (!signal?.aborted) setIsLoading(false);
     }
-  }, [editionId, originType]);
+  }, [challengeId, editionId, originType, showChallengeOptions]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -42,5 +51,5 @@ export function useApplicationRequirements(editionId: string | undefined, origin
     return () => controller.abort();
   }, [load]);
 
-  return { requirements, isLoading, error };
+  return { requirements, isLoading, error, challengeOptions };
 }
