@@ -47,11 +47,9 @@ import { AdminTeamsPage } from './presentation/pages/admin/AdminTeamsPage.tsx';
 import { AdminParticipantsPage } from './presentation/pages/admin/AdminParticipantsPage.tsx';
 import { ProjectsPage } from './presentation/pages/participant/ProjectsPage.tsx';
 import { ProjectDetailPage } from './presentation/pages/participant/ProjectDetailPage.tsx';
-import { DeliverableDetailPage } from './presentation/pages/participant/DeliverableDetailPage.tsx';
 import { ConvocatoriaDetailPage } from './presentation/pages/participant/ConvocatoriaDetailPage.tsx';
 import { ConvocatoriasPage } from './presentation/pages/participant/ConvocatoriasPage.tsx';
 import { MyApplicationsPage } from './presentation/pages/participant/MyApplicationsPage.tsx';
-import { TeamMembersPage } from './presentation/pages/participant/TeamMembersPage.tsx';
 import { MyTeamsPage } from './presentation/pages/participant/MyTeamsPage.tsx';
 import { TeamChatPage } from './presentation/pages/participant/TeamChatPage.tsx';
 import { TeamFilesPage } from './presentation/pages/participant/TeamFilesPage.tsx';
@@ -86,6 +84,7 @@ function App() {
           <Route path="/auth/login" element={<LoginPage />} />
           <Route path="/auth/oauth2/callback" element={<OAuthCallbackPage />} />
           <Route path={PASSWORD_RESET_PATH} element={<ResetPasswordPage />} />
+          <Route path="/auth/reset-password" element={<ResetPasswordPage />} />
 
           {/* All authenticated pages share AppShell as layout */}
           <Route element={<AuthGuard />}>
@@ -140,11 +139,11 @@ function App() {
               <Route path="/trayectoria" element={<RoleGuard allowedProfiles={['participant']}><TrayectoriaPage /></RoleGuard>} />
               <Route path="/projects" element={<RoleGuard allowedProfiles={['participant']}><ProjectsPage /></RoleGuard>} />
               <Route path="/projects/:id" element={<RoleGuard allowedProfiles={['participant']}><ProjectDetailPage /></RoleGuard>} />
-              <Route path="/projects/:projectId/deliverables/:deliverableId" element={<RoleGuard allowedProfiles={['participant']}><DeliverableDetailPage /></RoleGuard>} />
+              <Route path="/projects/:id/deliverables/:deliverableId" element={<RoleGuard allowedProfiles={['participant']}><ProjectDetailPage /></RoleGuard>} />
               <Route path="/convocatorias" element={<RoleGuard participantScopes={['student', 'applicant', 'guest']} allowedProfiles={['participant']}><ConvocatoriasPage /></RoleGuard>} />
               <Route path="/convocatorias/:id" element={<RoleGuard participantScopes={['student', 'applicant', 'guest']} allowedProfiles={['participant']}><ConvocatoriaDetailPage /></RoleGuard>} />
               <Route path="/postulaciones" element={<RoleGuard participantScopes={['student', 'applicant']} allowedProfiles={['participant']}><MyApplicationsPage /></RoleGuard>} />
-              <Route path="/team/members" element={<RoleGuard allowedProfiles={['participant']}><TeamMembersPage /></RoleGuard>} />
+              <Route path="/team/members" element={<RoleGuard allowedProfiles={['participant']}><Navigate to="/my-teams" replace /></RoleGuard>} />
               <Route path="/my-teams" element={<RoleGuard allowedProfiles={['participant', 'teacher']}><MyTeamsPage /></RoleGuard>} />
               <Route path="/team/chat" element={<RoleGuard allowedProfiles={['participant']}><TeamChatPage /></RoleGuard>} />
               <Route path="/team/files" element={<RoleGuard allowedProfiles={['participant']}><TeamFilesPage /></RoleGuard>} />

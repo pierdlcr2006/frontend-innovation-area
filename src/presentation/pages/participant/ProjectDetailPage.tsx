@@ -38,13 +38,13 @@ const tabs: SegmentedTabOption<DetailTab>[] = [
 const closed = new Set(['ARCHIVED', 'COMPLETED', 'REJECTED']);
 
 export function ProjectDetailPage() {
-  const { id } = useParams<{ id: string }>();
+  const { id, deliverableId } = useParams<{ id: string; deliverableId: string }>();
   const user = useAuthStore((state) => state.session?.user);
   const panelId = useId();
   const actionFormId = useId();
   const narrow = useMediaQuery({ maxWidth: 639 });
   const compact = narrow || isMobileOnly;
-  const [tab, setTab] = useState<DetailTab>('schedule');
+  const [tab, setTab] = useState<DetailTab>(deliverableId ? 'deliverables' : 'schedule');
   const [pendingOnly, setPendingOnly] = useState(false);
   const [edit, setEdit] = useState<{ name: string; description: string; executiveSummary: string }>();
   const [revision, setRevision] = useState(0);
@@ -60,9 +60,10 @@ export function ProjectDetailPage() {
   const detail = useStudentResource(load);
   const project = detail.data;
   const projectId = project?.id;
-  const loadDeliverables = useMemo(() => projectId ? (signal: AbortSignal) => container.deliverables.list.execute(projectId, signal, { size: 10 }) : undefined, [projectId]);
+  const loadDeliverables = useMemo(() => projectId ? (signal: AbortSignal) => container.deliverables.list.execute(projectId, signal, { size: 10, containing: deliverableId }) : undefined, [projectId, deliverableId, revision]);
   const loadSessions = useMemo(() => projectId ? (signal: AbortSignal) => container.mentors.listProjectSessions.execute(projectId, signal) : undefined, [projectId]);
   const deliverables = useStudentResource(loadDeliverables);
+  const visibleDeliverables = deliverables.data?.content.filter((item) => !deliverableId || item.id === deliverableId);
   const deliveryOpen = action?.kind === 'delivery';
   const loadDocs = useMemo(() => projectId && deliveryOpen
     ? (signal: AbortSignal) => container.projects.listDocuments.execute(projectId, signal)
@@ -281,10 +282,10 @@ Motivo: ${reason.trim()}`);
             <h2 className="flex items-center gap-2 text-lg font-bold"><ClipboardList size={20} /> Entregables</h2>
             {deliverables.loading && <Loading message="Cargando entregables…" />}
             {deliverables.failed && <FeedbackAlert type="error" message="No se pudieron cargar los entregables." />}
-            {deliverables.data?.content.length === 0 && <p className="text-sm text-[var(--text-secondary)]">Aún no hay entregables asociados.</p>}
-            {Boolean(deliverables.data?.content.length) && (
+            {visibleDeliverables?.length === 0 && <p className="text-sm text-[var(--text-secondary)]">{deliverableId ? "Entregable no disponible en este proyecto." : "Aún no hay entregables asociados."}</p>}
+            {Boolean(visibleDeliverables?.length) && (
               <ul className="divide-y divide-[var(--border-default)] rounded-[var(--radius-md)] border border-[var(--border-default)]">
-                {deliverables.data?.content.map(deliverable => {
+                {visibleDeliverables?.map(deliverable => {
                   const canSend = !closed.has(project.status) && !stages.find(({ id }) => id === deliverable.id)?.completed
                     && ['PENDING', 'CHANGES_REQUESTED'].includes(deliverable.status);
                   const comment = deliverable.latestEvaluation?.generalComment;

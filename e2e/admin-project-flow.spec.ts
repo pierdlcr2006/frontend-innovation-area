@@ -16,10 +16,9 @@ test('conecta la asignación de asesor y los documentos del proyecto', async ({ 
     const url = new URL(route.request().url());
     let data: unknown = [];
     if (url.pathname.endsWith('/projects')) data = dataPage([project]);
-    if (url.pathname.endsWith('/users')) {
-      expect(url.searchParams.get('roleCode')).toBe('TEACHER');
-      expect(url.searchParams.get('status')).toBe('ACTIVE');
-      data = dataPage([teacher]);
+    if (url.pathname.endsWith('/mentor/candidates')) {
+      expect(url.pathname).toContain(project.id);
+      data = [teacher];
     }
     if (url.pathname.endsWith('/mentor')) {
       expect(route.request().method()).toBe('PUT');
@@ -33,6 +32,7 @@ test('conecta la asignación de asesor y los documentos del proyecto', async ({ 
   });
 
   await page.goto('/admin/projects/assignments');
+  await page.getByRole('button', { name: 'Gestionar asignación' }).click();
   await page.getByRole('button', { name: 'Invitar asesor' }).click();
   const dialog = page.getByRole('dialog', { name: 'Invitar asesor' });
   await dialog.getByRole('combobox', { name: 'Docente asesor' }).click();
@@ -40,6 +40,8 @@ test('conecta la asignación de asesor y los documentos del proyecto', async ({ 
   await page.screenshot({ path: info.outputPath('invitar-asesor.png') });
   await dialog.getByRole('button', { name: 'Enviar invitación' }).click();
   await expect(page.getByText(/Invitación enviada/)).toBeVisible();
+  await page.getByRole('button', { name: 'Gestionar asignación' }).click();
+  await page.getByRole('tab', { name: 'Recursos' }).click();
   await page.getByRole('button', { name: 'Documentos', exact: true }).click();
   await expect(page).toHaveURL(/projects\/documents$/);
   await expect(page.getByText('guia-equipo.pdf', { exact: true })).toBeVisible();
