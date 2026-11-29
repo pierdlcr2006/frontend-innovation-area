@@ -1,29 +1,334 @@
 @import "tailwindcss";
-@import "./styles/tokens.css";
+@import "./presentation/styles/tokens.css";
+@import "./presentation/styles/mentor-depth.css";
 
 @theme {
-  --font-display: var(--font-display);
-  --font-mono: var(--font-mono);
+  --font-size-xs: var(--text-xs);
+  --font-size-sm: var(--text-sm);
+  --font-size-base: var(--text-base);
+  --font-size-md: var(--text-md);
+  --font-size-lg: var(--text-lg);
+  --font-size-xl: var(--text-xl);
+  --font-size-2xl: var(--text-2xl);
+  --font-size-3xl: var(--text-3xl);
+  --font-size-4xl: var(--text-4xl);
+  --font-size-hero: var(--text-hero);
+  
+  --font-weight-regular: var(--fw-regular);
+  --font-weight-medium: var(--fw-medium);
+  --font-weight-semibold: var(--fw-semibold);
+  --font-weight-bold: var(--fw-bold);
+  --font-weight-extrabold: var(--fw-extrabold);
+
+  --letter-spacing-label: var(--tracking-label);
+  --letter-spacing-tight: var(--tracking-tight);
+}
+
+html, body {
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  margin: 0;
+  padding: 0;
 }
 
 @layer base {
   body {
-    @apply bg-[var(--surface-page)] text-[var(--text-primary)] font-display antialiased;
-    margin: 0;
+    background-color: var(--surface-page);
+    color: var(--text-primary);
+    font-family: var(--font-display);
+    font-size: var(--text-base);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
 
-  h1,
-  h2,
-  h3,
-  h4,
-  h5,
-  h6 {
-    @apply font-bold tracking-tight;
+  h1, h2, h3, h4, h5, h6 {
+    font-weight: var(--fw-bold);
+    letter-spacing: var(--tracking-tight);
   }
 }
 
 @layer components {
+  /* Using standard CSS instead of @apply to avoid IDE warnings 
+     and follow design system principles more strictly */
   .btn-primary {
-    @apply bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)] h-[var(--btn-primary-height)] rounded-[var(--btn-primary-radius)] font-bold uppercase tracking-[var(--btn-primary-tracking)] text-[var(--btn-primary-size)] flex items-center justify-center transition-all duration-200 hover:scale-[1.02] active:scale-[0.98];
+    background-color: var(--color-brand-500);
+    color: var(--text-inverse);
+    height: var(--space-12);
+    border-radius: var(--radius-full);
+    font-weight: var(--fw-bold);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    font-size: var(--text-sm);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all var(--duration-base) var(--ease-smooth);
+    border: none;
+    cursor: pointer;
+  }
+
+  .btn-primary:hover {
+    background-color: var(--color-brand-600);
+    transform: translateY(-1px);
+    box-shadow: 0 8px 20px rgba(2, 11, 26, 0.2);
+  }
+
+  .btn-primary:active {
+    transform: translateY(0);
+  }
+
+  .cdi-modal-overlay {
+    opacity: 0;
+    animation-duration: var(--duration-modal-enter);
+    animation-fill-mode: both;
+    animation-timing-function: var(--ease-modal-enter);
+  }
+
+  .cdi-modal-overlay[data-state="open"] {
+    animation-name: cdi-modal-overlay-in;
+  }
+
+  .cdi-modal-overlay[data-state="closed"] {
+    animation-name: cdi-modal-overlay-out;
+    animation-duration: var(--duration-modal-exit);
+    animation-timing-function: var(--ease-modal-exit);
+  }
+
+  .cdi-modal-content {
+    opacity: 0;
+    transform: translate(-50%, calc(-50% + var(--space-3))) scale(0.98);
+    transform-origin: 50% 48%;
+    will-change: opacity, transform;
+    animation-duration: var(--duration-modal-enter);
+    animation-fill-mode: both;
+    animation-timing-function: var(--ease-modal-enter);
+  }
+
+  .cdi-modal-content[data-state="open"] {
+    animation-name: cdi-modal-content-in;
+  }
+
+  .cdi-modal-content[data-state="closed"] {
+    animation-name: cdi-modal-content-out;
+    animation-duration: var(--duration-modal-exit);
+    animation-timing-function: var(--ease-modal-exit);
+  }
+
+  @keyframes cdi-modal-overlay-in {
+    from {
+      opacity: 0;
+    }
+
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes cdi-modal-overlay-out {
+    from {
+      opacity: 1;
+    }
+
+    to {
+      opacity: 0;
+    }
+  }
+
+  @keyframes cdi-modal-content-in {
+    from {
+      opacity: 0;
+      transform: translate(-50%, calc(-50% + var(--space-3))) scale(0.98);
+    }
+
+    to {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+    }
+  }
+
+  @keyframes cdi-modal-content-out {
+    from {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+    }
+
+    to {
+      opacity: 0;
+      transform: translate(-50%, calc(-50% + var(--space-2))) scale(0.985);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cdi-modal-overlay,
+    .cdi-modal-content {
+      animation-duration: 1ms;
+      animation-timing-function: linear;
+    }
+
+    .cdi-modal-content,
+    .cdi-modal-content[data-state="open"],
+    .cdi-modal-content[data-state="closed"] {
+      transform: translate(-50%, -50%) scale(1);
+    }
+  }
+
+  .cdi-modal-content[data-placement="right"] {
+    opacity: 1;
+    transform: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .cdi-modal-content[data-placement="right"][data-state="open"] {
+      animation-name: cdi-panel-enter;
+    }
+
+    .cdi-modal-content[data-placement="right"][data-state="closed"] {
+      animation-name: cdi-panel-exit;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cdi-modal-content[data-placement="right"][data-state] {
+      animation: none;
+      transform: none;
+    }
+  }
+
+  .cdi-modal-content[data-placement="right"] [role="tab"][aria-selected="true"] {
+    border-bottom-color: var(--color-brand-500);
+  }
+
+  .cdi-modal-content[data-placement="right"] > [data-modal-close] {
+    background: var(--color-brand-900);
+    color: var(--text-inverse);
+    opacity: 1;
+  }
+
+  .kanban-task-label {
+    --label-rim: color-mix(in srgb, var(--label-fill) 78%, var(--text-primary));
+    border: 1px solid var(--label-rim);
+    color: color-mix(in srgb, var(--label-ink) 42%, var(--text-primary));
+    background: linear-gradient(180deg, var(--label-fill), var(--label-rim));
+    box-shadow: inset 0 1px 0 var(--label-fill), 0 2px 0 var(--label-rim), var(--shadow-xs);
+  }
+
+  .kanban-task-label:has(input:checked) {
+    border-color: var(--color-brand-500);
+    box-shadow: inset 0 1px 3px var(--label-rim);
+  }
+
+  .kanban-task-editor.cdi-modal-content[data-placement="right"] > [data-modal-close] {
+    background: linear-gradient(180deg, var(--surface-base), var(--surface-subtle));
+    color: var(--text-secondary);
+    border: 1px solid var(--border-default);
+    box-shadow: 0 2px 0 var(--border-strong), var(--shadow-xs);
+  }
+
+  .kanban-task-editor.cdi-modal-content[data-placement="right"] > [data-modal-close]:hover {
+    color: var(--text-primary);
+    border-color: var(--border-strong);
+  }
+
+  .kanban-task-editor.cdi-modal-content[data-placement="right"] > [data-modal-close]:focus-visible {
+    outline: 2px solid var(--color-brand-500);
+    outline-offset: 2px;
+  }
+
+  @keyframes cdi-panel-enter {
+    from { transform: translateX(100%); }
+    to { transform: translateX(0); }
+  }
+
+  @keyframes cdi-panel-exit {
+    from { transform: translateX(0); }
+    to { transform: translateX(100%); }
+  }
+
+  /* Custom Scrollbar Utilities */
+  .custom-scrollbar-minimal {
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-default) transparent;
+  }
+
+  .custom-scrollbar-minimal::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  .custom-scrollbar-minimal::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .custom-scrollbar-minimal::-webkit-scrollbar-thumb {
+    background-color: var(--text-muted);
+    border-radius: 20px;
+    border: 2px solid transparent;
+  }
+
+  .custom-scrollbar-minimal::-webkit-scrollbar-thumb:hover {
+    background-color: var(--text-muted);
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+}
+
+@layer utilities {
+  .custom-detail-modal-step {
+    position: fixed !important;
+    left: 50% !important;
+    top: 50% !important;
+    transform: translate(-50%, -50%) !important;
+    margin: 0 !important;
+  }
+
+  @keyframes wave {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-6px); }
+  }
+
+  @keyframes fadeInToken {
+    from {
+      opacity: 0;
+      transform: translateY(2px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .animate-wave {
+    animation: wave 1.2s infinite ease-in-out;
+  }
+
+  .animate-fade-in-token {
+    animation: fadeInToken 0.2s ease-out forwards;
+  }
+
+  /* ── LoadingLines (loader del chat IA): texto que se revela con un shimmer de
+        acento tras una máscara de líneas verticales ── */
+  @keyframes loadingLineSweep {
+    0%   { transform: translate(-55%); }
+    100% { transform: translate(55%); }
+  }
+
+  @keyframes loadingLineOpacity {
+    0%, 100% { opacity: 0; }
+    15%      { opacity: 1; }
+    65%      { opacity: 0; }
+  }
+
+  @keyframes loadingLineLetter {
+    0%   { opacity: 0; }
+    5%   { opacity: 1; text-shadow: 0 0 4px var(--color-accent-400); transform: scale(1.1) translateY(-1px); }
+    20%  { opacity: 0.25; }
+    100% { opacity: 0; }
   }
 }

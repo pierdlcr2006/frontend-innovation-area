@@ -1,0 +1,217 @@
+/* src/styles/tokens.css */
+:root {
+  color-scheme: light;
+  /* ═══════════════════════════════════════════════════════
+     PALETA PRINCIPAL — CDI Museum/Tech (Dark Primary)
+     ═══════════════════════════════════════════════════════ */
+  --color-brand-50:  #f8fafc;
+  --color-brand-100: #f1f5f9;
+  --color-brand-200: #e2e8f0;
+  --color-brand-300: #cbd5e1;
+  --color-brand-400: #94a3b8;
+  --color-brand-500: #1e273f; /* Tech Deep Navy is now Primary */
+  --color-brand-600: #0f172a;
+  --color-brand-700: #1e293b;
+  --color-brand-800: #334155;
+  --color-brand-900: #475569;
+
+  --color-accent-400: #22d3ee; /* Neon Cyan */
+  --color-accent-500: #06b6d4;
+  --color-accent-600: #0891b2;
+
+  /* Paleta categórica de gráficos (distinguible sin depender solo del color) */
+  --chart-1: var(--color-brand-500);
+  --chart-2: var(--color-accent-500);
+  --chart-3: var(--color-info);
+  --chart-4: var(--color-success);
+  --chart-5: var(--color-warning);
+  --chart-6: var(--color-brand-400);
+  --chart-grid: var(--border-subtle);
+  --color-accent-text: #1c9fe8;
+
+  /* Colores de fondo oscuros */
+  --color-dark-panel-from: #1e273f;
+  --color-dark-panel-to:   #051a3a;
+  --color-dark-glow:       rgba(34, 211, 238, 0.1);
+
+  /* ═══════════════════════════════════════════════════════
+     PERFILES DE USUARIO
+     ═══════════════════════════════════════════════════════ */
+  --color-admin:       #1e273f;
+  --color-coordinator: #1e293b;
+  --color-mentor:      #0891b2;
+  --color-participant: #1e273f; /* All profiles now lean towards the dark tech theme */
+
+  /* ═══════════════════════════════════════════════════════
+     ESTADOS SEMÁNTICOS
+     ═══════════════════════════════════════════════════════ */
+  --color-success:      #16a34a;
+  --color-success-bg:   #f0fdf4;
+  --color-warning:      #f59e0b;
+  --color-warning-bg:   #fffbeb;
+  --color-danger:       #ef4444;
+  --color-danger-bg:    #fef2f2;
+  --color-info:         #1c9fe8;
+  --color-info-bg:      #f0f9ff;
+  --color-neutral:      #64748b;
+  --color-neutral-bg:   #f8fafc;
+
+  /* ═══════════════════════════════════════════════════════
+     TEXTO
+     ═══════════════════════════════════════════════════════ */
+  --text-primary:   #1e273f;
+  --text-secondary: #334155;
+  --text-muted:     #64748b;
+  --text-disabled:  #94a3b8;
+  --text-inverse:   #ffffff;
+  --text-accent:    #1c9fe8;
+  --text-hover:     rgb(50, 68, 116);
+
+  /* Tailwind CSS v4 Color mappings for text variables */
+  --color-text-primary:   var(--text-primary);
+  --color-text-secondary: var(--text-secondary);
+  --color-text-muted:     var(--text-muted);
+  --color-text-disabled:  var(--text-disabled);
+  --color-text-inverse:   var(--text-inverse);
+  --color-text-accent:    var(--text-accent);
+
+  --icon-default-color: #1e273f;
+
+  /*═══════════════════════════════════════════════════════
+    BOTONES 
+  /* ═══════════════════════════════════════════════════════ */
+  --btn-primary-bg:    linear-gradient(135deg, #1e273f, #0f172a);
+  --btn-primary-text:  #ffffff;
+  --btn-primary-hover: #0c1424;
+  
+  --btn-ghost-bg:      transparent;
+  --btn-ghost-text:    #1e273f;
+  --btn-ghost-hover:   #f1f5f9;
+  
+  --btn-danger-bg:     #ef4444;
+  --btn-danger-text:   #ffffff;
+  --btn-danger-hover:  #dc2626;
+
+  --color-button-bg:   var(--btn-primary-bg);
+  /* ═══════════════════════════════════════════════════════
+     SUPERFICIES
+     ═══════════════════════════════════════════════════════ */
+  --surface-page:    var(--surface-base);
+  --surface-base:    #ffffff;
+  --surface-subtle:  #f1f5f9;
+  --surface-raised:  #ffffff;
+  --surface-overlay: rgba(2, 11, 26, 0.7);
+  --surface-dark:    linear-gradient(135deg, #1e273f 0%, #051a3a 100%);
+
+  /* Sidebar */
+  --sidebar-bg:          #ffffff;
+  --sidebar-width:       260px;
+  --sidebar-item-active-bg:    rgba(2, 11, 26, 0.05);
+  --sidebar-item-active-text:  #0f172a;
+  --sidebar-item-hover-bg:     #f8fafc;
+  --sidebar-item-text:         #0f172a;
+  --sidebar-item-icon:         #0f172a;
+  --sidebar-item-icon-active:  #0f172a;
+
+  /* ═══════════════════════════════════════════════════════
+     BORDES
+     ═══════════════════════════════════════════════════════ */
+  --border-default:  #e2e8f0;
+  --border-subtle:   #f1f5f9;
+  --border-strong:   #cbd5e1;
+  --border-accent:   #1c9fe8;
+  --border-brand:    #1e273f;
+
+  /* ═══════════════════════════════════════════════════════
+     TIPOGRAFÍA
+     ═══════════════════════════════════════════════════════ */
+  --font-display: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-mono:    'JetBrains Mono', 'Fira Code', monospace;
+
+  --text-xs:    0.6875rem;
+  --text-sm:    0.8125rem;
+  --text-base:  0.9375rem;
+  --text-md:    1rem;
+  --text-lg:    1.125rem;
+  --text-xl:    1.25rem;
+  --text-2xl:   1.5rem;
+  --text-3xl:   1.875rem;
+  --text-4xl:   2.5rem;
+  --text-hero:  3.5rem;
+
+  --fw-regular:   400;
+  --fw-medium:    500;
+  --fw-semibold:  600;
+  --fw-bold:      700;
+  --fw-extrabold: 800;
+
+  --tracking-label:  0.08em;
+  --tracking-tight: -0.02em;
+
+  /* ═══════════════════════════════════════════════════════
+     ESPACIADO
+     ═══════════════════════════════════════════════════════ */
+  --space-1:  0.25rem;
+  --space-2:  0.5rem;
+  --space-3:  0.75rem;
+  --space-4:  1rem;
+  --space-5:  1.25rem;
+  --space-6:  1.5rem;
+  --space-8:  2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+
+  /* ═══════════════════════════════════════════════════════
+     RADIOS
+     ═══════════════════════════════════════════════════════ */
+  --radius-xs:   4px;
+  --radius-sm:   6px;
+  --radius-md:   12px;
+  --radius-lg:   16px;
+  --radius-xl:   24px;
+  --radius-full: 9999px;
+
+  /* ═══════════════════════════════════════════════════════
+     AVATAR SIZES
+     ═══════════════════════════════════════════════════════ */
+  --avatar-size-xs:  24px;
+  --avatar-size-sm:  32px;
+  --avatar-size-md:  40px;
+  --avatar-size-lg:  56px;
+
+  /* ═══════════════════════════════════════════════════════
+     SOMBRAS
+     ═══════════════════════════════════════════════════════ */
+  --shadow-xs:       0 1px 2px rgba(2, 11, 26, 0.04);
+  --shadow-card:     0 4px 20px rgba(2, 11, 26, 0.04), 0 1px 4px rgba(2, 11, 26, 0.02);
+  --shadow-elevated: 0 12px 40px rgba(2, 11, 26, 0.08), 0 2px 8px rgba(2, 11, 26, 0.04);
+  --shadow-modal:    0 32px 80px rgba(2, 11, 26, 0.2), 0 4px 16px rgba(2, 11, 26, 0.1);
+  --shadow-sidebar:  4px 0 24px rgba(2, 11, 26, 0.03);
+  --shadow-raised-panel:
+    0 2px 4px color-mix(in srgb, var(--color-brand-600) 7%, transparent),
+    0 12px 24px -8px color-mix(in srgb, var(--color-brand-600) 22%, transparent),
+    0 24px 40px -18px color-mix(in srgb, var(--color-brand-600) 18%, transparent);
+  --shadow-featured-panel:
+    0 3px 7px color-mix(in srgb, var(--color-brand-600) 11%, transparent),
+    0 16px 30px -10px color-mix(in srgb, var(--color-brand-600) 27%, transparent),
+    0 30px 48px -22px color-mix(in srgb, var(--color-brand-600) 23%, transparent);
+
+  /* ═══════════════════════════════════════════════════════
+     MOTION
+     ═══════════════════════════════════════════════════════ */
+  --ease-spring:  cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-smooth:  cubic-bezier(0.4, 0, 0.2, 1);
+  --duration-fast:   150ms;
+  --duration-base:   250ms;
+  --duration-slow:   450ms;
+  --duration-modal-enter: 260ms;
+  --duration-modal-exit: 180ms;
+  --ease-modal-enter: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-modal-exit: cubic-bezier(0.4, 0, 1, 1);
+
+  /* Progress Bar styling */
+  --progress-bg:     var(--surface-subtle);
+  --progress-fill:   var(--color-accent-500);
+  --progress-radius: var(--radius-full);
+}
