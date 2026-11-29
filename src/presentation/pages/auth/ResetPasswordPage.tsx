@@ -9,8 +9,8 @@ import { FadeIn } from '../../components/animations/FadeIn.tsx';
 import { TechBackground } from '../../components/animations/TechBackground.tsx';
 import { usePasswordRecovery } from '../../hooks/auth/usePasswordRecovery.ts';
 
-// Regla de contraseña: replica la del backend (≥8, con mayúscula, minúscula y dígito).
-const PASSWORD_PATTERN = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}$/;
+// Regla de contraseña: replica la del backend (≥10, con mayúscula, minúscula y dígito).
+const PASSWORD_PATTERN = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{10,}$/;
 
 function getResetError(error: unknown): string {
   if (error instanceof ApiClientError) {
@@ -48,7 +48,7 @@ export function ResetPasswordPage() {
 
     const errors: { password?: string; confirm?: string } = {};
     if (!PASSWORD_PATTERN.test(password)) {
-      errors.password = 'Mínimo 8 caracteres con mayúscula, minúscula y un número.';
+      errors.password = 'Mínimo 10 caracteres con mayúscula, minúscula y un número.';
     }
     if (confirm !== password) {
       errors.confirm = 'Las contraseñas no coinciden.';

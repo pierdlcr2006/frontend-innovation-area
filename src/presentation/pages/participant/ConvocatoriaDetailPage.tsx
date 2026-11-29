@@ -433,7 +433,7 @@ export function ConvocatoriaDetailPage() {
                 if (!myApp || appStatus === 'WITHDRAWN') {
                   // No eligible según GET .../requirements: se bloquea "Postular" y se
                   // explican los motivos (ya visibles también en la sección de requisitos).
-                  const notEligible = requirements ? !requirements.eligible : requirementsOriginType === 'CHALLENGE';
+                  const notEligible = !requirements?.eligible;
                   return (
                     <div className="flex flex-col gap-2">
                       <Button
